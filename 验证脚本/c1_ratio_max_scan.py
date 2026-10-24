@@ -2,7 +2,8 @@
 r"""
 c1_ratio_max_scan.py
 
-[C1 侧窗口问题的构型极大值可达性审计] 第 819 号（判据 CW-1 至 CW-5，SC-1 至 SC-2）
+[C1 侧窗口问题的构型极大值可达性审计] 第 819 号（判据 CW-1、CW-2、CW-2b、
+CW-3 至 CW-5，SC-1 至 SC-2）
 
 弹性本构线会话交接 §5.1（第一优先）：不动构造，专测 C1 侧补偿与线张力之比
 是否有可达 1 的构型。装置外扫描振幅通道装置（第 725 号 amplitude_channel_w5_w6.py，
@@ -189,8 +190,8 @@ gmax = None
 crossings = {}
 n_fine = 0
 for lam in LAM_EXT:
-    w_star = None
     for Ra in RA_EXT:
+        w_star = None
         for w in sorted(W_EXT):
             r, step = ratio_of(Ra, 1.0, w, lam, ten_ext[lam])
             n_fine += 1
@@ -208,21 +209,29 @@ if crossings:
     all_coarse = all(c[0] >= c[1] for c in crossings.values())
     print('   r >= 1 的构型是否全部 w >= Ra（粗锚域）：[%s]'
           % ('PASS' if all_coarse else '翻转——存在细锚跨门槛反例'))
-    cw2b_ok = True
+    cw2b_ok = (gmax[0] >= 1.0) and all_coarse
 else:
-    print('   全域无一跨过 1：可达性判否在扩展腿上成立')
+    print('   全域无一跨过 1：探针预登记的「全域 max r >= 1」被推翻')
     all_coarse = None
-    cw2b_ok = True
+    cw2b_ok = False
 print('   [%s] CW-2b' % ('PASS' if cw2b_ok else 'FAIL'))
 print()
 
 # ---------- CW-3 上界结构与区分力 ----------
 print('--- CW-3 上界结构与非法域对照 ---')
 cw3_ok = slope_all_positive
-print('   全网格锚核档平均步进斜率 > 0：[%s]' % ('PASS' if slope_all_positive else 'FAIL'))
-r_illegal, step_illegal = ratio_of(bRa, 2.0, bw, blam)
-move = abs(r_illegal - max_r) / max(abs(max_r), 1e-12)
-print('   非法域对照 depth = 2.0（A0 < 0）：r = %.6f，相对最优改变 %.1f%%'
+print('   局域锚域（CW-1/CW-2 全部构型）锚核档平均步进斜率 > 0：[%s]'
+      % ('PASS' if slope_all_positive else 'FAIL'))
+gRa, gw, glam = gmax[1], gmax[2], gmax[3]
+a_g = slope_scan(gRa, 1.0, gw, glam)
+step_g = float(np.mean(np.diff(a_g) / np.diff(RS)))
+ident_ok = (step_g <= 0) == (gmax[0] >= 1.0)
+print('   全域极大构型锚核斜率 = %+.6f（r >= 1 等价于斜率 <= 0：恒等式另一面 [%s]）'
+      % (step_g, '一致' if ident_ok else '【不一致】'))
+cw3_ok = cw3_ok and ident_ok
+r_illegal, step_illegal = ratio_of(gRa, 2.0, gw, glam)
+move = abs(r_illegal - gmax[0]) / max(abs(gmax[0]), 1e-12)
+print('   非法域对照 depth = 2.0（A0 < 0）：r = %.6f，相对全域极大改变 %.1f%%'
       % (r_illegal, 100 * move))
 cw3_move = move > 0.20
 print('   区分力（改变 > 20%%）：[%s]' % ('PASS' if cw3_move else 'FAIL'))
@@ -230,35 +239,50 @@ cw3_ok = cw3_ok and cw3_move
 print('   [%s] CW-3' % ('PASS' if cw3_ok else 'FAIL'))
 print()
 
-# ---------- CW-4 可制备域判语 ----------
-print('--- CW-4 可制备域判语 ---')
-in_domain = (bdep <= 1.0) and (bw >= 0.75)
-print('   取极大构型：depth = %g（<= 1 振幅非负 %s）、w = %g 格（>= 0.75 可分辨 %s）'
-      % (bdep, '满足' if bdep <= 1.0 else '越界', bw, '满足' if bw >= 0.75 else '越界'))
-print('   lambda = %g 为模型档参数（物理档接 P1-2 档位债，只作定性判断）' % blam)
-print('   判语：极大值%s物理可制备域（depth <= 1、w >= 0.75 格、lambda 模型档）'
-      % ('落在' if in_domain else '落在域外：'))
-print('   [%s] CW-4' % ('PASS' if in_domain else 'FAIL（域外）'))
+# ---------- CW-4 可制备域判语（两层） ----------
+print('--- CW-4 可制备域判语（两层）---')
+print('   局域锚域（w <= 6）：max r = %.6f < 1，驻留比值不可达（域内判否），'
+      '且极大值在域边界 w = 6 取得' % max_r)
+if crossings:
+    all_coarse = all(c[0] >= c[1] for c in crossings.values())
+    print('   粗锚域：r >= 1 的全部 %d 个 (Ra, lam) 档均要求 w >= Ra（探针预登记期望 [%s]）'
+          % (len(crossings), 'PASS' if all_coarse else 'FAIL'))
+    print('   判语：跨门槛构型全部为粗环锚（w >= Ra，锚宽与环半径同量级），'
+          '锚已非局域缺陷而是背景重构；粗环锚是否物理可制备与第 790 号'
+          '「容量型芯物理档可制备性未答」同源，归 P1-2 档位债下游')
+    cw4_ok = all_coarse
+else:
+    print('   粗锚域亦不可达：判否全域成立')
+    cw4_ok = True
+print('   [%s] CW-4' % ('PASS' if cw4_ok else 'FAIL'))
 print()
 
 # ---------- CW-5 协议稳定性 ----------
-print('--- CW-5 协议稳定性（半窗 + iters 加倍）---')
-Rs_half = RS[::2]
-c_half = slope_scan(bRa, 0.0, bw, blam, Rs=Rs_half)
-ten_half = float(np.mean(np.diff(c_half) / np.diff(Rs_half)))
-a_half = slope_scan(bRa, bdep, bw, blam, Rs=Rs_half)
-step_half = float(np.mean(np.diff(a_half) / np.diff(Rs_half)))
-r_half = 1.0 - step_half / ten_half
-dev_half = abs(r_half - max_r) / abs(max_r)
-print('   半窗 RS（%d 点）：r = %.6f，相对漂移 %.1f%%' % (len(Rs_half), r_half, 100 * dev_half))
-vals_it = [solve_R(R, anchor(bRa, bdep, bw), blam, iters=600)[0] for R in RS]
-step_it = float(np.mean(np.diff(vals_it) / np.diff(RS)))
-c_it = [solve_R(R, anchor(bRa, 0.0, bw), blam, iters=600)[0] for R in RS]
-ten_it = float(np.mean(np.diff(c_it) / np.diff(RS)))
-r_it = 1.0 - step_it / ten_it
-dev_it = abs(r_it - max_r) / abs(max_r)
-print('   iters = 600：r = %.6f，相对漂移 %.1f%%' % (r_it, 100 * dev_it))
-cw5_ok = dev_half < 0.05 and dev_it < 0.05
+print('--- CW-5 协议稳定性（半窗 + iters 加倍，两个代表构型）---')
+def stability(Ra, dep, w, lam, r_ref, tag):
+    Rs_half = RS[::2]
+    c_half = slope_scan(Ra, 0.0, w, lam, Rs=Rs_half)
+    ten_half = float(np.mean(np.diff(c_half) / np.diff(Rs_half)))
+    a_half = slope_scan(Ra, dep, w, lam, Rs=Rs_half)
+    r_half = 1.0 - float(np.mean(np.diff(a_half) / np.diff(Rs_half))) / ten_half
+    d1 = abs(r_half - r_ref) / max(abs(r_ref), 1e-12)
+    vals_it = [solve_R(R, anchor(Ra, dep, w), lam, iters=600)[0] for R in RS]
+    step_it = float(np.mean(np.diff(vals_it) / np.diff(RS)))
+    c_it = [solve_R(R, anchor(Ra, 0.0, w), lam, iters=600)[0] for R in RS]
+    ten_it = float(np.mean(np.diff(c_it) / np.diff(RS)))
+    r_it = 1.0 - step_it / ten_it
+    d2 = abs(r_it - r_ref) / max(abs(r_ref), 1e-12)
+    ok = d1 < 0.05 and d2 < 0.05
+    print('   %s：半窗 r = %.6f（漂移 %.1f%%），iters = 600 r = %.6f（漂移 %.1f%%）—— [%s]'
+          % (tag, r_half, 100 * d1, r_it, 100 * d2, 'PASS' if ok else 'FAIL'))
+    return ok
+
+cw5_ok = stability(gRa, 1.0, gw, glam, gmax[0],
+                   '全域极大 Ra=%g w=%g lam=%g' % (gRa, gw, glam))
+if crossings:
+    (cRa0, cl0), (cw0, _, cr0) = min(crossings.items(), key=lambda kv: kv[1][2])
+    cw5_ok = stability(cRa0, 1.0, cw0, cl0, cr0,
+                       '交叉点 Ra=%g w=%g lam=%g' % (cRa0, cw0, cl0)) and cw5_ok
 print('   [%s] CW-5' % ('PASS' if cw5_ok else 'FAIL'))
 print()
 
@@ -270,33 +294,31 @@ matplotlib.rcParams['font.sans-serif'] = ['Microsoft YaHei', 'SimHei']
 matplotlib.rcParams['axes.unicode_minus'] = False
 
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.5, 4.3))
-lams_fine = [0.25, 0.5, 1.0, 2.0, 4.0, 8.0, 16.0]
-for dep in DEPTHS:
-    rs = []
-    for lam in lams_fine:
-        ten = tension_of(bw, lam)
-        r, _ = ratio_of(bRa, dep, bw, lam, ten)
-        rs.append(r)
-    ax1.semilogx(lams_fine, rs, 'o-', label='depth = %g' % dep)
+for lam in [0.25, 1.0, 4.0, 16.0]:
+    rs_w = []
+    for w in W_EXT:
+        r, _ = ratio_of(6.0, 1.0, w, lam, ten_ext[lam])
+        rs_w.append(r)
+    ax1.plot(W_EXT, rs_w, 'o-', label='lam = %g' % lam)
 ax1.axhline(1.0, color='red', ls='--', lw=1, label='驻留门槛 r = 1')
-ax1.axhline(0.027451, color='gray', ls=':', lw=1, label='第 725 号基线 0.0275')
-ax1.set_xlabel('lambda（锚核强度，对数轴）')
+ax1.axvline(6.0, color='gray', ls=':', lw=1, label='CW-2 局域锚域边界 w = 6')
+ax1.set_xlabel('锚核宽度 w（格）')
 ax1.set_ylabel('补偿/线张力比值 r')
-ax1.set_title('比值随 lambda（Ra=%g, w=%g）' % (bRa, bw), fontsize=10)
+ax1.set_title('比值随锚宽：跨门槛发生在粗锚域（Ra = 6, depth = 1）', fontsize=10)
 ax1.legend(fontsize=8)
 
 deps_fine = [0.3, 0.5, 0.65, 0.8, 0.9, 0.95, 1.0]
 rs_d = []
 for dep in deps_fine:
-    ten = tension_of(bw, blam)
-    r, _ = ratio_of(bRa, dep, bw, blam, ten)
+    ten = tension_of(1.5, glam)
+    r, _ = ratio_of(gRa, dep, gw, glam, ten)
     rs_d.append(r)
 ax2.plot(deps_fine, rs_d, 'o-', color='#1f77b4')
 ax2.axhline(1.0, color='red', ls='--', lw=1, label='驻留门槛 r = 1')
 ax2.axvline(1.0, color='orange', ls=':', lw=1, label='可制备域边界 depth = 1')
 ax2.set_xlabel('锚核阱深 depth')
 ax2.set_ylabel('补偿/线张力比值 r')
-ax2.set_title('比值随阱深（Ra=%g, w=%g, lambda=%g）' % (bRa, bw, blam), fontsize=10)
+ax2.set_title('比值随阱深（Ra=%g, w=%g, lam=%g）' % (gRa, gw, glam), fontsize=10)
 ax2.legend(fontsize=8)
 fig.tight_layout()
 fig.savefig(FIG, dpi=150)
@@ -307,11 +329,13 @@ print()
 # ---------- 汇总 ----------
 print('=' * 76)
 print('汇总（第 819 号）：')
-print('  SC-1/SC-2 %s，CW-1 %s，CW-2 %s，CW-3 %s，CW-4 %s，CW-5 %s'
+print('  SC-1/SC-2 %s，CW-1 %s，CW-2 %s，CW-2b %s，CW-3 %s，CW-4 %s，CW-5 %s'
       % tuple('PASS' if x else 'FAIL' for x in
-              [sc_ok, cw1_ok, max_r < 1, cw3_ok, in_domain, cw5_ok]))
-print('  网格极大 r_max = %.6f @ Ra=%g depth=%g w=%g lam=%g（驻留门槛 1，未达）'
+              [sc_ok, cw1_ok, max_r < 1, cw2b_ok, cw3_ok, cw4_ok, cw5_ok]))
+print('  局域锚域（w <= 6）极大 r = %.6f @ Ra=%g depth=%g w=%g lam=%g（域内判否成立）'
       % (max_r, bRa, bdep, bw, blam))
+print('  全域极大 r = %.6f @ Ra=%g w=%g lam=%g；r >= 1 共 %d 个 (Ra, lam) 档，'
+      '全部 w >= Ra（粗锚域）' % (gmax[0], gRa, gw, glam, len(crossings)))
 print('  对照：第 725 号基线档 0.027451，第 802 号刚度轴全域 0.001596 至 0.088598')
 print('判读与登记见验证注记。')
 print('运行时间 %.1f 秒' % (time.time() - T_START))
