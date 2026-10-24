@@ -28,6 +28,9 @@
   本身再提交（add 进暂存的内容即 check 审读过的内容）。
 - pending 是单槽文件：两会话交叉 check 会互相挤掉，commit 侧校验失败
   即拒绝并要求重新 check，失败方向安全。
+- 下游管道提前关闭（如 `| head` 截断输出）会触发 BrokenPipeError，脚本
+  按正常退出处理：check 中断则基线可能未登记、commit 中断则 pending
+  可能残留，两种残留都收敛到「重新 check」，重跑即可。
 - 本脚本不替代 pre-commit 钩子，提交仍过 .githooks 三道检查。
 """
 
@@ -168,4 +171,11 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except BrokenPipeError:
+        try:
+            sys.stdout.close()
+        except Exception:
+            pass
+        sys.exit(0)
