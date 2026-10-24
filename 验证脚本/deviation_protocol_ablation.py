@@ -106,8 +106,6 @@ import matplotlib.pyplot as plt
 plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei"]
 plt.rcParams["axes.unicode_minus"] = False
 
-IMG = r"D:\\software\\TianXingFC\\images\\deviation_group_collapse_773.png"
-
 N = 1400
 cN = 700
 dt = 0.01
