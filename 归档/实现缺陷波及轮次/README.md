@@ -42,6 +42,14 @@
 
 **第 802 号已撤出本目录**（2026-10-24 作者裁定）。该轮脚本不含三处缺陷的任何指纹：既无 `def ricci_3d` 与 `def gam_christoffel`，也无 `D[(i,j,k)] = d1_keep` 与 `R = Ric00 + ...` 与 `a1 - a2`，其函数表为壁张力闭式（`_wall_energy`、`sigma_1d`、`sigma_continuous`、`sigma_two_cell_harmonic`、`sigma_two_cell_fourth`）、环的锚核弛豫（`ring_phase`、`anchor`、`solve_R`、`curve`）与写入布居（`split_step`、`delta_bar_read`），与 3+1 分解、Ricci 张量无交集。第 808 号注记的波及面原始清单（11 个含 `def ricci_3d` 或 `def gam_christoffel` 的脚本加 7 个含 4D 标量收缩式的脚本）**本不含 802**。原归因「与本线同源」失于笼统，现撤回。脚本与正式注记归位 `验证脚本/`，通俗版注记归位 `内部草稿/`。
 
+## 未归档而仍含缺陷指纹的脚本
+
+三个脚本仍留在 `验证脚本/` 且含三处指纹。
+未归档：`device_convention_audit.py`（第 795 号，README 条目行为 2026-10-24 补登的 795b 行）、`p808_device_defects_and_convention.py`（第 808 号）与 `p812_adm_selfconsistency_and_shift_terms.py`（第 812 号）。后两者的 buggy 分支属有意保留，用作恒真检验。
+第 812 号脚本的 `gam_christoffel` 第 200 行 docstring 明写 mode 取 fixed 或 buggy。
+第 795 号那轮的读数（784 与 792 号装置同构）是逐行核对与逐位比较得到的。
+它不依赖带缺陷的求值路径，故保留。
+
 ## 权威结论
 
 订正后的装置上：静场档 3+1 侧与 4D 侧逐位相容（`G_ij` 侧残余 5.551e-17）；动源档三口径残余中 ADM lapse 档最小，shift 项随 gamma 梯度线性增长（对数斜率 1.0669 与 1.0412）。见第 812 号注记与通俗版。
