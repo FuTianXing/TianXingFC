@@ -33,22 +33,73 @@ HEAD 判据的沿革（2026-10-25 改）：原形态为「HEAD 与 check 时不�
 说明：
 - untracked 新文件 pathspec 提交不了，脚本检测到后自动 git add 该文件
   本身再提交（add 进暂存的内容即 check 审读过的内容）。
-- pending 是单槽文件：两会话交叉 check 会互相挤掉，commit 侧校验失败
-  即拒绝并要求重新 check，失败方向安全。
+- pending 槽位文件按「待提交文件列表哈希」命名（.git/safe_commit_pending.<key>.json），
+  并行会话各占各槽互不挤占；check 时顺带清理 mtime 超 PENDING_TTL 的残留槽，
+  旧版单槽 safe_commit_pending.json 作 legacy 槽兜底读取并在成功提交后删除。
+  同一文件列表被两会话交叉 check 仍是覆盖同一槽（内容哈希校验兜底，失败
+  方向安全）；槽内不含文件内容，过期删除无信息损失，重 check 即可。
 - 下游管道提前关闭（如 `| head` 截断输出）会触发 BrokenPipeError，脚本
   按正常退出处理：check 中断则基线可能未登记、commit 中断则 pending
   可能残留，两种残留都收敛到「重新 check」，重跑即可。
 - 本脚本不替代 pre-commit 钩子，提交仍过 .githooks 三道检查。
 """
 
+import glob
 import hashlib
 import json
 import os
 import subprocess
 import sys
+import time
 from datetime import datetime
 
-PENDING_NAME = 'safe_commit_pending.json'
+PENDING_PREFIX = 'safe_commit_pending.'
+PENDING_LEGACY = os.path.join('.git', 'safe_commit_pending.json')
+PENDING_TTL_SECONDS = 24 * 3600
+
+
+def pending_key(files):
+    payload = '\n'.join(sorted(os.path.normpath(f) for f in files))
+    return hashlib.sha256(payload.encode('utf-8')).hexdigest()[:16]
+
+
+def pending_path_of(files):
+    return os.path.join('.git', PENDING_PREFIX + pending_key(files) + '.json')
+
+
+def write_pending(path, baseline):
+    tmp = path + '.' + str(os.getpid()) + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(baseline, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, path)
+
+
+def sweep_expired_pending():
+    now = time.time()
+    for p in glob.glob(os.path.join('.git', PENDING_PREFIX + '*.json')):
+        try:
+            if now - os.path.getmtime(p) > PENDING_TTL_SECONDS:
+                os.remove(p)
+        except OSError:
+            pass
+
+
+def read_base(files):
+    """本槽基线；旧版单槽若文件列表匹配可作兜底，过渡期不丢已审读的基线。"""
+    path = pending_path_of(files)
+    if not os.path.exists(path) and os.path.exists(PENDING_LEGACY):
+        try:
+            with open(PENDING_LEGACY, encoding='utf-8') as f:
+                legacy = json.load(f)
+        except (json.JSONDecodeError, OSError):
+            return None
+        if set(files) == set(legacy.get('files', {})):
+            return legacy
+        return None
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding='utf-8') as f:
+        return json.load(f)
 
 
 def die(msg):
@@ -111,7 +162,7 @@ def main():
     missing = [f for f in files if not os.path.exists(f)]
     if missing:
         die('文件不存在：' + ', '.join(missing))
-    pending_path = os.path.join('.git', PENDING_NAME)
+    # 基线路径与清理逻辑见 pending_* 与 read_base 函数
 
     if cmd == 'check':
         rc, head_line, _ = run(['-c', 'core.quotepath=false', 'log', '-1', '--format=%h %s'])
@@ -135,16 +186,17 @@ def main():
             'files': {f: file_sha256(f) for f in files},
             'time': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
         }
-        with open(pending_path, 'w', encoding='utf-8') as f:
-            json.dump(baseline, f, ensure_ascii=False, indent=1)
-        print('[safe_commit] 基线已登记（' + baseline['time'] + '）。审读上面 diff：'
+        write_pending(pending_path_of(files), baseline)
+        sweep_expired_pending()
+        print('[safe_commit] 基线已登记（' + baseline['time'] + '），槽位键 '
+              + pending_key(files) + '。审读上面 diff：'
               '含外来行则先把外来行还原为 HEAD 版本再重新 check；干净则执行 commit。')
         return
 
-    if not os.path.exists(pending_path):
-        die('未找到 check 基线，先跑：python .githooks/safe_commit.py check -- <文件>')
-    with open(pending_path, encoding='utf-8') as f:
-        base = json.load(f)
+    base = read_base(files)
+    if base is None:
+        die('未找到本文件列表的 check 基线（或基线已过期被清理），先跑：'
+            'python .githooks/safe_commit.py check -- <文件>')
     rc, head_now, _ = run(['rev-parse', 'HEAD'])
     head_now = head_now.strip()
     if set(files) != set(base.get('files', {})):
@@ -187,7 +239,9 @@ def main():
         print(leftover)
     else:
         print('[safe_commit] 提交后 status 复核：干净。')
-    os.remove(pending_path)
+    for p in (pending_path_of(files), PENDING_LEGACY):
+        if os.path.exists(p):
+            os.remove(p)
 
 
 if __name__ == '__main__':
