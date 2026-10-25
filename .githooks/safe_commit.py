@@ -148,8 +148,25 @@ def status_porcelain(files):
 
 
 def untracked_of(files):
-    return [line[3:] for line in status_porcelain(files).splitlines()
-            if line.startswith('?? ')]
+    out = []
+    for line in status_porcelain(files).splitlines():
+        if not line.startswith('?? '):
+            continue
+        p = line[3:]
+        if p.startswith('"') and p.endswith('"'):
+            # porcelain 对含空格等字符的路径加 C-引号（独立于 core.quotepath），
+            # 去引号并反转义后才是可传给 git add 的真实路径
+            inner = p[1:-1]
+            inner = inner.replace(BACKSLASH_QUOTE, '"').replace(DOUBLE_BACKSLASH, BACKSLASH)
+            p = inner
+        out.append(p)
+    return out
+
+
+# C-引号反转义用的字面量（避开源码内反斜杠转义的可读性陷阱）
+BACKSLASH_QUOTE = chr(92) + '"'
+DOUBLE_BACKSLASH = chr(92) + chr(92)
+BACKSLASH = chr(92)
 
 
 def main():
