@@ -10,14 +10,21 @@
   check   打印当前 HEAD（提交号与主题）与每个待提交文件的行级 diff
           （--ignore-cr-at-eol），供归属审读；审读同时把基线（HEAD 提交
           号与各文件内容 SHA256）登记到 .git/safe_commit_pending.json。
-  commit  校验四项后执行 pathspec 提交：a) 存在 pending 基线；b) 当前
-          HEAD 与 check 时一致（HEAD 被并行会话前移即拒绝，同时是撤回
-          误抽防线）；c) 文件列表与 check 时一致；d) 每个文件内容与
-          check 时逐字节一致（check 后任何改动——无论自己还是他人——
-          都强制重新 check）。提交后打印提交号与 numstat，并对每个文件
-          复核 status：仍呈 modified 即提示存在未入库行（按规范还原
-          他人行后属预期；完全卷入时不会出现此提示，故此提示不能作为
-          未卷入的证明，卷入防线在 check 的 diff 审读）。
+  commit  校验四项后执行 pathspec 提交：a) 存在 pending 基线；b) 待提交文件
+          内容未变；c) 文件列表与 check 时一致；d) HEAD 前移时须证明待提交
+          文件在该区间未被改动（否则视为本会话改动已随并行提交入库，拒绝）。
+          提交后打印提交号与 numstat，并对每个文件复核 status：仍呈 modified
+          即提示存在未入库行（按规范还原他人行后属预期；完全卷入时不会出现此
+          提示，故此提示不能作为未卷入的证明，卷入防线在 check 的 diff 审读）。
+
+HEAD 判据的沿革（2026-10-25 改）：原形态为「HEAD 与 check 时不一致即拒绝」。
+实测代价过高——并行会话每批提交约八份他人文档即把 HEAD 推前，本会话即便一个
+字节未变也要全批重 check。改为按文件判归属：HEAD 前移时取
+`git diff --name-only <base.head> <head_now> -- <files>`，区间内无待提交文件
+即放行（并行提交与本会话改动无关），区间内含待提交文件即拒绝并要求审读——后者
+正是「他人把我正在写的文件一并提交，改动落进别人提交号」的场景。撤回误抽防线
+不在此处：commit 本身不会后退 HEAD，撤回场景的核对靠 check 打印的 HEAD 主题行
+与 AGENTS.md「撤回前核对 HEAD」条款。
 
 用法：
   python .githooks/safe_commit.py check -- <文件>...
@@ -140,9 +147,6 @@ def main():
         base = json.load(f)
     rc, head_now, _ = run(['rev-parse', 'HEAD'])
     head_now = head_now.strip()
-    if head_now != base.get('head'):
-        die('HEAD 已变化（check 时 ' + base.get('head', '?')[:12] + '，现在 ' +
-            head_now[:12] + '）：并行会话已前移或发生过撤回，须重新 check。')
     if set(files) != set(base.get('files', {})):
         die('文件列表与 check 时不一致（check: ' +
             ', '.join(sorted(base.get('files', {}))) + '），重新 check')
@@ -150,6 +154,22 @@ def main():
     if changed:
         die('以下文件在 check 后被改动（自己或他人），须重新审读后重新 check：'
             + ', '.join(changed))
+    if head_now != base.get('head'):
+        # HEAD 前移本身不构成风险：待提交文件内容已逐字节核对未变，再证明这
+        # 些文件在 base.head..HEAD 区间内没被他人改动，pathspec 提交即安全。
+        base_head = base.get('head', '')
+        rc, names, err = run(['-c', 'core.quotepath=false', 'diff', '--name-only',
+                              base_head, head_now, '--'] + files)
+        if rc != 0:
+            die('HEAD 已变化（check 时 ' + base_head[:12] + '，现在 ' + head_now[:12]
+                + '）且无法核对区间差异：' + err.strip() + '，须重新 check。')
+        touched = [n for n in names.splitlines() if n.strip()]
+        if touched:
+            die('HEAD 已变化（check 时 ' + base_head[:12] + '，现在 ' + head_now[:12]
+                + '），且并行提交动过待提交文件：' + ', '.join(touched)
+                + ' —— 本会话改动可能已随他人提交入库，须重新 check 审读归属。')
+        print('[safe_commit] HEAD 已从 ' + base_head[:12] + ' 前移到 ' + head_now[:12]
+              + '；待提交文件在该区间无他人改动、内容与 check 时逐字节一致，放行。')
     to_add = untracked_of(files)
     if to_add:
         if subprocess.run(['git', 'add', '--'] + to_add).returncode != 0:
