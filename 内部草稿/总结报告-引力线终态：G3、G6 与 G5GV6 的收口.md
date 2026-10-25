@@ -53,7 +53,7 @@ GV0 至 GV8 收口后，引力线留下三块非门控内容与一条由他线�
 
 计划：[[理论攻坚/引力线攻坚计划：从静态弱场张量桥到强场与观测锚]]、[[理论攻坚/本体层重建攻坚计划：写入作用于链接与空间度量的同源导出]]。
 
-验证材料：`验证脚本/minimal_verification_dynamic_write_covariant.py`、`minimal_verification_g6_link_synthesis.py`、`minimal_verification_drag_channel.py` 及三篇对应注记（`验证脚本/README.md` 第 192、203、204 条）。登记处：[[内部草稿/开放问题总览：元相子理论待解决问题清单]]（P1-5、P4-31）。
+验证材料：`验证脚本/dynamic_write_covariant.py`、`g6_link_synthesis.py`、`drag_channel.py` 及三篇对应注记（`验证脚本/README.md` 第 192、203、204 条）。登记处：[[内部草稿/开放问题总览：元相子理论待解决问题清单]]（P1-5、P4-31）。
 
 ## 八、矢量块闭环四轮（Z、K、P、L，2026-09-20 补）
 

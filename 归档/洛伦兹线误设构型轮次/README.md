@@ -6,7 +6,7 @@
 
 ## 误设构型的确切内容
 
-`验证脚本/minimal_verification_p691_boost_closure.py` 的文档字符串写的是正确的 boost 构造（「$s_0 = \gamma x$ 收缩包络、按 $-\omega_b \gamma v x$ 给相位梯度」），代码把两处都取了倒数，调用处一律传 `shrink = 1.0/g`。三处同时反向：
+`归档/洛伦兹线误设构型轮次/p691_boost_closure.py` 的文档字符串写的是正确的 boost 构造（「$s_0 = \gamma x$ 收缩包络、按 $-\omega_b \gamma v x$ 给相位梯度」），代码把两处都取了倒数，调用处一律传 `shrink = 1.0/g`。三处同时反向：
 
 | 项 | 文档字符串声明 | 代码实写 | 后果 |
 | --- | --- | --- | --- |
@@ -24,13 +24,13 @@
 
 | 轮号 | 脚本 | 注记 | 处置 |
 | --- | --- | --- | --- |
-| 691 | `minimal_verification_p691_boost_closure.py` | boost 解低能闭环的晶格原生推导：钟慢的涌现与尺缩判据的失效 | 读数作废，BL3 转为待复核项 |
-| 692 | `minimal_verification_p692_physical_regime_closure.py` | 钟慢涌现的物理档闭合尝试：幂律轨道、外推与恒定项的定位 | 读数作废，外推轨道以误设构型的残差为输入 |
-| 693 | `minimal_verification_p693_residual_scaling.py` | 构造残差的 xi 标度判决：宽档实验的噪声淹没与幂律外推的终止 | 读数作废，构造残差本身出自误设构型 |
-| 783 | `minimal_verification_p783_contraction_comoving.py` 与 `minimal_verification_p783_contraction_continuous.py` | 尺缩判据的读数方法重估：污染源是波包平移而非辐射尾 | 两版读数作废 |
-| 785 | `minimal_verification_p785_contraction_construction.py` | 尺缩的构造依赖扫描：selfcons 构造最好但仍不成立 | 读数作废，三座台子均取在误设构型上 |
+| 691 | `p691_boost_closure.py` | boost 解低能闭环的晶格原生推导：钟慢的涌现与尺缩判据的失效 | 读数作废，BL3 转为待复核项 |
+| 692 | `p692_physical_regime_closure.py` | 钟慢涌现的物理档闭合尝试：幂律轨道、外推与恒定项的定位 | 读数作废，外推轨道以误设构型的残差为输入 |
+| 693 | `p693_residual_scaling.py` | 构造残差的 xi 标度判决：宽档实验的噪声淹没与幂律外推的终止 | 读数作废，构造残差本身出自误设构型 |
+| 783 | `p783_contraction_comoving.py` 与 `p783_contraction_continuous.py` | 尺缩判据的读数方法重估：污染源是波包平移而非辐射尾 | 两版读数作废 |
+| 785 | `p785_contraction_construction.py` | 尺缩的构造依赖扫描：selfcons 构造最好但仍不成立 | 读数作废，三座台子均取在误设构型上 |
 | 805 | 无脚本（机理分析注记） | 尺缩测不出的机理：信号小于一格、加宽阱则尾巴淹掉主体 | 四环链作废，以第 783 号读数为输入 |
-| 807 | `minimal_verification_p807_lobe_tail_split.py` 与 `minimal_verification_p807_subgrid_readout.py` | 核心瓣与尾的分离读数作废：自造原点错位与亚格点基准失效 | 两版读数作废 |
+| 807 | `p807_lobe_tail_split.py` 与 `p807_subgrid_readout.py` | 核心瓣与尾的分离读数作废：自造原点错位与亚格点基准失效 | 两版读数作废 |
 
 对应的通俗版注记一并收存于本目录，文件名带「通俗版」三字。
 

@@ -63,7 +63,7 @@ CHSH 组合命中 $2\sqrt{2}$；$V < 1$ 时子午面口径给 $S_{\max} = 2\sqrt
 
 ## 六、追记（2026-09-23 迁移轮执行结果）
 
-作者指示按最优判断执行下一步，迁移轮（J1、J2、J3、J6）当轮执行并 4/4 通过：脚本 `验证脚本/minimal_verification_tsirelson_pathA.py` 与验证注记 [[注记-二-2 路径甲迁移轮的最小验证：由快照相位分布到 CHSH 的体系内计算]]。口径按裁决点推荐项落地：执行方式取独立小脚本（v0 保持归档），$\Delta\alpha$ 分布形状取同心 wrapped 族，$V$ 取特征函数口径 $V = \langle\cos\Delta\alpha\rangle = e^{-v/2}$（与第 236 条的 $m=1$ 矩一致）。
+作者指示按最优判断执行下一步，迁移轮（J1、J2、J3、J6）当轮执行并 4/4 通过：脚本 `验证脚本/tsirelson_pathA.py` 与验证注记 [[注记-二-2 路径甲迁移轮的最小验证：由快照相位分布到 CHSH 的体系内计算]]。口径按裁决点推荐项落地：执行方式取独立小脚本（v0 保持归档），$\Delta\alpha$ 分布形状取同心 wrapped 族，$V$ 取特征函数口径 $V = \langle\cos\Delta\alpha\rangle = e^{-v/2}$（与第 236 条的 $m=1$ 矩一致）。
 
 本轮据此修正草案口径三处。其一，关联核改写为通道形式 $E = \cos\alpha\cos\beta + V\sin\alpha\sin\beta$：原写的 $V\langle\cos(\Delta\alpha+\theta_A-\theta_B)\rangle$ 在 $V \to 0$ 时给 $S \to 0$，与 v0 命题 5 的退相干锚点 $S = \sqrt2$ 不相容。其二，子午面口径与白噪声口径分列（$2\sqrt{1+V^2}$ 与 $2\sqrt2\,p$）。其三，J3 的阈值按采样误差改为每点 $3\sigma$，原文写的 $\le 10^{-3}$ 属解析档。
 

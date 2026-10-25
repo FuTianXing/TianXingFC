@@ -31,7 +31,7 @@ $$\lambda_{\text{导出}} = \frac{2\,(\ell - 1)}{h_{00}}.$$
 
 ## 四、最小实现
 
-脚本 `验证脚本/minimal_verification_rebuild_stage4_lambda.py`，复用批一的三维链接装置（FFT 精确泊松解、同点配对、环面镜像扣除）：
+脚本 `验证脚本/rebuild_stage4_lambda.py`，复用批一的三维链接装置（FFT 精确泊松解、同点配对、环面镜像扣除）：
 
 读数 A（形状）：沿轴取 $r = 4$ 至 $12$，核算源外同点比值的常数性。
 

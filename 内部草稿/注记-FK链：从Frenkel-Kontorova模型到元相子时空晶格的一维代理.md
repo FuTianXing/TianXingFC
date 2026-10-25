@@ -94,10 +94,10 @@ $$p_x(n) = n + \frac{2}{\pi}\arctan\, e^{(n-x)/\ell},\qquad \ell = \frac{\sqrt{k
 
 主要脚本（均在 `验证脚本/`）：
 
-- `minimal_verification_layer_share.py`、`minimal_verification_two_lobe_carrier.py`、`minimal_verification_collision_taxonomy.py`
-- `minimal_verification_conversion_wave.py`、`minimal_verification_relativistic_dispersion.py`、`minimal_verification_geodesic_response.py`
-- `minimal_verification_frame_tilt.py`、`minimal_verification_3plus1.py`
-- `minimal_verification_selfconsistent_well_scaling.py`、`minimal_verification_radial_3d_scaling.py`
+- `layer_share.py`、`two_lobe_carrier.py`、`collision_taxonomy.py`
+- `conversion_wave.py`、`relativistic_dispersion.py`、`geodesic_response.py`
+- `frame_tilt.py`、`3plus1.py`
+- `selfconsistent_well_scaling.py`、`radial_3d_scaling.py`
 
 索引见 [[验证脚本/README]]。
 

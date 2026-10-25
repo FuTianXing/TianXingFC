@@ -29,13 +29,13 @@ $$\ddot\theta + \gamma\dot\theta = c_s^2\nabla^2\theta + s$$
 - 拍长 $t_P$、格距 $l_P$（普朗克标度，$c_s^2t_P^2/l_P^2=1$）
 - $\kappa$ 的条件性命题级读数：$\kappa=1$，条件为「约束势由包层自撑」（判据 P 一维精确、判据 S 三维径向到四通道同齐次度）
 
-**与既有注记的口径关系**。本轮为**新增**判据，不修订既有读数。库内 $\alpha$ 此前一直作为脚本里的硬编码自由参数（`minimal_verification_frame_tilt.py` 第 48 行的 `alpha, w = 1.0, 1.0e-3`），从未被论证其取值。本轮补上这一层。
+**与既有注记的口径关系**。本轮为**新增**判据，不修订既有读数。库内 $\alpha$ 此前一直作为脚本里的硬编码自由参数（`frame_tilt.py` 第 48 行的 `alpha, w = 1.0, 1.0e-3`），从未被论证其取值。本轮补上这一层。
 
 **定位既有材料的核对结果**：
 
 1. **$\alpha$ 的既有定性**：库内一致表述为「邻居逐拍抄写平均扩散，$\theta_n\leftarrow\theta_n+\alpha(\bar\theta_{nn}-\theta_n)$」，见于 [[爱因斯坦场方程的微观根基：从碰撞写入法线场到连续时空几何]]、[[碰撞写入标架几何：引力场的碰撞写入与费米子的转换波运动]]、[[论引力机制的微观起源]]、[[论引力机制的碰撞写入与标架联络：元相子理论中静态弱场引力的微观机制]]。四处均未说明 $\alpha$ 为何取 1。
 2. **「抄写」的事件层语义**（[[事件层移交的算符形式：真空采样无扰动的成文判定]]）：复制类（抄写）为 $\psi_{n+1}=(I+\varepsilon A)\psi_n$，语义为把自身朝向抄给近邻且保留原态，$A$ 为邻接算符、谱半径 $\lambda_{\max}(A)=d$。该式与记录场侧的 $\theta\leftarrow\theta+\alpha(\bar\theta_{\rm nb}-\theta)$ 同构：$I$ 项对应保留原态，$A$ 项对应抄入邻居平均，$\alpha$ 承担二者间的分配比例。
-3. **$\kappa$ 的推导链**：`minimal_verification_identification_multiplier.py`（M1 至 M4）与 `minimal_verification_selfconsistent_well_scaling.py`（判据 P）两脚本**均不含 $\alpha$**（全文件检索命中零）。前者模型为一维束缚态有效算符（路径乙，度规型），输入为阱形、格距与系数 $a_1$ 至 $a_4$。
+3. **$\kappa$ 的推导链**：`identification_multiplier.py`（M1 至 M4）与 `selfconsistent_well_scaling.py`（判据 P）两脚本**均不含 $\alpha$**（全文件检索命中零）。前者模型为一维束缚态有效算符（路径乙，度规型），输入为阱形、格距与系数 $a_1$ 至 $a_4$。
 
    $\kappa$ 由束缚态的固有时比率 $\omega_b(\theta)/\omega_b(0)=1-\kappa\theta+O(\theta^2)$ 读出。
 4. **过阻尼口径**：见上（作者 2026-09-18 裁决十六）。
