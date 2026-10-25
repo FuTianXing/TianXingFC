@@ -176,6 +176,8 @@ def check_archives(errors):
         old = head_text(rel)
         if old == new:
             continue
+        if old is None:
+            old = ""    # 本次新增档案页：无 HEAD 版，存量超限前缀集为空
         # 本轮真正动过的行（按内容前缀），以及 HEAD 中本就超限的前缀
         added = added_prefixes(rel)
         if not added:
