@@ -1,0 +1,16 @@
+#!/bin/sh
+# 元相子理论工作区 pre-push 钩子：推送前全库扫描。
+#
+# 为什么需要这一道：提交侧有两处（pre-commit 钩子、safe_commit 内部扫描），但
+# 两者都能被绕过——--no-verify 跳得过 git 钩子，非 safe_commit 的裸提交跳得过
+# 内部扫描。推送是人工低频动作，在这里对全部 tracked .md 兜一次底。
+#
+# 2026-10-26 查实：pre-commit 的控制字符检查自建立起对所有中文名文件失效
+# （git 对非 ASCII 路径加引号与八进制转义，open() 打不开即静默跳过），P1-59
+# 收尾文档 37 处 \theta 被 TAB 吞掉即由此入库。取名单已改用 -z 修复。
+python "$(git rev-parse --show-toplevel)/.githooks/check_md_control.py" --all || {
+    echo '推送被拒绝：全库 .md 扫描有残留（文件与行号见上）。修复后再推送。'
+    echo '可自动修复第一类残迹：python .githooks/check_md_control.py --all --fix --apply'
+    exit 1
+}
+exit 0

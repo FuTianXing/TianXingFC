@@ -1,27 +1,74 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""提交前检查：拒绝把控制字符写入 .md 文件。
+"""控制字符与 LaTeX 撕裂检查：默认扫暂存区，可选扫全库或指定文件，并可自动修复。
 
-背景：用 Python 普通字符串字面量拼含反斜杠的 LaTeX 时，\\t \\v \\d \\b \\n \\x 等
-会被解释成控制字符，落盘后 \theta 变成 TAB+heta、\times 变成 TAB+imes，肉眼
-难辨、渲染出错。此脚本作为 pre-commit 钩子，拦住这类提交。
+背景：用 Python 普通字符串字面量拼含反斜杠的 LaTeX 时，\\t \\v \\f \\b \\a \\n \\r \\x
+会被解释成控制字符或换行，落盘后 \\theta 变成 TAB+heta、\\times 变成 TAB+imes，
+\\nabla 被 \\n 撕成两行后行首只剩 abla。这类损坏不报错、肉眼难辨、渲染出错。
+
+三类残迹：
+  一、控制字符残迹：一行内出现控制字符，后跟字母（TAB+heta）——可自动修复；
+  二、换行撕裂：命令被 \\n 或 \\r 吃掉前两字符，断口处余部落在下一行行首
+      （abla、angle、ho、imes），且上一行 $ 计数为奇数——须人工并回；
+  三、不可逆字节：\\xNN 与 \\0 产生任意字节——须人工核对。
+
+用法：
+  python .githooks/check_md_control.py                      # pre-commit：扫暂存区 .md
+  python .githooks/check_md_control.py --files a.md b.md    # 扫指定文件（safe_commit 调用）
+  python .githooks/check_md_control.py --all                # 扫全部 tracked .md（pre-push / 巡检）
+  python .githooks/check_md_control.py --all --fix          # 只报告可修复项，不落盘
+  python .githooks/check_md_control.py --all --fix --apply   # 实际修复第一类残迹
+退出码：0 通过；1 有残留。--fix 未给 --apply 时视同「只报告」，退出码仍为 1。
 """
 import subprocess
 import sys
 
-ALLOWED = {0x09, 0x0A, 0x0D}  # 但 .md 中 TAB 亦视为违规，见下
 HARD_FAIL = {0x09, 0x0B, 0x0C, 0x08, 0x07, 0x00, 0x1B}
+
+# 第一类残迹的确定性逆变换：被吃掉的是反斜杠加一个字母
+INVERSE = {
+    0x09: b'\\t',
+    0x0B: b'\\v',
+    0x0C: b'\\f',
+    0x08: b'\\b',
+    0x07: b'\\a',
+}
+
+# 第二类残迹：命令被吃掉前缀后留在行首的余部
+REMNANTS = (
+    'abla', 'angle', 'rangle', 'langle', 'ho', 'imes', 'heta', 'lpha',
+    'pprox', 'rac{', 'egin{', 'ext{', 'eq ', 'eqno', 'ot ', 'mid', 'orm',
+    'atural', 'u ', 'u_', 'u}', 'e ',
+)
+
+SKIP_DIRS = ('归档/', 'images/', '_tools/', '外部理论参考/', '.git/', '.zcode/')
+
+
+def _git_names(args):
+    """取文件名列表。必须用 -z：不加 -z 时 git 会给非 ASCII 路径加引号与八进制
+    转义（"\\345\\206\\205..."），open() 打不开、scan() 静默返回空，中文名文件
+    因此整批漏检。2026-10-26 查实：本钩子自建立起对所有中文名文件失效。"""
+    out = subprocess.run(['git'] + args + ['-z'], capture_output=True)
+    return [f for f in out.stdout.decode('utf-8', 'replace').split('\0') if f.strip()]
 
 
 def staged_md():
-    out = subprocess.run(
-        ['git', 'diff', '--cached', '--name-only', '--diff-filter=ACM'],
-        capture_output=True, text=True, encoding='utf-8'
-    )
-    return [f for f in out.stdout.splitlines() if f.strip().endswith('.md')]
+    return [f for f in _git_names(
+        ['diff', '--cached', '--name-only', '--diff-filter=ACM']) if f.endswith('.md')]
+
+
+def tracked_md():
+    files = []
+    for f in _git_names(['ls-files', '*.md']):
+        norm = f.replace('\\', '/')
+        if any(norm.startswith(p) or ('/' + p) in ('/' + norm) for p in SKIP_DIRS):
+            continue
+        files.append(f)
+    return files
 
 
 def scan(path):
+    """返回第一类残迹：[(行号, 字节值, 偏移)]。"""
     try:
         data = open(path, 'rb').read()
     except OSError:
@@ -37,19 +84,50 @@ def scan(path):
     return hits
 
 
-def main():
-    files = staged_md()
-    if not files:
-        return 0
-    bad = []
-    for f in files:
-        hits = scan(f)
-        if hits:
-            bad.append((f, hits))
-    if not bad:
+def scan_tears(path):
+    """返回第二类残迹：[(行号, 行首余部)]，双条件交叉降误报。"""
+    try:
+        text = open(path, encoding='utf-8').read()
+    except (OSError, UnicodeDecodeError):
+        return []
+    lines = text.split('\n')
+    hits = []
+    for idx in range(1, len(lines)):
+        cur = lines[idx]
+        prev = lines[idx - 1]
+        if '`' in cur or cur.rstrip().endswith('……') or prev.rstrip().endswith('……'):
+            continue
+        head = cur.lstrip()
+        token = next((r for r in REMNANTS if head.startswith(r)), None)
+        if token is None:
+            continue
+        if prev.count('$') % 2 == 1:
+            hits.append((idx + 1, token))
+    return hits
+
+
+def repair(path):
+    """把第一类残迹按确定性逆变换还原，返回修复处数。"""
+    data = open(path, 'rb').read()
+    out = bytearray()
+    fixed = 0
+    for byte in data:
+        if byte in INVERSE:
+            out.extend(INVERSE[byte])
+            fixed += 1
+        else:
+            out.append(byte)
+    if fixed:
+        open(path, 'wb').write(bytes(out))
+    return fixed
+
+
+def report(bad, tears, fixed, applied):
+    if not bad and not tears:
         return 0
     print('=' * 68)
-    print('提交被拒绝：以下文件含控制字符（多为反斜杠加 t/v/d 等被误解释的产物）')
+    if bad:
+        print('命中控制字符（多为反斜杠加 t/v/f/b/a 被误解释的产物）')
     print('=' * 68)
     for f, hits in bad:
         print('\n%s  (%d 处)' % (f, len(hits)))
@@ -57,10 +135,51 @@ def main():
             print('  行 %d  字节 0x%02X  (偏移 %d)' % (line, byte, pos))
         if len(hits) > 8:
             print('  ... 另有 %d 处' % (len(hits) - 8))
-    print('\n修复：把受污染处还原为反斜杠加命令名（如 TAB+heta -> \theta）。')
-    print('预防：含反斜杠的文本一律用 r-string，或改用 Edit/Write 工具落盘。')
+    if tears:
+        print('\n疑似换行撕裂（行首余部 + 上一行 $ 计数为奇数，须人工并回）：')
+        for f, hits in tears:
+            print('  %s：%s' % (f, ', '.join('行 %d（%s）' % (ln, tok) for ln, tok in hits[:8])))
+    if fixed:
+        if applied:
+            print('\n第一类残迹已修复 %d 处（TAB -> \\t 等确定性逆变换）。' % fixed)
+        else:
+            print('\n可自动修复 %d 处（第一类）；加 --apply 落盘。' % fixed)
+    print('\n预防：含反斜杠的文本一律用 r-string，或改用 Edit/Write 工具落盘。')
     return 1
 
 
+def main(argv):
+    use_all = '--all' in argv
+    do_fix = '--fix' in argv
+    apply = '--apply' in argv
+    files = []
+    if '--files' in argv:
+        idx = argv.index('--files')
+        files = [a for a in argv[idx + 1:] if not a.startswith('--')]
+    elif use_all:
+        files = tracked_md()
+    else:
+        files = staged_md()
+    if not files:
+        return 0
+    bad, tears, fixed = [], [], 0
+    for f in files:
+        if not f.endswith('.md'):
+            continue
+        hits = scan(f)
+        if hits:
+            if do_fix:
+                n = repair(f) if apply else len(hits)
+                fixed += n
+                hits = scan(f)
+            if hits:
+                bad.append((f, hits))
+        if use_all:
+            th = scan_tears(f)
+            if th:
+                tears.append((f, th))
+    return report(bad, tears, fixed, apply)
+
+
 if __name__ == '__main__':
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

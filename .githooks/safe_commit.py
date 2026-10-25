@@ -227,6 +227,14 @@ def main():
         if subprocess.run(['git', 'add', '--'] + to_add).returncode != 0:
             die('git add 失败')
         print('[safe_commit] untracked 文件已 add：' + ', '.join(to_add))
+    md = [f for f in files if f.endswith('.md')]
+    if md:
+        # 与 pre-commit 同一扫描器，但在流程内部执行：--no-verify 跳得过 git 钩子，
+        # 跳不过这里。2026-10-26 之前钩子因 git 路径加引号对中文名文件整批失效。
+        rc = subprocess.run([sys.executable, os.path.join('.githooks', 'check_md_control.py'),
+                             '--files'] + md).returncode
+        if rc != 0:
+            die('待提交 .md 含控制字符或 LaTeX 撕裂残部，拒绝提交；按上面的行号修复后重新 check')
     if subprocess.run(['git', 'commit', '-m', msg, '--'] + files).returncode != 0:
         die('git commit 失败（pre-commit 钩子拒绝或其他），pending 保留，排查后重新 commit')
     rc, shown, _ = run(['-c', 'core.quotepath=false', 'show', '--numstat', '--format=%h %s', 'HEAD'])
