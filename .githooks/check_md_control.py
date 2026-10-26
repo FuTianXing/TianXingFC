@@ -20,6 +20,7 @@
   python .githooks/check_md_control.py --all --fix --apply   # 实际修复第一类残迹
 退出码：0 通过；1 有残留。--fix 未给 --apply 时视同「只报告」，退出码仍为 1。
 """
+import re
 import subprocess
 import sys
 
@@ -40,6 +41,28 @@ REMNANTS = (
     'pprox', 'rac{', 'egin{', 'ext{', 'eq ', 'eqno', 'ot ', 'mid', 'orm',
     'atural', 'u ', 'u_', 'u}', 'e ',
 )
+
+# 第五类残迹：$...$ 内出现裸 LaTeX 命令名（反斜杠被整个吞掉，不留控制字符）。
+# 典型来源是 \p \x \n 之外的情形：写入端把 \partial 写成 partial、\psi 写成 psi。
+# 这类损坏无控制字符，前四类检查全部漏检（2026-10-26 实测：$partial_0$ 与
+# $|psi|^2$ 在库内潜伏多轮，靠人工复扫才发现）。
+# 词表只收长度>=3 的命令名：ne/le/ge 这类两字母与变量乘积（Q = ne）无法区分，
+# 全库实测会造成误报，故剔除；le/ge 保留是因为其误报形态更罕见，仍纳入监控。
+BARE_CMDS = (
+    'partial', 'theta', 'lambda', 'nabla', 'kappa', 'omega', 'alpha', 'sigma',
+    'gamma', 'delta', 'rho', 'phi', 'psi', 'sqrt', 'times', 'langle', 'rangle',
+    'equiv', 'approx', 'vert', 'Vert', 'frac', 'hbar', 'cdot', 'infty',
+    'sum', 'exp', 'sin', 'cos', 'tan', 'hat', 'bar', 'vec', 'left', 'right',
+    'quad', 'qquad', 'pm', 'mp', 'le', 'ge', 'to', 'rightarrow', 'sim',
+    'propto', 'int',
+)
+INLINE_MATH = re.compile(r'\$([^$\n]{1,400}?)\$')
+# 以下四种是合法写法，先剥掉再查，否则误报率高到不可用（实测 99 处 -> 0 处）
+ARG_SAFE = re.compile(r'\\(?:text|mathrm|mathbf|mathit|operatorname)\s*\{[^{}]*\}')
+RM_SAFE = re.compile(r'\\rm\s+[A-Za-z]+')
+ESC_NAME = re.compile(r'\\_[A-Za-z0-9]+')
+PLACEHOLDER = re.compile(r'@@[A-Za-z]+')
+BARE_RE = re.compile(r'(?<![\\A-Za-z])(' + '|'.join(BARE_CMDS) + r')(?![A-Za-z])')
 
 SKIP_DIRS = ('归档/', 'images/', '_tools/', '外部理论参考/', '.git/', '.zcode/')
 
@@ -106,6 +129,29 @@ def scan_tears(path):
     return hits
 
 
+def scan_bare(path):
+    """返回第五类残迹：[(行号, 命令名, 片段)]，$...$ 内出现裸命令名。"""
+    try:
+        text = open(path, encoding='utf-8').read()
+    except (OSError, UnicodeDecodeError):
+        return []
+    hits = []
+    for idx, line in enumerate(text.split('\n'), 1):
+        if '`' in line:
+            continue
+        for m in INLINE_MATH.finditer(line):
+            body = ARG_SAFE.sub('', m.group(1))
+            body = RM_SAFE.sub('', body)
+            body = ESC_NAME.sub('', body)
+            body = PLACEHOLDER.sub('', body)
+            for mm in BARE_RE.finditer(body):
+                if mm.start() > 0 and body[mm.start() - 1] == '_':
+                    continue
+                hits.append((idx, mm.group(1), body[:60]))
+                break
+    return hits
+
+
 def repair(path):
     """把第一类残迹按确定性逆变换还原，返回修复处数。"""
     data = open(path, 'rb').read()
@@ -122,8 +168,8 @@ def repair(path):
     return fixed
 
 
-def report(bad, tears, fixed, applied):
-    if not bad and not tears:
+def report(bad, tears, fixed, applied, bare=None):
+    if not bad and not tears and not bare:
         return 0
     print('=' * 68)
     if bad:
@@ -139,6 +185,15 @@ def report(bad, tears, fixed, applied):
         print('\n疑似换行撕裂（行首余部 + 上一行 $ 计数为奇数，须人工并回）：')
         for f, hits in tears:
             print('  %s：%s' % (f, ', '.join('行 %d（%s）' % (ln, tok) for ln, tok in hits[:8])))
+    if bare:
+        print('\n$...$ 内出现裸命令名（反斜杠被整个吞掉，无控制字符，前四类查不到）：')
+        for f, hits in bare:
+            print('  %s  (%d 处)' % (f, len(hits)))
+            for line, cmd, frag in hits[:8]:
+                print('    行 %d  「%s」  片段：%s' % (line, cmd, frag))
+            if len(hits) > 8:
+                print('    ... 另有 %d 处' % (len(hits) - 8))
+        print('  修法：补回反斜杠（partial -> \\partial）。')
     if fixed:
         if applied:
             print('\n第一类残迹已修复 %d 处（TAB -> \\t 等确定性逆变换）。' % fixed)
@@ -162,7 +217,7 @@ def main(argv):
         files = staged_md()
     if not files:
         return 0
-    bad, tears, fixed = [], [], 0
+    bad, tears, fixed, bare = [], [], 0, []
     for f in files:
         if not f.endswith('.md'):
             continue
@@ -178,7 +233,10 @@ def main(argv):
             th = scan_tears(f)
             if th:
                 tears.append((f, th))
-    return report(bad, tears, fixed, apply)
+        bh = scan_bare(f)
+        if bh:
+            bare.append((f, bh))
+    return report(bad, tears, fixed, apply, bare)
 
 
 if __name__ == '__main__':
