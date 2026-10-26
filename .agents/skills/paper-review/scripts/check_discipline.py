@@ -102,11 +102,12 @@ def is_exempt_len(line):
 
 
 def table_blocks(lines):
-    """返回 [(起始行号, [(行号, 竖线数), ...]), ...]，每个块内列数须一致。"""
+    """返回 [(起始行号, [(行号, 竖线数), ...]), ...]，每个块内列数须一致。
+    别名转义 \\| 不计入列分隔（2026-10-27，与 AGENTS.md 铁律 5 一致）。"""
     blocks, cur = [], []
     for i, l in enumerate(lines, 1):
         if l.lstrip().startswith("|"):
-            cur.append((i, l.count("|")))
+            cur.append((i, l.replace("\\|", "").count("|")))
         else:
             if cur:
                 blocks.append(cur)
@@ -142,8 +143,10 @@ def check_headings(lines, problems):
 
 
 def check_deadlinks(text, root, problems):
-    """wikilink 目标是否存在。目录名本身允许作为链接目标（如 [[理论总纲]]）。"""
-    targets = set(re.findall(r"\[\[([^\]|]+)", text))
+    """wikilink 目标是否存在。目录名本身允许作为链接目标（如 [[理论总纲]]）。
+    表格别名转义形态 [[目标\\|别名]] 按钩子口径解析（2026-10-27 修正：此前
+    按裸 | 分割使 \\ 残留目标尾而误报死链，与 AGENTS.md 铁律 5 冲突）。"""
+    targets = set(re.findall(r"\[\[([^\]|]+)", text.replace("\\|", "|")))
     if not targets:
         return
     index = {}
