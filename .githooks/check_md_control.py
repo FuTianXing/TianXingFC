@@ -59,10 +59,20 @@ BARE_CMDS = (
 INLINE_MATH = re.compile(r'\$([^$\n]{1,400}?)\$')
 # 以下四种是合法写法，先剥掉再查，否则误报率高到不可用（实测 99 处 -> 0 处）
 ARG_SAFE = re.compile(r'\\(?:text|mathrm|mathbf|mathit|operatorname)\s*\{[^{}]*\}')
+# 提取参数内容本身：\mathrm{theta} 会被 ARG_SAFE 整体剥掉，命令名因此逃检
+ARG_CONTENT = re.compile(r'\\(?:text|mathrm|mathbf|mathit|operatorname)\s*\{([^{}]*)\}')
 RM_SAFE = re.compile(r'\\rm\s+[A-Za-z]+')
 ESC_NAME = re.compile(r'\\_[A-Za-z0-9]+')
 PLACEHOLDER = re.compile(r'@@[A-Za-z]+')
 BARE_RE = re.compile(r'(?<![\\A-Za-z])(' + '|'.join(BARE_CMDS) + r')(?![A-Za-z])')
+BARE_CMD_SET = frozenset(BARE_CMDS)
+# \mathrm{...} 内真正可疑的词：希腊字母与结构命令。函数名（exp/log/int/frac/
+# tr/det/max/min/sup/inf）与正体缩写属合法用法，不列入，否则误报不可控。
+RM_SUSPECT = frozenset((
+    'theta', 'lambda', 'nabla', 'kappa', 'omega', 'alpha', 'sigma',
+    'gamma', 'delta', 'rho', 'phi', 'psi', 'partial', 'sqrt', 'times',
+    'langle', 'rangle', 'hbar', 'cdot', 'infty',
+))
 
 SKIP_DIRS = ('归档/', 'images/', '_tools/', '外部理论参考/', '.git/', '.zcode/')
 
@@ -140,7 +150,17 @@ def scan_bare(path):
         if '`' in line:
             continue
         for m in INLINE_MATH.finditer(line):
-            body = ARG_SAFE.sub('', m.group(1))
+            raw = m.group(1)
+            # 先查被排除规则遮住的位置：\mathrm{theta} 这类写法会让命令名整个逃检。
+            # \mathrm{frac} 是作者风格（正体 frac 表小数部分），不算残部。
+            for am in ARG_CONTENT.finditer(raw):
+                v = am.group(1).strip()
+                # \mathrm{} 里合法出现的是正体文字与函数名（frac/exp/int/log/tr 等），
+                # 真正可疑的是希腊字母与结构命令（theta/partial/nabla/sqrt 写进去）
+                if v in RM_SUSPECT:
+                    hits.append((idx, v, raw[:60]))
+                    break
+            body = ARG_SAFE.sub('', raw)
             body = RM_SAFE.sub('', body)
             body = ESC_NAME.sub('', body)
             body = PLACEHOLDER.sub('', body)
