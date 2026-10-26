@@ -15,16 +15,21 @@
 用法：
   python .githooks/check_md_control.py                      # pre-commit：扫暂存区 .md
   python .githooks/check_md_control.py --files a.md b.md    # 扫指定文件（safe_commit 调用）
+  python .githooks/check_md_control.py --dirty --fix --apply # 落盘后的固定收尾：扫工作区改动的 .md 并修复
   python .githooks/check_md_control.py --all                # 扫全部 tracked .md（pre-push / 巡检）
   python .githooks/check_md_control.py --all --fix          # 只报告可修复项，不落盘
   python .githooks/check_md_control.py --all --fix --apply   # 实际修复第一类残迹
 退出码：0 通过；1 有残留。--fix 未给 --apply 时视同「只报告」，退出码仍为 1。
+
+**为什么要 --dirty**：检查若靠临时写一段 Python 来做，那段 Python 本身要经命令通道写入，
+于是「检查」反过来成了新的损坏源（2026-10-27 实测：修复一轮七处损坏所写的复扫脚本里，
+又出现了同样的转义写法）。--dirty 把这件事收成一条不含任何文本字面量的命令。
 """
 import re
 import subprocess
 import sys
 
-HARD_FAIL = {0x09, 0x0B, 0x0C, 0x08, 0x07, 0x00, 0x1B}
+HARD_FAIL = {0x09, 0x0B, 0x0C, 0x08, 0x07, 0x00, 0x1B, 0x0D}
 
 # 第一类残迹的确定性逆变换：被吃掉的是反斜杠加一个字母
 INVERSE = {
@@ -33,6 +38,7 @@ INVERSE = {
     0x0C: b'\\f',
     0x08: b'\\b',
     0x07: b'\\a',
+    0x0D: b'\\r',
 }
 
 # 第二类残迹：命令被吃掉前缀后留在行首的余部
@@ -40,6 +46,9 @@ REMNANTS = (
     'abla', 'angle', 'rangle', 'langle', 'ho', 'imes', 'heta', 'lpha',
     'pprox', 'rac{', 'egin{', 'ext{', 'eq ', 'eqno', 'ot ', 'mid', 'orm',
     'atural', 'u ', 'u_', 'u}', 'e ',
+    # \r 开头的命令被吃成 CR 后，余部落在行首。2026-10-27 补：\rvert 曾
+    # 整批漏检（既不在 HARD_FAIL 也不在本表），靠人工复扫才发现。
+    'vert', 'ight',
 )
 
 # 第五类残迹：$...$ 内出现裸 LaTeX 命令名（反斜杠被整个吞掉，不留控制字符）。
@@ -100,8 +109,42 @@ def tracked_md():
     return files
 
 
+def dirty_md():
+    """工作区与 HEAD 有差异的 .md（含未跟踪），供落盘后一键自检。
+
+    这是「写完就查」的入口：命令通道落盘之后跑
+        python .githooks/check_md_control.py --dirty --fix --apply
+    不必先想清楚改了哪些文件，也不必现写扫描代码——后者才是损坏能持续发生的
+    根本原因（检查脚本本身要经命令通道写入，于是检查过程又引入新的损坏）。
+    """
+    files = []
+    for f in _git_names(['diff', '--name-only']):
+        if f.endswith('.md'):
+            files.append(f)
+    for f in _git_names(['ls-files', '--others', '--exclude-standard']):
+        if f.endswith('.md'):
+            files.append(f)
+    seen = set()
+    out = []
+    for f in files:
+        norm = f.replace('\\', '/')
+        if norm in seen:
+            continue
+        if any(norm.startswith(p) or ('/' + p) in ('/' + norm) for p in SKIP_DIRS):
+            continue
+        seen.add(norm)
+        out.append(f)
+    return out
+
+
 def scan(path):
-    """返回第一类残迹：[(行号, 字节值, 偏移)]。"""
+    """返回第一类残迹：[(行号, 字节值, 偏移)]。
+
+    0x0D 分两种：紧跟 0x0A 的是 CRLF 行尾（归 .gitattributes 与「换行符规范」，
+    不归本脚本，跳过不报）；孤立的 0x0D 才是 "\\r" 被吃成回车后的残迹
+    （\\rvert 之类），必须报。2026-10-27 补：此前 0x0D 完全不在检测面内，
+    \\rvert 撕裂因此整批漏检。
+    """
     try:
         data = open(path, 'rb').read()
     except OSError:
@@ -113,6 +156,8 @@ def scan(path):
             line += 1
             continue
         if byte in HARD_FAIL:
+            if byte == 0x0D and i + 1 < len(data) and data[i + 1] == 0x0A:
+                continue
             hits.append((line, byte, i))
     return hits
 
@@ -173,8 +218,15 @@ def scan_bare(path):
 
 
 def repair(path):
-    """把第一类残迹按确定性逆变换还原，返回修复处数。"""
+    """把第一类残迹按确定性逆变换还原，返回修复处数。
+
+    含 CRLF 的文件一律拒绝修复并返回 -1：那种文件的 0x0D 是行尾符而非被吃掉的
+    "\\r"，按逆变换改成字面 "\\r" 会把整个文件毁掉。行尾符问题归 gitattributes
+    与「换行符规范」处置，不归本脚本。
+    """
     data = open(path, 'rb').read()
+    if b'\r\n' in data:
+        return -1
     out = bytearray()
     fixed = 0
     for byte in data:
@@ -225,6 +277,7 @@ def report(bad, tears, fixed, applied, bare=None):
 
 def main(argv):
     use_all = '--all' in argv
+    use_dirty = '--dirty' in argv
     do_fix = '--fix' in argv
     apply = '--apply' in argv
     files = []
@@ -233,6 +286,8 @@ def main(argv):
         files = [a for a in argv[idx + 1:] if not a.startswith('--')]
     elif use_all:
         files = tracked_md()
+    elif use_dirty:
+        files = dirty_md()
     else:
         files = staged_md()
     if not files:
@@ -245,14 +300,18 @@ def main(argv):
         if hits:
             if do_fix:
                 n = repair(f) if apply else len(hits)
-                fixed += n
+                if n < 0:
+                    print('  拒绝自动修复（含 CRLF 行尾）：%s' % f)
+                    n = 0
+                fixed += max(n, 0)
                 hits = scan(f)
             if hits:
                 bad.append((f, hits))
-        if use_all:
-            th = scan_tears(f)
-            if th:
-                tears.append((f, th))
+        # 撕裂扫描不再限于 --all：--files 与 --dirty 也要扫，
+        # 否则指定文件模式下 \rvert 这类撕裂完全看不见。
+        th = scan_tears(f)
+        if th:
+            tears.append((f, th))
         bh = scan_bare(f)
         if bh:
             bare.append((f, bh))
