@@ -282,6 +282,12 @@ def main():
                              '--files'] + md).returncode
         if rc != 0:
             die('待提交 .md 含控制字符或 LaTeX 撕裂残部，拒绝提交；按上面的行号修复后重新 check')
+        # 第五道：wikilink 死链，与 pre-commit 同一扫描器，跳得过 git 钩子跳不过这里
+        rc = subprocess.run([sys.executable, os.path.join('.githooks', 'check_deadlinks.py'),
+                             '--files'] + md).returncode
+        if rc != 0:
+            die('待提交 .md 含失效内链（死链或脚本误用 wikilink），拒绝提交；'
+                '按上面的提示修复后重新 check')
     if git_with_lock_retry(['commit', '-m', msg, '--'] + files).returncode != 0:
         die('git commit 失败（pre-commit 钩子拒绝或其他），pending 保留，排查后重新 commit')
     rc, shown, _ = run(['-c', 'core.quotepath=false', 'show', '--numstat', '--format=%h %s', 'HEAD'])

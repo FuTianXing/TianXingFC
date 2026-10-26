@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""check_deadlinks.py：提交前检查 wikilink 死链（第五道钩子）。
+
+只查本次提交改动的新增行里出现的 wikilink，不追溯存量：
+存量死链已在 2026-10-27 全库清理中收敛（96 处降至 4 处，余项为并行会话在途文件），
+若追溯存量，任何一次提交都会被历史遗留阻塞，钩子反而促成 --no-verify。
+
+判定口径（与 .agents/skills/wikilink-batch 的解析规则一致）：
+  1. 目标按文件名解析（Obsidian 最短路径），[[甲/乙]] 与 [[乙]] 等价；
+  2. 允许省略副标题：[[台阶面的拓扑]] 可达「台阶面的拓扑：三维元相子缺陷的结构…」；
+  3. 允许 .md 与 .html 扩展名，可视化页必须带 .html；
+  4. 目录指称（理论总纲、验证脚本等）与模板占位符（文件名、注记、<注记名>）不算死链；
+  5. 脚本名（.py）不作 wikilink，应写反引号路径——这类报为「脚本误用」单独提示。
+
+用法：
+  python .githooks/check_deadlinks.py              # 查暂存区改动的新增行
+  python .githooks/check_deadlinks.py --files F... # 查指定文件的全文（safe_commit 流程）
+  python .githooks/check_deadlinks.py --all        # 查全库（人工巡检用，不进钩子）
+"""
+
+import os
+import re
+import subprocess
+import sys
+
+REPO = subprocess.run(['git', 'rev-parse', '--show-toplevel'],
+                      capture_output=True, text=True).stdout.strip()
+
+# 目录指称：写目录名不算死链
+DIR_NAMES = {'理论总纲', '验证脚本', '内部草稿', '科普文章', 'wiki', '理论攻坚',
+             '评审报告', '冲突诊断', '可视化', '归档', 'images', '已废弃论文'}
+
+# 文档模板占位符，非真链接
+PLACEHOLDERS = {'文件名', '注记', '名', '场', '<注记名>', 'xxx', '目标', '链接'}
+
+# 扫描范围排除
+EXCLUDE_PREFIX = ('归档/', '外部理论参考/', 'images/', 'tools/', '_tools/',
+                  '.agents/', '.githooks/', '已废弃论文/')
+
+# 解析 [[目标]]、[[目标|别名]]、[[目标\|别名]]；目标不含 ] | \
+LINK_RE = re.compile(r'\[\[([^\]|\\]+)((?:\\?\|[^\]]*)?)\]\]')
+
+
+def git_files():
+    out = subprocess.run(['git', 'ls-files', '-z'],
+                         capture_output=True, cwd=REPO).stdout
+    return [p for p in out.decode('utf-8', 'replace').split('\0') if p]
+
+
+def build_index():
+    """返回 (md_stems, html_stems, py_stems)。"""
+    md, html, py = set(), set(), set()
+    for f in git_files():
+        base = os.path.basename(f)
+        if f.endswith('.md'):
+            md.add(base[:-3])
+        elif f.endswith('.html'):
+            html.add(base[:-5])
+        elif f.endswith('.py'):
+            py.add(base[:-3])
+    return md, html, py
+
+
+def classify(target, md_stems, html_stems, py_stems):
+    """返回 None 表示可达，否则返回问题类型字符串。"""
+    if not target or target in PLACEHOLDERS:
+        return None
+    cand = target[:-3] if target.endswith('.md') else target
+    base = cand.split('/')[-1]
+    if base in md_stems or base in html_stems:
+        return None
+    # 允许省略副标题
+    for stem in md_stems:
+        if stem.startswith(base + '：') or stem.startswith(base + '——'):
+            return None
+    if cand in DIR_NAMES or target.rstrip('/') in DIR_NAMES:
+        return None
+    # 含方括号/裸日期/带其他扩展名的路径指称，非文档链接
+    if '[' in target or ']' in target:
+        return None
+    if re.match(r'^\d{4}-\d{2}-\d{2}$', target):
+        return None
+    if '.' in base and not base.endswith('.md'):
+        return None
+    if base.startswith('README'):
+        return None
+    # 脚本名误用 wikilink
+    if base in py_stems:
+        return '脚本误用'
+    return '死链'
+
+
+def scan_text(text, md_stems, html_stems, py_stems):
+    """返回 [(行内序号, 目标, 类型)]。"""
+    hits = []
+    for lineno, line in enumerate(text.split('\n'), 1):
+        if '[[' not in line:
+            continue
+        for m in LINK_RE.finditer(line):
+            tgt = m.group(1).strip()
+            kind = classify(tgt, md_stems, html_stems, py_stems)
+            if kind:
+                hits.append((lineno, tgt, kind))
+    return hits
+
+
+def staged_added_lines():
+    """返回 {文件: [(行号, 行内容)]}，仅本次暂存的新增行。"""
+    out = subprocess.run(
+        ['git', '-c', 'core.quotepath=false', 'diff', '--cached',
+         '--unified=0', '--no-color'],
+        capture_output=True, cwd=REPO).stdout.decode('utf-8', 'replace')
+    result = {}
+    cur = None
+    for line in out.split('\n'):
+        if line.startswith('+++ b/'):
+            cur = line[6:].strip()
+            if cur.startswith('"') and cur.endswith('"'):
+                cur = cur[1:-1]
+            continue
+        if line.startswith('+++ ') or line.startswith('--- '):
+            continue
+        if not line.startswith('+'):
+            continue
+        if cur is None or not cur.endswith('.md'):
+            continue
+        if cur.startswith(EXCLUDE_PREFIX):
+            continue
+        result.setdefault(cur, []).append(line[1:])
+    return result
+
+
+def main():
+    argv = sys.argv[1:]
+    md_stems, html_stems, py_stems = build_index()
+
+    if '--files' in argv:
+        i = argv.index('--files')
+        files = [f for f in argv[i + 1:] if f.strip()]
+        problems = []
+        for f in files:
+            if not f.endswith('.md') or f.startswith(EXCLUDE_PREFIX):
+                continue
+            path = os.path.join(REPO, f)
+            try:
+                text = open(path, encoding='utf-8').read()
+            except (OSError, UnicodeDecodeError):
+                continue
+            for lineno, tgt, kind in scan_text(text, md_stems, html_stems, py_stems):
+                problems.append((f, lineno, tgt, kind))
+        if problems:
+            print('[deadlinks] 待提交文件含 %d 处失效内链：' % len(problems))
+            for f, lineno, tgt, kind in problems[:40]:
+                print('  %s:%d  [%s] %s' % (f, lineno, kind, tgt[:70]))
+            if len(problems) > 40:
+                print('  …其余 %d 处省略' % (len(problems) - 40))
+            print()
+            print('处置：死链核对真实文件名后改正，确无对应文件者改纯文本加（待建）；')
+            print('      脚本误用改写 `验证脚本/<名>.py` 反引号路径；可视化页补 .html。')
+            return 1
+        print('[deadlinks] 待提交文件无失效内链')
+        return 0
+
+    if '--all' in argv:
+        files = [f for f in git_files()
+                 if f.endswith('.md') and not f.startswith(EXCLUDE_PREFIX)]
+        problems = []
+        for f in files:
+            try:
+                text = open(os.path.join(REPO, f), encoding='utf-8').read()
+            except (OSError, UnicodeDecodeError):
+                continue
+            for lineno, tgt, kind in scan_text(text, md_stems, html_stems, py_stems):
+                problems.append((f, lineno, tgt, kind))
+        if problems:
+            print('[deadlinks] 全库扫描发现 %d 处：' % len(problems))
+            for f, lineno, tgt, kind in problems[:40]:
+                print('  %s:%d  [%s] %s' % (f, lineno, kind, tgt[:70]))
+            if len(problems) > 40:
+                print('  …其余 %d 处省略' % (len(problems) - 40))
+            return 1
+        print('[deadlinks] 全库扫描通过，无死链')
+        return 0
+
+    added = staged_added_lines()
+    problems = []
+    for f, lines in added.items():
+        for line in lines:
+            if '[[' not in line:
+                continue
+            for lineno, tgt, kind in scan_text(line, md_stems, html_stems, py_stems):
+                problems.append((f, tgt, kind))
+
+    if problems:
+        print('[deadlinks] 本次提交引入 %d 处失效内链：' % len(problems))
+        for f, tgt, kind in problems:
+            print('  [%s] %s' % (kind, tgt[:80]))
+            print('       in %s' % f)
+        print()
+        print('处置：')
+        print('  死链   —— 核对真实文件名后改正；确无对应文件者改纯文本加（待建）')
+        print('  脚本误用 —— .py 不是文档，改写 `验证脚本/<名>.py` 反引号路径')
+        print('  可视化页 —— 补 .html 扩展名')
+        return 1
+
+    print('[deadlinks] 本次提交无新增失效内链')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
