@@ -91,7 +91,9 @@ def check(path, idx, max_para):
             soft.append(f"超长段落 第 {st} 行 {len(flat)} 字符：{flat[:36]}")
 
     for m in WIKILINK.finditer(text):
-        target = m.group(1)
+        # 表格别名转义形态 [[目标\|别名]] 的反斜杠不属目标（与 .githooks/check_deadlinks.py 口径一致，
+        # 2026-10-27 修正：此前按裸 | 分割使 \ 残留目标尾而误报死链）
+        target = m.group(1).rstrip("\\")
         base = target.split("/")[-1]
         hits = idx.get(base)
         if not hits:
