@@ -114,6 +114,36 @@ def run(args):
     return r.returncode, out, err
 
 
+def git_with_lock_retry(args, tries=40, wait=0.25):
+    """执行 git 子命令，遇 index.lock 争用自动重试。
+
+    2026-10-27 立。背景：`git add` 与 `git commit -- <pathspec>` 都要写共享
+    索引，因而都要抢 `.git/index.lock`（实测：带 pathspec 的 commit 同样报
+    "Unable to create index.lock"，故 AGENTS.md 的「走临时 index、无竞态窗口」
+    只对「不卷入他人暂存内容」成立，对「不抢锁」不成立）。多会话并行时提交
+    间隔实测可低至 7 秒，争用窗口真实存在。
+
+    旧做法是人工 `rm -f .git/index.lock` 后重试，但该操作在**他人正持锁写入
+    索引**时执行，会让对方的 add 或 commit 失败。本函数只做等待重试：争用
+    通常是短暂的（一次 add 或 commit 远小于 1 秒），等锁释放即可。
+    40 × 0.25 秒 = 10 秒上限，超出则报错交人工，绝不静默删锁。
+    """
+    last = None
+    for _ in range(tries):
+        r = subprocess.run(['git'] + list(args), capture_output=True)
+        err = r.stderr.decode('utf-8', errors='replace')
+        if r.returncode == 0 or 'index.lock' not in err:
+            return r
+        last = err
+        time.sleep(wait)
+    print('[safe_commit] 拒绝：索引锁争用超过 ' + str(int(tries * wait)) + ' 秒未释放。')
+    print('[safe_commit] 这通常意味着另一会话正在写入索引。请稍后重试，'
+          '不要用 rm -f .git/index.lock —— 对方可能正持锁，删除会使其提交失败。')
+    if last:
+        print('[safe_commit] 最后一次 git 输出：' + last.strip().splitlines()[0])
+    sys.exit(1)
+
+
 def file_sha256(path):
     with open(path, 'rb') as f:
         return hashlib.sha256(f.read()).hexdigest()
@@ -241,7 +271,7 @@ def main():
               + '；待提交文件在该区间无他人改动、内容与 check 时逐字节一致，放行。')
     to_add = untracked_of(files)
     if to_add:
-        if subprocess.run(['git', 'add', '--'] + to_add).returncode != 0:
+        if git_with_lock_retry(['add', '--'] + to_add).returncode != 0:
             die('git add 失败')
         print('[safe_commit] untracked 文件已 add：' + ', '.join(to_add))
     md = [f for f in files if f.endswith('.md')]
@@ -252,7 +282,7 @@ def main():
                              '--files'] + md).returncode
         if rc != 0:
             die('待提交 .md 含控制字符或 LaTeX 撕裂残部，拒绝提交；按上面的行号修复后重新 check')
-    if subprocess.run(['git', 'commit', '-m', msg, '--'] + files).returncode != 0:
+    if git_with_lock_retry(['commit', '-m', msg, '--'] + files).returncode != 0:
         die('git commit 失败（pre-commit 钩子拒绝或其他），pending 保留，排查后重新 commit')
     rc, shown, _ = run(['-c', 'core.quotepath=false', 'show', '--numstat', '--format=%h %s', 'HEAD'])
     print('[safe_commit] 已提交：')
