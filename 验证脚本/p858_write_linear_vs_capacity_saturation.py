@@ -157,6 +157,59 @@ def crit_W2(x_list):
     return rows
 
 
+def steady_position_A_bounded(g_pow, x, R_S=6.0, rmax=300.0):
+    """位置甲的有界源版本：饱和只作用于源区 r<=R_S 内。
+
+    laplacian(theta) = -x*g(theta)   (r <= R_S)
+                     = 0             (r > R_S)
+
+    这是库内黑洞论文的实际构造（「饱和源」）。与全空间源的关键差别：
+    源区外按 1/r 衰减，故 theta(0) 由「源区总量」与「外部衰减」竞争定，
+    s0 小时源区达不到饱和，theta(0)<1 且随 x 增长；s0 大时才渐近到 1。
+
+    返回中心值 theta(0)。
+    """
+    def gg(th):
+        if g_pow <= 0:
+            return 1.0
+        return max(0.0, 1.0 - th**g_pow)
+
+    def rhs(r, y):
+        th, dth = y
+        src = x * gg(th) if r <= R_S else 0.0
+        return [dth, -src - 2.0 / r * dth]
+
+    r0 = 1e-8
+
+    def shoot(th0):
+        src0 = x * gg(th0)
+        th_r0 = th0 - src0 * r0**2 / 6.0
+        dth_r0 = -src0 * r0 / 3.0
+        sol = solve_ivp(rhs, [r0, rmax], [th_r0, dth_r0],
+                        method="RK45", rtol=1e-11, atol=1e-14, max_step=0.05)
+        if not sol.success or not np.isfinite(sol.y[0, -1]):
+            return np.nan
+        return float(sol.y[0, -1])
+
+    lo, hi = 0.0, 1.0
+    f_lo, f_hi = shoot(lo), shoot(hi)
+    if not np.isfinite(f_lo) or not np.isfinite(f_hi) or f_lo * f_hi > 0:
+        return np.nan
+    try:
+        return float(brentq(shoot, lo, hi, xtol=1e-13, rtol=1e-13, maxiter=300))
+    except (ValueError, RuntimeError):
+        return np.nan
+
+
+def crit_W5(x_list):
+    """有界源对照：库内黑洞论文的构造是否也被钉死。"""
+    rows = []
+    for g_pow in (1, 2):
+        vals = [steady_position_A_bounded(g_pow, x) for x in x_list]
+        rows.append((g_pow, np.array(vals, dtype=float)))
+    return rows
+
+
 def crit_W4(x_list):
     """恒真检验：g≡1 时饱和缺席，两位置的稳态都须无界。
 
@@ -234,8 +287,20 @@ def main():
         sens = np.ptp(vals) / np.mean(vals)
         print(f"  位置乙 g={g_pow}: 相对极差={sens:.4f}（保留）")
 
-    total = n1 + n2 + n4
-    mx = 2 + 3 + len(rows4)
+    print("\n[W5] 有界源对照：库内黑洞论文构造（源区 r<=6）")
+    print(f"  {'g 零点阶':<10}" + "".join(f"{'x='+str(x):>14}" for x in x_list))
+    rows5 = crit_W5(x_list)
+    n5 = 0
+    for g_pow, vals in rows5:
+        print(f"  g={g_pow:<8}" + "".join(f"{v:>14.10f}" if np.isfinite(v) else f"{'—':>14}" for v in vals))
+    for g_pow, vals in rows5:
+        ok = np.all(np.isfinite(vals)) and np.ptp(vals) > 1e-3
+        print(f"  g={g_pow}: 极差={np.ptp(vals):.2e}（>1e-3 即有质量依赖，未被钉死） {'PASS' if ok else 'FAIL'}")
+        n5 += ok
+    print(f"W5 通过 {n5}/2")
+
+    total = n1 + n2 + n4 + n5
+    mx = 2 + 3 + len(rows4) + 2
     print("\n" + "=" * 74)
     print(f"总计 {total}/{mx}")
 
