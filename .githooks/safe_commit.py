@@ -29,6 +29,8 @@ HEAD 判据的沿革（2026-10-25 改）：原形态为「HEAD 与 check 时不�
 用法：
   python .githooks/safe_commit.py check -- <文件>...
   python .githooks/safe_commit.py commit -m '消息' -- <文件>...
+  python .githooks/safe_commit.py recover     # 复核 index.lock 状态，判僵尸才删
+  python .githooks/safe_commit.py selftest    # 判据自检（临时目录造锁，四断言）
 
 说明：
 - untracked 新文件 pathspec 提交不了，脚本检测到后自动 git add 该文件
@@ -114,8 +116,74 @@ def run(args):
     return r.returncode, out, err
 
 
-def git_with_lock_retry(args, tries=40, wait=0.25):
-    """执行 git 子命令，遇 index.lock 争用自动重试。
+LOCK_MIN_AGE = 60.0
+
+
+def _git_dir():
+    rc, out, _ = run(['rev-parse', '--git-dir'])
+    return out.strip() if rc == 0 and out.strip() else '.git'
+
+
+def _live_git_count():
+    """活跃 git 进程数；探测失败返回 -1（调用方按保守处理，判活不判死）。"""
+    try:
+        if os.name == 'nt':
+            r = subprocess.run(['tasklist', '/FI', 'IMAGENAME eq git.exe', '/NH'],
+                               capture_output=True, text=True, timeout=20)
+            if r.returncode != 0:
+                return -1
+            return sum(1 for ln in r.stdout.splitlines() if 'git.exe' in ln.lower())
+        r = subprocess.run(['pgrep', '-c', '-x', 'git'],
+                           capture_output=True, text=True)
+        if r.returncode not in (0, 1):
+            return -1
+        return int((r.stdout or '0').strip() or 0)
+    except Exception:
+        return -1
+
+
+def probe_index_lock(lock_path=None, min_age=LOCK_MIN_AGE, probe_seconds=1.0):
+    """判定 index.lock 的状态，返回 (status, detail)。
+
+    status 取值：
+      absent   无锁
+      live     有活跃 git 进程，或进程探测失败（保守判活）——绝不可删
+      young    锁龄低于阈值——可能刚创建，不可删
+      unstable 探测期间 mtime 在变——正在被写入，不可删
+      zombie   无进程 + 锁龄超阈值 + mtime 静止——持有者已死亡，可删
+
+    僵尸锁必须三条件同时成立，缺一不删。单看锁龄会误删长耗时提交（五道
+    pre-commit 检查实测 4.4 秒，大提交可更长）；单看进程会被「别的会话
+    在 tasklist 里看不见」坑到；只看 mtime 静止只能证明这一秒没人写。
+    2026-10-28 实测背景：一把持有进程已退出的锁（锁文件与 index 同为
+    692027 字节、mtime 停摆 13 分钟、无任何 git/python 进程）让整个仓库
+    对所有会话锁死，纯等待 90 秒无果——等待策略对僵尸锁必然失败。
+    """
+    lock = lock_path or os.path.join(_git_dir(), 'index.lock')
+    if not os.path.exists(lock):
+        return 'absent', '无 index.lock'
+    n = _live_git_count()
+    if n != 0:
+        if n > 0:
+            return 'live', '检测到 %d 个 git 进程' % n
+        return 'live', '进程探测失败，保守判活'
+    try:
+        m1 = os.path.getmtime(lock)
+    except OSError:
+        return 'absent', '锁在探测期间消失'
+    age = time.time() - m1
+    if age < min_age:
+        return 'young', '锁龄 %.0f 秒，低于 %.0f 秒阈值' % (age, min_age)
+    time.sleep(probe_seconds)
+    if not os.path.exists(lock):
+        return 'absent', '锁在探测期间消失'
+    if os.path.getmtime(lock) != m1:
+        return 'unstable', '锁仍在被写入'
+    return 'zombie', '锁龄 %.0f 秒、无 git 进程、mtime %.1f 秒内不变' % (age, probe_seconds)
+
+
+def git_with_lock_retry(args, tries=40, wait=0.25, zombie_recovery=True):
+    """执行 git 子命令，遇 index.lock 争用自动重试，超时后按三条件判僵尸锁。
 
     2026-10-27 立。背景：`git add` 与 `git commit -- <pathspec>` 都要写共享
     索引，因而都要抢 `.git/index.lock`（实测：带 pathspec 的 commit 同样报
@@ -123,10 +191,15 @@ def git_with_lock_retry(args, tries=40, wait=0.25):
     只对「不卷入他人暂存内容」成立，对「不抢锁」不成立）。多会话并行时提交
     间隔实测可低至 7 秒，争用窗口真实存在。
 
-    旧做法是人工 `rm -f .git/index.lock` 后重试，但该操作在**他人正持锁写入
-    索引**时执行，会让对方的 add 或 commit 失败。本函数只做等待重试：争用
-    通常是短暂的（一次 add 或 commit 远小于 1 秒），等锁释放即可。
-    40 × 0.25 秒 = 10 秒上限，超出则报错交人工，绝不静默删锁。
+    争用分两类，处置相反。活跃争用由持锁进程自己释放，等待即可（一次 add
+    或 commit 远小于 1 秒，40 × 0.25 秒 = 10 秒足够）。僵尸锁是持锁进程
+    被强杀后留下的，永远不会释放——纯等待必然失败，且会让整个仓库对所有
+    会话不可写（2026-10-28 实测：两会话各卡一轮，等待 90 秒无果）。
+
+    故等待期满后调 probe_index_lock 分类：判 zombie 才删除并重试一轮，
+    其余状态一律不动并报错交人工。删除动作有留痕（打印三条件证据），
+    且判据可复核——「禁止删锁」防的是删掉他人正在写的锁，僵尸锁不存在
+    持有者，不在该禁令射程内。
     """
     last = None
     for _ in range(tries):
@@ -136,12 +209,84 @@ def git_with_lock_retry(args, tries=40, wait=0.25):
             return r
         last = err
         time.sleep(wait)
+
+    if zombie_recovery:
+        st, detail = probe_index_lock()
+        if st == 'zombie':
+            print('[safe_commit] 检测到僵尸锁：' + detail)
+            print('[safe_commit] 三条件同时成立，判定持有者已死亡，移除后重试一轮。')
+            try:
+                os.remove(os.path.join(_git_dir(), 'index.lock'))
+            except OSError as e:
+                die('僵尸锁移除失败：' + str(e))
+            for _ in range(tries):
+                r = subprocess.run(['git'] + list(args), capture_output=True)
+                err = r.stderr.decode('utf-8', errors='replace')
+                if r.returncode == 0 or 'index.lock' not in err:
+                    print('[safe_commit] 断锁成功，已继续。')
+                    return r
+                last = err
+                time.sleep(wait)
+            print('[safe_commit] 移除僵尸锁后仍争用，交人工。')
+        else:
+            print('[safe_commit] 锁状态：' + st + '（' + detail + '）——不删除。')
+
     print('[safe_commit] 拒绝：索引锁争用超过 ' + str(int(tries * wait)) + ' 秒未释放。')
-    print('[safe_commit] 这通常意味着另一会话正在写入索引。请稍后重试，'
-          '不要用 rm -f .git/index.lock —— 对方可能正持锁，删除会使其提交失败。')
+    print('[safe_commit] 已按三条件探测僵尸锁，结论为锁仍在使用。请稍后重试；'
+          '确认为死锁可用 python .githooks/safe_commit.py recover 复核。')
     if last:
         print('[safe_commit] 最后一次 git 输出：' + last.strip().splitlines()[0])
     sys.exit(1)
+
+
+def cmd_recover():
+    """人工/脚本通用的锁状态复核入口：只判三条件，判僵尸才删。"""
+    st, detail = probe_index_lock()
+    print('[recover] index.lock 状态：' + st + '（' + detail + '）')
+    if st == 'absent':
+        print('[recover] 无锁，无需处置。')
+        return 0
+    if st != 'zombie':
+        print('[recover] 不满足僵尸锁三条件，不删除。')
+        return 2
+    try:
+        os.remove(os.path.join(_git_dir(), 'index.lock'))
+    except OSError as e:
+        print('[recover] 移除失败：' + str(e))
+        return 1
+    print('[recover] 已移除僵尸锁。')
+    return 0
+
+
+def cmd_selftest():
+    """判据自检：在临时目录造锁，验证删与不删两侧（不触碰真实 index.lock）。"""
+    import tempfile
+    ok = True
+    with tempfile.TemporaryDirectory() as td:
+        lock = os.path.join(td, 'index.lock')
+        st, _ = probe_index_lock(lock_path=lock, probe_seconds=0.1)
+        print('[selftest] 无锁 -> ' + st + (' OK' if st == 'absent' else ' FAIL'))
+        ok = ok and st == 'absent'
+        with open(lock, 'w') as f:
+            f.write('x')
+        st, _ = probe_index_lock(lock_path=lock, probe_seconds=0.1)
+        print('[selftest] 新锁（锁龄 0）-> ' + st + (' OK' if st == 'young' else ' FAIL'))
+        ok = ok and st == 'young'
+        old = time.time() - 300
+        os.utime(lock, (old, old))
+        st, detail = probe_index_lock(lock_path=lock, probe_seconds=0.1)
+        if st == 'live':
+            print('[selftest] 旧锁 300 秒 -> live（环境有 git 进程，判活为正确行为）')
+        else:
+            print('[selftest] 旧锁 300 秒 -> ' + st + '（' + detail + '）' +
+                  (' OK' if st == 'zombie' else ' FAIL'))
+            ok = ok and st == 'zombie'
+        # 探测后锁应原样保留（判定函数不删，删除只发生在判定之后）
+        keep = os.path.exists(lock)
+        print('[selftest] 探测不删锁 -> ' + ('OK' if keep else 'FAIL'))
+        ok = ok and keep
+    print('[selftest] ' + ('全部通过' if ok else '有失败项'))
+    return 0 if ok else 1
 
 
 def file_sha256(path):
@@ -205,6 +350,10 @@ def main():
             stream.reconfigure(encoding='utf-8')
     if not os.path.isdir('.git'):
         die('须在仓库根目录执行（未找到 .git）')
+    if len(sys.argv) > 1 and sys.argv[1] == 'recover':
+        sys.exit(cmd_recover())
+    if len(sys.argv) > 1 and sys.argv[1] == 'selftest':
+        sys.exit(cmd_selftest())
     cmd, msg, files = parse_argv(sys.argv)
     missing = [f for f in files if not os.path.exists(f)]
     if missing:
