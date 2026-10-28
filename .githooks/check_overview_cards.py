@@ -26,6 +26,13 @@
 
 档案页的存量巨行不追溯（同 README 编号撞号的存量原则），本钩子只拦本次新增或
 改动的行。已在本目录留 split_giant_lines.py 做一次性拆分。
+
+性能（2026-10-28）：档案页校验原为逐页 `git show`，几十页即几十次进程启动，
+实测单道 7.8 秒——而 git 在钩子全程持有 .git/index.lock，窗口越长越易被杀
+成僵尸锁、越易与并行会话争用。现改为一次 `git diff --cached --name-only`
+取改动清单，只对命中页逐页校验，实测 0.12 秒，语义不变。
+防线自检：python .githooks/selftest_overview_cards.py（临时仓库，三判据：
+新增超长行须拒、合规则过、改非档案页时存量巨行不追溯）。
 """
 import os
 import re
@@ -63,6 +70,25 @@ def head_text(path):
     r = subprocess.run(["git", "show", "HEAD:" + path],
                        capture_output=True, text=True, encoding="utf-8")
     return r.stdout if r.returncode == 0 else None
+
+
+def staged_paths():
+    """本次提交涉及的文件集合（一次 git 调用）；失败返回 None。
+
+    2026-10-28 立，为缩短 pre-commit 的持锁窗口。原实现对档案目录下每个
+    .md 都跑 `git show :path` 与 `git show HEAD:path`，几十个档案页即几十次
+    进程启动，实测单道 7.8 秒——而 git 在整个钩子执行期间持有 .git/index.lock，
+    窗口越长，进程被强杀留下僵尸锁、以及与其他会话争用的概率都越高。
+    本函数把「哪些文件本次有改动」压到一次 `git diff --cached --name-only`，
+    语义不变（设计意图本就是只查本次新增或改写的行），未列入者直接跳过。
+    pathspec 提交下钩子看到的是 git 的临时索引，故这里的清单即待提交内容。
+    调用失败时返回 None，调用方退回逐文件扫描，宁可慢也不漏检。
+    """
+    r = subprocess.run(["git", "-c", "core.quotepath=false", "diff", "--cached",
+                        "--name-only"], capture_output=True)
+    if r.returncode != 0:
+        return None
+    return set(r.stdout.decode("utf-8", "replace").splitlines())
 
 
 def entries(text):
@@ -166,10 +192,13 @@ def check_archives(errors):
     """档案页防线。只查本次新增或改写的行，存量巨行不追溯。"""
     if not os.path.isdir(ARCHIVE_DIR):
         return
+    changed = staged_paths()
     for fn in sorted(os.listdir(ARCHIVE_DIR)):
         if not fn.endswith(".md"):
             continue
         rel = ARCHIVE_DIR + "/" + fn
+        if changed is not None and rel not in changed:
+            continue
         new = staged_text(rel)
         if new is None:
             continue
