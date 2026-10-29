@@ -103,13 +103,6 @@
   var stepTimer = 0;
   var WAVE_AMP = 2 * Math.PI;
   var WAVE_W = 0.65;
-
-  // 波前线只依赖 θ 与 k，缓存到离屏画布，避免每帧重算
-  var waveCanvas = document.createElement("canvas");
-  waveCanvas.width = 620;
-  waveCanvas.height = 600;
-  var waveCtx = waveCanvas.getContext("2d");
-  var wfTheta = null, wfK = null;
   var ct = 1, st = 0;   // 每帧预计算的角度，供各处复用
   var writeAcc = 0;
 
@@ -177,45 +170,37 @@
   }
 
   // 等相位线：i·cosθ − j·sinθ = c，法线即梯度方向，也就是运动方向
-  function rebuildWavefronts() {
-    waveCtx.clearRect(0, 0, waveCanvas.width, waveCanvas.height);
+  function drawWavefronts() {
     if (k < 0.015) return;
 
     var dA = deltaPhase();
     var step = Math.PI / dA;          // 半波长对应的格距
     var cMin = -2 * N, cMax = 3 * N;
     var count = (cMax - cMin) / step;
-    if (count > 28) step = (cMax - cMin) / 28;   // 限住线数，避免陡度拉满时拖慢
+    if (count > 28) step = (cMax - cMin) / 28;
 
-    var nx = ct, ny = -st;            // 屏幕法线
-    var tx = st, ty = ct;             // 沿线方向
+    var nx = ct, ny = -st;
+    var tx = st, ty = ct;
 
-    waveCtx.save();
-    waveCtx.beginPath();
-    waveCtx.rect(OX - GAP / 2, OY - GAP / 2, (N - 1) * GAP + GAP, (N - 1) * GAP + GAP);
-    waveCtx.clip();
-    waveCtx.lineWidth = 1.6;
-    waveCtx.setLineDash([6, 5]);
-    waveCtx.strokeStyle = "rgba(104,180,255,0.62)";
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(OX - GAP / 2, OY - GAP / 2, (N - 1) * GAP + GAP, (N - 1) * GAP + GAP);
+    ctx.clip();
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([6, 5]);
+    ctx.strokeStyle = "rgba(104,180,255,0.62)";
 
+    // 所有线并进同一条路径，只描一次，比逐条描快得多
+    ctx.beginPath();
     var c0 = Math.floor(cMin / step) * step;
     for (var c = c0; c <= cMax; c += step) {
       var qx = c * nx, qy = c * ny;
-      waveCtx.beginPath();
-      waveCtx.moveTo(OX + (qx + tx * 40) * GAP, OY + (qy + ty * 40) * GAP);
-      waveCtx.lineTo(OX + (qx - tx * 40) * GAP, OY + (qy - ty * 40) * GAP);
-      waveCtx.stroke();
+      ctx.moveTo(OX + (qx + tx * 40) * GAP, OY + (qy + ty * 40) * GAP);
+      ctx.lineTo(OX + (qx - tx * 40) * GAP, OY + (qy - ty * 40) * GAP);
     }
-    waveCtx.setLineDash([]);
-    waveCtx.restore();
-  }
-
-  function drawWavefronts() {
-    if (wfTheta !== theta || wfK !== k) {
-      wfTheta = theta; wfK = k;
-      rebuildWavefronts();
-    }
-    ctx.drawImage(waveCanvas, 0, 0);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
   }
 
   function drawGrid() {
