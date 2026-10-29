@@ -132,6 +132,7 @@
     var nv = parseFloat(el.th.value) * Math.PI / 180;
     writeAcc += Math.abs(shortestDelta(theta, nv)) * 1.2;
     theta = nv;
+    placeParticle();     // 方向一变，波包中心随之移动，粒子必须重新落位
   });
 
   el.kk.addEventListener("input", function () {
@@ -291,6 +292,7 @@
 
   // 一拍：波包向前跳一格
   function stepOnce() {
+    if (k < 0.015) return;          // 平坡没有动量，不动
     wavePos += 1;
     if (wavePos > N + 5) wavePos = -6;
     placeParticle();
@@ -298,6 +300,7 @@
 
   function update() {
     if (!auto) return;
+    if (k < 0.015) return;          // 平坡：不推进，否则指针会无坡空转
     // 波包沿坡推进：指针只在被扫过时转一圈，别处保持静止
     wavePos += 0.05 + 0.06 * k;
     if (wavePos > N + 5) wavePos = -6;
