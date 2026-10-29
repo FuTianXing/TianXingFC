@@ -166,9 +166,9 @@
     ctx.beginPath();
     ctx.rect(OX - GAP / 2, OY - GAP / 2, (N - 1) * GAP + GAP, (N - 1) * GAP + GAP);
     ctx.clip();
-    ctx.lineWidth = 1;
-    ctx.setLineDash([4, 6]);
-    ctx.strokeStyle = "rgba(77,163,255,0.20)";
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([6, 5]);
+    ctx.strokeStyle = "rgba(104,180,255,0.62)";
 
     var cMin = -2 * N, cMax = 3 * N;
     var c0 = Math.floor(cMin / step) * step;
