@@ -75,14 +75,14 @@
       <div><span class="dot" style="background:#fff"></span><span>白色虚线箭头：坡的朝向（梯度）</span></div>
       <div><span class="dot" style="background:#4da3ff"></span><span>亮点：粒子，方向由坡决定</span></div>
       <div><span class="dot" style="background:#2a5f8f"></span><span>淡蓝虚线：等相位线（波前），法线即运动方向</span></div>
-      <div style="margin-top:8px">指针读的是相位值，不是运动方向；运动方向看相邻指针之差，也就是波前的法线。转向需要时间，那是逐拍写入的累积。</div>
+      <div style="margin-top:8px">指针读的是相位值，不是运动方向；运动方向看相邻指针之差，也就是波前的法线。坡扫过时指针被逐格重拨，转过整圈回到原相——复位的是指针，不是相位本身。</div>
     </div>
   </aside>
 </div>
 
 <footer>
   配套文档：[[电磁场总论：元相子几何视角的完整图景]]、[[动量]]、[[实轴方向场]]。
-  本页只画机制骨架：陡度取 k∈[0,1] 映射到每格相位差 0 至 180°，对应波长下限 2 格；动量按 p·l_P/ℏ = Δα 归一，速率与写入量为示意，不作定量判据。方向一律取自相位场梯度 ∇α 的屏幕分量，箭头与粒子同源，不直接读滑块角度。指针显示的是各格相位本身，单根指针的方向不表运动方向；相邻指针之差才是坡，等相位线的法线才是运动方向。
+  本页只画机制骨架：陡度取 k∈[0,1] 映射到每格相位差 0 至 180°，对应波长下限 2 格；动量按 p·l_P/ℏ = Δα 归一，速率与写入量为示意，不作定量判据。方向一律取自相位场梯度 ∇α 的屏幕分量，箭头与粒子同源，不直接读滑块角度。指针显示的是各格相位本身，单根指针的方向不表运动方向；相邻指针之差才是坡，等相位线的法线才是运动方向。坡随时间平移，指针被逐格重拨：转过整圈后指针回到原朝向，这是摆程的自然复位，不是被基准强行拉回；相位本身累积整数圈，不复位。基准方向场只作量角参照，不参与这一复位。
 </footer>
 
 <script>
@@ -97,6 +97,7 @@
   var theta = 0;        // 目标坡向（弧度）
   var k = 0.30;         // 陡度 0..1
   var phi = 0;          // 粒子当前运动方向（弧度）
+  var phaseShift = 0;   // 坡随时间平移的累计相位（指针逐格重拨）
   var paused = false;
   var writeAcc = 0;
 
@@ -136,7 +137,7 @@
   });
 
   document.getElementById("reset").onclick = function () {
-    theta = 0; k = 0.30; phi = 0; writeAcc = 0;
+    theta = 0; k = 0.30; phi = 0; writeAcc = 0; phaseShift = 0;
     px = (N - 1) / 2; py = (N - 1) / 2;
     el.th.value = 0; el.kk.value = 30;
   };
@@ -151,7 +152,7 @@
 
   // 屏幕 y 轴向下、物理 y 轴向上：纵向相位随 j 取负号，使梯度与坐标标注同向
   function phaseAt(i, j) {
-    return deltaPhase() * (i * Math.cos(theta) - j * Math.sin(theta));
+    return deltaPhase() * (i * Math.cos(theta) - j * Math.sin(theta)) + phaseShift;
   }
 
   // 等相位线：i·cosθ − j·sinθ = c，法线即梯度方向，也就是运动方向
@@ -170,10 +171,11 @@
     ctx.setLineDash([6, 5]);
     ctx.strokeStyle = "rgba(104,180,255,0.62)";
 
+    var offset = -phaseShift / dA;
     var cMin = -2 * N, cMax = 3 * N;
     var c0 = Math.floor(cMin / step) * step;
     for (var c = c0; c <= cMax; c += step) {
-      var qx = c * nx, qy = c * ny;
+      var qx = (c + offset) * nx, qy = (c + offset) * ny;
       ctx.beginPath();
       ctx.moveTo(OX + (qx + tx * 40) * GAP, OY + (qy + ty * 40) * GAP);
       ctx.lineTo(OX + (qx - tx * 40) * GAP, OY + (qy - ty * 40) * GAP);
@@ -274,6 +276,7 @@
 
     px += Math.cos(phi) * speed;
     py += Math.sin(phi) * speed;
+    phaseShift -= deltaPhase() * speed;   // 坡随运动平移，指针被逐格重拨
 
     if (px < 0) px += N * Math.ceil(-px / N + 1);
     if (px >= N) px -= N * Math.ceil(px / N);
