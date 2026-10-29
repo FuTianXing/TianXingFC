@@ -156,10 +156,16 @@
   function deltaPhase() { return k * Math.PI; }
 
   // 屏幕 y 轴向下、物理 y 轴向上：纵向相位随 j 取负号，使梯度与坐标标注同向
+  // s 为沿坡方向的坐标，u 为沿波前方向的坐标；包在两者上都局域，才是点状粒子
   function phaseAt(i, j) {
     var s = i * Math.cos(theta) - j * Math.sin(theta);
-    var d = s - wavePos;
-    return deltaPhase() * s + WAVE_AMP * Math.exp(-(d * d) / (WAVE_W * WAVE_W));
+    var u = i * Math.sin(theta) + j * Math.cos(theta);
+    var c = (N - 1) / 2;
+    var uc = c * (Math.sin(theta) + Math.cos(theta));
+    var ds = s - wavePos;
+    var du = u - uc;
+    var pack = WAVE_AMP * Math.exp(-(ds * ds + du * du) / (WAVE_W * WAVE_W));
+    return deltaPhase() * s + pack;
   }
 
   // 等相位线：i·cosθ − j·sinθ = c，法线即梯度方向，也就是运动方向
