@@ -64,8 +64,9 @@
       <div class="row"><span>速率（示意）</span><b id="vv">0.30</b></div>
       <div class="row" style="margin-top:10px"><span>累计写入</span><b id="wv">0.00</b></div>
       <div class="btns">
+        <button id="step">走一拍</button>
+        <button id="auto">自动</button>
         <button id="reset">重置</button>
-        <button id="pause">暂停</button>
       </div>
     </div>
 
@@ -75,14 +76,14 @@
       <div><span class="dot" style="background:#fff"></span><span>白色虚线箭头：坡的朝向（梯度）</span></div>
       <div><span class="dot" style="background:#4da3ff"></span><span>亮点：粒子，方向由坡决定</span></div>
       <div><span class="dot" style="background:#2a5f8f"></span><span>淡蓝虚线：等相位线（波前），法线即运动方向</span></div>
-      <div style="margin-top:8px">指针读的是相位值，不是运动方向；运动方向看相邻指针之差，也就是波前的法线。坡扫过时指针被逐格重拨，转过整圈回到原相——复位的是指针，不是相位本身。</div>
+      <div style="margin-top:8px">指针不会自己转：静止时停在那儿，每走一拍才被重拨一次，转过整圈回到原相——复位的是指针，不是相位本身。</div>
     </div>
   </aside>
 </div>
 
 <footer>
   配套文档：[[电磁场总论：元相子几何视角的完整图景]]、[[动量]]、[[实轴方向场]]。
-  本页只画机制骨架：陡度取 k∈[0,1] 映射到每格相位差 0 至 180°，对应波长下限 2 格；动量按 p·l_P/ℏ = Δα 归一，速率与写入量为示意，不作定量判据。方向一律取自相位场梯度 ∇α 的屏幕分量，箭头与粒子同源，不直接读滑块角度。指针显示的是各格相位本身，单根指针的方向不表运动方向；相邻指针之差才是坡，等相位线的法线才是运动方向。坡随时间平移，指针被逐格重拨：波扫过后指针回到原朝向，不是被基准拉回，也不必额外注入能量去重置——扰动随波传走了。转动的是坡，不是时空指针本身的转速；实轴朝向不携带自己的时间，只在写入时刻被改写。相位本身累积整数圈，不复位。基准方向场只作量角参照，不参与这一复位。
+  本页只画机制骨架：陡度取 k∈[0,1] 映射到每格相位差 0 至 180°，对应波长下限 2 格；动量按 p·l_P/ℏ = Δα 归一，速率与写入量为示意，不作定量判据。方向一律取自相位场梯度 ∇α 的屏幕分量，箭头与粒子同源，不直接读滑块角度。指针显示的是各格相位本身，单根指针的方向不表运动方向；相邻指针之差才是坡，等相位线的法线才是运动方向。点一次走一拍，坡平移一格、指针跳变一次：转过整圈后指针回到原朝向，不是被基准拉回，也不必额外注入能量去重置——扰动随步进传走了。转动的是坡，不是时空指针本身的转速；实轴朝向不携带自己的时间，只在写入那一刻被改写。相位本身累积整数圈，不复位。基准方向场只作量角参照，不参与这一复位。
 </footer>
 
 <script>
@@ -97,8 +98,9 @@
   var theta = 0;        // 目标坡向（弧度）
   var k = 0.30;         // 陡度 0..1
   var phi = 0;          // 粒子当前运动方向（弧度）
-  var phaseShift = 0;   // 坡随时间平移的累计相位（指针逐格重拨）
-  var paused = false;
+  var phaseShift = 0;   // 写入累计：每次走一拍才跳一次，指针不自转
+  var auto = false;     // 自动步进开关，默认关闭
+  var stepTimer = 0;
   var writeAcc = 0;
 
   var px = (N - 1) / 2;
@@ -113,8 +115,7 @@
     pv: document.getElementById("pv"),
     vv: document.getElementById("vv"),
     wv: document.getElementById("wv"),
-    hint: document.getElementById("hint"),
-    pause: document.getElementById("pause")
+    hint: document.getElementById("hint")
   };
 
   function shortestDelta(from, to) {
@@ -142,9 +143,11 @@
     el.th.value = 0; el.kk.value = 30;
   };
 
-  el.pause.onclick = function () {
-    paused = !paused;
-    el.pause.textContent = paused ? "继续" : "暂停";
+  document.getElementById("step").onclick = function () { stepOnce(); };
+
+  document.getElementById("auto").onclick = function () {
+    auto = !auto;
+    this.textContent = auto ? "停止" : "自动";
   };
 
   // 每格相位差：k 映射到 0..π，避免 k=1 时相位差为 2π 造成的视觉对齐
@@ -262,21 +265,13 @@
     ctx.restore();
   }
 
-  function update() {
-    if (paused) return;
-
-    // 方向严格取自相位场的梯度分量（屏幕坐标），不直接读滑块角度
-    var gi = deltaPhase() * Math.cos(theta);
-    var gj = -deltaPhase() * Math.sin(theta);
-    var gphi = Math.atan2(gj, gi);
-    phi += shortestDelta(phi, gphi) * 0.03;
-
-    var speed = 0.075 * k;
-    if (speed < 1e-4) return;
-
-    px += Math.cos(phi) * speed;
-    py += Math.sin(phi) * speed;
-    phaseShift -= deltaPhase() * speed;   // 坡随运动平移，指针被逐格重拨
+  // 一拍一次校正：方向瞬时对齐，指针跳变一次，粒子前进一段
+  function stepOnce() {
+    phi = Math.atan2(-deltaPhase() * Math.sin(theta), deltaPhase() * Math.cos(theta));
+    var adv = 0.12 + 0.88 * k;
+    px += Math.cos(phi) * adv;
+    py += Math.sin(phi) * adv;
+    phaseShift -= deltaPhase() * adv;
 
     if (px < 0) px += N * Math.ceil(-px / N + 1);
     if (px >= N) px -= N * Math.ceil(px / N);
@@ -285,6 +280,13 @@
 
     px = ((px % N) + N) % N;
     py = ((py % N) + N) % N;
+  }
+
+  var STEP_FRAMES = 26;
+  function update() {
+    if (!auto) return;
+    stepTimer++;
+    if (stepTimer >= STEP_FRAMES) { stepTimer = 0; stepOnce(); }
   }
 
   function drawParticle() {
