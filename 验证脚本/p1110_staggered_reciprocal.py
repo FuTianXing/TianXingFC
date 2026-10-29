@@ -33,8 +33,8 @@ def H_ring(phi, q, K):
     return -np.sum(K * np.cos(d))
 
 
-def hessian_spectrum(q, K, N=64, h=1e-4):
-    """有限差分海森矩阵 -> 角频率谱（升序）。"""
+def hessian_spectrum(q, K, N=64, h=1e-4, with_H=False):
+    """有限差分海森矩阵 -> 角频率谱（升序）。with_H=True 时兼返矩阵。"""
     phi0 = np.zeros(N)
     H0 = H_ring(phi0, q, K)
     Hs = np.zeros((N, N))
@@ -46,6 +46,8 @@ def hessian_spectrum(q, K, N=64, h=1e-4):
                    - H_ring(phi0 + e_j, q, K) + H0) / (h * h)
             Hs[i, j] = Hs[j, i] = Hij
     ev = np.linalg.eigvalsh(Hs)
+    if with_H:
+        return np.sqrt(np.maximum(ev, 0.0)), Hs
     return np.sqrt(np.maximum(ev, 0.0))
 
 
@@ -95,13 +97,18 @@ print(f"    交错侧谱是否以 pi 为周期：max|w(m+N/2) - w(m)| = "
 
 # ---------------- N3 顶点权重 ----------------
 print("\n[N3] 二次顶点键权重的结构因子（判据量：S(dk)=1 的位置）")
-M = 2048
-m = np.arange(M)
-# 交错基态处展开：V'' = K cos q，与 n 无关（偶次项，权重均匀）
-w_vertex = np.ones(M)
-w_alt = (-1.0) ** m
+# 权重由海森矩阵实测，不再假设均匀（2026-10-30 审查修正）
+_, Hs_ref = hessian_spectrum(np.pi, -1.0, N, with_H=True)
+w_vertex = np.array([Hs_ref[n, (n + 1) % N] for n in range(N)])     # 键耦合 H[n,n+1]
+w_diag = np.diag(Hs_ref)                                            # 格点自能 H[n,n]
+print(f"    实测键权重 w_n = H[n,n+1]: min={w_vertex.min():+.6f} max={w_vertex.max():+.6f} "
+      f"标准差={w_vertex.std():.2e}")
+print(f"    实测自能   d_n = H[n,n]  : min={w_diag.min():+.6f} max={w_diag.max():+.6f} "
+      f"标准差={w_diag.std():.2e}")
+w_alt = (-1.0) ** np.arange(N)
 for dk, tag in [(0.0, "dk = 0"), (np.pi, "dk = pi = G/2（判据点）"), (G, "dk = 2pi = G")]:
-    print(f"    {tag:24s} S_顶点 = {struct_factor(w_vertex, dk):.6f}   "
+    print(f"    {tag:24s} S_键耦合 = {struct_factor(w_vertex, dk):.6f}   "
+          f"S_自能 = {struct_factor(w_diag, dk):.6f}   "
           f"S_交替对照 = {struct_factor(w_alt, dk):.6f}")
 
 # ---------------- N4 静态序 ----------------

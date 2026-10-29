@@ -58,7 +58,10 @@ print(f"    判语：非平凡域上 R 严格为正，三波 Umklapp 无非平�
 # ---------------- K2 四波门槛 ----------------
 print("\n[K2] 四波 Umklapp 的共振族与门槛")
 n2 = 200
-Sg = np.linspace(np.pi, 2 * np.pi - 1e-3, n2)
+# 2026-10-30 审查修正：原扫描域只含 S in [pi, 2pi]（入模总和越界）。
+# 完整参数空间为 S in (0, 2pi]，S in (0, pi) 对应出模总和 T=S-2pi 落在 (-2pi,-pi) 的半支，
+# 由 k -> -k 与入模侧对称但不等价，须实测。现补齐。
+Sg = np.linspace(1e-3, 2 * np.pi - 1e-3, 2 * n2)
 ug = np.linspace(0.0, np.pi, n2)
 vg = np.linspace(-np.pi, np.pi, n2)
 kmax_best = np.inf
@@ -86,7 +89,13 @@ for S in Sg:
             kmax_best = m
             idx = np.unravel_index(np.argmin(np.where(sel, kk, np.inf)), Rm.shape)
             best = (S, k1[idx[0]], k2[idx[0]], k3.ravel()[idx[1]], k4.ravel()[idx[1]], Rm[idx])
-print(f"    含解的 S 切片: {len(zero_list)} / {n2}（S = k1+k2 为未折的入模总动量）")
+print(f"    含解的 S 切片: {len(zero_list)} / {2 * n2}（S = k1+k2 为未折的入模总动量）")
+lo_half = [z for z in zero_list if z[0] < np.pi]
+hi_half = [z for z in zero_list if z[0] >= np.pi]
+print(f"    其中 S < pi（出模总和越界半支）: {len(lo_half)} 个切片，"
+      f"最小 max|k| = {min((z[1] for z in lo_half), default=float('nan')):.4f}")
+print(f"    其中 S >= pi（入模总和越界半支）: {len(hi_half)} 个切片，"
+      f"最小 max|k| = {min((z[1] for z in hi_half), default=float('nan')):.4f}")
 print(f"    解族中最小 max|k| = {kmax_best:.4f}（pi/2 = {np.pi/2:.4f}）")
 print(f"    对应单模能量 = {omega(kmax_best):.6f} E_P，sqrt(2) = {np.sqrt(2):.6f}")
 print(f"    最优点 S={best[0]:.4f}, k=({best[1]:+.4f},{best[2]:+.4f},{best[3]:+.4f},{best[4]:+.4f}), R={best[5]:.2e}")
