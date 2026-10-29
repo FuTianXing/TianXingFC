@@ -269,12 +269,20 @@
     ctx.restore();
   }
 
+  // 把粒子放到波包中心所在的那条等相位线上（s = wavePos）
+  function placeParticle() {
+    var c = (N - 1) / 2;
+    var sc = c * (Math.cos(theta) - Math.sin(theta));   // 网格中心的相位坐标
+    var t = wavePos - sc;
+    px = c + t * Math.cos(theta);
+    py = c - t * Math.sin(theta);
+  }
+
   // 一拍：波包向前跳一格
   function stepOnce() {
     wavePos += 1;
     if (wavePos > N + 5) wavePos = -6;
-    px = (N - 1) / 2 + wavePos * Math.cos(theta);
-    py = (N - 1) / 2 - wavePos * Math.sin(theta);
+    placeParticle();
   }
 
   function update() {
@@ -286,12 +294,12 @@
     var gphi = Math.atan2(-Math.sin(theta), Math.cos(theta));
     phi += shortestDelta(phi, gphi) * 0.1;
 
-    px = (N - 1) / 2 + wavePos * Math.cos(theta);
-    py = (N - 1) / 2 - wavePos * Math.sin(theta);
+    placeParticle();
   }
 
   function drawParticle() {
     if (k < 0.015) return;
+    if (px < -0.6 || px > N - 0.4 || py < -0.6 || py > N - 0.4) return;
     var lx = OX + px * GAP;
     var ly = OY + py * GAP;
 
