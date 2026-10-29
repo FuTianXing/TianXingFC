@@ -59,7 +59,7 @@
 
     <div class="card">
       <h2>读数</h2>
-      <div class="row"><span>每格相位差 Δα</span><b id="dav">54°</b></div>
+      <div class="row"><span>沿坡每格相位差 Δα</span><b id="dav">54°</b></div>
       <div class="row"><span>p·l_P/ℏ = Δα</span><b id="pv">0.94</b></div>
       <div class="row"><span>速率（示意）</span><b id="vv">0.30</b></div>
       <div class="row" style="margin-top:10px"><span>累计写入</span><b id="wv">0.00</b></div>
@@ -365,10 +365,10 @@
       el.hint.textContent = "坡是平的：没有方向，也没有动量。粒子停住。";
       el.hint.className = "hint warn";
     } else if (k > 0.97) {
-      el.hint.textContent = "相邻两格相位差 " + dDeg + "°，已近反相：相邻两针几乎相反，方向要靠针尖读。";
+      el.hint.textContent = "沿坡方向每格相位差 " + dDeg + "°，已近反相：相邻两针几乎相反，方向要靠针尖读。";
       el.hint.className = "hint warn";
     } else {
-      el.hint.textContent = "相邻两格相位差 " + dDeg + "°，坡朝 " + deg + "° 方向。";
+      el.hint.textContent = "沿坡方向每格相位差 " + dDeg + "°，坡朝 " + deg + "°（相对 +x 轴，逆时针）。";
       el.hint.className = "hint";
     }
   }
