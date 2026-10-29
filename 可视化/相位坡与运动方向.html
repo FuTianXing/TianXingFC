@@ -98,9 +98,11 @@
   var theta = 0;        // 目标坡向（弧度）
   var k = 0.30;         // 陡度 0..1
   var phi = 0;          // 粒子当前运动方向（弧度）
-  var phaseShift = 0;   // 写入累计：每次走一拍才跳一次，指针不自转
-  var auto = true;      // 默认自动步进：打开页面就能看到逐拍前进
+  var wavePos = -6;     // 波包沿坡方向的坐标：指针只在被它扫过时转动
+  var auto = true;
   var stepTimer = 0;
+  var WAVE_AMP = 2 * Math.PI;
+  var WAVE_W = 1.1;
   var writeAcc = 0;
 
   var px = (N - 1) / 2;
@@ -138,7 +140,7 @@
   });
 
   document.getElementById("reset").onclick = function () {
-    theta = 0; k = 0.30; phi = 0; writeAcc = 0; phaseShift = 0;
+    theta = 0; k = 0.30; phi = 0; writeAcc = 0; wavePos = -6;
     px = (N - 1) / 2; py = (N - 1) / 2;
     el.th.value = 0; el.kk.value = 30;
   };
@@ -155,7 +157,9 @@
 
   // 屏幕 y 轴向下、物理 y 轴向上：纵向相位随 j 取负号，使梯度与坐标标注同向
   function phaseAt(i, j) {
-    return deltaPhase() * (i * Math.cos(theta) - j * Math.sin(theta)) + phaseShift;
+    var s = i * Math.cos(theta) - j * Math.sin(theta);
+    var d = s - wavePos;
+    return deltaPhase() * s + WAVE_AMP * Math.exp(-(d * d) / (WAVE_W * WAVE_W));
   }
 
   // 等相位线：i·cosθ − j·sinθ = c，法线即梯度方向，也就是运动方向
@@ -174,7 +178,7 @@
     ctx.setLineDash([6, 5]);
     ctx.strokeStyle = "rgba(104,180,255,0.62)";
 
-    var offset = -phaseShift / dA;
+    var offset = 0;
     var cMin = -2 * N, cMax = 3 * N;
     var c0 = Math.floor(cMin / step) * step;
     for (var c = c0; c <= cMax; c += step) {
@@ -265,41 +269,25 @@
     ctx.restore();
   }
 
-  // 一拍一次校正：方向瞬时对齐，指针跳变一次，粒子前进一段
+  // 一拍：波包向前跳一格
   function stepOnce() {
-    phi = Math.atan2(-deltaPhase() * Math.sin(theta), deltaPhase() * Math.cos(theta));
-    var adv = 0.12 + 0.88 * k;
-    px += Math.cos(phi) * adv;
-    py += Math.sin(phi) * adv;
-    phaseShift -= deltaPhase() * adv;
-
-    if (px < 0) px += N * Math.ceil(-px / N + 1);
-    if (px >= N) px -= N * Math.ceil(px / N);
-    if (py < 0) py += N * Math.ceil(-py / N + 1);
-    if (py >= N) py -= N * Math.ceil(py / N);
-
-    px = ((px % N) + N) % N;
-    py = ((py % N) + N) % N;
+    wavePos += 1;
+    if (wavePos > N + 5) wavePos = -6;
+    px = (N - 1) / 2 + wavePos * Math.cos(theta);
+    py = (N - 1) / 2 - wavePos * Math.sin(theta);
   }
 
   function update() {
     if (!auto) return;
-    // 平滑推进：坡连续平移，指针被坡推着转（转动来自波前，不是实轴自有节律）
-    var gphi = Math.atan2(-deltaPhase() * Math.sin(theta), deltaPhase() * Math.cos(theta));
-    phi += shortestDelta(phi, gphi) * 0.06;
+    // 波包沿坡推进：指针只在被扫过时转一圈，别处保持静止
+    wavePos += 0.05 + 0.06 * k;
+    if (wavePos > N + 5) wavePos = -6;
 
-    var adv = 0.02 + 0.10 * k;
-    px += Math.cos(phi) * adv;
-    py += Math.sin(phi) * adv;
-    phaseShift -= deltaPhase() * adv;
+    var gphi = Math.atan2(-Math.sin(theta), Math.cos(theta));
+    phi += shortestDelta(phi, gphi) * 0.1;
 
-    if (px < 0) px += N * Math.ceil(-px / N + 1);
-    if (px >= N) px -= N * Math.ceil(px / N);
-    if (py < 0) py += N * Math.ceil(-py / N + 1);
-    if (py >= N) py -= N * Math.ceil(py / N);
-
-    px = ((px % N) + N) % N;
-    py = ((py % N) + N) % N;
+    px = (N - 1) / 2 + wavePos * Math.cos(theta);
+    py = (N - 1) / 2 - wavePos * Math.sin(theta);
   }
 
   function drawParticle() {
