@@ -200,13 +200,25 @@
         ctx.strokeStyle = "rgba(255,255,255,0.09)";
         ctx.stroke();
 
+        var tipX = x + 11.5 * Math.cos(a);
+        var tipY = y + 11.5 * Math.sin(a);
         ctx.beginPath();
         ctx.moveTo(x, y);
-        ctx.lineTo(x + 11.5 * Math.cos(a), y + 11.5 * Math.sin(a));
+        ctx.lineTo(tipX, tipY);
         ctx.lineWidth = 2.2;
         ctx.lineCap = "round";
         ctx.strokeStyle = "hsl(" + hue + ", 84%, 65%)";
         ctx.stroke();
+
+        // 针尖箭头：指针有向后，φ 与 φ+π 才可区分，相邻差才读得出方向
+        var ah = 3.4, aw = 0.62;
+        ctx.beginPath();
+        ctx.moveTo(tipX, tipY);
+        ctx.lineTo(tipX - ah * Math.cos(a - aw), tipY - ah * Math.sin(a - aw));
+        ctx.lineTo(tipX - ah * Math.cos(a + aw), tipY - ah * Math.sin(a + aw));
+        ctx.closePath();
+        ctx.fillStyle = "hsl(" + hue + ", 84%, 65%)";
+        ctx.fill();
 
         ctx.beginPath();
         ctx.arc(x, y, 1.9, 0, Math.PI * 2);
@@ -323,6 +335,9 @@
 
     if (k < 0.015) {
       el.hint.textContent = "坡是平的：没有方向，也没有动量。粒子停住。";
+      el.hint.className = "hint warn";
+    } else if (k > 0.97) {
+      el.hint.textContent = "相邻两格相位差 " + dDeg + "°，已近反相：相邻两针几乎相反，方向要靠针尖读。";
       el.hint.className = "hint warn";
     } else {
       el.hint.textContent = "相邻两格相位差 " + dDeg + "°，坡朝 " + deg + "° 方向。";
