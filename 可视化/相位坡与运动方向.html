@@ -65,7 +65,7 @@
       <div class="row" style="margin-top:10px"><span>累计写入</span><b id="wv">0.00</b></div>
       <div class="btns">
         <button id="step">走一拍</button>
-        <button id="auto">自动</button>
+        <button id="auto">停止</button>
         <button id="reset">重置</button>
       </div>
     </div>
@@ -99,7 +99,7 @@
   var k = 0.30;         // 陡度 0..1
   var phi = 0;          // 粒子当前运动方向（弧度）
   var phaseShift = 0;   // 写入累计：每次走一拍才跳一次，指针不自转
-  var auto = false;     // 自动步进开关，默认关闭
+  var auto = true;      // 默认自动步进：打开页面就能看到逐拍前进
   var stepTimer = 0;
   var writeAcc = 0;
 
@@ -282,7 +282,7 @@
     py = ((py % N) + N) % N;
   }
 
-  var STEP_FRAMES = 26;
+  var STEP_FRAMES = 18;
   function update() {
     if (!auto) return;
     stepTimer++;
