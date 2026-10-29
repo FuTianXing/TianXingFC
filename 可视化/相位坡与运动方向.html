@@ -3,182 +3,213 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>相位坡：运动方向与加速的微观机制</title>
+<title>相位坡：方向、动量与写入</title>
 <style>
-  :root { color-scheme: dark; }
+  :root { color-scheme: dark; --line: #222a35; --panel: #151a22; --dim: #9aa4b2; --acc: #4da3ff; }
+  * { box-sizing: border-box; }
   body { margin: 0; padding: 24px; background: #0e1116; color: #e6e8eb;
          font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif; line-height: 1.65; }
-  h1 { font-size: 20px; margin: 0 0 6px; font-weight: 600; letter-spacing: .01em; }
-  p.sub { margin: 0 0 18px; color: #9aa4b2; font-size: 13px; max-width: 920px; }
-  .wrap { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; }
-  canvas { background: #12161d; border: 1px solid #222a35; border-radius: 12px; display: block; }
-  .panel { width: 300px; display: flex; flex-direction: column; gap: 12px; }
-  .ctrl { background: #151a22; border: 1px solid #222a35; border-radius: 10px; padding: 14px 16px; }
-  .ctrl label { display: flex; justify-content: space-between; font-size: 13px; color: #9aa4b2; margin-bottom: 8px; }
-  .ctrl label b { color: #e6e8eb; font-weight: 600; font-variant-numeric: tabular-nums; }
-  input[type=range] { width: 100%; accent-color: #4da3ff; }
-  .readout { font-size: 13px; color: #9aa4b2; }
-  .readout span { color: #e6e8eb; font-variant-numeric: tabular-nums; }
-  .legend { font-size: 12px; color: #8b95a3; }
-  .legend em { color: #4da3ff; font-style: normal; }
-  button { background: #1d2530; color: #e6e8eb; border: 1px solid #2c3644; border-radius: 8px;
-           padding: 8px 14px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  header { margin-bottom: 16px; }
+  h1 { font-size: 20px; margin: 0 0 6px; font-weight: 600; }
+  p.sub { margin: 0; color: var(--dim); font-size: 13px; max-width: 900px; }
+  .wrap { display: flex; gap: 22px; flex-wrap: wrap; align-items: flex-start; }
+  .stage { background: #12161d; border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
+  canvas { display: block; width: 100%; max-width: 620px; height: auto; border-radius: 9px; }
+  .panel { width: 306px; display: flex; flex-direction: column; gap: 12px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .card h2 { font-size: 12px; margin: 0 0 10px; color: var(--dim); font-weight: 600; letter-spacing: .06em; }
+  .row { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
+  .row span { color: var(--dim); }
+  .row b { font-variant-numeric: tabular-nums; font-weight: 600; }
+  input[type=range] { width: 100%; accent-color: var(--acc); margin: 8px 0 14px; }
+  input[type=range]:last-of-type { margin-bottom: 4px; }
+  .hint { font-size: 12px; color: #8b95a3; margin-top: 8px; min-height: 34px; }
+  .hint.warn { color: #ffb454; }
+  .btns { display: flex; gap: 8px; margin-top: 12px; }
+  button { flex: 1; background: #1d2530; color: #e6e8eb; border: 1px solid #2c3644; border-radius: 8px;
+           padding: 8px 12px; font-size: 13px; cursor: pointer; font-family: inherit; }
   button:hover { background: #25303d; }
-  .row { display: flex; gap: 8px; margin-top: 10px; }
-  .foot { margin-top: 22px; font-size: 12px; color: #66707d; max-width: 920px; }
+  button:active { transform: translateY(1px); }
+  .legend { font-size: 12px; color: #8b95a3; }
+  .legend div { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 6px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; margin-top: 6px; flex: none; }
+  footer { margin-top: 22px; font-size: 12px; color: #66707d; max-width: 920px; }
+  @media (max-width: 720px) { .panel { width: 100%; } }
 </style>
 </head>
 <body>
 
-<h1>相位坡：运动方向与加速的微观机制</h1>
-<p class="sub">
-每个格点带一根相位指针，相邻格点的指针差构成相位坡。坡的朝向决定运动方向，坡的陡度决定动量大小。
-拖动滑块就是一次「写入」——方向和陡度不会自己改变，只能由外部改写。
-</p>
+<header>
+  <h1>相位坡：方向、动量与写入</h1>
+  <p class="sub">每个格点带一根相位指针，相邻指针之差连成相位坡。坡的朝向定运动方向，坡的陡度定动量。拖动滑块是一次写入：坡不会自己转，也不会自己变陡。</p>
+</header>
 
 <div class="wrap">
-  <canvas id="cv" width="600" height="600"></canvas>
+  <div class="stage"><canvas id="cv" width="620" height="600"></canvas></div>
 
-  <div class="panel">
-    <div class="ctrl">
-      <label>坡的朝向 θ <b id="thv">0°</b></label>
-      <input id="th" type="range" min="0" max="360" value="0" step="1">
-      <label style="margin-top:14px">坡的陡度 k <b id="kv">0.30</b></label>
-      <input id="kk" type="range" min="0" max="100" value="30" step="1">
-      <div class="readout" style="margin-top:12px">
-        动量 ∝ 陡度：<span id="pv">ℏ·0.30</span>
-      </div>
+  <aside class="panel">
+    <div class="card">
+      <h2>坡的形状</h2>
+      <div class="row"><span>朝向 θ</span><b id="thv">0°</b></div>
+      <input id="th" type="range" min="0" max="359" value="0" step="1" aria-label="坡的朝向">
+      <div class="row"><span>陡度 k</span><b id="kv">0.30</b></div>
+      <input id="kk" type="range" min="0" max="100" value="30" step="1" aria-label="坡的陡度">
+      <div class="hint" id="hint">相邻两格相位差 54°，坡朝 +x 方向。</div>
     </div>
 
-    <div class="ctrl">
-      <div class="readout">累计写入（以份额计）<br><span id="wv">E·t_P/ℏ = 0.00</span></div>
-      <div class="row">
+    <div class="card">
+      <h2>读数</h2>
+      <div class="row"><span>每格相位差 Δα</span><b id="dav">54°</b></div>
+      <div class="row"><span>动量 p/ℏ</span><b id="pv">0.30</b></div>
+      <div class="row"><span>速率（示意）</span><b id="vv">0.30</b></div>
+      <div class="row" style="margin-top:10px"><span>累计写入</span><b id="wv">0.00</b></div>
+      <div class="btns">
         <button id="reset">重置</button>
         <button id="pause">暂停</button>
       </div>
     </div>
 
-    <div class="ctrl legend">
-      指针颜色 = 该格点的相位高低。<br>
-      白色虚线箭头 = 坡的朝向（梯度方向）。<br>
-      <em>亮点</em> = 粒子，方向由坡决定；转向需要时间，那是逐拍写入的累积。
+    <div class="card legend">
+      <h2>图例</h2>
+      <div><span class="dot" style="background:#6cf"></span><span>指针颜色：该格点的相位高低</span></div>
+      <div><span class="dot" style="background:#fff"></span><span>白色虚线箭头：坡的朝向（梯度）</span></div>
+      <div><span class="dot" style="background:#4da3ff"></span><span>亮点：粒子，方向由坡决定</span></div>
+      <div style="margin-top:8px">转向需要时间，那是逐拍写入的累积；指针本身的转速不变，变的只是相邻之间的差。</div>
     </div>
-  </div>
+  </aside>
 </div>
 
-<p class="foot">
-配套文档：[[电磁场总论：元相子几何视角的完整图景]]、[[动量]]、[[实轴方向场]]。
-本页只画机制骨架：指针分布给出坡，坡的朝向给方向、陡度给动量；写入量以份额结算，数值为示意，不作定量判据。
-</p>
+<footer>
+  配套文档：[[电磁场总论：元相子几何视角的完整图景]]、[[动量]]、[[实轴方向场]]。
+  本页只画机制骨架：陡度取 k∈[0,1] 映射到每格相位差 0 至 180°，对应波长下限 2 格；速率与写入量为示意，不作定量判据。
+</footer>
 
 <script>
 (function () {
-  const cv = document.getElementById('cv');
-  const ctx = cv.getContext('2d');
-  const N = 12, GAP = 42, OX = 40, OY = 40;
+  "use strict";
 
-  let theta = 0;          // 目标梯度方向（弧度）
-  let k = 0.30;           // 陡度，0 到 1
-  let paused = false;
-  let writeAcc = 0;       // 累计写入（示意）
+  var cv = document.getElementById("cv");
+  var ctx = cv.getContext("2d");
 
-  // 粒子状态，用格点坐标表示
-  let px = (N - 1) / 2, py = (N - 1) / 2;
-  let vx = 1, vy = 0;     // 当前速度方向，单位矢量
+  var N = 12, GAP = 44, OX = 44, OY = 40;
 
-  const thEl = document.getElementById('th');
-  const kkEl = document.getElementById('kk');
-  const thv = document.getElementById('thv');
-  const kv = document.getElementById('kv');
-  const pv = document.getElementById('pv');
-  const wv = document.getElementById('wv');
-  const pauseBtn = document.getElementById('pause');
+  var theta = 0;        // 目标坡向（弧度）
+  var k = 0.30;         // 陡度 0..1
+  var phi = 0;          // 粒子当前运动方向（弧度）
+  var paused = false;
+  var writeAcc = 0;
 
-  thEl.addEventListener('input', function () {
-    const nv = parseFloat(thEl.value) * Math.PI / 180;
-    writeAcc += Math.abs(nv - theta) * 2;
+  var px = (N - 1) / 2;
+  var py = (N - 1) / 2;
+
+  var el = {
+    th: document.getElementById("th"),
+    kk: document.getElementById("kk"),
+    thv: document.getElementById("thv"),
+    kv: document.getElementById("kv"),
+    dav: document.getElementById("dav"),
+    pv: document.getElementById("pv"),
+    vv: document.getElementById("vv"),
+    wv: document.getElementById("wv"),
+    hint: document.getElementById("hint"),
+    pause: document.getElementById("pause")
+  };
+
+  function shortestDelta(from, to) {
+    var d = (to - from) % (Math.PI * 2);
+    if (d > Math.PI) d -= Math.PI * 2;
+    if (d < -Math.PI) d += Math.PI * 2;
+    return d;
+  }
+
+  el.th.addEventListener("input", function () {
+    var nv = parseFloat(el.th.value) * Math.PI / 180;
+    writeAcc += Math.abs(shortestDelta(theta, nv)) * 1.2;
     theta = nv;
   });
 
-  kkEl.addEventListener('input', function () {
-    const nk = parseFloat(kkEl.value) / 100;
-    writeAcc += Math.abs(nk - k) * 12;
+  el.kk.addEventListener("input", function () {
+    var nk = parseFloat(el.kk.value) / 100;
+    writeAcc += Math.abs(nk - k) * 15;
     k = nk;
   });
 
-  document.getElementById('reset').onclick = function () {
+  document.getElementById("reset").onclick = function () {
+    theta = 0; k = 0.30; phi = 0; writeAcc = 0;
     px = (N - 1) / 2; py = (N - 1) / 2;
-    vx = 1; vy = 0;
-    theta = 0; k = 0.30; writeAcc = 0;
-    thEl.value = 0; kkEl.value = 30;
+    el.th.value = 0; el.kk.value = 30;
   };
 
-  pauseBtn.onclick = function () {
+  el.pause.onclick = function () {
     paused = !paused;
-    pauseBtn.textContent = paused ? '继续' : '暂停';
+    el.pause.textContent = paused ? "继续" : "暂停";
   };
 
-  // 格点 (i,j) 的相位
+  // 每格相位差：k 映射到 0..π，避免 k=1 时相位差为 2π 造成的视觉对齐
+  function deltaPhase() { return k * Math.PI; }
+
   function phaseAt(i, j) {
-    return 2 * Math.PI * k * (i * Math.cos(theta) + j * Math.sin(theta));
+    return deltaPhase() * (i * Math.cos(theta) + j * Math.sin(theta));
   }
 
   function drawGrid() {
-    for (let i = 0; i < N; i++) {
-      for (let j = 0; j < N; j++) {
-        const x = OX + i * GAP;
-        const y = OY + j * GAP;
-        const a = phaseAt(i, j);
-        const t = ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
-        const hue = t * 180 / Math.PI;
+    for (var i = 0; i < N; i++) {
+      for (var j = 0; j < N; j++) {
+        var x = OX + i * GAP;
+        var y = OY + j * GAP;
+        var a = phaseAt(i, j);
+        var t = ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        var hue = t * 180 / Math.PI;
 
         ctx.beginPath();
-        ctx.arc(x, y, 13, 0, Math.PI * 2);
-        ctx.fillStyle = 'hsla(' + hue + ', 75%, 55%, 0.15)';
+        ctx.arc(x, y, 14, 0, Math.PI * 2);
+        ctx.fillStyle = "hsla(" + hue + ", 78%, 56%, 0.16)";
         ctx.fill();
         ctx.lineWidth = 1;
-        ctx.strokeStyle = 'rgba(255,255,255,0.09)';
+        ctx.strokeStyle = "rgba(255,255,255,0.09)";
         ctx.stroke();
 
         ctx.beginPath();
         ctx.moveTo(x, y);
-        ctx.lineTo(x + 11 * Math.cos(a), y + 11 * Math.sin(a));
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = 'hsl(' + hue + ', 82%, 64%)';
+        ctx.lineTo(x + 11.5 * Math.cos(a), y + 11.5 * Math.sin(a));
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = "round";
+        ctx.strokeStyle = "hsl(" + hue + ", 84%, 65%)";
         ctx.stroke();
 
         ctx.beginPath();
-        ctx.arc(x, y, 1.8, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.arc(x, y, 1.9, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255,0.6)";
         ctx.fill();
       }
     }
   }
 
-  function drawGradientArrow() {
-    const cx = OX + (N - 1) * GAP / 2;
-    const cy = OY + (N - 1) * GAP / 2;
-    const len = 70 + 90 * k;
+  function drawGradient() {
+    if (k < 0.015) return;          // 平坡不画方向
+    var cx = OX + (N - 1) * GAP / 2;
+    var cy = OY + (N - 1) * GAP / 2;
+    var len = 40 + 130 * k;
 
     ctx.save();
     ctx.setLineDash([7, 6]);
     ctx.lineWidth = 2;
-    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+    ctx.strokeStyle = "rgba(255,255,255,0.55)";
     ctx.beginPath();
     ctx.moveTo(cx, cy);
     ctx.lineTo(cx + Math.cos(theta) * len, cy + Math.sin(theta) * len);
     ctx.stroke();
     ctx.setLineDash([]);
 
-    const ex = cx + Math.cos(theta) * len;
-    const ey = cy + Math.sin(theta) * len;
-    const head = 9;
+    var ex = cx + Math.cos(theta) * len;
+    var ey = cy + Math.sin(theta) * len;
+    var h = 9;
     ctx.beginPath();
     ctx.moveTo(ex, ey);
-    ctx.lineTo(ex - head * Math.cos(theta - 0.42), ey - head * Math.sin(theta - 0.42));
-    ctx.lineTo(ex - head * Math.cos(theta + 0.42), ey - head * Math.sin(theta + 0.42));
+    ctx.lineTo(ex - h * Math.cos(theta - 0.42), ey - h * Math.sin(theta - 0.42));
+    ctx.lineTo(ex - h * Math.cos(theta + 0.42), ey - h * Math.sin(theta + 0.42));
     ctx.closePath();
-    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+    ctx.fillStyle = "rgba(255,255,255,0.72)";
     ctx.fill();
     ctx.restore();
   }
@@ -186,71 +217,87 @@
   function update() {
     if (paused) return;
 
-    // 速度方向逐帧向坡的朝向收敛，模拟逐拍写入的累积
-    const tx = Math.cos(theta), ty = Math.sin(theta);
-    vx += (tx - vx) * 0.025;
-    vy += (ty - vy) * 0.025;
+    // 方向用最短角插值收敛，避免反向时矢量归一化的零点抖动
+    phi += shortestDelta(phi, theta) * 0.03;
 
-    const m = Math.hypot(vx, vy) || 1;
-    vx /= m; vy /= m;
+    var speed = 0.075 * k;
+    if (speed < 1e-4) return;
 
-    const speed = 0.10 + 0.55 * k;
-    px += vx * speed * 0.06;
-    py += vy * speed * 0.06;
+    px += Math.cos(phi) * speed;
+    py += Math.sin(phi) * speed;
 
-    // 出界回绕
-    if (px < 0) px += N; else if (px >= N) px -= N;
-    if (py < 0) py += N; else if (py >= N) py -= N;
+    if (px < 0) px += N * Math.ceil(-px / N + 1);
+    if (px >= N) px -= N * Math.ceil(px / N);
+    if (py < 0) py += N * Math.ceil(-py / N + 1);
+    if (py >= N) py -= N * Math.ceil(py / N);
+
+    px = ((px % N) + N) % N;
+    py = ((py % N) + N) % N;
   }
 
   function drawParticle() {
-    const lx = OX + px * GAP;
-    const ly = OY + py * GAP;
+    if (k < 0.015) return;
+    var lx = OX + px * GAP;
+    var ly = OY + py * GAP;
 
     ctx.save();
-    ctx.shadowColor = '#4da3ff';
+    ctx.shadowColor = "#4da3ff";
     ctx.shadowBlur = 20;
     ctx.beginPath();
     ctx.arc(lx, ly, 9, 0, Math.PI * 2);
-    ctx.fillStyle = '#eaf4ff';
+    ctx.fillStyle = "#eaf4ff";
     ctx.fill();
     ctx.restore();
 
+    var arrow = 16 + 18 * k;
     ctx.beginPath();
     ctx.moveTo(lx, ly);
-    ctx.lineTo(lx + vx * 28, ly + vy * 28);
+    ctx.lineTo(lx + Math.cos(phi) * arrow, ly + Math.sin(phi) * arrow);
     ctx.lineWidth = 3;
-    ctx.strokeStyle = '#4da3ff';
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#4da3ff";
     ctx.stroke();
   }
 
-  function drawFrameCorner() {
-    // 右下角坐标示意，标出 θ 的零向（+x）
-    const x0 = cv.width - 76, y0 = cv.height - 46;
-    ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+  function drawAxes() {
+    var x0 = cv.width - 52, y0 = cv.height - 42;
+    ctx.strokeStyle = "rgba(255,255,255,0.22)";
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(x0 - 26, y0); ctx.lineTo(x0 + 26, y0);
-    ctx.moveTo(x0, y0 + 26); ctx.lineTo(x0, y0 - 26);
+    ctx.moveTo(x0 - 22, y0); ctx.lineTo(x0 + 22, y0);
+    ctx.moveTo(x0, y0 + 22); ctx.lineTo(x0, y0 - 22);
     ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,0.4)';
-    ctx.font = '11px ui-monospace, Consolas, monospace';
-    ctx.fillText('x', x0 + 30, y0 + 4);
-    ctx.fillText('y', x0 - 4, y0 - 30);
+    ctx.fillStyle = "rgba(255,255,255,0.38)";
+    ctx.font = "11px ui-monospace, Consolas, monospace";
+    ctx.fillText("x", x0 + 26, y0 + 4);
+    ctx.fillText("y", x0 - 4, y0 - 26);
   }
 
   function updateUI() {
-    thv.textContent = Math.round(theta * 180 / Math.PI) + '°';
-    kv.textContent = k.toFixed(2);
-    pv.textContent = 'ℏ·' + k.toFixed(2);
-    wv.textContent = 'E·t_P/ℏ = ' + writeAcc.toFixed(2);
+    var deg = Math.round(theta * 180 / Math.PI);
+    var dDeg = Math.round(k * 180);
+
+    el.thv.textContent = deg + "°";
+    el.kv.textContent = k.toFixed(2);
+    el.dav.textContent = dDeg + "°";
+    el.pv.textContent = k.toFixed(2);
+    el.vv.textContent = k.toFixed(2);
+    el.wv.textContent = writeAcc.toFixed(2);
+
+    if (k < 0.015) {
+      el.hint.textContent = "坡是平的：没有方向，也没有动量。粒子停住。";
+      el.hint.className = "hint warn";
+    } else {
+      el.hint.textContent = "相邻两格相位差 " + dDeg + "°，坡朝 " + deg + "° 方向。";
+      el.hint.className = "hint";
+    }
   }
 
   function loop() {
     ctx.clearRect(0, 0, cv.width, cv.height);
     drawGrid();
-    drawGradientArrow();
-    drawFrameCorner();
+    drawGradient();
+    drawAxes();
     update();
     drawParticle();
     updateUI();
