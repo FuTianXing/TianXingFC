@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>相位坡：运动方向与加速的微观机制</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; padding: 24px; background: #0e1116; color: #e6e8eb;
+         font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif; line-height: 1.65; }
+  h1 { font-size: 20px; margin: 0 0 6px; font-weight: 600; letter-spacing: .01em; }
+  p.sub { margin: 0 0 18px; color: #9aa4b2; font-size: 13px; max-width: 920px; }
+  .wrap { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; }
+  canvas { background: #12161d; border: 1px solid #222a35; border-radius: 12px; display: block; }
+  .panel { width: 300px; display: flex; flex-direction: column; gap: 12px; }
+  .ctrl { background: #151a22; border: 1px solid #222a35; border-radius: 10px; padding: 14px 16px; }
+  .ctrl label { display: flex; justify-content: space-between; font-size: 13px; color: #9aa4b2; margin-bottom: 8px; }
+  .ctrl label b { color: #e6e8eb; font-weight: 600; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: #4da3ff; }
+  .readout { font-size: 13px; color: #9aa4b2; }
+  .readout span { color: #e6e8eb; font-variant-numeric: tabular-nums; }
+  .legend { font-size: 12px; color: #8b95a3; }
+  .legend em { color: #4da3ff; font-style: normal; }
+  button { background: #1d2530; color: #e6e8eb; border: 1px solid #2c3644; border-radius: 8px;
+           padding: 8px 14px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  button:hover { background: #25303d; }
+  .row { display: flex; gap: 8px; margin-top: 10px; }
+  .foot { margin-top: 22px; font-size: 12px; color: #66707d; max-width: 920px; }
+</style>
+</head>
+<body>
+
+<h1>相位坡：运动方向与加速的微观机制</h1>
+<p class="sub">
+每个格点带一根相位指针，相邻格点的指针差构成相位坡。坡的朝向决定运动方向，坡的陡度决定动量大小。
+拖动滑块就是一次「写入」——方向和陡度不会自己改变，只能由外部改写。
+</p>
+
+<div class="wrap">
+  <canvas id="cv" width="600" height="600"></canvas>
+
+  <div class="panel">
+    <div class="ctrl">
+      <label>坡的朝向 θ <b id="thv">0°</b></label>
+      <input id="th" type="range" min="0" max="360" value="0" step="1">
+      <label style="margin-top:14px">坡的陡度 k <b id="kv">0.30</b></label>
+      <input id="kk" type="range" min="0" max="100" value="30" step="1">
+      <div class="readout" style="margin-top:12px">
+        动量 ∝ 陡度：<span id="pv">ℏ·0.30</span>
+      </div>
+    </div>
+
+    <div class="ctrl">
+      <div class="readout">累计写入（以份额计）<br><span id="wv">E·t_P/ℏ = 0.00</span></div>
+      <div class="row">
+        <button id="reset">重置</button>
+        <button id="pause">暂停</button>
+      </div>
+    </div>
+
+    <div class="ctrl legend">
+      指针颜色 = 该格点的相位高低。<br>
+      白色虚线箭头 = 坡的朝向（梯度方向）。<br>
+      <em>亮点</em> = 粒子，方向由坡决定；转向需要时间，那是逐拍写入的累积。
+    </div>
+  </div>
+</div>
+
+<p class="foot">
+配套文档：[[电磁场总论：元相子几何视角的完整图景]]、[[动量]]、[[实轴方向场]]。
+本页只画机制骨架：指针分布给出坡，坡的朝向给方向、陡度给动量；写入量以份额结算，数值为示意，不作定量判据。
+</p>
+
+<script>
+(function () {
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  const N = 12, GAP = 42, OX = 40, OY = 40;
+
+  let theta = 0;          // 目标梯度方向（弧度）
+  let k = 0.30;           // 陡度，0 到 1
+  let paused = false;
+  let writeAcc = 0;       // 累计写入（示意）
+
+  // 粒子状态，用格点坐标表示
+  let px = (N - 1) / 2, py = (N - 1) / 2;
+  let vx = 1, vy = 0;     // 当前速度方向，单位矢量
+
+  const thEl = document.getElementById('th');
+  const kkEl = document.getElementById('kk');
+  const thv = document.getElementById('thv');
+  const kv = document.getElementById('kv');
+  const pv = document.getElementById('pv');
+  const wv = document.getElementById('wv');
+  const pauseBtn = document.getElementById('pause');
+
+  thEl.addEventListener('input', function () {
+    const nv = parseFloat(thEl.value) * Math.PI / 180;
+    writeAcc += Math.abs(nv - theta) * 2;
+    theta = nv;
+  });
+
+  kkEl.addEventListener('input', function () {
+    const nk = parseFloat(kkEl.value) / 100;
+    writeAcc += Math.abs(nk - k) * 12;
+    k = nk;
+  });
+
+  document.getElementById('reset').onclick = function () {
+    px = (N - 1) / 2; py = (N - 1) / 2;
+    vx = 1; vy = 0;
+    theta = 0; k = 0.30; writeAcc = 0;
+    thEl.value = 0; kkEl.value = 30;
+  };
+
+  pauseBtn.onclick = function () {
+    paused = !paused;
+    pauseBtn.textContent = paused ? '继续' : '暂停';
+  };
+
+  // 格点 (i,j) 的相位
+  function phaseAt(i, j) {
+    return 2 * Math.PI * k * (i * Math.cos(theta) + j * Math.sin(theta));
+  }
+
+  function drawGrid() {
+    for (let i = 0; i < N; i++) {
+      for (let j = 0; j < N; j++) {
+        const x = OX + i * GAP;
+        const y = OY + j * GAP;
+        const a = phaseAt(i, j);
+        const t = ((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+        const hue = t * 180 / Math.PI;
+
+        ctx.beginPath();
+        ctx.arc(x, y, 13, 0, Math.PI * 2);
+        ctx.fillStyle = 'hsla(' + hue + ', 75%, 55%, 0.15)';
+        ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = 'rgba(255,255,255,0.09)';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + 11 * Math.cos(a), y + 11 * Math.sin(a));
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'hsl(' + hue + ', 82%, 64%)';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(x, y, 1.8, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.fill();
+      }
+    }
+  }
+
+  function drawGradientArrow() {
+    const cx = OX + (N - 1) * GAP / 2;
+    const cy = OY + (N - 1) * GAP / 2;
+    const len = 70 + 90 * k;
+
+    ctx.save();
+    ctx.setLineDash([7, 6]);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.cos(theta) * len, cy + Math.sin(theta) * len);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const ex = cx + Math.cos(theta) * len;
+    const ey = cy + Math.sin(theta) * len;
+    const head = 9;
+    ctx.beginPath();
+    ctx.moveTo(ex, ey);
+    ctx.lineTo(ex - head * Math.cos(theta - 0.42), ey - head * Math.sin(theta - 0.42));
+    ctx.lineTo(ex - head * Math.cos(theta + 0.42), ey - head * Math.sin(theta + 0.42));
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function update() {
+    if (paused) return;
+
+    // 速度方向逐帧向坡的朝向收敛，模拟逐拍写入的累积
+    const tx = Math.cos(theta), ty = Math.sin(theta);
+    vx += (tx - vx) * 0.025;
+    vy += (ty - vy) * 0.025;
+
+    const m = Math.hypot(vx, vy) || 1;
+    vx /= m; vy /= m;
+
+    const speed = 0.10 + 0.55 * k;
+    px += vx * speed * 0.06;
+    py += vy * speed * 0.06;
+
+    // 出界回绕
+    if (px < 0) px += N; else if (px >= N) px -= N;
+    if (py < 0) py += N; else if (py >= N) py -= N;
+  }
+
+  function drawParticle() {
+    const lx = OX + px * GAP;
+    const ly = OY + py * GAP;
+
+    ctx.save();
+    ctx.shadowColor = '#4da3ff';
+    ctx.shadowBlur = 20;
+    ctx.beginPath();
+    ctx.arc(lx, ly, 9, 0, Math.PI * 2);
+    ctx.fillStyle = '#eaf4ff';
+    ctx.fill();
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.moveTo(lx, ly);
+    ctx.lineTo(lx + vx * 28, ly + vy * 28);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#4da3ff';
+    ctx.stroke();
+  }
+
+  function drawFrameCorner() {
+    // 右下角坐标示意，标出 θ 的零向（+x）
+    const x0 = cv.width - 76, y0 = cv.height - 46;
+    ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x0 - 26, y0); ctx.lineTo(x0 + 26, y0);
+    ctx.moveTo(x0, y0 + 26); ctx.lineTo(x0, y0 - 26);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.4)';
+    ctx.font = '11px ui-monospace, Consolas, monospace';
+    ctx.fillText('x', x0 + 30, y0 + 4);
+    ctx.fillText('y', x0 - 4, y0 - 30);
+  }
+
+  function updateUI() {
+    thv.textContent = Math.round(theta * 180 / Math.PI) + '°';
+    kv.textContent = k.toFixed(2);
+    pv.textContent = 'ℏ·' + k.toFixed(2);
+    wv.textContent = 'E·t_P/ℏ = ' + writeAcc.toFixed(2);
+  }
+
+  function loop() {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    drawGrid();
+    drawGradientArrow();
+    drawFrameCorner();
+    update();
+    drawParticle();
+    updateUI();
+    requestAnimationFrame(loop);
+  }
+
+  loop();
+})();
+</script>
+</body>
+</html>
