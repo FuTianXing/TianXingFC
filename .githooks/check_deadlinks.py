@@ -17,6 +17,7 @@
   python .githooks/check_deadlinks.py              # 查暂存区改动的新增行
   python .githooks/check_deadlinks.py --files F... # 查指定文件的全文（safe_commit 流程）
   python .githooks/check_deadlinks.py --all        # 查全库（人工巡检用，不进钩子）
+  python .githooks/check_deadlinks.py --untracked  # 查「未入库却被引用」的文档（pre-push 用）
 """
 
 import os
@@ -131,6 +132,72 @@ def staged_added_lines():
     return result
 
 
+def check_untracked(md_stems, html_stems, strict=False):
+    """查「磁盘上有、git 里没有」却被引用的文档。
+
+    2026-10-27 实测案例：第 877 号判据设计文档在磁盘上存在且被 4 处文档引用，
+    但从未 git add——本机一切正常，别人克隆仓库时那 4 处全是死链。
+    基于 git ls-files 的检查天生看不见这类文件（它列的就是已跟踪文件），
+    故单列一道：未跟踪的 .md 若被已跟踪文档引用，推送前提示。
+
+    默认只警告不阻断（工作区存在在途新文档属正常）；--strict 才拒绝。
+    """
+    out = subprocess.run(['git', 'ls-files', '-o', '--exclude-standard', '-z'],
+                         capture_output=True, cwd=REPO).stdout
+    untracked = [p for p in out.decode('utf-8', 'replace').split('\0')
+                 if p.endswith('.md') and not p.startswith(EXCLUDE_PREFIX)]
+    if not untracked:
+        print('[deadlinks] 无未跟踪 .md，跳过')
+        return 0
+
+    # 未跟踪文件的 stem 集合（供前缀解析）
+    ut_stems = {os.path.basename(p)[:-3]: p for p in untracked}
+
+    refs = {}          # 未跟踪文件 -> [(引用文件, 行号, 链接目标)]
+    for f in git_files():
+        if not f.endswith('.md') or f.startswith(EXCLUDE_PREFIX):
+            continue
+        try:
+            text = open(os.path.join(REPO, f), encoding='utf-8').read()
+        except (OSError, UnicodeDecodeError):
+            continue
+        for lineno, line in enumerate(text.split('\n'), 1):
+            if '[[' not in line:
+                continue
+            for m in LINK_RE.finditer(line):
+                tgt = m.group(1).strip()
+                if not tgt:
+                    continue
+                cand = tgt[:-3] if tgt.endswith('.md') else tgt
+                base = cand.split('/')[-1]
+                hit = ut_stems.get(base)
+                if hit is None:
+                    for stem, path in ut_stems.items():
+                        if stem.startswith(base + '：') or stem.startswith(base + '——'):
+                            hit = path
+                            break
+                if hit:
+                    refs.setdefault(hit, []).append((f, lineno, tgt))
+
+    if not refs:
+        print('[deadlinks] 未跟踪 .md 共 %d 份，均未被引用，跳过' % len(untracked))
+        return 0
+
+    n_refs = sum(len(v) for v in refs.values())
+    print('[deadlinks] %d 份未跟踪文档被引用 %d 次——推送后他人克隆将是死链：'
+          % (len(refs), n_refs))
+    for path, items in sorted(refs.items()):
+        print('  %s' % path)
+        for f, lineno, tgt in items[:3]:
+            print('      %s:%d  [[%s]]' % (f, lineno, tgt[:60]))
+        if len(items) > 3:
+            print('      …另 %d 处' % (len(items) - 3))
+    print()
+    print('处置：git add 入库，或把引用改为纯文本标注（待建）。')
+    print('注意：工作区在途新文档属正常，故默认只警告不阻断。')
+    return 1 if strict else 0
+
+
 def main():
     argv = sys.argv[1:]
     md_stems, html_stems, py_stems = build_index()
@@ -183,6 +250,9 @@ def main():
         print('[deadlinks] 全库扫描通过，无死链')
         return 0
 
+    if '--untracked' in argv:
+        return check_untracked(md_stems, html_stems, strict='--strict' in argv)
+
     added = staged_added_lines()
     problems = []
     for f, lines in added.items():
@@ -191,7 +261,6 @@ def main():
                 continue
             for lineno, tgt, kind in scan_text(line, md_stems, html_stems, py_stems):
                 problems.append((f, tgt, kind))
-
     if problems:
         print('[deadlinks] 本次提交引入 %d 处失效内链：' % len(problems))
         for f, tgt, kind in problems:

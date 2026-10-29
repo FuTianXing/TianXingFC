@@ -13,4 +13,14 @@ python "$(git rev-parse --show-toplevel)/.githooks/check_md_control.py" --all ||
     echo '可自动修复第一类残迹：python .githooks/check_md_control.py --all --fix --apply'
     exit 1
 }
+
+# 全库 wikilink 死链兜底（2026-10-30 加）。pre-commit 第五道只查新增行，这里全库。
+python "$(git rev-parse --show-toplevel)/.githooks/check_deadlinks.py" --all || {
+    echo '推送被拒绝：全库存在死链（明细见上）。修复后再推送。'
+    exit 1
+}
+
+# 「磁盘上有、git 里没有」的文档若被引用，他人克隆即死链（2026-10-30 加）。
+# 工作区有在途新文档属正常，故只警告不阻断（以 --strict 才拒绝）。
+python "$(git rev-parse --show-toplevel)/.githooks/check_deadlinks.py" --untracked
 exit 0
