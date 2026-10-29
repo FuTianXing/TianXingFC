@@ -60,7 +60,7 @@
     <div class="card">
       <h2>读数</h2>
       <div class="row"><span>每格相位差 Δα</span><b id="dav">54°</b></div>
-      <div class="row"><span>动量 p/ℏ</span><b id="pv">0.30</b></div>
+      <div class="row"><span>p·l_P/ℏ = Δα</span><b id="pv">0.94</b></div>
       <div class="row"><span>速率（示意）</span><b id="vv">0.30</b></div>
       <div class="row" style="margin-top:10px"><span>累计写入</span><b id="wv">0.00</b></div>
       <div class="btns">
@@ -81,7 +81,7 @@
 
 <footer>
   配套文档：[[电磁场总论：元相子几何视角的完整图景]]、[[动量]]、[[实轴方向场]]。
-  本页只画机制骨架：陡度取 k∈[0,1] 映射到每格相位差 0 至 180°，对应波长下限 2 格；速率与写入量为示意，不作定量判据。
+  本页只画机制骨架：陡度取 k∈[0,1] 映射到每格相位差 0 至 180°，对应波长下限 2 格；动量按 p·l_P/ℏ = Δα 归一，速率与写入量为示意，不作定量判据。方向一律取自相位场梯度 ∇α 的屏幕分量，箭头与粒子同源，不直接读滑块角度。
 </footer>
 
 <script>
@@ -148,8 +148,9 @@
   // 每格相位差：k 映射到 0..π，避免 k=1 时相位差为 2π 造成的视觉对齐
   function deltaPhase() { return k * Math.PI; }
 
+  // 屏幕 y 轴向下、物理 y 轴向上：纵向相位随 j 取负号，使梯度与坐标标注同向
   function phaseAt(i, j) {
-    return deltaPhase() * (i * Math.cos(theta) + j * Math.sin(theta));
+    return deltaPhase() * (i * Math.cos(theta) - j * Math.sin(theta));
   }
 
   function drawGrid() {
@@ -190,6 +191,9 @@
     var cx = OX + (N - 1) * GAP / 2;
     var cy = OY + (N - 1) * GAP / 2;
     var len = 40 + 130 * k;
+    // 箭头方向即相位梯度的屏幕分量：gi = cosθ，gj = -sinθ
+    var gi = Math.cos(theta), gj = -Math.sin(theta);
+    var ang = Math.atan2(gj, gi);
 
     ctx.save();
     ctx.setLineDash([7, 6]);
@@ -197,17 +201,17 @@
     ctx.strokeStyle = "rgba(255,255,255,0.55)";
     ctx.beginPath();
     ctx.moveTo(cx, cy);
-    ctx.lineTo(cx + Math.cos(theta) * len, cy + Math.sin(theta) * len);
+    ctx.lineTo(cx + gi * len, cy + gj * len);
     ctx.stroke();
     ctx.setLineDash([]);
 
-    var ex = cx + Math.cos(theta) * len;
-    var ey = cy + Math.sin(theta) * len;
+    var ex = cx + gi * len;
+    var ey = cy + gj * len;
     var h = 9;
     ctx.beginPath();
     ctx.moveTo(ex, ey);
-    ctx.lineTo(ex - h * Math.cos(theta - 0.42), ey - h * Math.sin(theta - 0.42));
-    ctx.lineTo(ex - h * Math.cos(theta + 0.42), ey - h * Math.sin(theta + 0.42));
+    ctx.lineTo(ex - h * Math.cos(ang - 0.42), ey - h * Math.sin(ang - 0.42));
+    ctx.lineTo(ex - h * Math.cos(ang + 0.42), ey - h * Math.sin(ang + 0.42));
     ctx.closePath();
     ctx.fillStyle = "rgba(255,255,255,0.72)";
     ctx.fill();
@@ -217,8 +221,11 @@
   function update() {
     if (paused) return;
 
-    // 方向用最短角插值收敛，避免反向时矢量归一化的零点抖动
-    phi += shortestDelta(phi, theta) * 0.03;
+    // 方向严格取自相位场的梯度分量（屏幕坐标），不直接读滑块角度
+    var gi = deltaPhase() * Math.cos(theta);
+    var gj = -deltaPhase() * Math.sin(theta);
+    var gphi = Math.atan2(gj, gi);
+    phi += shortestDelta(phi, gphi) * 0.03;
 
     var speed = 0.075 * k;
     if (speed < 1e-4) return;
@@ -280,7 +287,7 @@
     el.thv.textContent = deg + "°";
     el.kv.textContent = k.toFixed(2);
     el.dav.textContent = dDeg + "°";
-    el.pv.textContent = k.toFixed(2);
+    el.pv.textContent = (k * Math.PI).toFixed(2);
     el.vv.textContent = k.toFixed(2);
     el.wv.textContent = writeAcc.toFixed(2);
 
