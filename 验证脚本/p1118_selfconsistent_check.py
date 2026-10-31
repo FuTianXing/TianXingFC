@@ -168,17 +168,6 @@ def shrink_x(f, N, h, gamma):
     return out
 
 
-def shift_x(f, N, h, dx):
-    """沿 x 轴的谱相位平移 f(x - dx)。
-
-    纯平移不改变 k 空间的排序，中心化相位在两端相消，故一次 FFT 即可：
-    ifftn(fftn(f) * exp(-i k dx))。
-    """
-    k = 2.0 * np.pi * np.fft.fftfreq(N, d=h)
-    F = np.fft.fftn(f) * np.exp(-1j * k.reshape(-1, 1, 1) * dx)
-    return np.real(np.fft.ifftn(F))
-
-
 def gamma_of(v):
     return 1.0 / np.sqrt(1.0 - v * v)
 
