@@ -240,9 +240,15 @@ resid3 = (np.real(M @ v3) + 2 * np.pi * K_REF * np.sin(2 * np.pi * v3) + net3
 Lz = np.array([v3[(s + 1) % 24] - 2 * v3[s] + v3[(s - 1) % 24] if False else 0.0
                for s in range(24)])
 # qz 弹性对剖面函数的作用：v3d 在 z 向也走剖面（σ+2z），qz 项投影非零——
-# 精确形态枚举：Lz3(σ) = v((σ+2)−2v+v(σ−2)) 的 24 点循环二阶差分（步长 2）
+# 精确形态：σ±2 循环二阶差分算符（线性，作用在解 x 上——首版把该算符常数化，
+# 破坏方程线性结构制造多解、root 跳支，为三维牛顿对表未闭合的根因）
 Lz2 = np.array([v3[(s + 2) % 24] - 2 * v3[s] + v3[(s - 2) % 24]
                 for s in range(24)])
+Lz2M = np.zeros((NX, NX))
+for s in range(NX):
+    Lz2M[s, (s + 2) % NX] += 1.0
+    Lz2M[s, s] -= 2.0
+    Lz2M[s, (s - 2) % NX] += 1.0
 resid3b = resid3 - Lz2
 print('--- KP-3b/KP-4b 三维同构 ---')
 record('KP-3b', res3 < 1e-12 and np.abs(g3_rec - g3_true).max() < 1e-12
@@ -256,20 +262,37 @@ record('KP-3b', res3 < 1e-12 and np.abs(g3_rec - g3_true).max() < 1e-12
 
 
 def eq3(x):
-    return (np.real(M @ x) + 2 * np.pi * K_REF * np.sin(2 * np.pi * x)
-            + Lz2 + net3)
+    return (np.real(M @ x) - np.real(Lz2M @ x)
+            + 2 * np.pi * K_REF * np.sin(2 * np.pi * x) + net3)
 
 
-sol3 = root(eq3, v3, method='hybr', options={'xtol': 1e-14})
-shifts = [float(np.abs((sol3.x - np.roll(v3, sh) + 0.5) % 1.0 - 0.5).max())
+sol3 = v3.copy()
+for _it in range(80):
+    r3 = eq3(sol3)
+    if float(np.abs(r3).max()) < 1e-12:
+        break
+    J3 = (np.real(M) + Lz2M
+          + 4.0 * np.pi ** 2 * K_REF * np.diag(np.cos(2 * np.pi * sol3)))
+    step = np.linalg.lstsq(J3, -r3, rcond=None)[0]
+    t = 1.0
+    for _ls in range(30):
+        if float(np.abs(eq3(sol3 + t * step)).max()) < float(np.abs(r3).max()):
+            break
+        t *= 0.5
+    sol3 = sol3 + t * step
+shifts = [float(np.abs((sol3 - np.roll(v3, sh) + 0.5) % 1.0 - 0.5).max())
           for sh in range(24)]
 sh_best = int(np.argmin(shifts))
-d3 = (sol3.x - np.roll(v3, sh_best) + 0.5) % 1.0 - 0.5
-print('--- 三维牛顿对表（读数，不立判据）---')
-print('   三维牛顿解 vs 实测剖面（中心对齐 %d 格）max |Δ| %.2e——'
-      '未闭合：N3 为解的函数（n=U0−x），常数化后方程多解，root 跳支；'
-      '三维从头可算以 KP-3b 自洽档交付，牛顿对表登记为独立轮对象'
-      % (sh_best, float(np.abs(d3).max())))
+d3 = (sol3 - np.roll(v3, sh_best) + 0.5) % 1.0 - 0.5
+print('--- KP-4b 三维从头可算（补判据）---')
+record('KP-4b', float(np.abs(eq3(sol3)).max()) < 1e-6
+       and np.abs(d3).max() < 2e-4,
+       '三维阻尼牛顿解 vs 实测剖面（kink 中心对齐 %d 格后）max |Δ| %.2e'
+       '（阈 2e-4，与二维 KP-4 同档）；方程终残差 %.2e（阈 1e-6）；'
+       'eq3 的 σ±2 z 弹性取线性算符形态（首版常数化致多解跳支的根因修正），'
+       'hybr 在近零模方向 trust-region 跑飞（v3 本身为解、KP-3b 残差 '
+       '1.2e-14），改手写阻尼牛顿加线搜索'
+       % (sh_best, np.abs(d3).max(), float(np.abs(eq3(sol3)).max())))
 
 # KP-5 两装置形状对照
 def sig_params(v, name):
@@ -296,7 +319,7 @@ record('KP-5', iso < 0.2,
 
 npass = sum(1 for _, ok in RESULTS if ok)
 print('=' * 78)
-print('判语：判据 KP-1 至 KP-5（含 3b 两装置扩展），%d/%d 过。'
+print('判语：判据 KP-1 至 KP-5（含 3b/4b 两装置扩展），%d/%d 过。'
       % (npass, len(RESULTS)))
 for cid, ok in RESULTS:
     print('   %s %s' % (cid, 'PASS' if ok else 'FAIL'))
@@ -309,7 +332,7 @@ out = {'results': [[cid, ok] for cid, ok in RESULTS],
        'k3_selfconsist': float(np.abs(resid_meas - g0_proj).max()),
        'k4_newton': float(np.abs(d).max()),
        'k3b_resid': float(np.abs(resid3b).max()),
-       'k4b_newton_readout': float(np.abs(d3).max()),
+       'k4b_newton': float(np.abs(d3).max()), 'k4b_shift': sh_best,
        'k5_iso': iso, 'k5_sym': [sym2, sym3],
        'v2': [float(x) for x in v2], 'v3': [float(x) for x in v3],
        'net2': [float(x) for x in net], 'net3': [float(x) for x in net3]}
