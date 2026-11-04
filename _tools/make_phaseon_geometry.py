@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""元相子几何结构示意图（对外发布版 §2.1 配图）。输出 images/phaseon_geometry.png。"""
+"""元相子几何结构示意图（论文 §2.1 配图）。输出 images/phaseon_geometry.png。"""
 import os
 
 import matplotlib
