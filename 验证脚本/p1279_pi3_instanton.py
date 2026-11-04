@@ -121,8 +121,11 @@ def log_angle(P, use_sin=False):
         vec[..., a] = np.imag(tr) / 2.0
     sn = np.sqrt((vec ** 2).sum(-1))
     safe = np.where(sn > 1e-12, sn, 1.0)
-    nhat = vec / safe[..., None] if not use_sin else vec
-    return theta[..., None] * nhat, theta.max()
+    if use_sin:
+        omega = vec  # 未对数化对照：直接取 Im 部分（sin(theta) n_hat）
+    else:
+        omega = theta[..., None] * (vec / safe[..., None])
+    return omega, theta.max()
 
 
 def topological_charge(Pl, use_log=True):
