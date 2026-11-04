@@ -180,9 +180,14 @@ def charge(U, N):
     return S / (8.0 * np.pi ** 2)
 
 
-def run(N, rho, beta, n_sweeps, eps, rng, measure_every=4):
+def vacuum_links(N):
+    return np.broadcast_to(np.eye(2, dtype=complex),
+                           (4, N, N, N, N, 2, 2)).copy()
+
+
+def run(N, rho, beta, n_sweeps, eps, rng, measure_every=4, vacuum_init=True):
     masks = build_masks(N)
-    U = bpst_links(N, 1.0, rho)
+    U = vacuum_links(N) if vacuum_init else bpst_links(N, 1.0, rho)
     q0 = charge(U, N)
     qs, accs, acts = [], [], []
     for s in range(n_sweeps):
@@ -194,22 +199,20 @@ def run(N, rho, beta, n_sweeps, eps, rng, measure_every=4):
 
 
 def main():
-    rng = np.random.default_rng(1297)
+    rng = np.random.default_rng(1300)
     res = {}
     N = 12
-    print('--- 冒烟 + 扫描: N=%d (rho/a=2.4 与 3.6) ---' % N)
-    for rho in (0.2, 0.3):
-        for beta in (4.0, 8.0):
-            q0, qs, accs, acts = run(N, rho, beta, 28, 0.12, rng, measure_every=4)
-            tag = 'rho%.1f_beta%.0f' % (rho, beta)
-            print('%s  初值Q=%+.3f  Q: mean=%+.4f sd=%.4f [%+.3f, %+.3f]  接受率=%.2f  S首末=%.1f/%.1f'
-                  % (tag, q0, qs.mean(), qs.std(), qs.min(), qs.max(), accs.mean(), acts[0], acts[-1]))
-            res[tag] = dict(q0=float(q0), mean=float(qs.mean()), sd=float(qs.std()),
-                            qmin=float(qs.min()), qmax=float(qs.max()),
-                            acc=float(accs.mean()), q=qs.tolist())
-    json.dump(res, open('_tools/_p1297_results.json', 'w'), indent=1)
+    print('--- 真空初值, N=%d, beta 扫描（拓扑荷的自然涨落）---' % N)
+    for beta in (1.0, 2.0, 4.0, 8.0):
+        q0, qs, accs, acts = run(N, 0.2, beta, 36, 0.12, rng, measure_every=3, vacuum_init=True)
+        tag = 'beta%.1f' % beta
+        print('%s  初值Q=%+.2e  Q: mean=%+.5f sd=%.5f [%+.4f, %+.4f]  接受率=%.2f'
+              % (tag, q0, qs.mean(), qs.std(), qs.min(), qs.max(), accs.mean()))
+        res[tag] = dict(q0=float(q0), mean=float(qs.mean()), sd=float(qs.std()),
+                        qmin=float(qs.min()), qmax=float(qs.max()),
+                        acc=float(accs.mean()), q=qs.tolist())
+    json.dump(res, open('_tools/_p1300_results.json', 'w'), indent=1)
     return res
-
 
 if __name__ == '__main__':
     main()
