@@ -87,7 +87,7 @@ h2{scroll-margin-top:12px}
 </div>
 
 <h2 id="s2">二、电磁场的几何本体</h2>
-<p>每个元相子拥有独立复平面与独立实轴方向 $\alpha_n$，即相位零点。相邻格点的实轴方向差定义空间联络 $A_a$，实轴方向的演化定义时间分量 $A_0$。规范势在元相子语言中对应实轴方向场的联络（图 1）。</p>
+<p>每个元相子拥有独立复平面与独立实轴方向 $\alpha_n$，即相位零点。相邻站点的实轴方向差定义空间联络 $A_a$，实轴方向的演化定义时间分量 $A_0$。规范势在元相子语言中对应实轴方向场的联络（图 1）。</p>
 <p>实轴方向的局域重定义 $\alpha_n \to \alpha_n + \lambda_n$ 即局域 $U(1)$ 规范变换，此重定义不改变物理。规范对称性因此从公设变为实体结构的推论。</p>
 
 <figure>
@@ -193,7 +193,7 @@ $$\frac{\partial^2\alpha}{\partial t^2}=c^2\frac{\partial^2\alpha}{\partial x^2}
 <span class="read" id="read"></span>
 </div>
 <canvas id="cv" role="img" aria-label="实轴方向偏转沿晶格格点逐格接力的动画，波前不断向右推进">实轴方向偏转沿晶格逐格传播的动画。</canvas>
-<figcaption>图 3：每个圆点是一个元相子，指针为其实轴方向。偏转（红曲线）自左向右逐格传递，蓝色虚线标出当前正在校正自己的格点，即波前。每一步前进一格、耗时一个摆程，故波速为 $l_P/t_P$；动画中波包不衰减，与碰撞接力的完美弹性一致。</figcaption>
+<figcaption>图 3：每个圆点是一个元相子，也是单类方向链上的一个站点（一个格点含三类站点各一个）；指针为其实轴方向。偏转（红曲线）自左向右逐格传递，蓝色虚线标出当前正在校正自己的站点，即波前。每一步前进一格、耗时一个摆程，故波速为 $l_P/t_P$；动画中波包不衰减，与碰撞接力的完美弹性一致。</figcaption>
 </figure>
 
 <p>频率的来源同一机制。基态所有元相子以 $\omega_P$ 摆程，光的颜色来自实轴方向演化的偏移 $\omega = \omega_P + \delta\omega$。光子不携带净绕数，故零电荷，属平凡表示。光子因此有双重身份：基态光子是元相子本身，构成时空砖块；激发光子是校准波，是时空上的扰动。</p>
@@ -341,10 +341,10 @@ function draw(){
   ctx.font='12px system-ui,-apple-system,sans-serif';
   ctx.fillStyle='#5F5E5A';
   ctx.fillText('实轴方向偏转的分布',24,cy-50);
-  ctx.fillText('晶格链：一个格点一个元相子，指针 = 实轴方向',24,H-8);
+  ctx.fillText('单类方向链：一个站点一个元相子，指针 = 实轴方向',24,H-8);
   if(onChain){
     ctx.fillStyle='#185FA5';
-    ctx.fillText('波前：正在校正自己的格点',Math.min(W-190,xw+4),cy-50);
+    ctx.fillText('波前：正在校正自己的站点',Math.min(W-190,xw+4),cy-50);
   }
   if(readEl){ var k=Math.min(N-1,Math.max(0,nc)); readEl.textContent='已接力 '+Math.round(k)+' 格 · 用时 '+Math.round(k)+' t_P'; }
 }
