@@ -210,15 +210,28 @@ def main():
         gates["R3"] = bool(mono)
         log("R3 单调性：%s -> %s" % (seq, "PASS" if mono else "FAIL"))
 
-    # R4 转变干净性（新档回退标志）
+    # R4 两段结构：稳定失稳起点前须有精确驻定平台（失稳前最后 100 轮
+    # 极差 < 2e-3），确认读数是「驻定→失稳」而非全程混沌；途中回退
+    # 标志如实登记（过渡态尖峰是 1367 号已确立的现象，不作门）
     if SMOKE:
         gates["R4"] = None
-        log("R4 干净性：冒烟缺新档，跳过")
+        log("R4 两段结构：冒烟缺新档，跳过")
     else:
-        new_flags = [(k, scans[(96, k)][1]) for k in NEW_GRID]
-        gates["R4"] = bool(all(not f for _, f in new_flags))
-        log("R4 干净性：新档回退标志 %s -> %s"
-            % (new_flags, "PASS" if gates["R4"] else "FAIL（出现过渡态回退）"))
+        r4_items = []
+        for k in NEW_GRID:
+            tr = np.array(tracks[(96, k)])
+            ki = scans[(96, k)][0]
+            if ki is None:
+                r4_items.append((k, None, False))
+                continue
+            plat = tr[max(0, ki - 100):ki]
+            rng = float(plat.max() - plat.min())
+            r4_items.append((k, rng, rng < 2e-3))
+        gates["R4"] = bool(all(x[2] for x in r4_items))
+        log("R4 两段结构：失稳前平台极差 %s（门 2e-3）-> %s；回退标志 %s"
+            % (["%.5f" % x[1] if x[1] is not None else "删失" for x in r4_items],
+               "PASS" if gates["R4"] else "FAIL",
+               [(k, scans[(96, k)][1]) for k in NEW_GRID]))
 
     # R5 区间收窄 + 五点 H2 参数（条件型）
     if SMOKE or not gates.get("R2"):
