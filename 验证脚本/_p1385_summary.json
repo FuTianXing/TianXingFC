@@ -1,0 +1,13 @@
+{
+ "lambda_c_readings": {
+  "t_star_lo": 5.0527608732155e-07,
+  "t_star_hi": 3.7475617678431585e-09,
+  "t_post_1yr": 5.507805749802174e-12,
+  "t_universe": 2.295720685128389e-15
+ },
+ "R1_mono": true,
+ "R2_shape": true,
+ "R3_exists": true,
+ "R4": "Kibble 家族对象无 lambda_b 喉道定义，lambda_c 无定义，两口径可区分",
+ "script": "p1385_share_split_ratio.py"
+}
