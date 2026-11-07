@@ -1,24 +1,86 @@
-<div id="h3d-root">
-  <div class="nav nav-pills" role="tablist" aria-label="演示步骤">
-    <button class="nav-link active" id="h3d-s1" role="tab" aria-selected="true" type="button">① 看螺纹 ε</button>
-    <button class="nav-link" id="h3d-s2" role="tab" aria-selected="false" type="button">② 看转向 w</button>
-    <button class="nav-link" id="h3d-s3" role="tab" aria-selected="false" type="button">③ 反物质对</button>
-    <button class="nav-link" id="h3d-s4" role="tab" aria-selected="false" type="button">④ 镜像对</button>
-    <button class="nav-link" id="h3d-s5" role="tab" aria-selected="false" type="button">⑤ 命运</button>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>转向反是反物质、螺纹反是镜像_交互演示</title>
+<style>
+  :root {
+    --bg1: #0d1220; --bg2: #131a2e; --panel: #161d30; --line: #232c47;
+    --tx: #e8ecf4; --tx2: #9aa7c7; --acc: #f0a63c; --acc2: #37c0cf;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: linear-gradient(160deg, var(--bg1), var(--bg2));
+    color: var(--tx); font-family: "Microsoft YaHei", system-ui, sans-serif;
+    min-height: 100vh; padding: 24px clamp(14px, 3vw, 44px) 34px;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  header h1 { font-size: 22px; font-weight: 600; letter-spacing: .5px; }
+  header .sub { color: var(--tx2); font-size: 13px; margin-top: 7px; line-height: 1.6; }
+  header .sub b { color: var(--acc); font-weight: 600; }
+  header .sub i { color: var(--acc2); font-style: normal; font-weight: 600; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0 12px; }
+  .h3d-tab {
+    appearance: none; border: 1px solid var(--line); background: #1a2238; color: var(--tx2);
+    font: inherit; font-size: 14px; padding: 8px 18px; border-radius: 999px; cursor: pointer; transition: .18s;
+  }
+  .h3d-tab:hover { border-color: var(--acc); color: var(--tx); }
+  .h3d-tab.active { background: var(--acc); border-color: var(--acc); color: #221604; font-weight: 600; }
+  .ctrl { display: flex; align-items: center; gap: 13px; flex-wrap: wrap; margin-bottom: 12px; }
+  .h3d-btn {
+    appearance: none; border: 1px solid var(--line); background: #1a2238; color: var(--tx);
+    font: inherit; font-size: 13.5px; padding: 7px 15px; border-radius: 9px; cursor: pointer; transition: .18s;
+  }
+  .h3d-btn:hover { border-color: var(--acc); color: var(--acc); }
+  .h3d-btn.primary { background: var(--acc); border-color: var(--acc); color: #221604; font-weight: 600; }
+  .h3d-btn.primary:hover { filter: brightness(1.08); color: #221604; }
+  input[type=range].h3d-range { width: 130px; accent-color: var(--acc); }
+  .viewport {
+    position: relative; height: 560px; border-radius: 16px; overflow: hidden;
+    border: 1px solid var(--line);
+    background: radial-gradient(120% 90% at 50% 18%, #1c2640 0%, #0d1220 78%);
+    box-shadow: inset 0 0 70px rgba(0, 0, 0, .5);
+  }
+  #h3d-vp { height: 100% !important; }
+  #h3d-compass {
+    position: absolute; top: 14px; right: 14px; pointer-events: none;
+    filter: drop-shadow(0 3px 12px rgba(0, 0, 0, .55));
+  }
+  .note {
+    margin-top: 14px; background: var(--panel); border: 1px solid var(--line);
+    border-left: 3px solid var(--acc); border-radius: 12px;
+    padding: 13px 17px; font-size: 14px; line-height: 1.75; min-height: 56px;
+  }
+  .stepname { color: var(--acc); font-weight: 600; margin-right: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>转向与螺纹绕向：两种「反向」的动态演示</h1>
+    <p class="sub"><b>转向反 = 反物质</b>（转向对消，可湮灭）　·　<i>螺纹反 = 镜像</i>（动力学全同，只散射）——ε 与 w 是两个互相独立的自由度，判据见第 1282 / 1287 / 1297 / 1014 号</p>
+  </header>
+  <div class="tabs" role="tablist" aria-label="演示步骤">
+    <button class="h3d-tab active" id="h3d-s1" role="tab" aria-selected="true" type="button">① 看螺纹 ε</button>
+    <button class="h3d-tab" id="h3d-s2" role="tab" aria-selected="false" type="button">② 看转向 w</button>
+    <button class="h3d-tab" id="h3d-s3" role="tab" aria-selected="false" type="button">③ 反物质对</button>
+    <button class="h3d-tab" id="h3d-s4" role="tab" aria-selected="false" type="button">④ 镜像对</button>
+    <button class="h3d-tab" id="h3d-s5" role="tab" aria-selected="false" type="button">⑤ 命运</button>
   </div>
-  <div class="viz-controls" id="h3d-controls" style="margin-top:8px">
-    <label class="form-label" style="margin:0 6px 0 0">速度</label>
-    <input type="range" class="form-range" id="h3d-speed" min="0.3" max="2.5" step="0.1" value="1" style="width:110px">
-    <button class="btn btn-sm btn-primary" id="h3d-mirror" type="button">换成镜像螺纹（ε 反号）</button>
-    <button class="btn btn-sm btn-primary" id="h3d-flipw" type="button">反转转向（w 反号）</button>
-    <button class="btn btn-sm btn-ghost" id="h3d-ann" type="button" hidden>▶ 播放湮灭（A+B）</button>
-    <button class="btn btn-sm btn-ghost" id="h3d-sca" type="button" hidden>▶ 播放散射（A+C）</button>
+  <div class="ctrl">
+    <span class="h3d-lab">速度</span>
+    <input type="range" class="h3d-range" id="h3d-speed" min="0.3" max="2.5" step="0.1" value="1">
+    <button class="h3d-btn primary" id="h3d-mirror" type="button">换成镜像螺纹（ε 反号）</button>
+    <button class="h3d-btn primary" id="h3d-flipw" type="button">反转转向（w 反号）</button>
+    <button class="h3d-btn" id="h3d-ann" type="button" hidden>▶ 播放湮灭（A+B）</button>
+    <button class="h3d-btn" id="h3d-sca" type="button" hidden>▶ 播放散射（A+C）</button>
   </div>
-  <div style="position:relative">
-    <div id="h3d-vp" style="height:460px;position:relative;cursor:grab"></div>
-    <canvas id="h3d-compass" width="360" height="180" style="position:absolute;top:10px;left:10px;pointer-events:none"></canvas>
+  <div class="viewport">
+    <div id="h3d-vp" style="height:100%"></div>
+    <canvas id="h3d-compass" width="360" height="180" style="position:absolute;top:14px;right:14px;pointer-events:none"></canvas>
   </div>
-  <p class="text-small" id="h3d-note" aria-live="polite" style="margin:8px 0 0"></p>
+  <div class="note"><span class="stepname" id="h3d-stepname"></span><span id="h3d-note" aria-live="polite"></span></div>
 </div>
 <script src="lib/three.min.js"></script>
 <script src="lib/OrbitControls.js"></script>
@@ -27,8 +89,10 @@
   'use strict';
   var vp = document.getElementById('h3d-vp');
   var note = document.getElementById('h3d-note');
+  var stepname = document.getElementById('h3d-stepname');
   var compass = document.getElementById('h3d-compass').getContext('2d');
   var COL = { L: 0xe8890c, R: 0x0e9aa7, P: 0xd62728, N: 0x1f77b4, bead: 0xffd75e, mark: 0xd62728 };
+  var STEPNAME = { 1: '① 看螺纹 ε', 2: '② 看转向 w', 3: '③ 反物质对', 4: '④ 镜像对', 5: '⑤ 命运' };
 
   var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -37,8 +101,9 @@
   var camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
   var controls = new THREE.OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
-  scene.add(new THREE.AmbientLight(0xffffff, 0.75));
-  var dl = new THREE.DirectionalLight(0xffffff, 0.7); dl.position.set(6, 10, 4); scene.add(dl);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+  var dl = new THREE.DirectionalLight(0xffffff, 0.75); dl.position.set(6, 10, 4); scene.add(dl);
+  var dl2 = new THREE.DirectionalLight(0x88aaff, 0.25); dl2.position.set(-6, 4, -6); scene.add(dl2);
   var root = new THREE.Group(); scene.add(root);
 
   var st = { step: 1, handed: 'left', wSign: 1, climbT: 0, spinA: 0, fate: null, speed: 1 };
@@ -59,35 +124,35 @@
   function springMesh(handed) {
     var pts = []; for (var t = 0; t <= 6 * Math.PI + 0.001; t += 0.05) pts.push(helixPoint(handed, t));
     return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 240, 0.07, 10),
-      new THREE.MeshStandardMaterial({ color: handed === 'left' ? COL.L : COL.R, roughness: 0.45 }));
+      new THREE.MeshStandardMaterial({ color: handed === 'left' ? COL.L : COL.R, roughness: 0.4, metalness: 0.1 }));
   }
   function ball(color, r) {
     return new THREE.Mesh(new THREE.SphereGeometry(r || 0.16, 20, 14),
-      new THREE.MeshStandardMaterial({ color: color, emissive: color, emissiveIntensity: 0.35 }));
+      new THREE.MeshStandardMaterial({ color: color, emissive: color, emissiveIntensity: 0.4 }));
   }
   function makeLabel(text) {
     var cv = document.createElement('canvas'); cv.width = 160; cv.height = 96;
     var cx = cv.getContext('2d');
-    cx.fillStyle = 'rgba(255,255,255,0.92)'; cx.beginPath();
+    cx.fillStyle = 'rgba(255,255,255,0.94)'; cx.beginPath();
     if (cx.roundRect) cx.roundRect(18, 14, 124, 68, 16); else cx.rect(18, 14, 124, 68);
-    cx.fill(); cx.strokeStyle = '#888'; cx.stroke();
-    cx.fillStyle = '#222'; cx.font = 'bold 52px "Microsoft YaHei", sans-serif';
+    cx.fill(); cx.strokeStyle = '#77839f'; cx.stroke();
+    cx.fillStyle = '#1a2238'; cx.font = 'bold 52px "Microsoft YaHei", sans-serif';
     cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(text, 80, 50);
     var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true }));
     sp.scale.set(1.5, 0.9, 1); return sp;
   }
   function axisDashed(y0, y1) {
     var g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, y0, 0), new THREE.Vector3(0, y1, 0)]);
-    var line = new THREE.Line(g, new THREE.LineDashedMaterial({ color: 0x999999, dashSize: 0.18, gapSize: 0.14 }));
+    var line = new THREE.Line(g, new THREE.LineDashedMaterial({ color: 0x545f80, dashSize: 0.18, gapSize: 0.14 }));
     line.computeLineDistances(); return line;
   }
 
   var NOTE = {
-    1: '珠子沿弹簧往上爬。盯左上角罗盘：珠子绕行的方向就是螺纹绕向 ε。按「换成镜像螺纹」再对比。',
-    2: '弹簧整体绕轴自转（红珠钉在弹簧上跟着转）。罗盘显示自转方向 = 转向 w。按「反转转向」试试。',
-    3: '两根弹簧螺纹相同（都是左旋），只有转向相反：B 是 A 的反物质。两个罗盘分别显示各自的转向——一个逆时针、一个顺时针。',
-    4: '两根弹簧转向相同，螺纹互为镜像：C 只是 A 的镜像——不是反物质。两个罗盘同向。',
-    5: '按 ▶：转向相反的一对（A+B）相向而行——对消，一起消失；镜像对（A+C）——对消不了，只能弹开。'
+    1: '珠子沿弹簧往上爬。盯右上角罗盘：珠子绕行的方向就是螺纹绕向 ε（手性）。按「换成镜像螺纹」——珠子改为逆时针爬，弹簧形状换成镜像，但转向 w 没动：这只是镜像，不是反物质。',
+    2: '弹簧整体绕轴自转，红珠钉在弹簧上跟着转。罗盘显示自转方向 = 转向 w。按「反转转向」——罗盘反向，而弹簧的螺纹一根线都没动：这就是反物质 B。',
+    3: '两根弹簧螺纹相同（都是左旋），只有转向相反：右边 B 是 A 的反物质。两个罗盘一逆一顺——这就是「反物质对」的判据形态。',
+    4: '两根弹簧转向相同（两个罗盘同向），螺纹互为镜像：右边 C 只是 A 的镜像——不是反物质。',
+    5: '按 ▶ 播放：转向相反的一对（A+B）相向而行——转向对消，一起消失（湮灭）；镜像对（A+C）相向而行——对消不了，只能弹开（散射）。湮灭靠的是转向相反，不是螺纹相反。'
   };
 
   function setStep(n) {
@@ -102,13 +167,14 @@
       b.classList.toggle('active', i === n - 1);
       b.setAttribute('aria-selected', i === n - 1 ? 'true' : 'false');
     });
+    stepname.textContent = STEPNAME[n];
     if (n === 1) {
       var g = new THREE.Group();
       g.add(springMesh(st.handed));
       var bead = ball(COL.bead, 0.17); g.add(bead); g.userData.bead = bead;
       g.add(axisDashed(-0.4, 7.2));
       root.add(g); groups.push(g);
-      camera.position.set(6.5, 4.5, 9); controls.target.set(0, 3.2, 0);
+      camera.position.set(5.5, 4.5, 9.5); controls.target.set(0, 3.2, 0);
       showCompass('single');
     } else if (n === 2) {
       var g2 = new THREE.Group();
@@ -118,22 +184,22 @@
       g2.add(mark);
       g2.add(axisDashed(-0.4, 7.2));
       root.add(g2); groups.push({ g: g2, dir: st.wSign });
-      camera.position.set(5.5, 5, 8.5); controls.target.set(0, 3.2, 0);
+      camera.position.set(5, 5, 9); controls.target.set(0, 3.2, 0);
       showCompass('single');
     } else if (n === 3 || n === 4) {
       var rightHanded = (n === 4);
-      [[st.handed, 1, 'A', -2.6], [rightHanded ? 'right' : 'left', -1, n === 3 ? 'B' : 'C', 2.6]].forEach(function (c) {
+      [[st.handed, 1, 'A', -2.7], [rightHanded ? 'right' : 'left', -1, n === 3 ? 'B' : 'C', 2.7]].forEach(function (c) {
         var gg = new THREE.Group();
         gg.add(springMesh(c[0]));
         var lab = makeLabel(c[2]); lab.position.set(0, 7.6, 0); gg.add(lab);
         gg.position.x = c[3];
         root.add(gg); groups.push({ g: gg, dir: c[1], name: c[2] });
       });
-      camera.position.set(0, 5, 12.5); controls.target.set(0, 3.2, 0);
+      camera.position.set(0, 4.5, 12.5); controls.target.set(0, 3.2, 0);
       showCompass('dual');
     } else if (n === 5) {
       st.fate = { kind: null, state: 'idle', flash: null, t: 0 };
-      camera.position.set(0, 4, 12); controls.target.set(0, 3, 0);
+      camera.position.set(0, 3.8, 12); controls.target.set(0, 2.8, 0);
       showCompass('off');
     }
     note.textContent = NOTE[n];
@@ -143,13 +209,13 @@
     disposeAll();
     st.fate = { kind: kind, state: 'idle', flash: null, t: 0 };
     var conf = kind === 'ann'
-      ? [['left', 1, 'A', -2.6], ['left', -1, 'B', 2.6]]
-      : [['left', 1, 'A', -2.6], ['right', 1, 'C', 2.6]];
+      ? [['left', 1, 'A', -2.8], ['left', -1, 'B', 2.8]]
+      : [['left', 1, 'A', -2.8], ['right', 1, 'C', 2.8]];
     conf.forEach(function (c) {
       var g = new THREE.Group();
       g.add(springMesh(c[0]));
       var lab = makeLabel(c[2]); lab.position.set(0, 6.6, 0); g.add(lab);
-      g.position.x = c[3]; g.scale.setScalar(0.62);
+      g.position.x = c[3]; g.scale.setScalar(0.6);
       root.add(g); groups.push({ g: g });
     });
   }
@@ -166,16 +232,16 @@
     st.handed = st.handed === 'left' ? 'right' : 'left';
     setStep(1);
     note.textContent = st.handed === 'right'
-      ? '螺纹换成镜像了：罗盘上珠子改为逆时针绕行——ε 反号。注意这只是「换了一个形状」，与转向 w 无关；这个粒子不是反物质。'
-      : '换回左旋：罗盘恢复顺时针绕行。';
+      ? '螺纹换成镜像了：罗盘上珠子改为逆时针绕行——ε 反号。注意这只是「换了一个形状」，转向 w 没动；这个粒子不是反物质，它就是 C 那样的镜像体。'
+      : '换回左旋：罗盘恢复顺时针绕行。回到粒子 A。';
   });
   document.getElementById('h3d-flipw').addEventListener('click', function () {
     if (st.step !== 2) return;
     st.wSign *= -1;
     setStep(2);
     note.textContent = st.wSign < 0
-      ? '转向反了：罗盘改为顺时针。弹簧一根线都没动（螺纹完全没变）——这个粒子就是 A 的反物质 B。'
-      : '转回正转：罗盘恢复逆时针。';
+      ? '转向反了：罗盘改为顺时针。弹簧的螺纹一根线都没动（形状完全没变）——这个粒子就是 A 的反物质 B。'
+      : '转回正转：罗盘恢复逆时针。回到粒子 A。';
   });
 
   function showCompass(mode) {
@@ -184,28 +250,29 @@
 
   function drawOneCompass(cx, phi, label, dir, color, name) {
     var cy = 92, R = 52;
-    compass.fillStyle = 'rgba(255,255,255,0.78)';
-    compass.beginPath(); compass.arc(cx, cy, R + 13, 0, 2 * Math.PI); compass.fill();
-    compass.strokeStyle = '#999'; compass.lineWidth = 1.5;
+    compass.fillStyle = 'rgba(20,26,44,0.88)';
+    compass.beginPath(); compass.arc(cx, cy, R + 14, 0, 2 * Math.PI); compass.fill();
+    compass.strokeStyle = '#3a4568'; compass.lineWidth = 1.5;
     compass.beginPath(); compass.arc(cx, cy, R, 0, 2 * Math.PI); compass.stroke();
     var tail = 1.1;
+    var dirNow = dir || 1;
     compass.strokeStyle = color; compass.lineWidth = 3.5; compass.lineCap = 'round';
     compass.beginPath();
-    compass.arc(cx, cy, R, -(phi - tail * dir), -(phi), dir < 0);
+    compass.arc(cx, cy, R, -(phi - tail * dirNow), -(phi), dirNow < 0);
     compass.stroke();
     var px = cx + R * Math.cos(phi), py = cy - R * Math.sin(phi);
     compass.fillStyle = color;
     compass.beginPath(); compass.arc(px, py, 7, 0, 2 * Math.PI); compass.fill();
-    compass.fillStyle = '#333'; compass.font = 'bold 14px "Microsoft YaHei", sans-serif';
+    compass.fillStyle = '#e8ecf4'; compass.font = 'bold 14px "Microsoft YaHei", sans-serif';
     compass.textAlign = 'center'; compass.fillText(label, cx, cy + 5);
     compass.font = 'bold 13px "Microsoft YaHei", sans-serif';
-    compass.fillStyle = '#222'; compass.fillText(name, cx, 20);
-    compass.font = '11px "Microsoft YaHei", sans-serif'; compass.fillStyle = '#777';
+    compass.fillStyle = '#e8ecf4'; compass.fillText(name, cx, 20);
+    compass.font = '11px "Microsoft YaHei", sans-serif'; compass.fillStyle = '#9aa7c7';
     compass.fillText('俯视', cx, 168);
   }
   function drawCompassSingle(phi, label, dir, color) {
     compass.clearRect(0, 0, 360, 180);
-    drawOneCompass(90, phi, label, dir, color, '');
+    drawOneCompass(180, phi, label, dir, color, '');
   }
   function drawCompassDual(phiL, dirL, nameL, phiR, dirR, nameR) {
     compass.clearRect(0, 0, 360, 180);
@@ -237,12 +304,14 @@
         var s = st.handed === 'right' ? 1 : -1;
         var tt = st.climbT % (6 * Math.PI);
         g1.userData.bead.position.copy(helixPoint(st.handed, tt));
-        drawCompassSingle(s * tt, s > 0 ? '逆时针' : '顺时针', s, '#d62728');
+        compass._lastDir = s;
+        drawCompassSingle(s * tt, s > 0 ? '逆时针' : '顺时针', s, '#f0a63c');
       }
     } else if (st.step === 2) {
       st.spinA += dt * 0.65 * st.speed * st.wSign;
       if (groups[0]) groups[0].g.rotation.y = st.spinA;
-      drawCompassSingle(st.spinA, st.wSign > 0 ? '逆时针' : '顺时针', st.wSign, '#d62728');
+      compass._lastDir = st.wSign;
+      drawCompassSingle(st.spinA, st.wSign > 0 ? '逆时针' : '顺时针', st.wSign, '#f0a63c');
     } else if (st.step === 3 || st.step === 4) {
       st.spinA += dt * 0.55 * st.speed;
       groups.forEach(function (it) { it.g.rotation.y = st.spinA * it.dir; });
@@ -275,7 +344,7 @@
       if (a2 && b2) {
         a2.position.x -= dt * 1.9 * st.speed; b2.position.x += dt * 1.9 * st.speed;
         a2.rotation.z += dt * 0.35; b2.rotation.z -= dt * 0.35;
-        if (a2.position.x < -3.6) { st.fate.state = 'done'; }
+        if (a2.position.x < -3.8) { st.fate.state = 'done'; }
       }
     } else if (st.step === 5 && st.fate && st.fate.state === 'flash') {
       st.fate.t += dt;
@@ -299,7 +368,9 @@
     document.getElementById(id).addEventListener('click', function () { setStep(i + 1); });
   });
 
-  camera.position.set(6.5, 4.5, 9); controls.target.set(0, 3.2, 0);
+  camera.position.set(5.5, 4.5, 9.5); controls.target.set(0, 3.2, 0);
   resize(); setStep(1); tick();
 })();
 </script>
+</body>
+</html>
