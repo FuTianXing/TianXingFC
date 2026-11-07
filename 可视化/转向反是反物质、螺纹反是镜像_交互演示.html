@@ -1,0 +1,305 @@
+<div id="h3d-root">
+  <div class="nav nav-pills" role="tablist" aria-label="演示步骤">
+    <button class="nav-link active" id="h3d-s1" role="tab" aria-selected="true" type="button">① 看螺纹 ε</button>
+    <button class="nav-link" id="h3d-s2" role="tab" aria-selected="false" type="button">② 看转向 w</button>
+    <button class="nav-link" id="h3d-s3" role="tab" aria-selected="false" type="button">③ 反物质对</button>
+    <button class="nav-link" id="h3d-s4" role="tab" aria-selected="false" type="button">④ 镜像对</button>
+    <button class="nav-link" id="h3d-s5" role="tab" aria-selected="false" type="button">⑤ 命运</button>
+  </div>
+  <div class="viz-controls" id="h3d-controls" style="margin-top:8px">
+    <label class="form-label" style="margin:0 6px 0 0">速度</label>
+    <input type="range" class="form-range" id="h3d-speed" min="0.3" max="2.5" step="0.1" value="1" style="width:110px">
+    <button class="btn btn-sm btn-primary" id="h3d-mirror" type="button">换成镜像螺纹（ε 反号）</button>
+    <button class="btn btn-sm btn-primary" id="h3d-flipw" type="button">反转转向（w 反号）</button>
+    <button class="btn btn-sm btn-ghost" id="h3d-ann" type="button" hidden>▶ 播放湮灭（A+B）</button>
+    <button class="btn btn-sm btn-ghost" id="h3d-sca" type="button" hidden>▶ 播放散射（A+C）</button>
+  </div>
+  <div style="position:relative">
+    <div id="h3d-vp" style="height:460px;position:relative;cursor:grab"></div>
+    <canvas id="h3d-compass" width="360" height="180" style="position:absolute;top:10px;left:10px;pointer-events:none"></canvas>
+  </div>
+  <p class="text-small" id="h3d-note" aria-live="polite" style="margin:8px 0 0"></p>
+</div>
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script>
+(function () {
+  'use strict';
+  var vp = document.getElementById('h3d-vp');
+  var note = document.getElementById('h3d-note');
+  var compass = document.getElementById('h3d-compass').getContext('2d');
+  var COL = { L: 0xe8890c, R: 0x0e9aa7, P: 0xd62728, N: 0x1f77b4, bead: 0xffd75e, mark: 0xd62728 };
+
+  var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  vp.appendChild(renderer.domElement);
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(45, 1, 0.1, 200);
+  var controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+  var dl = new THREE.DirectionalLight(0xffffff, 0.7); dl.position.set(6, 10, 4); scene.add(dl);
+  var root = new THREE.Group(); scene.add(root);
+
+  var st = { step: 1, handed: 'left', wSign: 1, climbT: 0, spinA: 0, fate: null, speed: 1 };
+  var groups = [];
+
+  function disposeAll() {
+    root.traverse(function (o) {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) { m.dispose(); });
+    });
+    while (root.children.length) root.remove(root.children[0]);
+    groups = [];
+  }
+  function helixPoint(handed, t) {
+    var s = handed === 'right' ? 1 : -1;
+    return new THREE.Vector3(Math.cos(s * t) * 1.15, 0.34 * t, Math.sin(s * t) * 1.15);
+  }
+  function springMesh(handed) {
+    var pts = []; for (var t = 0; t <= 6 * Math.PI + 0.001; t += 0.05) pts.push(helixPoint(handed, t));
+    return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 240, 0.07, 10),
+      new THREE.MeshStandardMaterial({ color: handed === 'left' ? COL.L : COL.R, roughness: 0.45 }));
+  }
+  function ball(color, r) {
+    return new THREE.Mesh(new THREE.SphereGeometry(r || 0.16, 20, 14),
+      new THREE.MeshStandardMaterial({ color: color, emissive: color, emissiveIntensity: 0.35 }));
+  }
+  function makeLabel(text) {
+    var cv = document.createElement('canvas'); cv.width = 160; cv.height = 96;
+    var cx = cv.getContext('2d');
+    cx.fillStyle = 'rgba(255,255,255,0.92)'; cx.beginPath();
+    if (cx.roundRect) cx.roundRect(18, 14, 124, 68, 16); else cx.rect(18, 14, 124, 68);
+    cx.fill(); cx.strokeStyle = '#888'; cx.stroke();
+    cx.fillStyle = '#222'; cx.font = 'bold 52px "Microsoft YaHei", sans-serif';
+    cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(text, 80, 50);
+    var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true }));
+    sp.scale.set(1.5, 0.9, 1); return sp;
+  }
+  function axisDashed(y0, y1) {
+    var g = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, y0, 0), new THREE.Vector3(0, y1, 0)]);
+    var line = new THREE.Line(g, new THREE.LineDashedMaterial({ color: 0x999999, dashSize: 0.18, gapSize: 0.14 }));
+    line.computeLineDistances(); return line;
+  }
+
+  var NOTE = {
+    1: '珠子沿弹簧往上爬。盯左上角罗盘：珠子绕行的方向就是螺纹绕向 ε。按「换成镜像螺纹」再对比。',
+    2: '弹簧整体绕轴自转（红珠钉在弹簧上跟着转）。罗盘显示自转方向 = 转向 w。按「反转转向」试试。',
+    3: '两根弹簧螺纹相同（都是左旋），只有转向相反：B 是 A 的反物质。两个罗盘分别显示各自的转向——一个逆时针、一个顺时针。',
+    4: '两根弹簧转向相同，螺纹互为镜像：C 只是 A 的镜像——不是反物质。两个罗盘同向。',
+    5: '按 ▶：转向相反的一对（A+B）相向而行——对消，一起消失；镜像对（A+C）——对消不了，只能弹开。'
+  };
+
+  function setStep(n) {
+    st.step = n; disposeAll(); st.climbT = 0; st.spinA = 0; st.fate = null;
+    if (n === 3 || n === 4) st.wSign = 1;
+    document.getElementById('h3d-mirror').hidden = n !== 1;
+    document.getElementById('h3d-flipw').hidden = n !== 2;
+    document.getElementById('h3d-ann').hidden = n !== 5;
+    document.getElementById('h3d-sca').hidden = n !== 5;
+    ['h3d-s1', 'h3d-s2', 'h3d-s3', 'h3d-s4', 'h3d-s5'].forEach(function (id, i) {
+      var b = document.getElementById(id);
+      b.classList.toggle('active', i === n - 1);
+      b.setAttribute('aria-selected', i === n - 1 ? 'true' : 'false');
+    });
+    if (n === 1) {
+      var g = new THREE.Group();
+      g.add(springMesh(st.handed));
+      var bead = ball(COL.bead, 0.17); g.add(bead); g.userData.bead = bead;
+      g.add(axisDashed(-0.4, 7.2));
+      root.add(g); groups.push(g);
+      camera.position.set(6.5, 4.5, 9); controls.target.set(0, 3.2, 0);
+      showCompass('single');
+    } else if (n === 2) {
+      var g2 = new THREE.Group();
+      g2.add(springMesh(st.handed));
+      var mark = ball(COL.mark, 0.17);
+      mark.position.copy(helixPoint(st.handed, 2.4));
+      g2.add(mark);
+      g2.add(axisDashed(-0.4, 7.2));
+      root.add(g2); groups.push({ g: g2, dir: st.wSign });
+      camera.position.set(5.5, 5, 8.5); controls.target.set(0, 3.2, 0);
+      showCompass('single');
+    } else if (n === 3 || n === 4) {
+      var rightHanded = (n === 4);
+      [[st.handed, 1, 'A', -2.6], [rightHanded ? 'right' : 'left', -1, n === 3 ? 'B' : 'C', 2.6]].forEach(function (c) {
+        var gg = new THREE.Group();
+        gg.add(springMesh(c[0]));
+        var lab = makeLabel(c[2]); lab.position.set(0, 7.6, 0); gg.add(lab);
+        gg.position.x = c[3];
+        root.add(gg); groups.push({ g: gg, dir: c[1], name: c[2] });
+      });
+      camera.position.set(0, 5, 12.5); controls.target.set(0, 3.2, 0);
+      showCompass('dual');
+    } else if (n === 5) {
+      st.fate = { kind: null, state: 'idle', flash: null, t: 0 };
+      camera.position.set(0, 4, 12); controls.target.set(0, 3, 0);
+      showCompass('off');
+    }
+    note.textContent = NOTE[n];
+  }
+
+  function buildFatePair(kind) {
+    disposeAll();
+    st.fate = { kind: kind, state: 'idle', flash: null, t: 0 };
+    var conf = kind === 'ann'
+      ? [['left', 1, 'A', -2.6], ['left', -1, 'B', 2.6]]
+      : [['left', 1, 'A', -2.6], ['right', 1, 'C', 2.6]];
+    conf.forEach(function (c) {
+      var g = new THREE.Group();
+      g.add(springMesh(c[0]));
+      var lab = makeLabel(c[2]); lab.position.set(0, 6.6, 0); g.add(lab);
+      g.position.x = c[3]; g.scale.setScalar(0.62);
+      root.add(g); groups.push({ g: g });
+    });
+  }
+  function playFate(kind) {
+    if (!st.fate || st.fate.kind !== kind || st.fate.state !== 'idle') buildFatePair(kind);
+    st.fate.state = 'run';
+    document.getElementById('h3d-ann').textContent = kind === 'ann' ? '↻ 重播湮灭' : '▶ 播放湮灭（A+B）';
+    document.getElementById('h3d-sca').textContent = kind === 'sca' ? '↻ 重播散射' : '▶ 播放散射（A+C）';
+  }
+  document.getElementById('h3d-ann').addEventListener('click', function () { if (st.step === 5) playFate('ann'); });
+  document.getElementById('h3d-sca').addEventListener('click', function () { if (st.step === 5) playFate('sca'); });
+  document.getElementById('h3d-mirror').addEventListener('click', function () {
+    if (st.step !== 1) return;
+    st.handed = st.handed === 'left' ? 'right' : 'left';
+    setStep(1);
+    note.textContent = st.handed === 'right'
+      ? '螺纹换成镜像了：罗盘上珠子改为逆时针绕行——ε 反号。注意这只是「换了一个形状」，与转向 w 无关；这个粒子不是反物质。'
+      : '换回左旋：罗盘恢复顺时针绕行。';
+  });
+  document.getElementById('h3d-flipw').addEventListener('click', function () {
+    if (st.step !== 2) return;
+    st.wSign *= -1;
+    setStep(2);
+    note.textContent = st.wSign < 0
+      ? '转向反了：罗盘改为顺时针。弹簧一根线都没动（螺纹完全没变）——这个粒子就是 A 的反物质 B。'
+      : '转回正转：罗盘恢复逆时针。';
+  });
+
+  function showCompass(mode) {
+    document.getElementById('h3d-compass').style.display = mode === 'off' ? 'none' : 'block';
+  }
+
+  function drawOneCompass(cx, phi, label, dir, color, name) {
+    var cy = 92, R = 52;
+    compass.fillStyle = 'rgba(255,255,255,0.78)';
+    compass.beginPath(); compass.arc(cx, cy, R + 13, 0, 2 * Math.PI); compass.fill();
+    compass.strokeStyle = '#999'; compass.lineWidth = 1.5;
+    compass.beginPath(); compass.arc(cx, cy, R, 0, 2 * Math.PI); compass.stroke();
+    var tail = 1.1;
+    compass.strokeStyle = color; compass.lineWidth = 3.5; compass.lineCap = 'round';
+    compass.beginPath();
+    compass.arc(cx, cy, R, -(phi - tail * dir), -(phi), dir < 0);
+    compass.stroke();
+    var px = cx + R * Math.cos(phi), py = cy - R * Math.sin(phi);
+    compass.fillStyle = color;
+    compass.beginPath(); compass.arc(px, py, 7, 0, 2 * Math.PI); compass.fill();
+    compass.fillStyle = '#333'; compass.font = 'bold 14px "Microsoft YaHei", sans-serif';
+    compass.textAlign = 'center'; compass.fillText(label, cx, cy + 5);
+    compass.font = 'bold 13px "Microsoft YaHei", sans-serif';
+    compass.fillStyle = '#222'; compass.fillText(name, cx, 20);
+    compass.font = '11px "Microsoft YaHei", sans-serif'; compass.fillStyle = '#777';
+    compass.fillText('俯视', cx, 168);
+  }
+  function drawCompassSingle(phi, label, dir, color) {
+    compass.clearRect(0, 0, 360, 180);
+    drawOneCompass(90, phi, label, dir, color, '');
+  }
+  function drawCompassDual(phiL, dirL, nameL, phiR, dirR, nameR) {
+    compass.clearRect(0, 0, 360, 180);
+    drawOneCompass(95, phiL, dirL > 0 ? '逆时针' : '顺时针', dirL, dirL > 0 ? COL.P : COL.N, nameL);
+    drawOneCompass(265, phiR, dirR > 0 ? '逆时针' : '顺时针', dirR, dirR > 0 ? COL.P : COL.N, nameR);
+  }
+
+  var _flashTex = null;
+  function flashTexture() {
+    if (_flashTex) return _flashTex;
+    var cv = document.createElement('canvas'); cv.width = 128; cv.height = 128;
+    var cx = cv.getContext('2d');
+    var gr = cx.createRadialGradient(64, 64, 4, 64, 64, 62);
+    gr.addColorStop(0, 'rgba(255,255,235,1)'); gr.addColorStop(0.4, 'rgba(255,205,110,0.85)');
+    gr.addColorStop(1, 'rgba(255,170,70,0)');
+    cx.fillStyle = gr; cx.fillRect(0, 0, 128, 128);
+    _flashTex = new THREE.CanvasTexture(cv); return _flashTex;
+  }
+
+  var clock = new THREE.Clock();
+  function tick() {
+    requestAnimationFrame(tick);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    st.speed = parseFloat(document.getElementById('h3d-speed').value);
+    if (st.step === 1) {
+      st.climbT += dt * 1.15 * st.speed;
+      var g1 = groups[0];
+      if (g1 && g1.userData.bead) {
+        var s = st.handed === 'right' ? 1 : -1;
+        var tt = st.climbT % (6 * Math.PI);
+        g1.userData.bead.position.copy(helixPoint(st.handed, tt));
+        drawCompassSingle(s * tt, s > 0 ? '逆时针' : '顺时针', s, '#d62728');
+      }
+    } else if (st.step === 2) {
+      st.spinA += dt * 0.65 * st.speed * st.wSign;
+      if (groups[0]) groups[0].g.rotation.y = st.spinA;
+      drawCompassSingle(st.spinA, st.wSign > 0 ? '逆时针' : '顺时针', st.wSign, '#d62728');
+    } else if (st.step === 3 || st.step === 4) {
+      st.spinA += dt * 0.55 * st.speed;
+      groups.forEach(function (it) { it.g.rotation.y = st.spinA * it.dir; });
+      if (groups.length >= 2) {
+        var nR = st.step === 3 ? 'B' : 'C';
+        drawCompassDual(st.spinA * groups[0].dir, groups[0].dir, 'A',
+                        st.spinA * groups[1].dir, groups[1].dir, nR);
+      }
+    } else if (st.step === 5 && st.fate && st.fate.state === 'run') {
+      var a = groups[0] && groups[0].g, b = groups[1] && groups[1].g;
+      if (a && b) {
+        a.position.x += dt * 1.4 * st.speed; b.position.x -= dt * 1.4 * st.speed;
+        var d = Math.abs(a.position.x - b.position.x);
+        if (d < 1.15) {
+          if (st.fate.kind === 'ann') {
+            var sp = new THREE.Sprite(new THREE.SpriteMaterial({
+              map: flashTexture(), transparent: true, depthWrite: false }));
+            sp.position.set(0, 2.6, 0); sp.scale.setScalar(0.5); root.add(sp);
+            st.fate.flash = sp; st.fate.state = 'flash'; st.fate.t = 0;
+            a.visible = false; b.visible = false;
+            note.textContent = '接触：转向对消，闪光——两个粒子一起消失了。这就是湮灭：靠的是转向相反，不是螺纹相反。';
+          } else {
+            st.fate.state = 'sep';
+            note.textContent = '接触：动力学全同，对消不了——各自弹开，都还完好。这就是散射。';
+          }
+        }
+      }
+    } else if (st.step === 5 && st.fate && st.fate.state === 'sep') {
+      var a2 = groups[0] && groups[0].g, b2 = groups[1] && groups[1].g;
+      if (a2 && b2) {
+        a2.position.x -= dt * 1.9 * st.speed; b2.position.x += dt * 1.9 * st.speed;
+        a2.rotation.z += dt * 0.35; b2.rotation.z -= dt * 0.35;
+        if (a2.position.x < -3.6) { st.fate.state = 'done'; }
+      }
+    } else if (st.step === 5 && st.fate && st.fate.state === 'flash') {
+      st.fate.t += dt;
+      if (st.fate.flash) {
+        st.fate.flash.scale.setScalar(0.5 + st.fate.t * 7);
+        st.fate.flash.material.opacity = Math.max(0, 1 - st.fate.t / 0.9);
+        if (st.fate.t > 0.9) { root.remove(st.fate.flash); st.fate.flash = null; }
+      }
+    }
+    controls.update();
+    renderer.render(scene, camera);
+  }
+  function resize() {
+    var w = vp.clientWidth, h = vp.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+  }
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(vp); else window.addEventListener('resize', resize);
+
+  ['h3d-s1', 'h3d-s2', 'h3d-s3', 'h3d-s4', 'h3d-s5'].forEach(function (id, i) {
+    document.getElementById(id).addEventListener('click', function () { setStep(i + 1); });
+  });
+
+  camera.position.set(6.5, 4.5, 9); controls.target.set(0, 3.2, 0);
+  resize(); setStep(1); tick();
+})();
+</script>
