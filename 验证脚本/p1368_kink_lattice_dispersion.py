@@ -18,10 +18,10 @@ import numpy as np
 OUT = os.path.join(os.path.dirname(__file__), '..', '_tools', '_p1368_results.json')
 A = 0.05
 LAM = 1.0
-N = 1280
+N = 4000
 L = N * A
 DT = 0.01
-T_END = 30.0
+T_END = 80.0
 V0S = (0.2, 0.4, 0.6, 0.8)
 W_SITES = 400  # 窗口半径（格点），= 20 距离单位
 
@@ -125,7 +125,7 @@ def Q2(hist):
 def Q3(hist):
     t = np.array(hist['t'])
     X = np.array(hist['X'])
-    sel = (t >= 10.0) & (t <= 28.0)
+    sel = (t >= 60.0) & (t <= 78.0)
     cf = np.polyfit(t[sel], X[sel], 1)
     pred = np.polyval(cf, t[sel])
     r2 = 1.0 - np.sum((X[sel] - pred) ** 2) / np.sum((X[sel] - np.mean(X[sel])) ** 2)
@@ -139,7 +139,7 @@ def Q4(phi_rest, M):
         q2 = Q2(hist)
         q3 = Q3(hist)
         t = np.array(hist['t'])
-        sel = (t >= 10.0) & (t <= 28.0)
+        sel = (t >= 60.0) & (t <= 78.0)
         E = float(np.mean(np.array(hist['Ew'])[sel]))
         P = float(np.mean(np.array(hist['Pw'])[sel]))
         rows.append({'v0': v0, 'vk': q3['vk'], 'E': E, 'P': P,
