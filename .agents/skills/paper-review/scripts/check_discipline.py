@@ -204,7 +204,9 @@ def check_file(path, root=None, limit=LIMIT_PARA):
             problems.append(("B-缺字母残部", i, "疑似 LaTeX 命令被截断"))
         if RE_LINEHEAD_FRAG.search(l):
             problems.append(("B-行首命令残部", i, "行首为命令残部且上一行 $ 计数可能为奇数"))
-        if RE_UNICODE_MATH.search(l):
+        # 链接目标按实名逐字保留，掩码后不参与 Unicode 数学符判定：
+        # 文件名含 γ 等字符是实名需要，不是正文用了 Unicode 数学符。
+        if RE_UNICODE_MATH.search(mask_wikilinks(l)):
             problems.append(("B-Unicode数学符", i, "公式内用了 Unicode 数学符号，应改 LaTeX"))
 
     # $ 成对性
