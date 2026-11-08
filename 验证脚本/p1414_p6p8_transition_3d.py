@@ -214,13 +214,13 @@ def main():
         g3 = []
         for kap in (1.390, 1.395):
             ki = scans[(96, kap)][0]
-            seg = tracks[(96, kap)][ki:]
+            seg = np.asarray(tracks[(96, kap)][ki:], dtype=float)
             prof = res_profile(seg)
             kb, fam = period_family(prof)
             per1, per2, sig = spectrum_peaks(seg)
             half = len(seg) // 2
             va_ = np.array([prof[k] for k in range(2, 33)])
-            res_b = {k: float(np.mean(np.abs(seg[half:][len(seg[half:]) - k] - seg[half:][k:])))
+            res_b = {k: float(np.mean(np.abs(seg[half:][:len(seg[half:]) - k] - seg[half:][k:])))
                      for k in range(2, 33)}
             vb_ = np.array([res_b[k] for k in range(2, 33)])
             corr = float(np.corrcoef(va_, vb_)[0, 1])
