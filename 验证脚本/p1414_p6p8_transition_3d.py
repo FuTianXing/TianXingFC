@@ -74,18 +74,25 @@ def res_profile(th, kmax=32):
 
 
 def period_family(prof):
-    """剖面谷位与谱联合判周期族。
+    """周期族判定：深谷集合与族集合的计数比较（1422 号重写）。
 
-    纯周期信号的剖面在 k、2k、3k…全为噪声底（首跑 k_best 简并随机取
-    24 实发）——谷位取「res_k <= 1.15×min(res) 的等价谷中最小 k」，
-    即首个非平凡回归周期。
+    1414 号的等价谷规则（res_k <= 1.15×min 取最小 k）在两类极端下
+    都失效，且方向相反：其一，锁定极干净时二次回归比一次更干净
+    （1.3975 档 res_12=0.00084 < res_6=0.00262），会把 2T 读成基周期；
+    其二，半周期残差小时会把 T/2 读成基周期（1.42 档 res_4=0.00278
+    对 res_8=0.00010）。任何带宽参数都无法同时容纳这两例（判别比值
+    分别为 3.1 与 27.8），故 1422 号放弃取单一谷位：深谷集合
+    D = {k in 2..32: res_k <= 0.5 res_1}，与两个族集合分别求交，
+    计数大者判族。kb 报 D 中最小 k，仅作读数，不单独作基周期引用。
     """
     ks = list(range(2, 33))
-    vmin = min(prof[k] for k in ks)
-    kb = min(k for k in ks if prof[k] <= 1.15 * vmin)
-    fam = None
-    if prof[kb] <= 0.5 * prof[1]:
-        fam = "P3 家族" if kb in P12.FAM_P3 else ("P2 主支" if kb in P12.FAM_P2 else "其他")
+    D = [k for k in ks if prof[k] <= 0.5 * prof[1]]
+    if not D:
+        return None, None
+    hits_p3 = sum(1 for k in D if k in P12.FAM_P3)
+    hits_p2 = sum(1 for k in D if k in P12.FAM_P2)
+    kb = min(D)
+    fam = "P3 家族" if hits_p3 > hits_p2 else ("P2 主支" if hits_p2 > hits_p3 else "其他")
     return kb, fam
 
 
