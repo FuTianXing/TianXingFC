@@ -51,8 +51,8 @@ def integrable(N, pairs, delta, tol=1e-9):
     """环路一致性判据：BFS 传播 theta，检查所有边是否满足 theta_i-theta_j=delta_ij。"""
     adj = {i: [] for i in range(N)}
     for idx, (i, j) in enumerate(pairs):
-        adj[i].append((j, +delta[idx]))
-        adj[j].append((i, -delta[idx]))
+        adj[i].append((j, -delta[idx]))   # theta_j = theta_i - delta_ij
+        adj[j].append((i, +delta[idx]))
     th = np.full(N, np.nan)
     th[0] = 0.0
     stack = [0]
@@ -138,21 +138,29 @@ def main():
     w2 = all(r[2]["emin"] > 0.01 for r in rows)
     w3 = all(r[1]["spread"] < 1e-4 and r[1]["n_good"] >= 2 for r in rows)
 
-    # W4：「能量可到零」与「环路一致」是否一一对应（32 组随机 delta）
+    # W4：「能量可到零」与「环路一致」是否一一对应
+    # 样本必须同时含可积与不可积两类——否则「一致」可能是空验证
+    # （2026-11-10 第 1460 号查出首版此处全为不可积样本，已补可积一半）
     rng = np.random.RandomState(11)
     agree = 0
     cases = []
-    for _ in range(32):
+    n_total = 32
+    for t in range(n_total):
         N, pairs = 4, [(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
-        delta = list(rng.uniform(-np.pi, np.pi, len(pairs)))
+        if t % 2 == 0:
+            delta, _ = make_integrable(N, pairs, seed=100 + t)   # 可积样本
+        else:
+            delta = list(rng.uniform(-np.pi, np.pi, len(pairs)))  # 随机样本
         ok_int, _ = integrable(N, pairs, delta)
         r = run(N, pairs, delta, n_starts=6, seed=13)
         zero = r["emin"] < 1e-8
         cases.append((ok_int, zero, round(r["emin"], 4)))
         if ok_int == zero:
             agree += 1
-    w4 = agree == 32
-    print("\n  W4 遍历：32 组随机 delta，判据一致 %d/32" % agree)
+    n_int = sum(1 for c in cases if c[0])
+    w4 = agree == n_total and n_int >= 8
+    print("\n  W4 遍历：%d 组（其中可积 %d 组），判据一致 %d/%d"
+          % (n_total, n_int, agree, n_total))
     print("    前六组（环路一致, 能量到零, emin）：%s" % cases[:6])
 
     print("\n== 判据汇总 %d/4 ==" % sum([w1, w2, w3, w4]))
