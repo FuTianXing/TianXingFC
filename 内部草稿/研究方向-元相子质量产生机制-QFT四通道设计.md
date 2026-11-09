@@ -28,7 +28,7 @@
 | 真空（对称相） | 背景元相场相位随机均匀，$\tilde{D}_{\text{global}} = 0$ |
 | 对称性破缺 | 相位自发对齐，$\tilde{D}_{\text{global}} \neq 0$ |
 | Higgs 场 | 全局相位锁定模（集体激发） |
-| Yukawa 耦合 | 相位空间重叠积分 $\langle\Psi_f|\Psi_H\rangle$ |
+| 汤川耦合 | 相位空间重叠积分 $\langle\Psi_f\vert\Psi_H\rangle$ |
 | 手征凝聚 | 相位相干函数 $\langle e^{i(\theta_i - \theta_j)}\rangle \neq 0$ |
 | 拓扑荷 | 扭转数 $Tw$、链接数 $Lk$ |
 | 内部维度 | 环内部几何（扭转结构） |
