@@ -305,8 +305,8 @@ def main():
     print(f"  F4b 钉环线壳层（dist_line<2.0）：E={ctrl_b['e1']:.2f}  "
           f"w_in={ctrl_b['w_in']:+.6f}  w_off={ctrl_b['w_off']:+.6f}")
 
-    # ---------- F5 线张力符号 ----------
-    print("\n[F5] 线张力：R 细扫描（第 1545 号装置，体能量拟合）")
+    # ---------- F5 随轮读数：线张力（与第 1552 号重叠，不作判据） ----------
+    print("\n[随轮] 线张力：R 细扫描（第 1545 号装置，体能量拟合；与第 1552 号重叠，不作判据）")
     if smoke:
         R_list = [3.0, 4.0]
     else:
@@ -339,7 +339,7 @@ def main():
         print(f"  逐段线张力（总能量）：{[round(x, 3) for x in seg]}")
 
     # ---------- F6 收敛 ----------
-    print("\n[F6] 收敛：N=24 与 N=32 的 R=4 能量差")
+    print("\n[F5] 收敛：N=24 与 N=32 的 R=4 能量差")
     if not smoke:
         r24 = relax_branch(R_base, 24, pin_shell=1.2, pin_loop=True, steps=STEPS)
         print(f"  N=24: E={r24['e1']:.3f}   N=32: E={base['e1']:.3f}   "
