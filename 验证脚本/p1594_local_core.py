@@ -154,11 +154,18 @@ def winding_now(u):
     return ssum / (2.0 * np.pi)
 
 
+def face_fraction(u):
+    """盘面半整层占比：盘内平面格点 |frac(u)| 的中位数（第 1583 号主判据）。"""
+    vals = np.abs(u[on_plane & inside] - np.round(u[on_plane & inside]))
+    return float(np.median(vals))
+
+
 def run(tag, region, Kanchor, ubias_amp):
     Kfield = K_BASE + Kanchor * region
     ubias = ubias_amp * region
     v = np.zeros_like(u_static)
     u = u_static.copy()
+    f0 = face_fraction(u)
     lifetime = None
     for step in range(STEPS):
         v = v - ETA * grad(u, Kfield, ubias)
@@ -169,9 +176,11 @@ def run(tag, region, Kanchor, ubias_amp):
             if abs(w + 1.0) > 1e-6 and lifetime is None:
                 lifetime = step
     wf = winding_now(u)
+    ff = face_fraction(u)
     eg, ep = energy(u, Kfield, ubias)
     print(f"  {tag:24s} K={Kanchor:5.2f} bias={ubias_amp:.1f}  "
-          f"w_final={wf:+.6f}  寿命={lifetime if lifetime is not None else '>2000'}  "
+          f"w_final={wf:+.6f}  盘面={f0:.3f}->{ff:.3f}  "
+          f"寿命={lifetime if lifetime is not None else '>2000'}  "
           f"E={eg+ep:8.1f}  n_anchor={int(region.sum())}")
 
 
