@@ -85,6 +85,7 @@
       <span class="k" style="background:#185fa5"></span>实轴 X（相位平面内）<br>
       <span class="k" style="background:#0f6e56"></span>虚轴 Y（相位平面内）<br>
       <span class="k" style="background:#b03030"></span>法线轴 Z（朝外）<br>
+      <span class="k" style="background:#d97706"></span>复平面单位圆（相位圆）<br>
       <span class="k" style="background:#b8c2d0"></span>外标架网格（固定）
     </div>
     <div class="ovl" id="hint">拖拽旋转 · 滚轮缩放</div>
@@ -167,13 +168,18 @@
   var UP = new THREE.Vector3(0, 1, 0);
   var C_REAL = 0x185fa5, C_IMAG = 0x0f6e56, C_NORM = 0xb03030;
 
+  var ringGeo = new THREE.TorusGeometry(AXIS_L * 0.88, 0.012, 8, 48);
+  var ringMat = new THREE.MeshBasicMaterial({color: 0xd97706, transparent: true, opacity: 0.42});
+
   function makeTripod() {
     var holder = new THREE.Group();
     var tripod = new THREE.Group();
     var ax = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 0), AXIS_L, C_REAL, 0.12, 0.065);
     var ay = new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, 0), AXIS_L, C_IMAG, 0.12, 0.065);
     var az = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 0), AXIS_L * 1.18, C_NORM, 0.13, 0.07);
-    tripod.add(ax); tripod.add(ay); tripod.add(az);
+    var ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.rotation.x = Math.PI / 2;
+    tripod.add(ax); tripod.add(ay); tripod.add(az); tripod.add(ring);
     holder.add(tripod);
     holder.userData.tripod = tripod;
     return holder;
@@ -181,8 +187,8 @@
 
   for (var gi = 0; gi < N; gi++) {
     for (var gj = 0; gj < N; gj++) {
-      var x = (gi - (N - 1) / 2) * GAP;
-      var z = (gj - (N - 1) / 2) * GAP;
+      var x = -R + (gi + 0.5) * GAP;
+      var z = -R + gj * GAP;
       var dot = new THREE.Mesh(dotGeo, dotMat);
       dot.position.set(x, 0.005, z);
       scene.add(dot);
@@ -317,7 +323,7 @@
   var modes = {
     static: {
       tag: '静态引力',
-      text: '灰色网格是外标架：由法线轴的锚定方向生成，每拍重演维护，质量写入碰不到它，所以格距与格向始终笔直。彩色小箭头是每个格点的内标架（三脚架）。质量小球沿椭圆轨迹移动，邻近格点的法线轴朝它倾斜，倾角随距离衰减；小球走到哪，势阱就跟到哪。这就是引力读数（钟率、尺、牛顿势）的来源。',
+      text: '灰色网格是外标架，格胞边界固定不动，质量写入碰不到它，所以格距与格向始终笔直。彩色三脚架是内标架，它们立在格胞边界的中点上——相邻圆心正是在这些公共边界处相撞、交接、写入。橙色圆环是 X-Y 轴张成的复平面单位圆，法线轴 Z 垂直穿过圆心。质量小球沿椭圆轨迹移动，邻近格点的法线轴朝它倾斜，倾角随距离衰减；小球走到哪，势阱就跟到哪。这就是引力读数（钟率、尺、牛顿势）的来源。',
       extraLabel: '倾角峰值',
       extra: function () {
         var peak = 1.35 * massValue / (0.45 + GAP);
