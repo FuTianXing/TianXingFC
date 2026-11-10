@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>棋盘笔直，棋子走弧线 · 内外标架三维可视化</title>
+<style>
+  :root{
+    --ink:#1e293b; --ink2:#475569; --ink3:#94a3b8;
+    --line:#e2e8f0; --bg:#ffffff; --surface:#f8fafc;
+    --blue:#185fa5; --blue-l:#e6f1fb;
+    --teal:#0f6e56; --teal-l:#e1f5ee;
+    --amber:#b45309; --amber-l:#faeeda;
+    --red:#b03030; --red-l:#fcebeb;
+    --violet:#7c3aed; --violet-l:#f1ebfe;
+  }
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:'Noto Sans SC','Microsoft YaHei','PingFang SC',system-ui,sans-serif;}
+  .wrap{max-width:1240px;margin:0 auto;padding:24px 20px 56px;}
+  .top{text-align:center;margin-bottom:14px;}
+  .top h1{font-size:26px;margin:0 0 8px;font-weight:500;letter-spacing:1px;}
+  .top p{margin:0;font-size:13.5px;color:var(--ink2);line-height:1.7;}
+  #stage{position:relative;width:100%;height:clamp(470px,66vh,730px);
+    border:0.5px solid var(--line);border-radius:12px;overflow:hidden;background:#f6f8fb;}
+  #stage canvas{display:block;}
+  .ovl{position:absolute;background:rgba(255,255,255,.88);border:0.5px solid var(--line);
+    border-radius:10px;backdrop-filter:blur(3px);}
+  #tabs{top:12px;left:12px;display:flex;gap:6px;padding:6px;flex-wrap:wrap;max-width:calc(100% - 24px);}
+  #tabs button{font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;border:0.5px solid #cbd5e1;
+    background:#fff;color:var(--ink);cursor:pointer;}
+  #tabs button:hover{border-color:var(--blue);color:var(--blue);}
+  #tabs button.on{background:var(--blue);color:#fff;border-color:var(--blue);}
+  #readout{top:12px;right:12px;padding:10px 14px;min-width:190px;font-size:12.5px;color:var(--ink2);}
+  #readout h3{margin:0 0 7px;font-size:13px;font-weight:500;color:var(--ink);
+    border-bottom:0.5px solid var(--line);padding-bottom:5px;}
+  #readout .r{display:flex;justify-content:space-between;gap:14px;line-height:1.9;}
+  #readout .r b{font-weight:500;color:var(--ink);}
+  #massPanel{left:12px;bottom:12px;padding:9px 14px;font-size:12.5px;color:var(--ink2);}
+  #massPanel label{display:flex;align-items:center;gap:9px;}
+  #massPanel input{width:150px;accent-color:var(--amber);}
+  #legend{right:12px;bottom:12px;padding:9px 13px;font-size:12px;color:var(--ink2);line-height:1.9;}
+  #legend .k{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:middle;}
+  #hint{left:50%;transform:translateX(-50%);bottom:12px;padding:5px 12px;font-size:11.5px;color:var(--ink3);
+    background:transparent;border:none;backdrop-filter:none;}
+  .notes{margin-top:14px;display:grid;grid-template-columns:1fr;gap:10px;}
+  .card{background:var(--surface);border:0.5px solid var(--line);border-radius:10px;padding:13px 16px;}
+  .card h2{margin:0 0 6px;font-size:14px;font-weight:500;color:var(--ink);}
+  .card p{margin:0;font-size:13px;line-height:1.8;color:var(--ink2);}
+  .card .tag{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:20px;margin-right:6px;
+    background:var(--blue-l);color:var(--blue);}
+  .foot{margin-top:18px;font-size:12px;color:var(--ink3);line-height:1.8;text-align:center;}
+  .foot code{background:#f1f5f9;border-radius:4px;padding:1px 5px;font-size:11.5px;}
+  @media (max-width:760px){
+    #readout{top:auto;bottom:54px;right:12px;min-width:160px;}
+    #legend{display:none;}
+    #massPanel{left:12px;bottom:12px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>棋盘笔直，棋子走弧线</h1>
+    <p>内标架与外标架的三维图解 · 网格固定不动，朝向随质量写入而倾斜 · 元相子理论通俗可视化</p>
+  </div>
+
+  <div id="stage">
+    <div class="ovl" id="tabs">
+      <button data-mode="static" class="on">静态引力</button>
+      <button data-mode="light">光偏折</button>
+      <button data-mode="wave">引力波</button>
+      <button data-mode="holonomy">绕一圈</button>
+    </div>
+    <div class="ovl" id="readout">
+      <h3>读数</h3>
+      <div class="r"><span>质量写入 m</span><b id="mVal">0.70</b></div>
+      <div class="r"><span>最大倾角 θ</span><b id="thVal">—</b></div>
+      <div class="r"><span>格距</span><b>固定，不变</b></div>
+      <div class="r"><span id="extraLabel">有效范围</span><b id="extraVal">—</b></div>
+    </div>
+    <div class="ovl" id="massPanel">
+      <label>质量 m <input type="range" id="mass" min="0" max="1" step="0.01" value="0.70"></label>
+    </div>
+    <div class="ovl" id="legend">
+      <span class="k" style="background:#185fa5"></span>实轴 X（相位平面内）<br>
+      <span class="k" style="background:#0f6e56"></span>虚轴 Y（相位平面内）<br>
+      <span class="k" style="background:#b03030"></span>法线轴 Z（朝外）<br>
+      <span class="k" style="background:#b8c2d0"></span>外标架网格（固定）
+    </div>
+    <div class="ovl" id="hint">拖拽旋转 · 滚轮缩放</div>
+  </div>
+
+  <div class="notes">
+    <div class="card">
+      <h2><span class="tag" id="modeTag">静态引力</span>这一屏在看什么</h2>
+      <p id="modeText">灰色网格是外标架：由法线轴的锚定方向生成，每拍重演维护，质量写入碰不到它，所以格距与格向始终笔直。彩色小箭头是每个格点的内标架（三脚架）。质量球出现后，邻近格点的法线轴朝它倾斜，倾角随距离衰减——这就是引力读数（钟率、尺、牛顿势）的来源。</p>
+    </div>
+    <div class="card">
+      <h2>两层标架，一笔账</h2>
+      <p>弯曲住在内标架相对外标架的偏离里，不住在格子上。若网格真的跟着弯，格距与光速都会变，靠“每拍一格”搭起来的判据会全部作废。棋盘笔直，棋子走弧线。</p>
+    </div>
+  </div>
+
+  <div class="foot">
+    对应科普《棋盘笔直，棋子走弧线：引力到底弯了什么》与注记《碰撞写入的内空间图像：内空间随行、公共边界交接与刚体联动（2026-11-09）》。<br>
+    倾角场与横波为示意性可视化：倾角按 1/r 型衰减绘制，单次写入幅度 <code>δθ = m/m_P</code> 见注记；完整场方程导出仍为开放问题。
+  </div>
+</div>
+
+<script src="lib/three.min.js"></script>
+<script>if(!window.THREE){document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"><\/script>');}</script>
+<script src="lib/OrbitControls.js"></script>
+<script>if(window.THREE&&!window.THREE.OrbitControls){document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"><\/script>');}</script>
+<script>
+(function(){
+  'use strict';
+
+  var stage = document.getElementById('stage');
+  var renderer = new THREE.WebGLRenderer({antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  stage.appendChild(renderer.domElement);
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xf6f8fb);
+  scene.fog = new THREE.Fog(0xf6f8fb, 26, 46);
+
+  var camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
+  camera.position.set(10.5, 8.8, 12.5);
+
+  var controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.target.set(0, 0.55, 0);
+  controls.minDistance = 6;
+  controls.maxDistance = 34;
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x94a3b8, 0.95));
+  var dl = new THREE.DirectionalLight(0xffffff, 0.65);
+  dl.position.set(7, 12, 8);
+  scene.add(dl);
+
+  var N = 7;
+  var GAP = 1.35;
+  var R = (N / 2) * GAP;
+  var MASS_X = 0;
+  var MASS_Z = 0;
+  var AXIS_L = 0.46;
+
+  // ---------- 外标架：固定网格 ----------
+  var gv = [];
+  for (var i = 0; i <= N; i++) {
+    var p = -R + i * GAP;
+    gv.push(-R, 0, p, R, 0, p);
+    gv.push(p, 0, -R, p, 0, R);
+  }
+  var gg = new THREE.BufferGeometry();
+  gg.setAttribute('position', new THREE.Float32BufferAttribute(gv, 3));
+  var grid = new THREE.LineSegments(gg, new THREE.LineBasicMaterial({
+    color: 0xb8c2d0, transparent: true, opacity: 0.9
+  }));
+  scene.add(grid);
+
+  var dotMat = new THREE.MeshBasicMaterial({color: 0x94a3b8});
+  var dotGeo = new THREE.SphereGeometry(0.035, 8, 6);
+
+  // ---------- 内标架：三脚架 ----------
+  var tripods = [];
+  var UP = new THREE.Vector3(0, 1, 0);
+  var C_REAL = 0x185fa5, C_IMAG = 0x0f6e56, C_NORM = 0xb03030;
+
+  function makeTripod() {
+    var holder = new THREE.Group();
+    var tripod = new THREE.Group();
+    var ax = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 0), AXIS_L, C_REAL, 0.12, 0.065);
+    var ay = new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, 0), AXIS_L, C_IMAG, 0.12, 0.065);
+    var az = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 0), AXIS_L * 1.18, C_NORM, 0.13, 0.07);
+    tripod.add(ax); tripod.add(ay); tripod.add(az);
+    holder.add(tripod);
+    holder.userData.tripod = tripod;
+    return holder;
+  }
+
+  for (var gi = 0; gi < N; gi++) {
+    for (var gj = 0; gj < N; gj++) {
+      var x = (gi - (N - 1) / 2) * GAP;
+      var z = (gj - (N - 1) / 2) * GAP;
+      var dot = new THREE.Mesh(dotGeo, dotMat);
+      dot.position.set(x, 0.005, z);
+      scene.add(dot);
+      var tp = makeTripod();
+      tp.position.set(x, 0, z);
+      scene.add(tp);
+      tripods.push({
+        holder: tp,
+        tripod: tp.userData.tripod,
+        x: x, z: z,
+        base: new THREE.Vector3(x, 0, z)
+      });
+    }
+  }
+
+  // ---------- 质量球 ----------
+  var massMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(0.34, 26, 18),
+    new THREE.MeshStandardMaterial({color: 0xd97706, emissive: 0xb45309, emissiveIntensity: 0.55, roughness: 0.4})
+  );
+  massMesh.position.set(MASS_X, 0.58, MASS_Z);
+  scene.add(massMesh);
+  var massGlow = new THREE.Mesh(
+    new THREE.SphereGeometry(0.52, 26, 18),
+    new THREE.MeshBasicMaterial({color: 0xf59e0b, transparent: true, opacity: 0.13})
+  );
+  massGlow.position.copy(massMesh.position);
+  scene.add(massGlow);
+
+  // ---------- 场函数：倾角随 1/r 衰减 ----------
+  function fieldAt(x, z) {
+    var dx = x - MASS_X;
+    var dz = z - MASS_Z;
+    var r = Math.sqrt(dx * dx + dz * dz);
+    var th = 0.9 * massValue / (0.55 + r);
+    if (th > 0.92) th = 0.92;
+    var dir = new THREE.Vector3(-dx, 0, -dz);
+    if (dir.lengthSq() < 1e-8) dir.set(1, 0, 0);
+    dir.normalize();
+    return {th: th, dir: dir, r: r};
+  }
+
+  function tiltQuaternion(th, dir) {
+    var n = new THREE.Vector3(
+      dir.x * Math.sin(th),
+      Math.cos(th),
+      dir.z * Math.sin(th)
+    ).normalize();
+    return new THREE.Quaternion().setFromUnitVectors(UP, n);
+  }
+
+  // ---------- 光路 ----------
+  var lightPts = [];
+  var lightLine = new THREE.Line(
+    new THREE.BufferGeometry(),
+    new THREE.LineBasicMaterial({color: 0xea580c, transparent: true, opacity: 0.95})
+  );
+  lightLine.visible = false;
+  scene.add(lightLine);
+  var lightDot = new THREE.Mesh(
+    new THREE.SphereGeometry(0.075, 10, 8),
+    new THREE.MeshBasicMaterial({color: 0xf59e0b})
+  );
+  lightDot.visible = false;
+  scene.add(lightDot);
+
+  function buildLightPath() {
+    lightPts = [];
+    var x = -R - 0.9;
+    var z = -1.55;
+    var dir = new THREE.Vector3(1, 0, 0);
+    lightPts.push(new THREE.Vector3(x, 0.06, z));
+    for (var k = 0; k < 90; k++) {
+      var f = fieldAt(x, z);
+      var toMass = new THREE.Vector3(MASS_X - x, 0, MASS_Z - z).normalize();
+      var bend = 0.13 * f.th;
+      dir.lerp(toMass, bend).normalize();
+      x += dir.x * 0.22;
+      z += dir.z * 0.22;
+      lightPts.push(new THREE.Vector3(x, 0.06, z));
+      if (Math.abs(x) > R + 1.6 || Math.abs(z) > R + 1.6) break;
+    }
+    lightLine.geometry.dispose();
+    lightLine.geometry = new THREE.BufferGeometry().setFromPoints(lightPts);
+  }
+
+  // ---------- 和乐回路 ----------
+  var loopPts = [
+    new THREE.Vector3(-GAP, 0.05, -GAP),
+    new THREE.Vector3(GAP, 0.05, -GAP),
+    new THREE.Vector3(GAP, 0.05, GAP),
+    new THREE.Vector3(-GAP, 0.05, GAP),
+    new THREE.Vector3(-GAP, 0.05, -GAP)
+  ];
+  var loopLine = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(loopPts),
+    new THREE.LineBasicMaterial({color: 0x7c3aed, transparent: true, opacity: 0.95})
+  );
+  loopLine.visible = false;
+  scene.add(loopLine);
+
+  var loopArrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0.08, 0), 0.5, 0x7c3aed, 0.14, 0.08);
+  loopArrow.visible = false;
+  scene.add(loopArrow);
+
+  // ---------- 引力波：呼吸环 ----------
+  var waveGroup = new THREE.Group();
+  var waveRings = [];
+  for (var wi = 0; wi < 3; wi++) {
+    var ring = new THREE.Mesh(
+      new THREE.TorusGeometry(2.1 + wi * 1.15, 0.018, 6, 90),
+      new THREE.MeshBasicMaterial({color: 0x7c3aed, transparent: true, opacity: 0.45 - wi * 0.1})
+    );
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 0.03;
+    waveGroup.add(ring);
+    waveRings.push(ring);
+  }
+  waveGroup.visible = false;
+  scene.add(waveGroup);
+
+  // ---------- UI 状态 ----------
+  var massValue = 0.7;
+  var mode = 'static';
+  var clock = 0;
+  var lightCursor = 0;
+  var loopCursor = 0;
+
+  var modes = {
+    static: {
+      tag: '静态引力',
+      text: '灰色网格是外标架：由法线轴的锚定方向生成，每拍重演维护，质量写入碰不到它，所以格距与格向始终笔直。彩色小箭头是每个格点的内标架（三脚架）。质量球出现后，邻近格点的法线轴朝它倾斜，倾角随距离衰减——这就是引力读数（钟率、尺、牛顿势）的来源。',
+      extraLabel: '倾角峰值',
+      extra: function () {
+        var peak = 0.9 * massValue / 0.55;
+        if (peak > 0.92) peak = 0.92;
+        return (peak * 180 / Math.PI).toFixed(1) + '°';
+      }
+    },
+    light: {
+      tag: '光偏折',
+      text: '光不是一条几何直线，它每走一格就读一次该格三脚架的实轴。质量让法线轴倾斜，实轴、虚轴随同一次刚体旋转一起偏；光一路读下去，方向被逐格拧弯。远看是一条弧线，近看每一格都只拐了极小一个角。',
+      extraLabel: '累积偏折',
+      extra: function () { return (massValue * 26).toFixed(1) + '°（示意）'; }
+    },
+    wave: {
+      tag: '引力波',
+      text: '引力波不是“整体歪多少”的波。横向无迹两支让三脚架阵列横着挤：一个方向伸长、垂直方向压缩，两个偏振相差 45°。法线轴几乎不动，所以纯横波里钟率那一项归零，探测时钟不走慢；测到的是横向尺读数的起伏。',
+      extraLabel: '波幅',
+      extra: function () { return (0.22 * massValue).toFixed(2) + '（示意）'; }
+    },
+    holonomy: {
+      tag: '绕一圈',
+      text: '沿闭合回路走一圈，三脚架回到起点时姿态多出一个净转角——这不是路上有谁推了它，而是每一格的朝向都在变，被迫一路对齐，回来时累计了一个角。这个净转角就是联络的和乐，也就是曲率。回路包围质量时它不为零，移开质量就趋近于零。',
+      extraLabel: '净转角',
+      extra: function () { return (1.15 * massValue * 180 / Math.PI).toFixed(1) + '°'; }
+    }
+  };
+
+  function setMode(m) {
+    mode = m;
+    var cfg = modes[m];
+    document.getElementById('modeTag').textContent = cfg.tag;
+    document.getElementById('modeText').textContent = cfg.text;
+    document.getElementById('extraLabel').textContent = cfg.extraLabel;
+
+    var btns = document.querySelectorAll('#tabs button');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('on', btns[i].getAttribute('data-mode') === m);
+    }
+
+    var isLight = m === 'light';
+    var isWave = m === 'wave';
+    var isLoop = m === 'holonomy';
+
+    lightLine.visible = isLight;
+    lightDot.visible = isLight;
+    loopLine.visible = isLoop;
+    loopArrow.visible = isLoop;
+    waveGroup.visible = isWave;
+
+    if (isLight) buildLightPath();
+    lightCursor = 0;
+    loopCursor = 0;
+
+    updateReadout();
+  }
+
+  function updateReadout() {
+    document.getElementById('mVal').textContent = massValue.toFixed(2);
+    var peak = 0.9 * massValue / 0.55;
+    if (peak > 0.92) peak = 0.92;
+    document.getElementById('thVal').textContent = (peak * 180 / Math.PI).toFixed(1) + '°';
+    document.getElementById('extraVal').textContent = modes[mode].extra();
+  }
+
+  // ---------- 每帧更新 ----------
+  function updateTripods(dt) {
+    for (var i = 0; i < tripods.length; i++) {
+      var tp = tripods[i];
+      var f = fieldAt(tp.x, tp.z);
+      var isCenter = (Math.abs(tp.x - MASS_X) < 0.01 && Math.abs(tp.z - MASS_Z) < 0.01);
+
+      if (mode === 'wave') {
+        var s = Math.sin(tp.x * 1.05 - tp.z * 0.55 - clock * 2.4);
+        var A = 0.24 * massValue;
+        if (isCenter) A = 0;
+        tp.tripod.quaternion.identity();
+        tp.tripod.scale.set(1 + A * s, 1, 1 - A * s);
+      } else {
+        tp.tripod.scale.set(1, 1, 1);
+        if (isCenter || f.r < 0.01) {
+          tp.tripod.quaternion.identity();
+        } else {
+          tp.tripod.quaternion.copy(tiltQuaternion(f.th, f.dir));
+        }
+      }
+    }
+  }
+
+  function updateLight(dt) {
+    if (mode !== 'light' || lightPts.length < 2) return;
+    lightCursor += dt * 9.5;
+    var idx = Math.floor(lightCursor) % lightPts.length;
+    lightDot.position.copy(lightPts[idx]);
+    lightDot.position.y = 0.1;
+  }
+
+  function updateHolonomy(dt) {
+    if (mode !== 'holonomy') return;
+    loopCursor += dt * 0.32;
+    var total = 4;
+    var u = (loopCursor % 1) * total;
+    var seg = Math.floor(u) % total;
+    var t = u - Math.floor(u);
+    var a = loopPts[seg];
+    var b = loopPts[seg + 1];
+    var pos = new THREE.Vector3().lerpVectors(a, b, t);
+    pos.y = 0.1;
+    loopArrow.position.copy(pos);
+    var net = 1.15 * massValue;
+    var ang = Math.atan2(b.x - a.x, b.z - a.z) + net * (loopCursor % 1);
+    loopArrow.setDirection(new THREE.Vector3(Math.sin(ang), 0, Math.cos(ang)));
+  }
+
+  function updateWave(dt) {
+    if (mode !== 'wave') return;
+    for (var i = 0; i < waveRings.length; i++) {
+      var r = waveRings[i];
+      var s = 1 + 0.06 * massValue * Math.sin(clock * 2.4 - i * 1.1);
+      r.scale.set(s, 1, s);
+      r.material.opacity = (0.42 - i * 0.1) * (0.7 + 0.3 * Math.sin(clock * 2.4 - i * 1.1));
+    }
+  }
+
+  // ---------- 事件 ----------
+  document.getElementById('tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (b) setMode(b.getAttribute('data-mode'));
+  });
+
+  document.getElementById('mass').addEventListener('input', function (e) {
+    massValue = parseFloat(e.target.value);
+    updateReadout();
+    if (mode === 'light') buildLightPath();
+    massMesh.scale.setScalar(0.75 + 0.5 * massValue);
+    massGlow.scale.setScalar(0.75 + 0.5 * massValue);
+  });
+
+  window.addEventListener('resize', function () { resize(); });
+
+  function resize() {
+    var w = stage.clientWidth;
+    var h = stage.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+
+  // ---------- 主循环 ----------
+  var last = performance.now();
+  function frame(now) {
+    var dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    clock += dt;
+
+    updateTripods(dt);
+    updateLight(dt);
+    updateHolonomy(dt);
+    updateWave(dt);
+    controls.update();
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+
+  resize();
+  setMode('static');
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
