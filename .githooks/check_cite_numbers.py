@@ -1,0 +1,96 @@
+# -*- coding: utf-8 -*-
+"""判据号引用体检：核对 wiki 词条里的「第 N 号」是否指得实。
+
+死链检查管的是 [[ ]]，纯文本的「第 N 号」它看不见——写错一位、指到占位行、
+指到一个不存在的号，都能一路过关。本脚本补这一层。
+
+判定口径三条：
+1. 号必须在账本最大号以内，且能在 `验证脚本/README.md` 的正式行或某个文档
+   文件名（验证脚本/内部草稿/归档/理论攻坚/冲突诊断/评审报告）里找到落点；
+2. 落点不得是占位行（`- **N.** 占位：…`），占位行没有判据交付；
+3. 带字母后缀的正式行（`**1247b.**`）是撞号后的另一个号，不占本位。
+
+用法：`python .githooks/check_cite_numbers.py`（默认扫 wiki/*.md，不含 README）
+      `python .githooks/check_cite_numbers.py --files a.md b.md`
+退出码 0 无问题，1 有问题。本脚本不挂 pre-commit：判据号到处在写，跨文档核对
+不适合阻断提交，做人工巡检用。
+"""
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+README = ROOT / "验证脚本" / "README.md"
+LEDGER = ROOT / ".githooks" / "number_ledger.txt"
+SCOPE = ["验证脚本", "内部草稿", "归档", "理论攻坚", "冲突诊断", "评审报告"]
+PAT = re.compile(r"第\s*(\d+)([a-z]?)\s*号")
+
+
+def build_index():
+    limit = int(LEDGER.read_text(encoding="utf-8").strip().splitlines()[-1])
+    formal, holder = set(), set()
+    if README.exists():
+        for line in README.read_text(encoding="utf-8").splitlines():
+            m = re.match(r"^- \*\*(\d+)([a-z]?)[\.。]?\*\*\s*(.*)$", line)
+            if not m:
+                continue
+            n, suffix, body = int(m.group(1)), m.group(2), m.group(3)
+            key = "%d%s" % (n, suffix)
+            if suffix:
+                formal.add(key)
+                continue
+            if re.match(r"占位\s*[:：]", body):
+                holder.add(n)
+            else:
+                formal.add(key)
+    named = set()
+    for d in SCOPE:
+        base = ROOT / d
+        if not base.is_dir():
+            continue
+        for p in base.rglob("*.md"):
+            for m in PAT.finditer(p.name):
+                named.add("%d%s" % (int(m.group(1)), m.group(2)))
+    return limit, formal | named, holder
+
+
+def main(argv):
+    limit, exist, holder = build_index()
+    targets = []
+    if "--files" in argv:
+        names = [a for a in argv[argv.index("--files") + 1:] if not a.startswith("-")]
+        for a in names:
+            p = Path(a)
+            targets.append(p if p.is_absolute() else ROOT / p)
+    else:
+        targets = sorted((ROOT / "wiki").glob("*.md"))
+    bad_missing, bad_holder = [], []
+    total, nums = 0, set()
+    for p in targets:
+        if p.name == "README.md" and p.parent.name == "wiki":
+            continue
+        for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
+            for m in PAT.finditer(line):
+                n, suffix = int(m.group(1)), m.group(2)
+                key = "%d%s" % (n, suffix)
+                if n == 0:
+                    continue
+                total += 1
+                nums.add(key)
+                ctx = line[max(0, m.start() - 40): m.start() + 26].strip()
+                if n > limit or key not in exist:
+                    bad_missing.append((p.name, i, key, ctx))
+                elif not suffix and n in holder:
+                    bad_holder.append((p.name, i, key, ctx))
+    print("账本最大号 %d｜引用 %d 处｜去重 %d 个号" % (limit, total, len(nums)))
+    print("A 号不存在 %d 处" % len(bad_missing))
+    for r in bad_missing:
+        print("   %s:%d 第%s号 | %s" % r)
+    print("B 落到占位行 %d 处" % len(bad_holder))
+    for r in bad_holder:
+        print("   %s:%d 第%s号 | %s" % r)
+    return 1 if (bad_missing or bad_holder) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
