@@ -13,6 +13,8 @@
 用法：`python .githooks/check_cite_numbers.py`（默认扫 wiki/*.md，不含 README）
       `python .githooks/check_cite_numbers.py --files a.md b.md`
       `python .githooks/check_cite_numbers.py --all`（全库，跳过 .git、_tools、归档）
+      `python .githooks/check_cite_numbers.py --superseded [--all]`
+          （查谁还在引用被后续轮次更正的旧号；默认扫 wiki）
 退出码 0 无问题，1 有问题。本脚本不挂 pre-commit：判据号到处在写，跨文档核对
 不适合阻断提交，做人工巡检用。
 """
@@ -64,7 +66,74 @@ def build_index():
     return limit, formal | named, holder
 
 
+ROW = re.compile(r"^- \*\*(\d+)([a-z]?)[\.。]?\*\*\s*(.*)$")
+FIX = re.compile(r"经第\s*(\d+)\s*号更正")
+BACK = re.compile(r"第\s*(\d+)\s*号撤回")
+
+
+def build_superseded():
+    """被更正的号 → 更正它的号。
+
+    方向规则（2026-11-10 从 README 实例读出）：行 M 写「经第 N 号更正」，
+    N > M 表示 M 被后来的 N 号更正；N < M 表示 M 是更正者、被更正的是 N；
+    N == M 是本行自述补判/自我修订，不算被取代。「读数作废」不进本表——
+    它多数只作废该轮的某一项判据（如第 679 号的 C2），整轮读数仍可引用。
+    """
+    dead = {}
+    for line in README.read_text(encoding="utf-8").splitlines():
+        m = ROW.match(line)
+        if not m:
+            continue
+        n, suffix, body = int(m.group(1)), m.group(2), m.group(3)
+        if suffix:
+            continue
+        f = FIX.search(body)
+        if f:
+            k = int(f.group(1))
+            if k > n:
+                dead[n] = k
+            elif k < n:
+                dead.setdefault(k, n)
+        b = BACK.search(body)
+        if b and int(b.group(1)) != n:
+            dead[n] = int(b.group(1))
+    return dead
+
+
+def superseded_scan(argv):
+    dead = build_superseded()
+    scope = "--all" in argv
+    files = sorted((ROOT / "wiki").glob("*.md")) if not scope else [
+        p for p in sorted(ROOT.rglob("*.md"))
+        if not {".git", "_tools", "归档", "images", "外部理论参考"} & set(p.relative_to(ROOT).parts)]
+    print("已失效号 %d 个：%s" % (len(dead), "、".join("%d←%d" % (a, b) for a, b in sorted(dead.items()))))
+    rows = []
+    for p in files:
+        if p == README:
+            continue
+        try:
+            text = p.read_text(encoding="utf-8")
+        except Exception:
+            continue
+        for i, line in enumerate(text.splitlines(), 1):
+            for seg in _plain_segments(line):
+                for m in PAT.finditer(seg):
+                    n = int(m.group(1))
+                    if n not in dead:
+                        continue
+                    cor = dead[n]
+                    if re.search(r"第\s*%d\s*号" % cor, text):
+                        continue          # 全文里提到过更正者，视为已跟改
+                    rows.append((str(p.relative_to(ROOT)), i, n, cor))
+    print("未跟改的引用 %d 处" % len(rows))
+    for r in rows:
+        print("   %s:%d 引第%d号（已由第%d号更正）" % r)
+    return 1 if rows else 0
+
+
 def main(argv):
+    if "--superseded" in argv:
+        return superseded_scan(argv)
     limit, exist, holder = build_index()
     targets = []
     if "--files" in argv:
