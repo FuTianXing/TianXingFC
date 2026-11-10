@@ -103,11 +103,11 @@ print(f"  C1 环：peak = {peak:.3f}，ext = {ext}")
 print(f"  C1 环相位绕数 = {w_ring:.6f}")
 print(f"  参考螺型相位绕数 = {w_screw:.6f}")
 
-print("\n  C1 环左侧边的相位差（跨膜，z=-2..+1）：")
+print("\n  C1 环左侧边的高度差（Δu，跨膜，z=-2..+1）：")
 print("   ", [round(float(u_ring[CX + int(RC) - 1, CY, k + 1]
                       - u_ring[CX + int(RC) - 1, CY, k]), 3)
               for k in range(CZ - 2, CZ + 2)])
-print("  参考螺型左侧边的相位差（跨枝切，z=-2..+1）：")
+print("  参考螺型左侧边的高度差（Δu，跨枝切，z=-2..+1）：")
 print("   ", [round(float(u_screw[CX + int(RC) - 1, CY, k + 1]
                       - u_screw[CX + int(RC) - 1, CY, k]), 3)
               for k in range(CZ - 2, CZ + 2)])
