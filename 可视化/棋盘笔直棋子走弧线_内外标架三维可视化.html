@@ -61,7 +61,7 @@
 <div class="wrap">
   <div class="top">
     <h1>棋盘笔直，棋子走弧线</h1>
-    <p>内标架与外标架的三维图解 · 网格固定不动，朝向随质量写入而倾斜 · 元相子理论通俗可视化</p>
+    <p>内标架与外标架的三维图解 · 网格固定不动，质量小球沿椭圆轨迹移动，倾斜场随之重排 · 元相子理论通俗可视化</p>
   </div>
 
   <div id="stage">
@@ -74,7 +74,7 @@
     <div class="ovl" id="readout">
       <h3>读数</h3>
       <div class="r"><span>质量写入 m</span><b id="mVal">0.70</b></div>
-      <div class="r"><span>最大倾角 θ</span><b id="thVal">—</b></div>
+      <div class="r"><span>参考倾角 θ</span><b id="thVal">—</b></div>
       <div class="r"><span>格距</span><b>固定，不变</b></div>
       <div class="r"><span id="extraLabel">有效范围</span><b id="extraVal">—</b></div>
     </div>
@@ -124,13 +124,13 @@
   scene.background = new THREE.Color(0xf6f8fb);
   scene.fog = new THREE.Fog(0xf6f8fb, 26, 46);
 
-  var camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
-  camera.position.set(10.5, 8.8, 12.5);
+  var camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
+  camera.position.set(9.6, 7.8, 11.2);
 
   var controls = new THREE.OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
-  controls.target.set(0, 0.55, 0);
+  controls.target.set(0, 0.4, 0);
   controls.minDistance = 6;
   controls.maxDistance = 34;
 
@@ -142,8 +142,7 @@
   var N = 7;
   var GAP = 1.35;
   var R = (N / 2) * GAP;
-  var MASS_X = 0;
-  var MASS_Z = 0;
+  var ballX = 0, ballZ = 0, ballR = 0;
   var AXIS_L = 0.46;
 
   // ---------- 外标架：固定网格 ----------
@@ -201,13 +200,13 @@
 
   // ---------- 质量球 ----------
   var massMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(0.34, 26, 18),
+    new THREE.SphereGeometry(0.4, 26, 18),
     new THREE.MeshStandardMaterial({color: 0xd97706, emissive: 0xb45309, emissiveIntensity: 0.55, roughness: 0.4})
   );
-  massMesh.position.set(MASS_X, 0.58, MASS_Z);
+  massMesh.position.set(ballX, 0.58, ballZ);
   scene.add(massMesh);
   var massGlow = new THREE.Mesh(
-    new THREE.SphereGeometry(0.52, 26, 18),
+    new THREE.SphereGeometry(0.6, 26, 18),
     new THREE.MeshBasicMaterial({color: 0xf59e0b, transparent: true, opacity: 0.13})
   );
   massGlow.position.copy(massMesh.position);
@@ -215,11 +214,11 @@
 
   // ---------- 场函数：倾角随 1/r 衰减 ----------
   function fieldAt(x, z) {
-    var dx = x - MASS_X;
-    var dz = z - MASS_Z;
+    var dx = x - ballX;
+    var dz = z - ballZ;
     var r = Math.sqrt(dx * dx + dz * dz);
-    var th = 0.9 * massValue / (0.55 + r);
-    if (th > 0.92) th = 0.92;
+    var th = 1.35 * massValue / (0.45 + r);
+    if (th > 0.95) th = 0.95;
     var dir = new THREE.Vector3(-dx, 0, -dz);
     if (dir.lengthSq() < 1e-8) dir.set(1, 0, 0);
     dir.normalize();
@@ -258,7 +257,7 @@
     lightPts.push(new THREE.Vector3(x, 0.06, z));
     for (var k = 0; k < 90; k++) {
       var f = fieldAt(x, z);
-      var toMass = new THREE.Vector3(MASS_X - x, 0, MASS_Z - z).normalize();
+      var toMass = new THREE.Vector3(ballX - x, 0, ballZ - z).normalize();
       var bend = 0.13 * f.th;
       dir.lerp(toMass, bend).normalize();
       x += dir.x * 0.22;
@@ -308,18 +307,21 @@
   // ---------- UI 状态 ----------
   var massValue = 0.7;
   var mode = 'static';
+  var currentNet = 0;
   var clock = 0;
+  var lastReadout = 0;
   var lightCursor = 0;
   var loopCursor = 0;
+  var frameCount = 0;
 
   var modes = {
     static: {
       tag: '静态引力',
-      text: '灰色网格是外标架：由法线轴的锚定方向生成，每拍重演维护，质量写入碰不到它，所以格距与格向始终笔直。彩色小箭头是每个格点的内标架（三脚架）。质量球出现后，邻近格点的法线轴朝它倾斜，倾角随距离衰减——这就是引力读数（钟率、尺、牛顿势）的来源。',
+      text: '灰色网格是外标架：由法线轴的锚定方向生成，每拍重演维护，质量写入碰不到它，所以格距与格向始终笔直。彩色小箭头是每个格点的内标架（三脚架）。质量小球沿椭圆轨迹移动，邻近格点的法线轴朝它倾斜，倾角随距离衰减；小球走到哪，势阱就跟到哪。这就是引力读数（钟率、尺、牛顿势）的来源。',
       extraLabel: '倾角峰值',
       extra: function () {
-        var peak = 0.9 * massValue / 0.55;
-        if (peak > 0.92) peak = 0.92;
+        var peak = 1.35 * massValue / (0.45 + GAP);
+        if (peak > 0.95) peak = 0.95;
         return (peak * 180 / Math.PI).toFixed(1) + '°';
       }
     },
@@ -339,7 +341,7 @@
       tag: '绕一圈',
       text: '沿闭合回路走一圈，三脚架回到起点时姿态多出一个净转角——这不是路上有谁推了它，而是每一格的朝向都在变，被迫一路对齐，回来时累计了一个角。这个净转角就是联络的和乐，也就是曲率。回路包围质量时它不为零，移开质量就趋近于零。',
       extraLabel: '净转角',
-      extra: function () { return (1.15 * massValue * 180 / Math.PI).toFixed(1) + '°'; }
+      extra: function () { return (currentNet * 180 / Math.PI).toFixed(1) + '°（示意）'; }
     }
   };
 
@@ -374,8 +376,8 @@
 
   function updateReadout() {
     document.getElementById('mVal').textContent = massValue.toFixed(2);
-    var peak = 0.9 * massValue / 0.55;
-    if (peak > 0.92) peak = 0.92;
+    var peak = 1.35 * massValue / (0.45 + GAP);
+    if (peak > 0.95) peak = 0.95;
     document.getElementById('thVal').textContent = (peak * 180 / Math.PI).toFixed(1) + '°';
     document.getElementById('extraVal').textContent = modes[mode].extra();
   }
@@ -385,7 +387,8 @@
     for (var i = 0; i < tripods.length; i++) {
       var tp = tripods[i];
       var f = fieldAt(tp.x, tp.z);
-      var isCenter = (Math.abs(tp.x - MASS_X) < 0.01 && Math.abs(tp.z - MASS_Z) < 0.01);
+      tp.holder.rotation.y = (mode === 'wave') ? 0.45 * Math.sin(clock * 0.4) : 0;
+      var isCenter = (f.r < 0.36);
 
       if (mode === 'wave') {
         var s = Math.sin(tp.x * 1.05 - tp.z * 0.55 - clock * 2.4);
@@ -404,8 +407,12 @@
     }
   }
 
+  var lightTick = 0;
   function updateLight(dt) {
-    if (mode !== 'light' || lightPts.length < 2) return;
+    if (mode !== 'light') return;
+    lightTick++;
+    if (lightTick % 4 === 0 || lightPts.length < 2) buildLightPath();
+    if (lightPts.length < 2) return;
     lightCursor += dt * 9.5;
     var idx = Math.floor(lightCursor) % lightPts.length;
     lightDot.position.copy(lightPts[idx]);
@@ -424,7 +431,7 @@
     var pos = new THREE.Vector3().lerpVectors(a, b, t);
     pos.y = 0.1;
     loopArrow.position.copy(pos);
-    var net = 1.15 * massValue;
+    var net = currentNet;
     var ang = Math.atan2(b.x - a.x, b.z - a.z) + net * (loopCursor % 1);
     loopArrow.setDirection(new THREE.Vector3(Math.sin(ang), 0, Math.cos(ang)));
   }
@@ -449,8 +456,6 @@
     massValue = parseFloat(e.target.value);
     updateReadout();
     if (mode === 'light') buildLightPath();
-    massMesh.scale.setScalar(0.75 + 0.5 * massValue);
-    massGlow.scale.setScalar(0.75 + 0.5 * massValue);
   });
 
   window.addEventListener('resize', function () { resize(); });
@@ -458,17 +463,32 @@
   function resize() {
     var w = stage.clientWidth;
     var h = stage.clientHeight;
-    renderer.setSize(w, h, false);
+    renderer.setSize(w, h);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
   }
 
   // ---------- 主循环 ----------
   var last = performance.now();
-  function frame(now) {
-    var dt = Math.min((now - last) / 1000, 0.05);
+  function tick(now) {
+    var dt = Math.min((now - last) / 1000, 0.5);
     last = now;
     clock += dt;
+    frameCount++;
+
+    ballX = 1.85 * Math.cos(clock * 0.42);
+    ballZ = 1.15 * Math.sin(clock * 0.42);
+    ballR = Math.sqrt(ballX * ballX + ballZ * ballZ);
+    massMesh.position.set(ballX, 0.58, ballZ);
+    massGlow.position.copy(massMesh.position);
+    var ms = 0.75 + 0.5 * massValue;
+    massMesh.scale.setScalar(ms);
+    massGlow.scale.setScalar(ms * (0.85 + 0.15 * Math.sin(clock * 2.2)));
+    currentNet = 1.05 * massValue * Math.exp(-Math.pow(ballR / 1.25, 4));
+    if (clock - lastReadout > 0.5) {
+      lastReadout = clock;
+      document.getElementById('extraVal').textContent = modes[mode].extra();
+    }
 
     updateTripods(dt);
     updateLight(dt);
@@ -476,8 +496,17 @@
     updateWave(dt);
     controls.update();
     renderer.render(scene, camera);
+  }
+
+  function frame(now) {
+    tick(now);
     requestAnimationFrame(frame);
   }
+
+  // 后台标签页会挂起 rAF；用定时器兜底，保证质量球仍在移动
+  setInterval(function () {
+    if (performance.now() - last > 400) tick(performance.now());
+  }, 300);
 
   resize();
   setMode('static');
