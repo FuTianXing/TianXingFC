@@ -12,6 +12,7 @@
 
 用法：`python .githooks/check_cite_numbers.py`（默认扫 wiki/*.md，不含 README）
       `python .githooks/check_cite_numbers.py --files a.md b.md`
+      `python .githooks/check_cite_numbers.py --all`（全库，跳过 .git、_tools、归档）
 退出码 0 无问题，1 有问题。本脚本不挂 pre-commit：判据号到处在写，跨文档核对
 不适合阻断提交，做人工巡检用。
 """
@@ -24,6 +25,15 @@ README = ROOT / "验证脚本" / "README.md"
 LEDGER = ROOT / ".githooks" / "number_ledger.txt"
 SCOPE = ["验证脚本", "内部草稿", "归档", "理论攻坚", "冲突诊断", "评审报告"]
 PAT = re.compile(r"第\s*(\d+)([a-z]?)\s*号")
+# 记账句的判据词：这些行在叙述编号本身（空号、误占、改占、占号、缺号），
+# 不是拿某个号当依据引用，静态核对一律跳过。
+BOOKKEEP = re.compile(r"未实占|改占|空号|误占|缺第|占号|占位|台账")
+
+
+def _plain_segments(line):
+    """按反引号切分，只返回代码段之外的片段：代码块里的号是示例，不是引用。"""
+    parts = line.split("`")
+    return parts[0::2]
 
 
 def build_index():
@@ -62,6 +72,10 @@ def main(argv):
         for a in names:
             p = Path(a)
             targets.append(p if p.is_absolute() else ROOT / p)
+    elif "--all" in argv:
+        skip = {".git", "_tools", "归档", "images", "外部理论参考"}
+        targets = sorted(p for p in ROOT.rglob("*.md")
+                         if not skip & set(p.relative_to(ROOT).parts))
     else:
         targets = sorted((ROOT / "wiki").glob("*.md"))
     bad_missing, bad_holder = [], []
@@ -70,18 +84,21 @@ def main(argv):
         if p.name == "README.md" and p.parent.name == "wiki":
             continue
         for i, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
-            for m in PAT.finditer(line):
-                n, suffix = int(m.group(1)), m.group(2)
-                key = "%d%s" % (n, suffix)
-                if n == 0:
-                    continue
-                total += 1
-                nums.add(key)
-                ctx = line[max(0, m.start() - 40): m.start() + 26].strip()
-                if n > limit or key not in exist:
-                    bad_missing.append((p.name, i, key, ctx))
-                elif not suffix and n in holder:
-                    bad_holder.append((p.name, i, key, ctx))
+            for seg in _plain_segments(line):
+                for m in PAT.finditer(seg):
+                    n, suffix = int(m.group(1)), m.group(2)
+                    key = "%d%s" % (n, suffix)
+                    if n == 0:
+                        continue
+                    ctx = seg[max(0, m.start() - 40): m.start() + 26].strip()
+                    if BOOKKEEP.search(line):
+                        continue          # 记账句：空号、误占、改占的叙述，不是引用
+                    total += 1
+                    nums.add(key)
+                    if n > limit or key not in exist:
+                        bad_missing.append((p.name, i, key, ctx))
+                    elif not suffix and n in holder:
+                        bad_holder.append((p.name, i, key, ctx))
     print("账本最大号 %d｜引用 %d 处｜去重 %d 个号" % (limit, total, len(nums)))
     print("A 号不存在 %d 处" % len(bad_missing))
     for r in bad_missing:
