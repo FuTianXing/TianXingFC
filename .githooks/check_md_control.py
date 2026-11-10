@@ -184,6 +184,36 @@ def scan_tears(path):
     return hits
 
 
+SPLIT_MARKERS = ('）', '）。', '，', '、', '」', '』', ']]', '））')
+
+
+def scan_splits(path):
+    """返回第三类残迹：[(行号, 行首片段)]，段落被空行拆开、续接成分跑到下一段行首。
+
+    判据：当前行非空、前一行为空行、当前行以续接符号开头。这类残部没有控制字符、
+    没有 $ 计数异常，前两类都查不到，只有人工阅读才看得见（2026-11-11 立，源于
+    语言总纲三段交付漂出列表与《时空的持续创生》定理一括号错位四处实测）。
+    """
+    try:
+        text = open(path, encoding='utf-8').read()
+    except (OSError, UnicodeDecodeError):
+        return []
+    lines = text.split('\n')
+    hits = []
+    for idx in range(1, len(lines)):
+        cur = lines[idx]
+        prev = lines[idx - 1]
+        if not cur.strip() or prev.strip():
+            continue
+        head = cur.lstrip()
+        if head.startswith(('|', '```', '    ')) or '`' in head[:20]:
+            continue
+        token = next((m for m in SPLIT_MARKERS if head.startswith(m)), None)
+        if token:
+            hits.append((idx + 1, token))
+    return hits
+
+
 def scan_bare(path):
     """返回第五类残迹：[(行号, 命令名, 片段)]，$...$ 内出现裸命令名。"""
     try:
@@ -240,8 +270,8 @@ def repair(path):
     return fixed
 
 
-def report(bad, tears, fixed, applied, bare=None):
-    if not bad and not tears and not bare:
+def report(bad, tears, fixed, applied, bare=None, splits=None):
+    if not bad and not tears and not bare and not splits:
         return 0
     print('=' * 68)
     if bad:
@@ -266,6 +296,10 @@ def report(bad, tears, fixed, applied, bare=None):
             if len(hits) > 8:
                 print('    ... 另有 %d 处' % (len(hits) - 8))
         print('  修法：补回反斜杠（partial -> \\partial）。')
+    if splits:
+        print('\n段落被空行拆开（续接成分跑到下一段行首，无控制字符，前五类都查不到，须人工并回）：')
+        for f, hits in splits:
+            print('  %s：%s' % (f, ', '.join('行 %d（%s）' % (ln, tok) for ln, tok in hits[:8])))
     if fixed:
         if applied:
             print('\n第一类残迹已修复 %d 处（TAB -> \\t 等确定性逆变换）。' % fixed)
@@ -292,7 +326,7 @@ def main(argv):
         files = staged_md()
     if not files:
         return 0
-    bad, tears, fixed, bare = [], [], 0, []
+    bad, tears, fixed, bare, splits = [], [], 0, [], []
     for f in files:
         if not f.endswith('.md'):
             continue
@@ -315,7 +349,10 @@ def main(argv):
         bh = scan_bare(f)
         if bh:
             bare.append((f, bh))
-    return report(bad, tears, fixed, apply, bare)
+        sh = scan_splits(f)
+        if sh:
+            splits.append((f, sh))
+    return report(bad, tears, fixed, apply, bare, splits)
 
 
 if __name__ == '__main__':
