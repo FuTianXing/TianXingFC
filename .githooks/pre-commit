@@ -1,17 +1,20 @@
 #!/bin/sh
 # 元相子理论工作区 pre-commit 钩子
 # 启用：git config core.hooksPath .githooks
-# 现有六道检查，任一不过即拒绝提交：
+# 现有七道检查，任一不过即拒绝提交：
 #   一、.md 控制字符（含 $...$ 内裸命令名第五类残迹）
 #   二、README 编号新增撞号
 #   三、开放问题看板形态（条目体量、巨行、卡片内历史段落；新增条目缺状态行给警告）
 #   四、README 条目行格式（五要素索引行、行长上限、状态词白名单；只查本次改动的行）
 #   五、wikilink 死链（只查本次改动新增行，不追溯存量；2026-10-27 立）
 #   六、表格单元内裸竖线（数学段内 | 会被当单元格分隔符而断列；只查新增行，2026-10-30 立）
+#   七、场角色分工 E8（把曲率/扭转载体写成实轴方向场的引号外裸形态；引号内规则引用豁免、
+#       分隔符断窗；只查新增行；2026-11-11 审定采纳挂线，依据提案-E1至E8审定文档）
 python "$(git rev-parse --show-toplevel)/.githooks/check_md_control.py" || exit 1
 python "$(git rev-parse --show-toplevel)/.githooks/check_readme_numbers.py" || exit 1
 python "$(git rev-parse --show-toplevel)/.githooks/check_overview_cards.py" || exit 1
 python "$(git rev-parse --show-toplevel)/.githooks/check_readme_entry_format.py" || exit 1
 python "$(git rev-parse --show-toplevel)/.githooks/check_deadlinks.py" || exit 1
 python "$(git rev-parse --show-toplevel)/.githooks/check_table_pipes.py" || exit 1
+python "$(git rev-parse --show-toplevel)/.githooks/check_field_role.py" || exit 1
 exit 0

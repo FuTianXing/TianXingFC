@@ -443,6 +443,12 @@ def main():
         if rc != 0:
             die('待提交 .md 的表格单元内含裸竖线（渲染会断列），拒绝提交；'
                 '按上面的行号与处置提示修复后重新 check')
+        # 第七道：场角色分工 E8（实轴方向场曲率/扭转裸形态），与 pre-commit 同一扫描器
+        rc = subprocess.run([sys.executable, os.path.join('.githooks', 'check_field_role.py'),
+                             '--files'] + md).returncode
+        if rc != 0:
+            die('待提交 .md 含场角色禁用写法（把曲率/扭转载体写成实轴方向场的引号外裸形态），'
+                '拒绝提交；按上面的行号修复后重新 check，引号内规则引用已被豁免')
     if git_with_lock_retry(['commit', '-m', msg, '--'] + files).returncode != 0:
         die('git commit 失败（pre-commit 钩子拒绝或其他），pending 保留，排查后重新 commit')
     rc, shown, _ = run(['-c', 'core.quotepath=false', 'show', '--numstat', '--format=%h %s', 'HEAD'])
