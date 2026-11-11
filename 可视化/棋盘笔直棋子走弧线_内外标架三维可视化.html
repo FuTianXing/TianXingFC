@@ -334,6 +334,52 @@
   tiltArc.rotation.y = Math.PI / 2;
   twoArcs.add(tiltArc);
 
+  // 弧端点标记：蓝点随实轴参照扭转、红点随法线轴倾斜，两个读数同源同步
+  var spinMark = new THREE.Mesh(
+    new THREE.SphereGeometry(0.075, 10, 8),
+    new THREE.MeshBasicMaterial({color: 0x185fa5})
+  );
+  spinMark.position.set(0.95, 0.02, 0);
+  twoArcs.add(spinMark);
+  var tiltMark = new THREE.Mesh(
+    new THREE.SphereGeometry(0.075, 10, 8),
+    new THREE.MeshBasicMaterial({color: 0xb03030})
+  );
+  tiltMark.position.set(0, 0.95, 0);
+  twoArcs.add(tiltMark);
+
+  function makeLabelSprite(color) {
+    var canvas = document.createElement("canvas");
+    canvas.width = 320;
+    canvas.height = 96;
+    var tex = new THREE.CanvasTexture(canvas);
+    var mat = new THREE.SpriteMaterial({map: tex, transparent: true, depthTest: false, depthWrite: false});
+    var sp = new THREE.Sprite(mat);
+    sp.scale.set(2.3, 0.69, 1);
+    sp.userData = {canvas: canvas, tex: tex, color: color};
+    return sp;
+  }
+
+  function setLabel(sp, text) {
+    var c = sp.userData.canvas.getContext("2d");
+    c.clearRect(0, 0, 320, 96);
+    c.font = 'bold 48px "Microsoft YaHei", "Segoe UI", sans-serif';
+    c.fillStyle = sp.userData.color;
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.fillText(text, 160, 48);
+    sp.userData.tex.needsUpdate = true;
+  }
+
+  var spinLabel = makeLabelSprite("#185fa5");
+  spinLabel.position.set(1.52, 0.34, 0.72);
+  twoArcs.add(spinLabel);
+  var tiltLabel = makeLabelSprite("#b03030");
+  tiltLabel.position.set(0.78, 1.36, 0.2);
+  twoArcs.add(tiltLabel);
+
+  var lastLabel = -1;
+
   var twoLightPts = [];
   var twoGeoPts = [];
   var twoLightLine = new THREE.Line(
@@ -407,6 +453,15 @@
     var gi = (Math.floor(twoCursor) + 18) % Math.max(twoGeoPts.length, 1);
     twoLightDot.position.copy(twoLightPts[li]);
     twoGeoDot.position.copy(twoGeoPts[gi]);
+
+    if (clock - lastLabel > 0.25) {
+      lastLabel = clock;
+      var peak = 1.35 * massValue / (0.45 + GAP);
+      if (peak > 0.95) peak = 0.95;
+      var deg = (peak * 180 / Math.PI).toFixed(1) + "°";
+      setLabel(spinLabel, "α = " + deg);
+      setLabel(tiltLabel, "θ = " + deg);
+    }
   }
 
   // ---------- UI 状态 ----------
@@ -450,7 +505,7 @@
     },
     tworead: {
       tag: '一个旋转，两个读数',
-      text: '质量撞上来只发生一次旋转：整副三脚架一起转。法线轴歪出去一个角 θ，实轴参照在平面里被拧过同一个角 α——不是两次旋转，是同一次旋转的两个读数。认表时两档用同一张被拧过的参照；走路时各看各的：橙色光路沿实轴参照逐格传，方向一路被拧成弯线；紫色位错被晶格势钉在同一张参照上，再看法线轴倾斜的坡度往哪偏，逐拍走成测地线。',
+      text: '质量撞上来只发生一次旋转：整副三脚架一起转。法线轴歪出去一个角 θ，实轴参照在平面里被拧过同一个角 α——不是两次旋转，是同一次旋转的两个读数。认表时两档用同一张被拧过的参照；走路时各看各的：橙色光路沿实轴参照逐格传，方向一路被拧成弯线；紫色位错被晶格势钉在同一张参照上，再看法线轴倾斜的坡度往哪偏，逐拍走成测地线。球旁两个数字是这两个读数：示意里取同一角，真实分量由旋转轴方向决定。',
       extraLabel: '两读数 θ / α',
       extra: function () {
         var peak = 1.35 * massValue / (0.45 + GAP);
