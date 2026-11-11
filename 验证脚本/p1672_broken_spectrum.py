@@ -244,11 +244,13 @@ ax.set_xlabel("f"); ax.set_ylabel("P(f)"); ax.legend(fontsize=7)
 ax.set_title("Z1: broken spectra")
 
 ax = axes[1]
-ax.plot([0, 1], [0, 1], "k--", lw=0.8, label="y=x")
-for b1, b2, fc, sg, kp, kc, d in z2_rows:
-    ax.plot(kc, kp, "o", label="(%.1f/%.1f, fc=%.3f)" % (b1, b2, fc))
-ax.set_xlabel("k* closed form"); ax.set_ylabel("k* numeric")
-ax.legend(fontsize=6); ax.set_title("Z2: S path robust")
+labels2 = ["%.1f/%.1f fc=%.3f" % (b1, b2, fc) for b1, b2, fc, *_ in z2_rows]
+ax.bar(range(len(labels2)), [r[6] * 100 for r in z2_rows])
+ax.set_xticks(range(len(labels2)))
+ax.set_xticklabels(labels2, fontsize=6, rotation=45)
+ax.axhline(0, color="k", lw=0.8)
+ax.set_ylabel("|k*_num - k*_closed| / k* (%)")
+ax.set_title("Z2: S path robust (max %.1f%%)" % (max_dev2 * 100))
 ax.grid(True, alpha=0.3)
 
 ax = axes[2]
