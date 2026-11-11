@@ -19,6 +19,8 @@
   S6 不可逆性的位置：S 可逆（无零特征值），P0 不可逆（秩 1）
   S7 恒真对照：alpha=0 不收敛、alpha=1 幂不收敛、可逆旋转无谱投影、
      恒等映射核维 0，四项使 S1/S4/S5 相应 FAIL
+  S8 与第 475 号相容：稳态 theta 上套钟率根式 sqrt(1-2 theta)，
+     红移极大值在源点，弱场一阶斜率 -1（容差 2%）
 """
 import numpy as np
 import matplotlib
@@ -83,7 +85,7 @@ def main():
     tol = 1e-11
 
     rows = []
-    s1_all = s2_all = s5_all = True
+    s1_all = s2_all = s5_all = s8_all = True
     hist_plot = None
     theta_plot = None
 
@@ -129,8 +131,20 @@ def main():
         mu = np.linalg.eigvalsh(S)
         s6 = bool(np.min(np.abs(mu)) > 1e-6 and np.linalg.matrix_rank(P0) == 1)
 
-        rows.append((N, steps, res, s2_err, T_pow, s4_err, kdim, s6,
-                     np.max(theta) - np.min(theta)))
+        # S8：钟率读数（第 475 号根式）：红移极大值在源点，弱场一阶斜率 -1
+        omega = np.sqrt(1.0 - 2.0 * theta)
+        i_max = int(np.argmax(theta))
+        i_min = int(np.argmin(theta))
+        dtheta = theta[i_max] - theta[i_min]
+        domega = omega[i_max] - omega[i_min]
+        s8_lin = bool(abs(domega / dtheta + 1.0) < 0.02)
+        s8_pos = bool(abs(i_max - n0) <= 1 and dtheta > 0)
+        s8_weak = bool(np.max(theta) < 0.05)
+        s8 = bool(s8_lin and s8_pos and s8_weak)
+        s8_all &= s8
+
+        rows.append((N, steps, res, s2_err, T_pow, s4_err, kdim, s6, s8,
+                     domega / dtheta, np.max(theta) - np.min(theta)))
 
         if N == 32:
             # 收敛曲线
@@ -180,10 +194,10 @@ def main():
     print("p1674 S2 物理化：从碰撞写入与抄写平均导出校准投影")
     print("=" * 78)
     print(f"设定：alpha = {alpha}，w = {w}，源为环上零和形式（背景减除）")
-    print("N\t收敛步数\t相对残差\tS2残差\t幂步数\tS4范数\t核维数\tS6\t势幅")
-    for N, steps, res, s2_err, T_pow, s4_err, kdim, s6, amp in rows:
+    print("N\t收敛步数\t相对残差\tS2残差\t幂步数\tS4范数\t核维数\tS6\tS8\t斜率\t势幅")
+    for N, steps, res, s2_err, T_pow, s4_err, kdim, s6, s8, slope8, amp in rows:
         print(f"{N}\t{steps}\t{res:.2e}\t{s2_err:.2e}\t{T_pow}\t"
-              f"{s4_err:.2e}\t{kdim}\t{s6}\t{amp:.4f}")
+              f"{s4_err:.2e}\t{kdim}\t{s6}\t{s8}\t{slope8:.4f}\t{amp:.4f}")
     print("-" * 78)
     print(f"S3 幂步数 log-log 斜率：{slope:.3f}（期望 2.0，容差 ±0.2）")
     print(f"S7 对照四项 FAIL 判定：alpha=0 -> {ctrl[0]}，alpha=1 -> {ctrl[1]}，"
@@ -198,11 +212,12 @@ def main():
         ("S5 投影代数性质与第 1663 号一致", s5_all),
         ("S6 演化可逆、极限不可逆", all(r[7] for r in rows)),
         ("S7 恒真检验（对照全 FAIL）", s7),
+        ("S8 钟率读数与第 475 号相容", s8_all),
     ]
     for name, ok in results:
         print(f"{'PASS' if ok else 'FAIL'}  {name}")
     n_pass = sum(1 for _, ok in results if ok)
-    print(f"判据计数：{n_pass}/7")
+    print(f"判据计数：{n_pass}/8")
     print("=" * 78)
 
     fig, axes = plt.subplots(1, 3, figsize=(14, 4))
