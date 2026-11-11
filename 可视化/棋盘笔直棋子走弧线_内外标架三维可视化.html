@@ -61,7 +61,7 @@
 <div class="wrap">
   <div class="top">
     <h1>棋盘笔直，棋子走弧线</h1>
-    <p>内标架与外标架的三维图解 · 网格固定不动，质量小球沿椭圆轨迹移动，倾斜场随之重排 · 元相子理论通俗可视化</p>
+    <p>内标架与外标架的三维图解 · 五个模式：静态引力、光偏折、引力波、绕一圈和乐、一个旋转两个读数 · 网格固定不动，质量小球沿椭圆轨迹移动，倾斜场随之重排 · 元相子理论通俗可视化</p>
   </div>
 
   <div id="stage">
@@ -70,6 +70,7 @@
       <button data-mode="light">光偏折</button>
       <button data-mode="wave">引力波</button>
       <button data-mode="holonomy">绕一圈</button>
+      <button data-mode="tworead">两读数</button>
     </div>
     <div class="ovl" id="readout">
       <h3>读数</h3>
@@ -98,12 +99,12 @@
     </div>
     <div class="card">
       <h2>两层标架，一笔账</h2>
-      <p>弯曲住在内标架相对外标架的偏离里，不住在格子上。若网格真的跟着弯，格距与光速都会变，靠“每拍一格”搭起来的判据会全部作废。棋盘笔直，棋子走弧线。同一刚体旋转还有两个投影：光读基准朝向投影、方向被逐格拧弯；有质量的位错读法线轴倾角投影、顺着坡度逐拍走。波性侧与粒性侧并立，缺一面讲不完。</p>
+      <p>弯曲住在内标架相对外标架的偏离里，不住在格子上。若网格真的跟着弯，格距与光速都会变，靠“每拍一格”搭起来的判据会全部作废。棋盘笔直，棋子走弧线。切到第五个模式「两读数」：同一刚体旋转有两个读数，认表时两档用同一张被拧过的参照，走路时各看各的——橙色光路沿实轴参照逐格传成弯线，紫色位错顺着法线轴倾斜的坡度走成测地线。波性侧与粒性侧并立，缺一面讲不完。</p>
     </div>
   </div>
 
   <div class="foot">
-    对应科普《棋盘笔直，棋子走弧线：引力到底弯了什么》与注记《碰撞写入的内空间图像：内空间随行、公共边界交接与刚体联动（2026-11-09）》。<br>
+    对应科普《棋盘笔直，棋子走弧线：引力到底弯了什么》与注记《碰撞写入的内空间图像：内空间随行、公共边界交接与刚体联动（2026-11-09）》；「两读数」模式对应科普《一个旋转，两个读数：光和粒子怎么各走各的路》。<br>
     倾角场与横波为示意性可视化：倾角按 1/r 型衰减绘制，单次写入幅度 <code>δθ = m/m_P</code> 见注记；完整场方程导出仍为开放问题。
   </div>
 </div>
@@ -310,6 +311,104 @@
   waveGroup.visible = false;
   scene.add(waveGroup);
 
+  // ---------- 两读数：一次旋转，两条路 ----------
+  var twoGroup = new THREE.Group();
+  twoGroup.visible = false;
+  scene.add(twoGroup);
+
+  var twoArcs = new THREE.Group();
+  twoGroup.add(twoArcs);
+
+  // 蓝色弧：实轴参照被扭转的读数；红色弧：法线轴倾斜的读数。同一次旋转的两个影子
+  var spinArc = new THREE.Mesh(
+    new THREE.TorusGeometry(0.95, 0.03, 6, 56, Math.PI * 1.25),
+    new THREE.MeshBasicMaterial({color: 0x185fa5, transparent: true, opacity: 0.9})
+  );
+  spinArc.rotation.x = Math.PI / 2;
+  twoArcs.add(spinArc);
+
+  var tiltArc = new THREE.Mesh(
+    new THREE.TorusGeometry(0.95, 0.03, 6, 56, Math.PI * 0.85),
+    new THREE.MeshBasicMaterial({color: 0xb03030, transparent: true, opacity: 0.9})
+  );
+  tiltArc.rotation.y = Math.PI / 2;
+  twoArcs.add(tiltArc);
+
+  var twoLightPts = [];
+  var twoGeoPts = [];
+  var twoLightLine = new THREE.Line(
+    new THREE.BufferGeometry(),
+    new THREE.LineBasicMaterial({color: 0xea580c, transparent: true, opacity: 0.95})
+  );
+  twoGroup.add(twoLightLine);
+  var twoGeoLine = new THREE.Line(
+    new THREE.BufferGeometry(),
+    new THREE.LineBasicMaterial({color: 0x7c3aed, transparent: true, opacity: 0.95})
+  );
+  twoGroup.add(twoGeoLine);
+
+  var twoLightDot = new THREE.Mesh(
+    new THREE.SphereGeometry(0.095, 10, 8),
+    new THREE.MeshBasicMaterial({color: 0xea580c})
+  );
+  twoGroup.add(twoLightDot);
+  var twoGeoDot = new THREE.Mesh(
+    new THREE.SphereGeometry(0.095, 10, 8),
+    new THREE.MeshBasicMaterial({color: 0x7c3aed})
+  );
+  twoGroup.add(twoGeoDot);
+
+  function buildTwoPaths() {
+    var k, f, toward;
+    // 光：沿被拧过的实轴参照逐格传
+    twoLightPts = [];
+    var x = -R - 0.9, z = -1.75;
+    var dir = new THREE.Vector3(1, 0, 0);
+    twoLightPts.push(new THREE.Vector3(x, 0.06, z));
+    for (k = 0; k < 90; k++) {
+      f = fieldAt(x, z);
+      toward = new THREE.Vector3(ballX - x, 0, ballZ - z).normalize();
+      dir.lerp(toward, 0.11 * f.th).normalize();
+      x += dir.x * 0.22;
+      z += dir.z * 0.22;
+      twoLightPts.push(new THREE.Vector3(x, 0.06, z));
+      if (Math.abs(x) > R + 1.6 || Math.abs(z) > R + 1.6) break;
+    }
+    twoLightLine.geometry.dispose();
+    twoLightLine.geometry = new THREE.BufferGeometry().setFromPoints(twoLightPts);
+
+    // 位错：钉在同一张参照上，按法线轴倾斜的坡度逐拍走
+    twoGeoPts = [];
+    x = -R - 0.9;
+    z = 1.75;
+    var v = new THREE.Vector3(1, 0, 0);
+    twoGeoPts.push(new THREE.Vector3(x, 0.06, z));
+    for (k = 0; k < 90; k++) {
+      f = fieldAt(x, z);
+      toward = new THREE.Vector3(ballX - x, 0, ballZ - z).normalize();
+      v.lerp(toward, 0.24 * f.th).normalize();
+      x += v.x * 0.22;
+      z += v.z * 0.22;
+      twoGeoPts.push(new THREE.Vector3(x, 0.06, z));
+      if (Math.abs(x) > R + 1.6 || Math.abs(z) > R + 1.6) break;
+    }
+    twoGeoLine.geometry.dispose();
+    twoGeoLine.geometry = new THREE.BufferGeometry().setFromPoints(twoGeoPts);
+  }
+
+  var twoTick = 0;
+  var twoCursor = 0;
+  function updateTwoRead(dt) {
+    if (mode !== 'tworead') return;
+    twoTick++;
+    if (twoTick % 4 === 0 || twoLightPts.length < 2) buildTwoPaths();
+    twoCursor += dt * 7.0;
+    var li = Math.floor(twoCursor) % Math.max(twoLightPts.length, 1);
+    var gi = (Math.floor(twoCursor) + 18) % Math.max(twoGeoPts.length, 1);
+    twoLightDot.position.copy(twoLightPts[li]);
+    twoGeoDot.position.copy(twoGeoPts[gi]);
+  }
+
   // ---------- UI 状态 ----------
   var massValue = 0.7;
   var mode = 'static';
@@ -348,6 +447,17 @@
       text: '沿闭合回路走一圈，三脚架回到起点时姿态多出一个净转角——这不是路上有谁推了它，而是每一格的朝向都在变，被迫一路对齐，回来时累计了一个角。这个净转角就是联络的和乐，也就是曲率。回路包围质量时它不为零，移开质量就趋近于零。',
       extraLabel: '净转角',
       extra: function () { return (currentNet * 180 / Math.PI).toFixed(1) + '°（示意）'; }
+    },
+    tworead: {
+      tag: '一个旋转，两个读数',
+      text: '质量撞上来只发生一次旋转：整副三脚架一起转。法线轴歪出去一个角 θ，实轴参照在平面里被拧过同一个角 α——不是两次旋转，是同一次旋转的两个读数。认表时两档用同一张被拧过的参照；走路时各看各的：橙色光路沿实轴参照逐格传，方向一路被拧成弯线；紫色位错被晶格势钉在同一张参照上，再看法线轴倾斜的坡度往哪偏，逐拍走成测地线。',
+      extraLabel: '两读数 θ / α',
+      extra: function () {
+        var peak = 1.35 * massValue / (0.45 + GAP);
+        if (peak > 0.95) peak = 0.95;
+        var deg = peak * 180 / Math.PI;
+        return deg.toFixed(1) + '° / ' + deg.toFixed(1) + '°';
+      }
     }
   };
 
@@ -366,14 +476,17 @@
     var isLight = m === 'light';
     var isWave = m === 'wave';
     var isLoop = m === 'holonomy';
+    var isTwo = m === 'tworead';
 
     lightLine.visible = isLight;
     lightDot.visible = isLight;
     loopLine.visible = isLoop;
     loopArrow.visible = isLoop;
     waveGroup.visible = isWave;
+    twoGroup.visible = isTwo;
 
     if (isLight) buildLightPath();
+    if (isTwo) buildTwoPaths();
     lightCursor = 0;
     loopCursor = 0;
 
@@ -462,6 +575,7 @@
     massValue = parseFloat(e.target.value);
     updateReadout();
     if (mode === 'light') buildLightPath();
+    if (mode === 'tworead') buildTwoPaths();
   });
 
   window.addEventListener('resize', function () { resize(); });
@@ -487,6 +601,7 @@
     ballR = Math.sqrt(ballX * ballX + ballZ * ballZ);
     massMesh.position.set(ballX, 0.58, ballZ);
     massGlow.position.copy(massMesh.position);
+    twoArcs.position.set(ballX, 0.58, ballZ);
     var ms = 0.75 + 0.5 * massValue;
     massMesh.scale.setScalar(ms);
     massGlow.scale.setScalar(ms * (0.85 + 0.15 * Math.sin(clock * 2.2)));
@@ -500,6 +615,7 @@
     updateLight(dt);
     updateHolonomy(dt);
     updateWave(dt);
+    updateTwoRead(dt);
     controls.update();
     renderer.render(scene, camera);
   }
