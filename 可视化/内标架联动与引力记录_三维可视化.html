@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>内标架联动与引力记录：实轴 Jx/Jy 偏转 · 三维可视化</title>
+<style>
+  :root{
+    --bg:#f6f8fb; --card:#ffffff; --line:#e2e8f0; --ink:#1e293b; --muted:#64748b;
+    --real:#d14a2a; --imag:#0f8a5f; --norm:#2a6fd1; --gold:#c9a227; --amber:#d97706;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+  header{max-width:1280px;margin:0 auto;padding:28px 22px 10px;}
+  h1{font-size:24px;font-weight:600;margin:0 0 6px;letter-spacing:.2px;}
+  .sub{color:var(--muted);font-size:14px;line-height:1.7;max-width:1000px;}
+  main{max-width:1280px;margin:0 auto;padding:0 22px 42px;}
+  .stage-wrap{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+    box-shadow:0 1px 2px rgba(15,23,42,.03);}
+  .panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;
+    padding:10px 14px;border-bottom:1px solid #eef2f7;font-size:13px;color:#475569;}
+  .tag{font-size:11px;color:var(--muted);background:#f1f5f9;padding:2px 8px;border-radius:999px;white-space:nowrap;}
+  .canvas-box{position:relative;height:450px;background:#f8fafc;}
+  canvas{display:block;width:100%;height:100%;}
+  .ovl{position:absolute;font-size:12px;color:#475569;background:rgba(255,255,255,.88);
+    border:1px solid rgba(148,163,184,.35);border-radius:8px;padding:6px 9px;
+    backdrop-filter:blur(3px);pointer-events:none;line-height:1.55;}
+  .ovl.tl{top:10px;left:10px;}
+  .ovl.br{right:10px;bottom:10px;max-width:72%;}
+  .ovl b{color:#0f172a;font-variant-numeric:tabular-nums;}
+  .controls{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:12px 14px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;}
+  .group{display:flex;align-items:center;gap:8px;font-size:13px;color:#334155;}
+  .group label{display:flex;align-items:center;gap:8px;white-space:nowrap;}
+  #extControls{gap:20px;}
+  #extControls label{margin-right:4px;}
+  input[type=range]{width:148px;accent-color:#185fa5;cursor:pointer;}
+  .val{font-variant-numeric:tabular-nums;color:#185fa5;font-weight:600;min-width:46px;text-align:right;display:inline-block;}
+  .seg{display:flex;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;}
+  .seg button{border:0;background:#fff;padding:6px 12px;font-size:13px;cursor:pointer;color:#475569;}
+  .seg button.active{background:#185fa5;color:#fff;}
+  .chk{display:flex;align-items:center;gap:6px;font-size:13px;color:#334155;cursor:pointer;white-space:nowrap;}
+  .btn{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:6px 12px;font-size:13px;
+    cursor:pointer;color:#334155;}
+  .btn:hover{background:#f1f5f9;}
+  .notes{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:14px 16px;font-size:13px;line-height:1.8;color:#475569;}
+  .notes h2{font-size:14px;margin:0 0 8px;color:var(--ink);}
+  .notes p{margin:0 0 8px;}
+  .notes p:last-child{margin-bottom:0;}
+  .notes code{background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:12px;color:#334155;}
+  .warn{color:#b45309;}
+  .hidden{display:none!important;}
+  @media (max-width:900px){
+    .stage-wrap{grid-template-columns:1fr;}
+    .canvas-box{height:380px;}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>内标架联动与引力记录：实轴 Jx / Jy 偏转</h1>
+  <div class="sub">
+    实轴绕 Jx / Jy 倾出复平面 → 三维标架刚体联动 → 法线轴偏离锚定方向 → 引力记录改变。
+    可切换「外部转动标架」与「质量写入」两种源，对比它们在引力读数上的同形；叠加 Jz 相位转动时，法线轴不动、读数不变。
+  </div>
+</header>
+
+<main>
+  <div class="stage-wrap">
+    <section class="panel">
+      <div class="panel-head"><span>左 · 内标架姿态</span><span class="tag">内空间示意 · 三轴正交刚体</span></div>
+      <div class="canvas-box" id="leftBox">
+        <canvas id="leftCv"></canvas>
+        <div class="ovl tl">三轴正交 · 整副三脚架一起转</div>
+        <div class="ovl br" id="leftReadout">
+          <div>β = <b id="betaVal">0.0°</b> · θ = <b id="thetaVal">0.000</b></div>
+          <div>n = (<span id="nx">0.00</span>, <span id="ny">0.00</span>, <span id="nz">1.00</span>)</div>
+          <div id="modeLabel">源：外部转动标架（逐点倾斜）</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><span>右 · 引力读数</span><span class="tag">外标架固定 · 网格不弯</span></div>
+      <div class="canvas-box" id="rightBox">
+        <canvas id="rightCv"></canvas>
+        <div class="ovl tl">外标架网格固定笔直，不随质量弯曲</div>
+        <div class="ovl br" id="rightReadout">
+          <div>势阱深度（示意）<b id="potVal">0.00</b></div>
+          <div>钟率 dτ/dT = <b id="clockVal">1.000</b></div>
+          <div>尺因子 √(1+2θ) = <b id="rulerVal">1.000</b></div>
+          <div>加速度 ∝ θ · <span id="accVal">0.00</span></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="controls">
+    <div class="group"><span>源模式</span>
+      <div class="seg" id="modeSeg">
+        <button data-mode="external" class="active">外部转动标架</button>
+        <button data-mode="mass">质量写入</button>
+      </div>
+    </div>
+
+    <div class="group" id="extControls">
+      <label>Jx 转角 <input id="ax" type="range" min="-75" max="75" step="1" value="0"><span class="val" id="axVal">0°</span></label>
+      <label>Jy 转角 <input id="ay" type="range" min="-75" max="75" step="1" value="0"><span class="val" id="ayVal">0°</span></label>
+    </div>
+
+    <div class="group hidden" id="massControls">
+      <label>写入幅度 θ <input id="thetaMass" type="range" min="0" max="0.5" step="0.01" value="0.25"><span class="val" id="thetaMassVal">0.25</span></label>
+    </div>
+
+    <label class="chk"><input type="checkbox" id="spinChk"> 叠加 Jz 相位转动（U(1)）</label>
+    <label class="chk"><input type="checkbox" id="potChk" checked> 显示势场</label>
+    <label class="chk"><input type="checkbox" id="readChk" checked> 显示读数</label>
+    <label class="chk"><input type="checkbox" id="arrowChk" checked> 显示加速度</label>
+    <button class="btn" id="resetBtn">重置</button>
+  </section>
+
+  <section class="notes">
+    <h2>口径说明</h2>
+    <p>
+      左图是内空间示意：内标架是单个元相子的三维标架（实轴红、虚轴绿、法线轴蓝），三轴正交；
+      整副三脚架作单一 <code>SO(3)</code> 刚体旋转，不是只拨法线轴。右图是物理侧读数：外标架网格固定笔直，不随质量弯曲。
+    </p>
+    <p>
+      转动：<code>R = Rx(αx)·Ry(αy)</code>，<code>n = R·ẑ</code>，<code>β = arccos(n·ẑ)</code>。
+      绕 Jx（实轴）转动时实轴自身不动，法线轴与虚轴联动；绕 Jy（虚轴）转动时实轴倾出复平面。
+      两个滑块组合时顺序固定、非对易；小角度/单轴下近似可加。
+      弱场横向映射 <code>θ ≈ β/π</code>（本页为可视化映射，非定量推导）。质量写入模式下，姿态由 θ 自动设为绕虚轴的一次倾斜，
+      演示「写入也是一次 <code>SO(3)</code> 转动」。
+    </p>
+    <p>
+      读数：<code>Φ = −c²θ</code>（势阱）、<code>dτ/dT = √(1−2θ)</code>（钟率）、<code>√(1+2θ)</code>（尺因子）、
+      加速度 <code>∝ θ</code>。θ ∈ [0, 0.5] 为弱场可视区；β 超过 90° 时 θ 钳在 0.5，仅作外推提示，不画黑洞。
+    </p>
+    <p class="warn">
+      边界：「反引力」只表示把 θ 减到 0 的引力屏蔽——势阱拉平、加速度归零，不是排斥力，不是负质量；体系无负质量源。
+      转动标架与质量写入在引力读数上同形，右图不区分源；细节八只禁 Jx/Jy 的局域规范场，不禁逐点倾斜，本页不画传播的 <code>SO(3)</code> 规范波。
+      所有数值为示意，<b>not to scale</b>。
+    </p>
+    <p>
+      依据：<code>wiki/标架</code>、<code>内标架作为活动标架：法线轴倾斜、碰撞写入与引力的嘉当几何对应</code>、
+      <code>内部草稿/研究方向-标架联动与引力记录调制：S2 扇区的通道限制与质量本体区分</code>。
+    </p>
+  </section>
+</main>
+
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  if (typeof THREE === "undefined" || typeof THREE.OrbitControls === "undefined") {
+    document.body.innerHTML = '<div style="max-width:760px;margin:60px auto;padding:24px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;font-family:sans-serif;line-height:1.8">' +
+      '<h2 style="margin-top:0">three.js 未加载</h2>' +
+      '<p>请确认 <code>可视化/lib/three.min.js</code> 与 <code>可视化/lib/OrbitControls.js</code> 存在，并通过本地 HTTP 打开本页（不要直接双击 file://）。</p>' +
+      '<p>例如在 <code>可视化/</code> 目录运行 <code>python -m http.server 8000</code>，再访问 <code>http://127.0.0.1:8000/内标架联动与引力记录_三维可视化.html</code>。</p></div>';
+    return;
+  }
+
+  var X = new THREE.Vector3(1,0,0);
+  var Y = new THREE.Vector3(0,1,0);
+  var Z = new THREE.Vector3(0,0,1);
+  var identity = new THREE.Quaternion();
+
+  var state = {
+    mode: "external",
+    ax: 0,
+    ay: 0,
+    thetaMass: 0.25,
+    spin: false,
+    spinAngle: 0,
+    showPot: true,
+    showRead: true,
+    showArrow: true
+  };
+
+  function clamp(v, a, b){ return Math.min(b, Math.max(a, v)); }
+
+  // ---------- 通用场景骨架 ----------
+  function boot(cv, camPos, target){
+    var renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    var scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xf8fafc);
+
+    var cam = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
+    cam.position.set(camPos[0], camPos[1], camPos[2]);
+
+    var ctl = new THREE.OrbitControls(cam, cv);
+    ctl.enableDamping = true;
+    ctl.dampingFactor = 0.08;
+    ctl.target.set(target[0], target[1], target[2]);
+    ctl.minDistance = 5;
+    ctl.maxDistance = 32;
+
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x94a3b8, 0.95));
+    var dl = new THREE.DirectionalLight(0xffffff, 0.6);
+    dl.position.set(6, 10, 8);
+    scene.add(dl);
+
+    function resize(){
+      var w = cv.clientWidth, h = cv.clientHeight;
+      if (!w || !h) return;
+      renderer.setSize(w, h, false);
+      cam.aspect = w / h;
+      cam.updateProjectionMatrix();
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    return {renderer: renderer, scene: scene, cam: cam, ctl: ctl, resize: resize};
+  }
+
+  var left = boot(document.getElementById("leftCv"), [6.5, 5.2, 8.2], [0, 0, 0]);
+  var right = boot(document.getElementById("rightCv"), [7.5, 4.6, 9.0], [0, -0.2, 0]);
+
+  // ---------- 标签（CanvasTexture Sprite，无 CSS2D 依赖） ----------
+  function makeLabel(text, color, scale){
+    var cv = document.createElement("canvas");
+    cv.width = 256; cv.height = 64;
+    var ctx = cv.getContext("2d");
+    ctx.clearRect(0, 0, 256, 64);
+    ctx.font = '600 30px "Microsoft YaHei", "Noto Sans SC", sans-serif';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = color || "#334155";
+    ctx.fillText(text, 128, 34);
+    var tex = new THREE.CanvasTexture(cv);
+    tex.needsUpdate = true;
+    var mat = new THREE.SpriteMaterial({map: tex, transparent: true, depthTest: false, depthWrite: false});
+    var sp = new THREE.Sprite(mat);
+    var s = scale || 0.9;
+    sp.scale.set(s, s * 0.25, 1);
+    sp.renderOrder = 999;
+    return sp;
+  }
+
+  // ---------- 左：内标架姿态 ----------
+  var leftRoot = new THREE.Group();
+  left.scene.add(leftRoot);
+
+  var tripod = new THREE.Group();
+  leftRoot.add(tripod);
+
+  var disk = new THREE.Mesh(
+    new THREE.CircleGeometry(2.15, 72),
+    new THREE.MeshBasicMaterial({color: 0x2a6fd1, transparent: true, opacity: 0.08, side: THREE.DoubleSide, depthWrite: false})
+  );
+  tripod.add(disk);
+  var ring = new THREE.Mesh(
+    new THREE.RingGeometry(2.13, 2.16, 72),
+    new THREE.MeshBasicMaterial({color: 0x2a6fd1, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false})
+  );
+  tripod.add(ring);
+
+  var C_REAL = 0xd14a2a, C_IMAG = 0x0f8a5f, C_NORM = 0x2a6fd1;
+  var LEN_AXIS = 2.15, LEN_NORM = 2.55;
+  var axArrow = new THREE.ArrowHelper(X.clone(), new THREE.Vector3(), LEN_AXIS, C_REAL, 0.22, 0.12);
+  var ayArrow = new THREE.ArrowHelper(Y.clone(), new THREE.Vector3(), LEN_AXIS, C_IMAG, 0.22, 0.12);
+  var azArrow = new THREE.ArrowHelper(Z.clone(), new THREE.Vector3(), LEN_NORM, C_NORM, 0.24, 0.13);
+  tripod.add(axArrow, ayArrow, azArrow);
+
+  var lblReal = makeLabel("实轴", "#d14a2a", 1.15);
+  lblReal.position.set(2.4, 0.15, 0);
+  tripod.add(lblReal);
+  var lblImag = makeLabel("虚轴", "#0f8a5f", 1.15);
+  lblImag.position.set(0, 2.4, 0.15);
+  tripod.add(lblImag);
+  var lblNorm = makeLabel("法线轴", "#2a6fd1", 1.2);
+  lblNorm.position.set(0.22, 0.22, 1.75);
+  tripod.add(lblNorm);
+
+  // 锚定方向（世界固定虚线）
+  var anchorGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0), new THREE.Vector3(0,0,3.05)]);
+  var anchorLine = new THREE.Line(anchorGeo, new THREE.LineDashedMaterial({
+    color: 0x94a3b8, dashSize: 0.12, gapSize: 0.08, transparent: true, opacity: 0.85
+  }));
+  anchorLine.computeLineDistances();
+  leftRoot.add(anchorLine);
+  var lblAnchor = makeLabel("锚定方向 ẑ", "#64748b", 1.2);
+  lblAnchor.position.set(0, 0.5, 3.2);
+  leftRoot.add(lblAnchor);
+
+  // 世界参考细线（帮助定位，不表示外标架）
+  var refGeo = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(-3,0,0), new THREE.Vector3(3,0,0),
+    new THREE.Vector3(0,-3,0), new THREE.Vector3(0,3,0),
+    new THREE.Vector3(0,0,-3), new THREE.Vector3(0,0,3)
+  ]);
+  leftRoot.add(new THREE.LineSegments(refGeo, new THREE.LineBasicMaterial({
+    color: 0xcbd5e1, transparent: true, opacity: 0.45
+  })));
+
+  // 倾角弧线
+  var ARC_SEG = 40;
+  var arcGeo = new THREE.BufferGeometry();
+  arcGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array((ARC_SEG + 1) * 3), 3));
+  var arcLine = new THREE.Line(arcGeo, new THREE.LineBasicMaterial({color: 0xf59e0b, transparent: true, opacity: 0.85}));
+  leftRoot.add(arcLine);
+  var lblBeta = makeLabel("β", "#b45309", 0.85);
+  leftRoot.add(lblBeta);
+
+  // ---------- 右：引力读数 ----------
+  var rightRoot = new THREE.Group();
+  right.scene.add(rightRoot);
+
+  var grid = new THREE.GridHelper(8, 16, 0xb8c2d0, 0xdbe3ec);
+  grid.position.y = -0.01;
+  grid.material.transparent = true;
+  grid.material.opacity = 0.9;
+  rightRoot.add(grid);
+
+  var POT_SIZE = 7, POT_SEG = 48;
+  var potGeo = new THREE.PlaneGeometry(POT_SIZE, POT_SIZE, POT_SEG, POT_SEG);
+  var potMat = new THREE.MeshStandardMaterial({
+    color: 0x3b82f6, transparent: true, opacity: 0.45, side: THREE.DoubleSide, roughness: 0.7, metalness: 0.0
+  });
+  var potMesh = new THREE.Mesh(potGeo, potMat);
+  potMesh.rotation.x = -Math.PI / 2;
+  rightRoot.add(potMesh);
+
+  var potWire = new THREE.Mesh(potGeo, new THREE.MeshBasicMaterial({
+    color: 0x93c5fd, wireframe: true, transparent: true, opacity: 0.28
+  }));
+  potWire.rotation.x = -Math.PI / 2;
+  rightRoot.add(potWire);
+
+  var source = new THREE.Mesh(
+    new THREE.SphereGeometry(0.16, 16, 12),
+    new THREE.MeshStandardMaterial({color: 0xc9a227, roughness: 0.5})
+  );
+  source.position.set(0, 0.05, 0);
+  rightRoot.add(source);
+
+  var testP = new THREE.Mesh(
+    new THREE.SphereGeometry(0.1, 16, 12),
+    new THREE.MeshStandardMaterial({color: 0xd97706, roughness: 0.5})
+  );
+  testP.position.set(2.2, 0.16, 0);
+  rightRoot.add(testP);
+
+  var accArrow = new THREE.ArrowHelper(new THREE.Vector3(-1,0,0), testP.position.clone(), 0.1, 0xd97706, 0.18, 0.1);
+  rightRoot.add(accArrow);
+
+  var lblGrid = makeLabel("外标架（固定）", "#64748b", 1.5);
+  lblGrid.position.set(-3.0, 0.38, -3.0);
+  rightRoot.add(lblGrid);
+  var lblPot = makeLabel("势阱 Φ = −c²θ", "#1d4ed8", 1.5);
+  lblPot.position.set(1.0, 1.0, -1.7);
+  rightRoot.add(lblPot);
+  var lblTest = makeLabel("测试粒子", "#b45309", 1.15);
+  lblTest.position.set(2.55, 0.6, 0);
+  rightRoot.add(lblTest);
+
+  // ---------- 姿态与读数 ----------
+  var qx = new THREE.Quaternion(), qy = new THREE.Quaternion(), qz = new THREE.Quaternion();
+  var qTilt = new THREE.Quaternion(), qSpin = new THREE.Quaternion(), qTotal = new THREE.Quaternion();
+  var nVec = new THREE.Vector3(0,0,1);
+  var beta = 0, theta = 0;
+  var lastPotTheta = -1;
+
+  function computePose(){
+    if (state.mode === "mass") {
+      theta = clamp(state.thetaMass, 0, 0.5);
+      beta = theta * Math.PI;
+      qTilt.setFromAxisAngle(Y, beta);
+    } else {
+      var ax = state.ax * Math.PI / 180;
+      var ay = state.ay * Math.PI / 180;
+      qx.setFromAxisAngle(X, ax);
+      qy.setFromAxisAngle(Y, ay);
+      qTilt.copy(qx).multiply(qy);
+      nVec.copy(Z).applyQuaternion(qTilt);
+      beta = Math.acos(clamp(nVec.z, -1, 1));
+      theta = clamp(beta / Math.PI, 0, 0.5);
+    }
+    nVec.copy(Z).applyQuaternion(qTilt);
+    qSpin.setFromAxisAngle(Z, state.spin ? state.spinAngle : 0);
+    qTotal.copy(qTilt).multiply(qSpin);
+    tripod.quaternion.copy(qTotal);
+  }
+
+  function updateArc(){
+    var pos = arcGeo.attributes.position;
+    if (beta < 0.01) {
+      for (var i = 0; i <= ARC_SEG; i++) pos.setXYZ(i, 0, 0, 0);
+      pos.needsUpdate = true;
+      lblBeta.visible = false;
+      return;
+    }
+    lblBeta.visible = true;
+    var qAlign = new THREE.Quaternion().setFromUnitVectors(Z, nVec);
+    var p = new THREE.Vector3();
+    var q = new THREE.Quaternion();
+    for (var j = 0; j <= ARC_SEG; j++) {
+      var t = j / ARC_SEG;
+      q.slerpQuaternions(identity, qAlign, t);
+      p.copy(Z).applyQuaternion(q).multiplyScalar(1.35);
+      pos.setXYZ(j, p.x, p.y, p.z);
+    }
+    pos.needsUpdate = true;
+    q.slerpQuaternions(identity, qAlign, 0.5);
+    p.copy(Z).applyQuaternion(q).multiplyScalar(1.62);
+    lblBeta.position.copy(p);
+  }
+
+  function updatePotential(){
+    if (Math.abs(lastPotTheta - theta) < 1e-5) {
+      potMesh.visible = state.showPot;
+      potWire.visible = state.showPot;
+      lblPot.visible = state.showPot && theta > 0.001;
+      return;
+    }
+    lastPotTheta = theta;
+    var depth = 2.0 * (theta / 0.5);
+    var pos = potGeo.attributes.position;
+    var sigma = 1.25;
+    for (var i = 0; i < pos.count; i++) {
+      var x = pos.getX(i), y = pos.getY(i);
+      var r2 = x * x + y * y;
+      pos.setZ(i, -depth * Math.exp(-r2 / (2 * sigma * sigma)));
+    }
+    pos.needsUpdate = true;
+    potGeo.computeVertexNormals();
+    potMat.opacity = theta > 0.001 ? 0.45 : 0.0;
+    potWire.material.opacity = theta > 0.001 ? 0.28 : 0.0;
+    potMesh.visible = state.showPot;
+    potWire.visible = state.showPot;
+    lblPot.visible = state.showPot && theta > 0.001;
+  }
+
+  function updateReadout(){
+    var clock = Math.sqrt(Math.max(0, 1 - 2 * theta));
+    var ruler = Math.sqrt(1 + 2 * theta);
+    document.getElementById("betaVal").textContent = (beta * 180 / Math.PI).toFixed(1) + "°";
+    document.getElementById("thetaVal").textContent = theta.toFixed(3);
+    document.getElementById("nx").textContent = nVec.x.toFixed(2);
+    document.getElementById("ny").textContent = nVec.y.toFixed(2);
+    document.getElementById("nz").textContent = nVec.z.toFixed(2);
+    document.getElementById("modeLabel").textContent = state.mode === "mass"
+      ? "源：质量写入（姿态为一次 SO(3) 转动）"
+      : "源：外部转动标架（逐点倾斜）";
+    document.getElementById("potVal").textContent = (2.0 * (theta / 0.5)).toFixed(2);
+    document.getElementById("clockVal").textContent = clock.toFixed(3);
+    document.getElementById("rulerVal").textContent = ruler.toFixed(3);
+    document.getElementById("accVal").textContent = (theta / 0.5).toFixed(2);
+
+    var accLen = 0.12 + 1.55 * (theta / 0.5);
+    accArrow.visible = state.showArrow && theta > 0.001;
+    accArrow.setLength(accLen, Math.min(0.22, accLen * 0.35), Math.min(0.12, accLen * 0.2));
+    accArrow.position.copy(testP.position);
+
+    document.getElementById("rightReadout").style.display = state.showRead ? "" : "none";
+    document.getElementById("leftReadout").style.display = state.showRead ? "" : "none";
+  }
+
+  function refresh(){
+    computePose();
+    updateArc();
+    updatePotential();
+    updateReadout();
+  }
+
+  // ---------- 控件 ----------
+  var modeSeg = document.getElementById("modeSeg");
+  modeSeg.addEventListener("click", function(e){
+    var btn = e.target.closest("button");
+    if (!btn) return;
+    state.mode = btn.dataset.mode;
+    modeSeg.querySelectorAll("button").forEach(function(b){ b.classList.toggle("active", b === btn); });
+    document.getElementById("extControls").classList.toggle("hidden", state.mode !== "external");
+    document.getElementById("massControls").classList.toggle("hidden", state.mode !== "mass");
+    refresh();
+  });
+
+  var axEl = document.getElementById("ax");
+  var ayEl = document.getElementById("ay");
+  var thEl = document.getElementById("thetaMass");
+
+  axEl.addEventListener("input", function(){
+    state.ax = parseFloat(axEl.value);
+    document.getElementById("axVal").textContent = state.ax.toFixed(0) + "°";
+    refresh();
+  });
+  ayEl.addEventListener("input", function(){
+    state.ay = parseFloat(ayEl.value);
+    document.getElementById("ayVal").textContent = state.ay.toFixed(0) + "°";
+    refresh();
+  });
+  thEl.addEventListener("input", function(){
+    state.thetaMass = parseFloat(thEl.value);
+    document.getElementById("thetaMassVal").textContent = state.thetaMass.toFixed(2);
+    refresh();
+  });
+
+  document.getElementById("spinChk").addEventListener("change", function(e){
+    state.spin = e.target.checked;
+    if (!state.spin) state.spinAngle = 0;
+    refresh();
+  });
+  document.getElementById("potChk").addEventListener("change", function(e){
+    state.showPot = e.target.checked;
+    refresh();
+  });
+  document.getElementById("readChk").addEventListener("change", function(e){
+    state.showRead = e.target.checked;
+    refresh();
+  });
+  document.getElementById("arrowChk").addEventListener("change", function(e){
+    state.showArrow = e.target.checked;
+    refresh();
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", function(){
+    state.mode = "external";
+    state.ax = 0; state.ay = 0; state.thetaMass = 0.25;
+    state.spin = false; state.spinAngle = 0;
+    state.showPot = true; state.showRead = true; state.showArrow = true;
+    axEl.value = 0; ayEl.value = 0; thEl.value = 0.25;
+    document.getElementById("axVal").textContent = "0°";
+    document.getElementById("ayVal").textContent = "0°";
+    document.getElementById("thetaMassVal").textContent = "0.25";
+    document.getElementById("spinChk").checked = false;
+    document.getElementById("potChk").checked = true;
+    document.getElementById("readChk").checked = true;
+    document.getElementById("arrowChk").checked = true;
+    modeSeg.querySelectorAll("button").forEach(function(b){
+      b.classList.toggle("active", b.dataset.mode === "external");
+    });
+    document.getElementById("extControls").classList.remove("hidden");
+    document.getElementById("massControls").classList.add("hidden");
+    refresh();
+  });
+
+  // ---------- 动画 ----------
+  function animate(){
+    if (state.spin) {
+      state.spinAngle += 0.012;
+      if (state.spinAngle > Math.PI * 2) state.spinAngle -= Math.PI * 2;
+      computePose();
+    }
+    left.ctl.update();
+    right.ctl.update();
+    left.renderer.render(left.scene, left.cam);
+    right.renderer.render(right.scene, right.cam);
+    requestAnimationFrame(animate);
+  }
+
+  window.addEventListener("load", function(){
+    left.resize();
+    right.resize();
+  });
+
+  refresh();
+  animate();
+})();
+</script>
+</body>
+</html>
