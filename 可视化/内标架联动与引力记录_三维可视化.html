@@ -201,6 +201,14 @@
     ctl.minDistance = 5;
     ctl.maxDistance = 32;
 
+    var initCam = cam.position.clone();
+    var initTarget = ctl.target.clone();
+    function resetView(){
+      cam.position.copy(initCam);
+      ctl.target.copy(initTarget);
+      ctl.update();
+    }
+
     scene.add(new THREE.HemisphereLight(0xffffff, 0x94a3b8, 0.95));
     var dl = new THREE.DirectionalLight(0xffffff, 0.6);
     dl.position.set(6, 10, 8);
@@ -216,7 +224,7 @@
     resize();
     window.addEventListener("resize", resize);
 
-    return {renderer: renderer, scene: scene, cam: cam, ctl: ctl, resize: resize};
+    return {renderer: renderer, scene: scene, cam: cam, ctl: ctl, resize: resize, resetView: resetView};
   }
 
   var left = boot(document.getElementById("leftCv"), [6.5, 5.2, 8.2], [0, 0, 0]);
@@ -259,6 +267,7 @@
     new THREE.RingGeometry(2.13, 2.16, 72),
     new THREE.MeshBasicMaterial({color: 0x2a6fd1, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false})
   );
+  ring.position.z = 0.002;
   tripod.add(ring);
 
   var C_REAL = 0xd14a2a, C_IMAG = 0x0f8a5f, C_NORM = 0x2a6fd1;
@@ -538,6 +547,8 @@
     document.getElementById("extControls").classList.remove("hidden");
     document.getElementById("massControls").classList.add("hidden");
     refresh();
+    left.resetView();
+    right.resetView();
   });
 
   // ---------- 动画 ----------
