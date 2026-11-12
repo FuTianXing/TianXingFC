@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>参数第一性缺口：三条约束与 DOGA 参数可行域</title>
+<style>
+  body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; max-width: 980px;
+         margin: 2em auto; padding: 0 1.2em; color: #1a1a1a; line-height: 1.75; }
+  h1 { font-size: 1.55em; border-bottom: 2px solid #444; padding-bottom: .35em; }
+  h2 { font-size: 1.2em; margin-top: 1.8em; border-left: 4px solid #666; padding-left: .5em; }
+  .meta { color: #666; font-size: .9em; margin-bottom: 1.2em; }
+  table { border-collapse: collapse; width: 100%; margin: 1em 0; font-size: .95em; }
+  th, td { border: 1px solid #bbb; padding: .45em .7em; text-align: left; vertical-align: top; }
+  th { background: #f0f0f0; }
+  .box { background: #f7f7f2; border: 1px solid #ddd; padding: .8em 1em; margin: 1em 0; }
+  figure { margin: 1.4em 0; text-align: center; }
+  figure img { max-width: 100%; border: 1px solid #ccc; }
+  figcaption { color: #555; font-size: .88em; margin-top: .4em; }
+  .tag { display: inline-block; background: #eee; border-radius: 3px; padding: 0 .4em;
+         font-size: .85em; margin-right: .3em; }
+  code { background: #f2f2f2; padding: 0 .25em; border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<h1>参数第一性缺口：三条约束与 DOGA 参数可行域</h1>
+<p class="meta">天行新学 · 定值轮链 B 第二段总账 · 2026-11-12 · 数据来自第 1767、1768、1770、1771 号判据轮</p>
+
+<div class="box">
+<p><strong>一句话结论</strong>：路径四（粗粒化瞬照）要存活，需要 <code>w ≥ 16.98</code>、<code>α_D ≤ 0.0271</code>、<code>α_A/δ &gt; 1.028</code> 三条同时成立；基准参数档（<code>α_A = 1</code>、<code>δ = 1</code>、<code>α_D = 1.5</code>）一条也不满足，路径四全灭。层级问题没有消失，只是从单参数调谐换成三参数联合调谐。</p>
+</div>
+
+<h2>一、三条约束的出处</h2>
+<table>
+<tr><th>约束</th><th>数值</th><th>物理出处</th><th>严格程度</th></tr>
+<tr><td>前沿宽度 <code>w</code></td><td><code>w ≥ 16.98</code></td><td>谱抑制：存活因子 <code>S = e^(−2πw)</code>，目标指数 106.7（第 362 条、第 1770 号）</td><td>条件性（<code>S(w)</code> 待判据化）</td></tr>
+<tr><td>慢支参数 <code>α_D</code></td><td><code>α_D ≤ 0.02712</code></td><td>瞬照窗：格点支比值 <code>R = 2ln10/(α_D w) ≥ 10</code>（第 1768、1770 号）</td><td>条件性（继承上一条）</td></tr>
+<tr><td>A 方程参数比 <code>α_A/δ</code></td><td><code>&gt; 1.0279</code></td><td>存在域交集：<code>Ã_末 = 1 − δ/α_A &gt; α_D</code>（第 648、1752、1771 号）</td><td>判据级（公式核对）</td></tr>
+</table>
+
+<h2>二、时标档位扇形</h2>
+<figure>
+  <img src="../images/p1767_vacuum_timescale.png" alt="真空凝聚时标的成立域扇形">
+  <figcaption>第 1767 号：成立域随凝聚时标档位移动，三档跨 17 个量级；「内部时间须亚秒」只是结晶代理档的读数。</figcaption>
+</figure>
+
+<h2>三、w 的双侧夹逼</h2>
+<figure>
+  <img src="../images/p1770_w_squeeze.png" alt="w 的双侧夹逼与 alpha_D 上界">
+  <figcaption>第 1770 号：谱需求把 w 推到 16.98 以上，瞬照上界把它压在 0.4605/α_D 以下，联立给出 α_D ≤ 0.0271。</figcaption>
+</figure>
+
+<h2>四、存活域</h2>
+<figure>
+  <img src="../images/p1771_survival_domain.png" alt="路径四存活域的两参数条件">
+  <figcaption>第 1771 号：基准档 Ã_末 = 0 使存在域为空；存活需 α_A/δ 越过 1.028，且在四档扫描中只有 4/16 格点存活。</figcaption>
+</figure>
+
+<h2>五、这条总账怎么读</h2>
+<p>三条约束各有独立的物理出处——谱抑制、瞬照窗、存在域——不是拟合自由度。它们把 DOGA 参数压进一个窄区间，但窄区间不是点：参数的绝对值仍缺第一性原理出处。</p>
+<p>第 1752 号判路径二需 <code>γ_D ~ 10^−18</code> 的调谐（层级搬进催化系数）；本轮判路径四需 <code>α_A</code> 与 <code>α_D</code> 的联合调谐（层级搬进双参数）。两个「换房间」同型：<strong>层级的数值不会在体系内消失，只会改变它寄居的参数。</strong></p>
+<p>出路只有一条：<code>w</code>、<code>α_D</code>、<code>α_A</code> 中至少一个获得第一性原理出处。届时另外两条被本页的约束钉住的宽度就可算。这是定值轮与链 D 收口后剩下的共同缺口。</p>
+
+<h2>参见</h2>
+<p>
+  <a href="../验证脚本/注记-真空凝聚时标的独立标定侦察：六候选全外部或循环、成立域随档位移动的扇形（判据S1S2S4S5，第1767号）.md">第 1767 号注记</a> ·
+  <a href="../验证脚本/注记-Kibble前沿宽度与格点支瞬照条件：格点支并非全灭的判据与w-alpha_D边界线（判据S1S2S4S5，第1768号）.md">第 1768 号注记</a> ·
+  <a href="../验证脚本/注记-w的双侧夹逼：A路谱需求与格点支瞬照的可行域给出alpha_D上界0.027（判据S1至S5，第1770号）.md">第 1770 号注记</a> ·
+  <a href="../验证脚本/注记-路径四存活域的两参数条件：alpha_A-delta比1.028与alpha_D上界0.027的联合调谐（判据S1至S5，第1771号）.md">第 1771 号注记</a> ·
+  <a href="../理论攻坚/总结报告-链B第二段：真空凝聚时标的档位扇形与参数联合约束（第1767至1771号，2026-11-12）.md">链 B 第二段收口报告</a>
+</p>
+
+</body>
+</html>
