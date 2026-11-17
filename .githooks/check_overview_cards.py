@@ -53,7 +53,10 @@ LIMIT_DATE_BLOCKS = 3
 LIMIT_ARCHIVE_LINE = 600
 LIMIT_ARCHIVE_STATUS = 300
 
-ENTRY = re.compile(r"^(\d+)\. ")
+ENTRY = re.compile(r"^(\d+[a-z]*)\. ")
+# 2026-11-18 补字母后缀支持：撞号后缀条目（如 73b.）此前不被识别为条目开始，
+# 被并入前一数字条目计体量（实测 P4-72 与 P4-73b 合计 811 误报超线）。
+# README 编号规范的字母后缀是正式编号（撞号处置条款），看板钩子同步支持。
 CLOSED = re.compile(r"^### ((?:P\d+)-\S+)")
 SEC = re.compile(r"^## (P\d)")
 DATE_BLOCK = re.compile(r"\*\*20\d\d-\d\d-\d\d")
@@ -121,7 +124,7 @@ def entries(text):
         if m and sec:
             code = sec + "-" + m.group(1)
             j = i + 1
-            while j < len(lines) and not re.match(r"^(\d+\. |## )", lines[j]):
+            while j < len(lines) and not re.match(r"^(\d+[a-z]*\. |## )", lines[j]):
                 j += 1
             out.append((code, i, j, lines[i:j]))
             i = j

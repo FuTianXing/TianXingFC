@@ -8,6 +8,9 @@
   T1 档案页加大于 600 字符的行 → 提交被拒（防线仍在）
   T2 档案页内容合规 → 提交通过（不误杀）
   T3 改动非档案页文件、档案页含存量巨行 → 提交通过（存量不追溯，
+  T4 后缀条目（2b.）独立计体量：各自合规、合计超线 → 提交通过
+     （2026-11-18 增，随 ENTRY 正则补 [a-z]* 后缀支持；旧钩子把后缀条目
+      并入前一数字条目，实测 P4-72 与 P4-73b 合计 811 误报超线）
      且未被逐页扫描拖慢）
 
 在系统临时目录建独立仓库，不触碰工作区。
@@ -99,7 +102,30 @@ def main():
               % ("通过" if t3 else "拒绝", " OK" if t3 else " FAIL"))
         ok = ok and t3
 
-    print("判据结果：" + ("3/3 全部通过" if ok else "有失败项"))
+        # T4：后缀条目（2b.）应被识别为独立条目、体量单独计。
+        # 构造：条目 1 与条目 2b 各自体量约 520（合规），合计约 1040（超 800）——
+        # 旧钩子不识别「2b.」为条目开始，两者并成一条误报超线；修复后应通过。
+        board = os.path.join(root, "内部草稿")
+        os.makedirs(board, exist_ok=True)
+        bfile = os.path.join(board, "开放问题总览：元相子理论待解决问题清单.md")
+        card1 = ("1. **测试条目甲**（2026-11-18 立项）\n"
+                 "   - 状态：**开放**｜层级：判据级｜档案：[[开放问题档案/测试页|档案页]]\n"
+                 "   - 要点（摘）：" + "占" * 400 + "\n")
+        card2 = ("2b. **测试条目乙后缀号**（2026-11-18 立项）\n"
+                 "   - 状态：**开放**｜层级：判据级｜档案：[[开放问题档案/测试页|档案页]]\n"
+                 "   - 要点（摘）：" + "乙" * 400 + "\n")
+        with open(bfile, "w", encoding="utf-8", newline="\n") as f:
+            f.write("# 开放问题总览\n\n## P1\n\n" + card1 + card2)
+        sh(["git", "add", "-A"], root, check=True)
+        r = sh(["git", "commit", "-m", "suffix-entry"], root)
+        t4 = r.returncode == 0
+        print("T4 后缀条目独立计体量（各自合规合计超线）→ %s%s"
+              % ("通过" if t4 else "拒绝", " OK" if t4 else " FAIL"))
+        if not t4:
+            print("    ", (r.stdout + r.stderr).strip()[:300])
+        ok = ok and t4
+
+    print("判据结果：" + ("4/4 全部通过" if ok else "有失败项"))
     return 0 if ok else 1
 
 
