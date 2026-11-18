@@ -137,7 +137,7 @@ $$F_{ab} = \partial_a A_b - \partial_b A_a + ig[A_a, A_b].$$
 
 代回作用量。由展开
 
-$$1 - \mathrm{Re}\,\mathrm{Tr}\,U_P \to \frac{1}{2}\,g^2\,l_P^4\,\mathrm{Tr}(F_{ab}^2),$$
+$$N - \mathrm{Re}\,\mathrm{Tr}\,U_P \to \frac{1}{2}\,g^2\,l_P^4\,\mathrm{Tr}(F_{ab}^2),$$
 
 其中 $g^2$ 因子来自链接展开中的 $g$ 出现在肩指数（$U_{n,\hat a} = e^{ig l_P A_a}$），与场强定义中的 $ig[A_a,A_b]$ 约定自洽。求和取连续极限：
 
