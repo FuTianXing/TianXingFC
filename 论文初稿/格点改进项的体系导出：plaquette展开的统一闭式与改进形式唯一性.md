@@ -98,7 +98,7 @@ $\mathrm{tr}F^3$ 型三线性结构在树级缺席有机制证明：作用量亏
 
 ### 5.1 统一闭式
 
-把圈形状按边长倍数 $W$ 编号（$x$ 宽 $Wa$、$y$ 高 $a$ 的单竖边差分圈；$W=1$ 为 plaquette，$W=2$ 为矩形，$W=3$ 为长条）。Fourier 平均恒等式给 $\Sigma(\theta_W^2/2) = \varepsilon^2L^2\sin^2(W\pi/L)$，$a^2$ 系数 $p(W) = -\frac{\beta\varepsilon^2W^4\pi^4}{3}$，领头归一倍数 $n(W) = 2W^2$。解改进条件，
+把圈形状按边长倍数 $W$ 编号（$x$ 宽 $Wa$、$y$ 高 $a$ 的单竖边差分圈；$W=1$ 为 plaquette，$W=2$ 为矩形，$W=3$ 为长条）。Fourier 平均恒等式给 $\Sigma(\theta_W^2/2) = \varepsilon^2L^2\sin^2(W\pi/L)$，$a^2$ 系数 $p(W) = -\frac{\beta\varepsilon^2W^4\pi^4}{3}$，领头归一倍数 $n(W) = W^2$（单朝向圈口径，与同段 $\Sigma$、$p(W)$ 自洽）。解改进条件，
 
 $$
 c_1^{(W)} = -\frac{p(1)}{p(W) - W^2\,p(1)} = -\frac{1}{W^4 - W^2} .
