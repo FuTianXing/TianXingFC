@@ -32,7 +32,7 @@
 
 $$U_{n,\hat a} = u_n^\dagger\,e^{iA_a(n)l_P}\,u_{n+\hat a} \in G$$
 
-（$U(1)$ 情形退化为 $e^{iA_a(n)l_P}$，即实轴方向场的链接。2026-11-07 口径更正：原写 $U_{n,\hat a}=u_n^\dagger u_{n+\hat a}$ 与相位比 $e^{i(\alpha_{n+\hat a}-\alpha_n)}$，两者 plaquette 乘积恒为 $\mathbb{1}$、曲率恒零，与本节以下的 plaquette 作用量冲突；本处与正稿 §2 同日同步，依据见 [[冲突诊断/注记-「疤定源场定形」不适用于电磁侧：链接构造差异的裁决与四处误移植订正]]。）
+（$U(1)$ 情形退化为 $e^{iA_a(n)l_P}$，即实轴方向场的链接。2026-11-07 口径更正：原写 $U_{n,\hat a}=u_n^\dagger u_{n+\hat a}$ 与相位比 $e^{i(\alpha_{n+\hat a}-\alpha_n)}$，两者 plaquette 乘积恒为 $\mathbb{1}$、曲率恒零，与本节以下的 plaquette 作用量冲突；本处与正稿 §2 同日同步，依据见 [[注记-「疤定源场定形」不适用于电磁侧：链接构造差异的裁决与四处误移植订正]]。）
 
 ### 2.2 plaquette 作用量（来源：相位差耦合）
 
