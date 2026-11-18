@@ -1,5 +1,7 @@
 # 量子力学数学结构的单位圆根基
 
+> 修订记录：[[量子力学数学结构的单位圆根基：Hilbert空间、概率幅与幺正性的几何对应方案-修订记录]]
+
 ## Hilbert空间、概率幅与幺正性的几何对应方案
 
 
@@ -55,7 +57,7 @@ $S^1$ 上所有平方可积复值函数的集合构成一个复矢量空间：�
 
 $$\langle \Psi | \Phi \rangle = \frac{1}{2\pi} \int_0^{2\pi} \Psi^*(\theta) \Phi(\theta) \, d\theta$$
 
-**引理2.1（内积的良定义性）**。上式定义的复内积满足内积的所有公理：共轭对称性、对第一变元的线性、正定性。平方可积条件 $\|\Psi\|^2 = \langle \Psi | \Psi \rangle < \infty$ 定义了一个子空间。该子空间在 $L^2$ 范数下的完备化记为 $L^2(S^1)$。
+**引理2.1（内积的良定义性）**。上式定义的复内积满足内积的所有公理：共轭对称性、对第二变元的线性、正定性（按 Dirac 约定，上式对第一变元共轭线性，2026-11-19 数学审查订正）。平方可积条件 $\|\Psi\|^2 = \langle \Psi | \Psi \rangle < \infty$ 定义了一个子空间。该子空间在 $L^2$ 范数下的完备化记为 $L^2(S^1)$。
 
 **定理2.1（Hilbert 空间结构定理）**。$(L^2(S^1), \langle \cdot | \cdot \rangle)$ 是一个可分复 Hilbert 空间。
 
@@ -155,11 +157,11 @@ $\hbar$ 在此自然出现，因为元相子的半径 $r = \hbar$ 是单位圆�
 
 ### 4.2 概率流守恒（一维形式）
 
-从薛定谔方程和 Born 规则可以推出概率守恒的连续性方程。在 $S^1$（一维）上，概率密度 $\rho = |\Psi|^2$ 和概率流 $j = (\hbar/m)\Im(\Psi^*\partial\Psi/\partial\theta)$ 满足：
+从薛定谔方程和 Born 规则可以推出概率守恒的连续性方程。在 $S^1$（一维）上，概率密度 $\rho = |\Psi|^2$ 和概率流 $j = \omega\rho = \omega|\Psi|^2$ 满足（本文 $H=-i\hbar\omega\partial_\theta$ 给 $\partial_t\rho=-\omega\partial_\theta\rho$；原式 $(\hbar/m)\Im(\Psi^*\partial_\theta\Psi)$ 属二阶哈密顿量之流，与本文不符，2026-11-19 订正）：
 
 $$\frac{\partial\rho}{\partial t} + \frac{\partial j}{\partial\theta} = 0$$
 
-完整推导从薛定谔方程出发，乘以 $\Psi^*$ 后取虚部即可得到。这个方程对应元相子数在 $S^1$ 旋转中的守恒。
+完整推导从本文一阶薛定谔方程及其共轭出发，分别乘 $\Psi^*$、$\Psi$ 后相加即可得到（2026-11-19 订正）。这个方程对应元相子数在 $S^1$ 旋转中的守恒。
 
 
 ## 5. 叠加原理
@@ -245,7 +247,9 @@ $L^2(S^1)$ 是一个特定的 Hilbert 空间。但量子力学中的系统各有
 
 从 $L^2(S^1)$ 上的 Fourier 分析可以导出一个相位-角动量的不确定性关系。考虑对易关系 $[\hat{J}, e^{i\theta}] = \hbar e^{i\theta}$，这比 $[\hat{J}, \theta] = i\hbar$ 在 $S^1$ 上更严格（因为 $e^{i\theta}$ 是 $S^1$ 上的好函数，而 $\theta$ 本身是有界区间上的函数，其自伴性受边界条件影响）。由此可得：
 
-$$\Delta J \cdot \Delta(e^{i\theta}) \geq \frac{\hbar}{2}$$
+$$\Delta J \cdot \Delta(e^{i\theta}) \geq \frac{\hbar}{2}\left|\langle e^{i\theta}\rangle\right|$$
+
+Robertson 关系给出右端含 $|\langle e^{i\theta}\rangle|$ 因子；Fourier 基态 $\Psi=e^{in\theta}$ 使 $\Delta J=0$、$\langle e^{i\theta}\rangle=0$，构成原式漏因子的反例（2026-11-19 数学审查订正）。
 
 这是 $S^1$ 上的不确定性关系，其根源是 $S^1$ 上函数与其 Fourier 变换之间的信号处理基本不等式。但与标准的海森堡不确定性原理 $\Delta x \Delta p \geq \hbar/2$ 不同，这里的被测量之一是 $e^{i\theta}$：它不是标准量子力学中的可观测量（不是自伴算符）。这个不等式与标准不确定性原理之间的精确关系需要进一步澄清。
 
