@@ -1,6 +1,6 @@
 # AGENTS.md
 
-傅天行（天行新学研究院）《天行新学》工作区：原创哲学/物理学论文与科普文档，无工程代码（理论验证脚本除外）。论文正稿在 `论文初稿/`（195 篇），今后新论文一律落盘此目录、不放根目录，按 `理论总纲/子理论索引.md` 维护；根目录仅放规范/指南/会话总结等辅助文档；知识库基准在 `理论总纲/`。九项工作区专用技能（`tianxing-academia`、`tianxing-kepu`、`tianxing-wiki`、`tianxing-archive`、`tianxing-writing`、`verification-script`、`paper-review`、`wikilink-batch`、`zhihu-article`）在项目级 `.agents/skills/` 随 git 版本化（`mineru` 留用户级），知识库路径已绝对化指向本工作区，自带 `knowledge/` 空目录勿用。
+傅天行（天行新学研究院）《天行新学》工作区：原创哲学/物理学论文与科普文档，无工程代码（理论验证脚本除外）。论文正稿在 `论文初稿/`（195 篇），今后新论文一律落盘此目录、不放根目录，按 `理论总纲/子理论索引.md` 维护；根目录仅放规范/指南/配置等辅助文档，旧会话总结归 `归档/`、体系总览类归 `理论总纲/`；知识库基准在 `理论总纲/`。九项工作区专用技能（`tianxing-academia`、`tianxing-kepu`、`tianxing-wiki`、`tianxing-archive`、`tianxing-writing`、`verification-script`、`paper-review`、`wikilink-batch`、`zhihu-article`）在项目级 `.agents/skills/` 随 git 版本化（`mineru` 留用户级），知识库路径已绝对化指向本工作区，自带 `knowledge/` 空目录勿用。
 
 ## 目录规范
 
