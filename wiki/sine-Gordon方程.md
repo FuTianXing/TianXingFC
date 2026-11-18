@@ -38,7 +38,7 @@ $$\partial_t^2\varphi-\partial_x^2\varphi+\sin\varphi=0,$$
 
 对应的拉格朗日密度为 $\mathcal{L}=\tfrac12\left[(\partial_t\varphi)^2-(\partial_x\varphi)^2\right]-\left[1-\cos\varphi\right]$。真空有无穷多个，取 $\varphi=2\pi n$。
 
-线性化给出质量：在任一真空附近展开，得色散 $\omega^2=m^2+k^2$，其中 $m$ 是质量的倒数标度；体系的对应量为 $\omega_0^2=\omega_0^2+c^2k^2$ 的形式（线性极限精确回验），特征长度 $\xi=c/\omega_0$ 即缺陷宽度。
+线性化给出质量：在任一真空附近展开，得色散 $\omega^2=m^2+k^2$，其中 $m$ 是质量的倒数标度；体系的对应量为 $\omega^2=\omega_0^2+c^2k^2$ 的形式（线性极限精确回验），特征长度 $\xi=c/\omega_0$ 即缺陷宽度。
 
 恢复量纲后一般形式为 $\partial_t^2\varphi-c^2\partial_x^2\varphi+m^2\sin\varphi=0$，kink 的静止能量为 $M_K=8m^3/\lambda$，取 $m=\lambda=1$ 时正是 8。
 
