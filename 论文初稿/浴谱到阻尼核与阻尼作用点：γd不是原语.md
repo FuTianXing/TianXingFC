@@ -70,7 +70,7 @@ $$\int_0^\infty K(t)\,{\rm d}t=\lim_{\omega\to0}\frac{J(\omega)}{\omega}=a.$$
 
 $J\propto\omega^s$ 时余弦变换给解析闭式
 
-$$K(t)=\frac{2}{\pi}a\Gamma(s)\left(\frac{1}{\Omega^2}+t^2\right)^{-s/2}\cos\!\left(s\arctan\Omega t\right),$$
+$$K(t)=\frac{2}{\pi}a\,\Omega^{1-s}\Gamma(s)\left(\frac{1}{\Omega^2}+t^2\right)^{-s/2}\cos\!\left(s\arctan\Omega t\right),$$
 
 长程包络 $\propto t^{-s}$。判据 G4 三档（$s=0.5/1.5/2.0$）给幂次 $-0.475/-1.424/-1.899$，对 $-s$ 差 $5.0\%$；数值核对解析闭式差 $2.7\times10^{-2}$；低频摩擦 $\eta(\omega_{\min})\propto\omega_{\min}^{s-1}$ 差机器零。
 
@@ -82,7 +82,7 @@ $s=1$（欧姆）是唯一没有幂尾的一档，指数衰减。**非马尔可�
 
 耦合算符 $\lambda^2\propto m^\alpha$ 使广义朗之万方程的摩擦项带 $m^\alpha$：
 
-$$\dot p=F-\eta\,m^{\alpha-1}p \quad\Longrightarrow\quad v_{\rm term}=\frac{F}{\eta\,m^\alpha},\qquad \tau=\frac{m}{\eta\,m^{\alpha-1}}.$$
+$$\dot p=F-\eta\,m^{\alpha-1}p \quad\Longrightarrow\quad v_{\rm term}=\frac{F}{\eta\,m^\alpha},\qquad \tau=\frac{1}{\eta\,m^{\alpha-1}}=\frac{m}{\eta\,m^{\alpha}}.$$
 
 $\alpha=0$ 给 $F/\eta$（与质量无关），$\alpha=1$ 给 $F/(\eta M)$（惯性在分母），中间 $\alpha$ 给连续插值。
 
@@ -98,7 +98,7 @@ $\alpha=0$ 给 $F/\eta$（与质量无关），$\alpha=1$ 给 $F/(\eta M)$（惯
 
 噪声须与核配对 $\langle\xi\xi\rangle=TK$。有限 $\Omega$ 下用 OU 辅助变量实现，平衡给
 
-$$\langle p^2\rangle=\frac{MT\Omega}{\Omega+\Gamma},\qquad \Gamma=\frac{\eta m^{\alpha-1}}{m}.$$
+$$$\langle p^2\rangle=MT$（能量均分，与 $\Omega$、$\eta$ 无关；原文式来自马尔可夫摩擦 $\Gamma\delta(t)$ 与 Drude 色噪声的不一致混合，2026-11-19 数学审查订正）。$$
 
 判据 G6 两通道（$\alpha=0,1$）、三档质量、两档温度：最大差 $2.0\%$；温度翻倍给 $\langle p^2\rangle$ 翻倍，差 $1.3\%$。
 
