@@ -1,5 +1,7 @@
 # 对易关系的元相子根基：从 $[x,p]=i\hbar$ 到 $\hbar$ 的几何锚定
 
+> 修订记录：[[对易关系的元相子根基：从[x,p]=iℏ到ℏ的几何锚定-修订记录]]
+
 傅天行
 （天行新学研究院）
 
@@ -146,7 +148,7 @@ $$
 因为 $e^{i\theta}$ 是 $S^1$ 上的好函数（可定义良好的周期函数）。由此可导出 $S^1$ 上的不确定性关系
 
 $$
-\Delta J \cdot \Delta(e^{i\theta}) \geq \frac{\hbar}{2}
+\Delta J \cdot \Delta(e^{i\theta}) \geq \frac{\hbar}{2}\left|\langle e^{i\theta}\rangle\right|
 $$
 
 但这与标准的海森堡不等式 $\Delta x\Delta p\ge\hbar/2$ 有一处关键差异：被测量之一 $e^{i\theta}$ **不是自伴算符**（非标准可观测量）。两者之间的精确关系是一个有待澄清的开放问题[1§8.3]（2026-09-19 已获第一步读数，见 §5.3 第 2 项）。
