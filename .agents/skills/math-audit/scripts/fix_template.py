@@ -8,7 +8,7 @@
 - 锚点取短子串，避开公式末尾 ,$$ / .$$ 等易变字符；rep 会打印 count，>1 时人工确认。
 - 幂等：old 不在而 new 在则 SKIP；两者都不在则断言失败。
 """
-import os
+import os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
 N = chr(10)
 
@@ -35,7 +35,8 @@ def append_rec(rel, srcs, entry):
     for src in srcs:
         anchor = r'> 来源：[[' + src + r']]' + N + N
         if anchor in s:
-            if entry.split(N)[0] in s:
+            # 用整条 entry 的规范化串判重，避免同日同事件名的两条不同条目被误判已存在
+            if re.sub(r'\s', '', entry) in re.sub(r'\s', '', s):
                 print('SKIP(rec already)', rel.split('/')[-1][:20]); return
             s = s.replace(anchor, anchor + entry, 1)
             open(p, 'w', encoding='utf-8', newline='').write(s)
