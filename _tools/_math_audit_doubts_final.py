@@ -29,7 +29,6 @@ def match_num(pname):
     for num, (fname, _) in expect.items():
         if norm(fname) == np:
             return num
-    # 模糊匹配
     names = {num: norm(fname) for num, (fname, _) in expect.items()}
     best = difflib.get_close_matches(np, list(names.values()), n=1, cutoff=0.72)
     if best:
@@ -41,33 +40,47 @@ def match_num(pname):
 files = [f for f in glob.glob(os.path.join(AG, '**', 'output.txt'), recursive=True)
          if '确认的数学错误' in open(f, encoding='utf-8', errors='replace').read()]
 
-LIST_RE = re.compile(r'(?:^|\n)(?:\s*(?:[-*+]\s+|\d+[\.、]\s+|\*\*(?:存疑|疑点)|疑点\d*[：:])|#{2,4}\s)')
+# 条目边界：行首编号（1. / 1、）或以 - 开头且含字段标签的列表行
+BOUND = re.compile(r'(?m)^(?:\s*)(\d+[\.、]\s+|[-*]\s+(?=疑点|位置|原文|可信度|说明|为什么不确定))')
+
 items = []
 for fp in files:
     t = open(fp, encoding='utf-8', errors='replace').read()
-    pos = [m.start() for m in re.finditer(r'疑点[：:]', t)]
-    for k, p in enumerate(pos):
-        heads = [m.group(1).strip().strip('*').strip() for m in re.finditer(r'^###\s+([^\n]{4,90})$', t[:p], re.M)]
-        heads = [h for h in heads if h not in FAKE and not h.startswith('第') and '篇' not in h[:6]
-                 and '核对结果' not in h and '逐式' not in h and len(h) > 8]
-        pname = re.sub(r'\.md$', '', heads[-1]) if heads else ''
+    if '疑点' not in t:
+        continue
+    all_heads = [(m.start(), m.group(1).strip().strip('*').strip())
+                 for m in re.finditer(r'^###\s+([^\n]{4,90})$', t, re.M)]
+    good_heads = [(pos, h) for pos, h in all_heads
+                  if h not in FAKE and not h.startswith('第')
+                  and '篇' not in h[:6] and '核对结果' not in h
+                  and '逐式' not in h and len(h) > 8]
+    paths_all = [(m.start(), os.path.basename(m.group(1).strip()).replace('.md', ''))
+                 for m in re.finditer(r'论文初稿[\\/]+([^\n\r"`|]+?\.md)', t)]
+
+    bounds = [m.start() for m in BOUND.finditer(t)]
+    for k, s0 in enumerate(bounds):
+        # 逐条目归属：取该条目前最近的合法标题/路径
+        pname = ''
+        cands = [(pos, h) for pos, h in good_heads if pos < s0]
+        if cands:
+            pname = cands[-1][1]
         if not pname:
-            paths = re.findall(r'论文初稿[\\/]+([^\n\r"`|]+?\.md)', t[:p])
-            if paths:
-                pname = os.path.basename(paths[-1].strip()).replace('.md', '')
-        start = p
-        for m in LIST_RE.finditer(t[:p]):
-            s0 = m.start() + (1 if m.group(0).startswith('\n') else 0)
-            if s0 > start:
-                start = s0
-        end = pos[k+1] if k+1 < len(pos) else len(t)
-        mcon = re.search(r'\n\s*(?:\*\*)?结论[：:\*]*', t[p:end])
-        if mcon:
-            end = p + mcon.start()
-        chunk = re.sub(r'\n{3,}', '\n\n', t[start:end].strip())
-        if len(chunk) > 2400:
-            chunk = chunk[:2400] + '…（截断）'
-        items.append({'pname': pname, 'num': match_num(pname), 'text': chunk})
+            cands = [(pos, n) for pos, n in paths_all if pos < s0]
+            if cands:
+                pname = cands[-1][1]
+        num = match_num(pname)
+        e0 = bounds[k+1] if k+1 < len(bounds) else len(t)
+        block = t[s0:e0].strip()
+        if '疑点' not in block:
+            continue
+        # 截掉结论节
+        mc = re.search(r'(?m)^\s*(?:\*\*)?结论[：:\*]*', block)
+        if mc:
+            block = block[:mc.start()]
+        block = re.sub(r'\n{3,}', '\n\n', block).strip()
+        if len(block) > 2600:
+            block = block[:2600] + '…（截断）'
+        items.append({'pname': pname, 'num': num, 'text': block})
 
 seen = set(); dedup = []
 for it in items:
@@ -84,30 +97,29 @@ for it in dedup:
     by_paper[key].append(it['text'])
 
 matched = sum(len(v) for k, v in by_paper.items() if not k.startswith('未匹配'))
-print('数学审查报告数', len(files), '提取疑点', len(items), '去重', len(dedup))
-print('匹配进度表', matched, '条 /', len([k for k in by_paper if not k.startswith('未匹配')]), '篇')
-print('未匹配', sum(len(v) for k, v in by_paper.items() if k.startswith('未匹配')), '条')
+print('报告数', len(files), '条目', len(items), '去重', len(dedup),
+      '匹配', matched, '条 /', len([k for k in by_paper if not k.startswith('未匹配')]), '篇')
 
-def fmt(chunk):
-    # 字段分行，全部以 '- ' 开头（自查豁免列表项）
-    s = re.sub(r'\s*\n\s*', ' ', chunk).strip()
-    # 截到下一条目的字段起点，避免"可信度：中 2. 位置：…"串条
-    mk = re.search(r'可信度[：:]', s)
-    if mk:
-        rest = s[mk.end():]
-        nxt = re.search(r'(?:位置|原文|疑点|说明|为什么不确定|可信度)[：:]', rest)
-        if nxt:
-            s = s[:mk.end() + nxt.start()].rstrip()
-        s = re.sub(r'\s*\d+[\.、]\s*$', '', s).rstrip()
-    s = s.replace('\u00b7', '*')  # 乘号点改 ASCII，避免误判为 Unicode 数学符
-    for u, tex in ((u'\u2192', r'$\to$'), (u'\u2260', r'$\ne$'),
-                   (u'\u03b8', r'$\theta$')):
-        s = s.replace(u, tex)
-    s = re.sub(r'\s*[｜|]\s*', '\n- ', s)
-    s = re.sub(r'\s*-\s*(?=疑点[：:]|说明[：:]|为什么不确定[：:]|可信度[：:]|位置[：:]|原文[：:])', '\n- ', s)
-    if not s.startswith('- '):
-        s = '- ' + s
-    return s
+def fmt(block):
+    """保留原始行结构，只切分全角｜、清孤立 ** 与孤立 -。"""
+    out = []
+    for raw in block.split('\n'):
+        line = raw.strip()
+        line = re.sub(r'^\-\s+', '', line)          # 去条目起始的 -，统一重加
+        line = re.sub(r'^\d+[\.、]\s+', '', line)   # 去编号
+        line = line.replace('\u00b7', '*')
+        for u, tex in ((u'\u2192', r'$\to$'), (u'\u2260', r'$\ne$'), (u'\u03b8', r'$\theta$')):
+            line = line.replace(u, tex)
+        if not line or line == '-':
+            continue
+        # 全角｜切分字段；半角 | 保留（LaTeX 范数）
+        for seg in re.split(r'\s*\uff5c\s*', line):
+            seg = seg.strip()
+            if not seg:
+                continue
+            seg = seg.strip('*').strip()
+            out.append(seg)
+    return out
 
 L = []
 L.append('# 论文初稿数学审查存疑项清单（195 篇）')
@@ -122,9 +134,9 @@ L.append('**关键词**：数学审查；存疑项；疑点；可复算性；论
 L.append('')
 L.append('## 一、口径说明')
 L.append('')
-L.append('存疑的判定门槛是"篇内不可独立复现"。凡疑点可由本文公式、表格或明确定义直接反证的，已升级为确认错误并修正（见总结报告）；凡需外部判据注记、未公开的脚本中间量、未声明的归一化约定或额外数学正则性才能定论的，登记为存疑。每条保留审查时的疑点、理由与可信度。')
+L.append('存疑的判定门槛是"篇内不可独立复现"。凡疑点可由本文公式、表格或明确定义直接反证的，已升级为确认错误并修正（见总结报告）；凡需外部判据注记、未公开的脚本中间量、未声明的归一化约定或额外数学正则性才能定论的，登记为存疑。')
 L.append('')
-L.append('本清单由 100 份数学审查代理报告自动提取，共得 %d 条去重条目，其中 %d 条按篇名匹配到进度表记录的 86 篇中的 %d 篇；进度表原记 147 条，差异来自同一疑点多报告复述、以及部分篇目审查时的口头存疑未计入计数。未匹配条目单列于末节，仍保留完整理由以便回查。' % (len(dedup), matched, len([k for k in by_paper if not k.startswith('未匹配')])))
+L.append('本清单由 %d 份数学审查代理报告提取，按篇名匹配到进度表所记 86 篇中的 %d 篇（%d 条）；未匹配条目单列末节并保留完整理由。进度表原记 147 条，差异来自同一疑点多报告复述及部分口头存疑未计入原计数。' % (len(files), len([k for k in by_paper if not k.startswith('未匹配')]), matched))
 L.append('')
 L.append('## 二、逐篇存疑清单')
 L.append('')
@@ -134,13 +146,17 @@ for key in keys:
     if num and num in expect:
         head = '### 第 %s 篇 [[%s]]（进度表记 %d 条，本清单提取 %d 条）' % (num, expect[num][0], expect[num][1], len(by_paper[key]))
     else:
-        head = '### 未匹配：%s' % key.replace('未匹配:', '')
+        ht = key.replace('未匹配:', '')
+        for u, tex in ((u'\u2192', r'$\to$'), (u'\u2260', r'$\ne$'),
+                       (u'\u03b3', r'$\gamma$'), (u'\u03b8', r'$\theta$')):
+            ht = ht.replace(u, tex)
+        head = '### 未匹配：%s' % ht
     L.append(head)
     L.append('')
     for j, txt in enumerate(by_paper[key], 1):
         L.append('- **条目 %d**' % j)
-        for ln in fmt(txt).split('\n'):
-            L.append('  ' + ln)
+        for seg in fmt(txt):
+            L.append('  - ' + seg)
     L.append('')
 
 L.append('## 参考文献')
