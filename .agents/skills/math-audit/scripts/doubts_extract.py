@@ -12,7 +12,7 @@
   # 审 wiki（进度表缺失时用 wiki/ 枚举词条名，自动跳过 README.md）：
   python doubts_extract.py --agents <根> --dir wiki --out <输出.md>
 """
-import os, re, glob, difflib, argparse
+import os, re, glob, difflib, argparse, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
 
@@ -51,7 +51,12 @@ def main():
     ap.add_argument('--date', default='', help='头部日期（精确到时分秒）')
     ap.add_argument('--dir', default='论文初稿',
                     help='篇名目录（相对工作区根），进度表缺失时用它枚举；审 wiki 传 wiki')
+    ap.add_argument('--force', action='store_true', help='允许覆盖已存在的输出清单（默认拒绝）')
     args = ap.parse_args()
+
+    out_pre = args.out if os.path.isabs(args.out) else os.path.join(ROOT, args.out)
+    if os.path.exists(out_pre) and not args.force:
+        sys.exit('输出清单已存在：%s（加 --force 允许覆盖）' % args.out)
 
     # 全库论文名 -> 编号
     papers = {}
@@ -75,19 +80,33 @@ def main():
     def match_num(pname):
         if not pname or pname in FAKE:
             return None
-        mn = re.match(r'^(\d{3})(?:\s|$|\.、)', pname)
-        if mn and mn.group(1) in papers:
-            return mn.group(1)
-        np = norm(pname)
+        # 剥三位编号前缀；名字优先匹配（编号可能与另一目录的编号撞号，如 wiki 与论文），
+        # 只有名字匹配不上时才用编号兜底，避免"001.康普顿波长"被错归到编号 001 的 FK链。
+        mn = re.match(r'^(\d{3})(?:\s|$|[.、])\s*', pname)
+        num_hint = mn.group(1) if mn else None
+        name = pname[mn.end():] if mn else pname
+        np = norm(name)
         if np in nmap:
             return nmap[np]
         best = difflib.get_close_matches(np, list(nmap), n=1, cutoff=0.68)
-        return nmap[best[0]] if best else None
+        if best:
+            return nmap[best[0]]
+        if num_hint and num_hint in papers:
+            return num_hint
+        return None
 
     BOUND = re.compile(r'(?m)^(?:\s*)(\d+[\.、]\s+|[-*]\s+(?=疑点|位置|原文|可信度|说明|为什么不确定))')
-    files = [f for f in glob.glob(os.path.join(args.agents, '**', 'output.txt'), recursive=True)
-             if '确认的数学错误' in open(f, encoding='utf-8', errors='replace').read()]
+    # agents 路径绝对化：否则从非工作区 cwd 调用时 glob 相对 cwd 解析，静默产出空清单
+    ag = args.agents if os.path.isabs(args.agents) else os.path.join(ROOT, args.agents)
+    all_reports = glob.glob(os.path.join(ag, '**', 'output.txt'), recursive=True)
+    files = [f for f in all_reports
+             if ('确认的数学错误' in open(f, encoding='utf-8', errors='replace').read()
+                 or '确认错误' in open(f, encoding='utf-8', errors='replace').read())]
+    if not files:
+        print('WARN 在 %s 找到 %d 份报告，但无一份含"确认的数学错误/确认错误"，'
+              '提取 0 条——确认 --agents 指向本次审查的代理报告' % (ag, len(all_reports)))
     by_paper = {}
+    unmatched = []
     for fp in files:
         t = open(fp, encoding='utf-8', errors='replace').read()
         if '疑点' not in t:
@@ -104,6 +123,7 @@ def main():
             cands = [(pos, h) for pos, h in heads if pos < s0]
             num = match_num(cands[-1][1]) if cands else None
             if not num:
+                unmatched.append((os.path.basename(fp), cands[-1][1] if cands else '(无标题)'))
                 continue
             block = t[s0:e0].strip()
             if '疑点' not in block:
@@ -140,6 +160,10 @@ def main():
     open(out, 'w', encoding='utf-8', newline='').write(chr(10).join(L))
     print('提取 %d 篇 %d 条 -> %s' % (
         len(by_paper), sum(len(v) for v in by_paper.values()), args.out))
+    if unmatched:
+        print('WARN %d 条存疑因篇名未匹配被跳过（可检查 --dir 是否对应、标题是否在库）：' % len(unmatched))
+        for rp, title in unmatched[:10]:
+            print('  %s: %s' % (rp[:24], title[:40]))
 
 
 if __name__ == '__main__':
