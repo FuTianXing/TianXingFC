@@ -80,7 +80,7 @@ $1/f$ 的长程斜率
 
 $$\frac{{\rm d}\ln S}{{\rm d}\ln n}\approx 2-\frac{\gamma}{C-\gamma\ln n},$$
 
-这是近似式，忽略了 $\ln n$ 项自身导数给出的 $O(1/\ln^2 n)$ 修正。
+这是精确式：$-\gamma/(C-\gamma\ln n)$ 已含 $\ln n$ 项自身导数 $-\gamma$，无被忽略的 $O(1/\ln^2 n)$ 项（该项只在展开为 $2+1/\ln n+C/(\gamma\ln^2 n)+\cdots$ 时出现，且要求 $\ln n\gg C/\gamma$，此时 $S<0$ 已越出有效域）。
 
 随 $\ln n$ 变（有效域 $n<e^{C/\gamma}$ 内随 $n$ 增大单调下降、远离 2：$n=1$ 约 $1.83$，$n=200$ 约 $0.07$）。**没有单一的 $\xi$ 可解**。
 
