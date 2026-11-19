@@ -83,7 +83,7 @@
 - 搜索：优先 anysearch；抓全文 `https://r.jina.ai/<URL>`
 - 数值验证：`python 验证脚本/<脚本名>.py`
 - 内链化：`/wikilink-batch`；固化：`/tianxing-academia` 第 4 节（草稿/判据/裁决固化进 `理论总纲/`，含落点分工与计数涟漪）
-- 科普：`/tianxing-kepu`（骨架先行、量级核算、术语即释、边界声明、内链防死链）；知乎转载：`/zhihu-article`（Chrome 登录态抓正文与 `data-tex`，公式还原 LaTeX，逐条校验落 `外部理论参考/`）
+- 科普：`/tianxing-kepu`（骨架先行、量级核算、术语即释、边界声明、内链防死链；逐篇润色或全库批量走该技能 §12 与 `references/批量润色流程.md`）；知乎转载：`/zhihu-article`（Chrome 登录态抓正文与 `data-tex`，公式还原 LaTeX，逐条校验落 `外部理论参考/`）
 
 ## 数值验证脚本规范
 
