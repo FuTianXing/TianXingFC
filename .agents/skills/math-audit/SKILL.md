@@ -100,7 +100,7 @@ python .githooks/safe_commit.py commit -m '<实际订正内容>' -- "<正文>" "
 
 ## 第六步：汇总（批量模式）
 
-全部审完后更新进度表并统计，然后写总结报告到 `内部草稿/总结报告/`，头部日期精确到时分秒。
+全部审完后更新进度表并统计，然后写总结报告到 `内部草稿/总结报告/`，头部日期精确到时分秒。**用 `references/总结报告模板.md` 的必备内容清单自检**——它固化了本工作区实测的报告结构（总体结果表、高发模式、标准结果引用、留痕纪律、存疑指向、结论），避免复用时漏掉交付物。
 
 ```bash
 python .agents/skills/math-audit/scripts/progress.py stat --progress _tools/_math_audit_progress.md
