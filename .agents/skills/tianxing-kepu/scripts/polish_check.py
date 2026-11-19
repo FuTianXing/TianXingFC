@@ -135,6 +135,7 @@ def main():
     os.chdir(root)
     md_stems, html_stems, py_stems, wiki_stems = build_index()
     bad = False
+    total_p, total_w = 0, 0
     for path in args:
         path = path.replace('\\', '/')
         problems, warnings = check_file(path, md_stems, html_stems, py_stems, wiki_stems)
@@ -143,8 +144,12 @@ def main():
             print(f'  [必须修] {p}')
         for w in warnings:
             print(f'  [需判断] {w}')
+        total_p += len(problems)
+        total_w += len(warnings)
         if problems:
             bad = True
+    if len(args) > 1:
+        print(f'== 汇总：{len(args)} 篇，[必须修] {total_p} 条，[需判断] {total_w} 条')
     sys.exit(1 if bad else 0)
 
 if __name__ == '__main__':
