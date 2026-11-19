@@ -40,7 +40,7 @@ $\varphi$ 是两次穿越之间累积的相对相位。
 
 P2：多圈即矩阵幂。$n$ 圈后高带占据 $|b_n|^2=|(U_1^n)_{10}|^2$。
 
-P3：退相干取相位抖动。每圈的 $\varphi$ 独立取高斯分布，方差 $\sigma^2$；系综平均记作 $\langle\cdot\rangle$。
+P3：退相干取相位抖动。每个实现抽一次 $\varphi$ 后全程冻结（同一 $\varphi$ 作用于全部 $n$ 步），$\varphi$ 取高斯分布、方差 $\sigma^2$，只在系综间抖动；系综平均记作 $\langle\cdot\rangle$。
 
 单位取 $\hbar=1$。判据层为格点两态散射矩阵层，与第 1379、1363 号同级。
 
@@ -96,7 +96,7 @@ $\varphi=0$ 给 $1/2$；$\varphi=\pi$ 给 $P/2$。**结果依赖相位。**
 
 ### 5.2 系综平均
 
-固定 $n$ 大，让 $\varphi$ 均匀随机。$\sin^2(n\theta)$ 对每个 $\varphi$ 趋于 $1/2$，故
+固定 $n$ 大，让 $\varphi$ 均匀随机。$\sin^2(n\theta)$ 对每个 $\varphi$ 对圈数取时间平均（$\theta/\pi$ 有理时按周期平均）为 $1/2$，故
 
 $$\langle|b_\infty|^2\rangle=\frac12\left\langle\frac{P}{\sin^2\theta}\right\rangle=\frac12\cdot\frac{P}{\pi}\int_0^{\pi}\frac{{\rm d}u}{P+(1-P)\sin^2u}=\frac12\cdot\frac{P}{\pi}\cdot\frac{\pi}{\sqrt P}=\frac{\sqrt P}{2}.$$
 
