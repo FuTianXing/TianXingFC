@@ -2,6 +2,8 @@
 
 > 来源：[[浴谱到阻尼核与阻尼作用点：γd不是原语]]
 
+- **2026-11-19 存疑处置：正文零留痕订正**（触发：存疑清单逐条复算，篇内公式/数据直接反证）
+    - 存疑条目 1：幂律谱s=1给K∝t^-2仍有幂尾，无幂尾是Drude谱性质。旧值改为新值，正文零留痕，依据外置。
 - **2026-11-19 数学审查订正：记忆核漏因子、弛豫时间与平衡方差**（触发：全库逐篇数学审查，按 P1/P2/FDT 逐式复算）
     - §4 记忆核闭式漏 $\Omega^{1-s}$：由 P3 $J/\omega=a\Omega^{1-s}\omega^{s-1}e^{-\omega/\Omega}$ 与 $\int\omega^{s-1}e^{-\omega/\Omega}\cos\omega t=\Gamma(s)(\Omega^{-2}+t^2)^{-s/2}\cos(s\arctan\Omega t)$，闭式应含 $a\Omega^{1-s}\Gamma(s)$；数值比值恰为 $\Omega^{s-1}=\sqrt3$（$\Omega=3,s=1.5$），量纲亦要求该因子。就地补齐
     - §5.1 弛豫时间多一个质量因子：$\dot p=F-\eta m^{\alpha-1}p$ 衰减率 $1/(\eta m^{\alpha-1})$，故 $\tau=m/(\eta m^{\alpha})$（即 $m^{1-\alpha}/\eta$），原文 $m/(\eta m^{\alpha-1})=m^{2-\alpha}/\eta$ 错；与 §1「$\tau=M_{\rm tan}/\gamma$」及 $\alpha=1$ 质量无关一致
