@@ -23,11 +23,12 @@ description: 对论文做逐式数学审查，查实并修正可复现的数学�
 ```bash
 # 全库（默认论文初稿/，输出 _tools/_math_audit_papers.txt）
 python .agents/skills/math-audit/scripts/make_list.py --all
-# 指定多篇/单篇（路径或文件名均可）
-python .agents/skills/math-audit/scripts/make_list.py --files "论文初稿/A.md" "论文初稿/B.md"
+# 指定多篇/单篇（路径或文件名均可）；须显式 --out 成 papers.txt，否则默认写 selected.txt，
+# 而 batch/progress 示例读的是 papers.txt，不指定会读错文件
+python .agents/skills/math-audit/scripts/make_list.py --files "论文初稿/A.md" "论文初稿/B.md" --out _tools/_math_audit_papers.txt
 ```
 
-批量模式生成清单后**用 `batch.py` 自动分组**：按字数装箱，单篇超上限自动独占并警告（本工作区有 7 篇超 3 万字，手工切分曾致代理读不完被截断）。每组即一次派单输入：
+批量模式生成清单后**用 `batch.py` 自动分组**：按字数装箱（默认单组上限 1.5 万字，与派单阈值一致），单篇超上限自动独占并警告（本工作区有 7 篇超 3 万字，手工切分曾致代理读不完被截断）。每组即一次派单输入：
 
 ```bash
 python .agents/skills/math-audit/scripts/batch.py --list _tools/_math_audit_papers.txt --out _tools/_math_audit_batches.md
@@ -74,7 +75,7 @@ python .agents/skills/math-audit/scripts/progress.py init --list _tools/_math_au
 
 ## 第四步：幂等脚本落盘
 
-所有正文修正写成幂等脚本放 `_tools/`，用模板 `scripts/fix_template.py`（含 `rep / append_rec / newfile / add_pointer` 四函数）。**含 LaTeX 与反斜杠一律用 Write/Edit 落脚本，禁 bash 内联**（命令通道会把 `\theta` 的 `\t` 变 TAB）。脚本须满足：断言锚点唯一、重复执行安全、`new in s` 跳过、失败打印实际字符。
+所有正文修正写成幂等脚本放 `_tools/`，用模板 `scripts/fix_template.py`（含 `rep / append_rec / newfile / add_pointer / set_wiki_meta` 五函数，末者仅 wiki 用）。**含 LaTeX 与反斜杠一律用 Write/Edit 落脚本，禁 bash 内联**（命令通道会把 `\theta` 的 `\t` 变 TAB）。脚本须满足：断言锚点唯一、重复执行安全、`new in s` 跳过、失败打印实际字符。
 
 锚点取短子串（避开末尾 `,$$`、`.$$` 差异），r-string 内含撇号用双引号包裹，跨行用 `chr(10)`。详见 `references/修正留痕与存疑规范.md`。
 
@@ -105,7 +106,16 @@ python .githooks/safe_commit.py commit -m '<实际订正内容>' -- "<正文>" "
 python .agents/skills/math-audit/scripts/progress.py stat --progress _tools/_math_audit_progress.md
 ```
 
-**存疑项必须落盘**：审查中登记的存疑若只留在代理报告里，会话结束即丢失。用 `scripts/doubts_extract.py` 从代理报告批量提取，按篇归档，每条保留「疑点/理由/可信度」，篇目标题一律带论文内链。提取三个坑（本工作区实测）：按条目边界切分而非按"疑点"位置、只切全角 `｜`（半角 `|` 是 LaTeX 范数）、标题先剥 `.md`/路径/三位编号再匹配全库。详见 references。
+**存疑项必须落盘**：审查中登记的存疑若只留在代理报告里，会话结束即丢失。用 `scripts/doubts_extract.py` 从代理报告批量提取，按篇归档，每条保留「疑点/理由/可信度」，篇目标题一律带论文内链：
+
+```bash
+python .agents/skills/math-audit/scripts/doubts_extract.py \
+  --agents <代理output.txt所在根> --progress _tools/_math_audit_progress.md \
+  --out 内部草稿/总结报告/存疑清单-<日期>.md --date 'YYYY-MM-DD HH:MM:SS'
+# 审 wiki 时加 --dir wiki
+```
+
+未匹配的条目会打印 WARN 提示（篇名未匹配/标题不在库），不静默丢弃。提取三个坑（本工作区实测）：按条目边界切分而非按"疑点"位置、只切全角 `｜`（半角 `|` 是 LaTeX 范数）、标题先剥 `.md`/路径/三位编号再匹配全库（篇名优先于编号，避免跨目录撞号错归）。详见 references。
 
 ---
 
@@ -131,10 +141,10 @@ append_rec(r'修订记录/<词条名>-修订记录.md', [r'<词条名>', r'wiki/
 # 切勿 add_pointer()
 ```
 
-**四、自查脚本组合**。数学/格式用 `check_discipline.py`（只处理改动行），结构用 wiki 专用检查器：
+**四、自查脚本组合**。数学/格式用 `check_changed.py`（只处理改动行，内含 check_discipline），结构用 wiki 专用检查器：
 
 ```bash
-python .agents/skills/paper-review/scripts/check_discipline.py "wiki/<词条>.md"
+python .agents/skills/math-audit/scripts/check_changed.py "wiki/<词条>.md" --root <工作区根>
 python .agents/skills/tianxing-wiki/scripts/wiki_check.py "wiki/<词条>.md"
 ```
 
