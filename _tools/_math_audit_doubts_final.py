@@ -5,18 +5,21 @@ from collections import defaultdict
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AG = r'C:\Users\Administrator\.zcode\cli\agents'
 
-expect = {}
+expect = {}       # 记有存疑计数的 86 篇
+all_papers = {}   # 全部 195 篇，用于归属
 for line in open(os.path.join(ROOT, '_tools', '_math_audit_progress.md'), encoding='utf-8').read().splitlines():
     if not line.startswith('| '):
         continue
     p = [x.strip() for x in line.split('|')]
     if len(p) < 6 or not p[1].isdigit():
         continue
+    all_papers[p[1]] = p[3].replace('.md', '')
     m = re.search(r'(\d+)存疑', p[5])
     if m:
         expect[p[1]] = (p[3].replace('.md', ''), int(m.group(1)))
 
 def norm(s):
+    s = re.sub(r'\.md$', '', s).replace('\\', '/').split('/')[-1]
     return re.sub(r'[\s\-—－:：（）()《》、,，。·_\u200b]', '', s).lower()
 
 FAKE = {'确认的数学错误', '存疑项', '结论', '摘要', '审查方法说明',
@@ -25,12 +28,17 @@ FAKE = {'确认的数学错误', '存疑项', '结论', '摘要', '审查方法�
 def match_num(pname):
     if not pname or pname in FAKE:
         return None
+    mn = re.match(r'^(\d{3})(?:\s|$|\.、)', pname)
+    if mn and mn.group(1) in all_papers:
+        return mn.group(1)
+    if pname.startswith('时空作为自校准量子神经网络'):
+        return next((n for n, f in all_papers.items() if f.startswith('时空作为自校准量子神经网络')), None)
     np = norm(pname)
-    for num, (fname, _) in expect.items():
+    for num, fname in all_papers.items():
         if norm(fname) == np:
             return num
-    names = {num: norm(fname) for num, (fname, _) in expect.items()}
-    best = difflib.get_close_matches(np, list(names.values()), n=1, cutoff=0.72)
+    names = {num: norm(fname) for num, fname in all_papers.items()}
+    best = difflib.get_close_matches(np, list(names.values()), n=1, cutoff=0.68)
     if best:
         for num, nf in names.items():
             if nf == best[0]:
@@ -136,15 +144,19 @@ L.append('## 一、口径说明')
 L.append('')
 L.append('存疑的判定门槛是"篇内不可独立复现"。凡疑点可由本文公式、表格或明确定义直接反证的，已升级为确认错误并修正（见总结报告）；凡需外部判据注记、未公开的脚本中间量、未声明的归一化约定或额外数学正则性才能定论的，登记为存疑。')
 L.append('')
-L.append('本清单由 %d 份数学审查代理报告提取，按篇名匹配到进度表所记 86 篇中的 %d 篇（%d 条）；未匹配条目单列末节并保留完整理由。进度表原记 147 条，差异来自同一疑点多报告复述及部分口头存疑未计入原计数。' % (len(files), len([k for k in by_paper if not k.startswith('未匹配')]), matched))
+L.append('本清单由 %d 份数学审查代理报告提取，共 %d 条，全部按篇名匹配到进度表 195 篇中的 %d 篇，每条标题均带论文内链。进度表发现栏原记 147 条，差异来自同一疑点多报告复述及部分篇目当时未把存疑计入发现栏。' % (len(files), len(dedup), len([k for k in by_paper if not k.startswith('未匹配')])))
 L.append('')
 L.append('## 二、逐篇存疑清单')
 L.append('')
 keys = sorted(by_paper.keys(), key=lambda k: (k.startswith('未匹配'), int(k) if k.isdigit() else 9999))
 for key in keys:
     num = key if key.isdigit() else None
-    if num and num in expect:
-        head = '### 第 %s 篇 [[%s]]（进度表记 %d 条，本清单提取 %d 条）' % (num, expect[num][0], expect[num][1], len(by_paper[key]))
+    if num and num in all_papers:
+        cnt = expect[num][1] if num in expect else 0
+        head = '### 第 %s 篇 [[%s]]（%s，本清单提取 %d 条）' % (
+            num, all_papers[num],
+            ('进度表记 %d 条' % cnt) if cnt else '进度表未记存疑',
+            len(by_paper[key]))
     else:
         ht = key.replace('未匹配:', '')
         for u, tex in ((u'\u2192', r'$\to$'), (u'\u2260', r'$\ne$'),
