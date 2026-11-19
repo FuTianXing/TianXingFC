@@ -134,7 +134,7 @@ for key in keys:
     if num and num in expect:
         head = '### 第 %s 篇 [[%s]]（进度表记 %d 条，本清单提取 %d 条）' % (num, expect[num][0], expect[num][1], len(by_paper[key]))
     else:
-        head = '### 未匹配：[[%s]]' % key.replace('未匹配:', '')
+        head = '### 未匹配：%s' % key.replace('未匹配:', '')
     L.append(head)
     L.append('')
     for j, txt in enumerate(by_paper[key], 1):
