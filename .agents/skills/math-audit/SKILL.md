@@ -27,6 +27,12 @@ python .agents/skills/math-audit/scripts/make_list.py --all
 python .agents/skills/math-audit/scripts/make_list.py --files "论文初稿/A.md" "论文初稿/B.md"
 ```
 
+批量模式生成清单后**用 `batch.py` 自动分组**：按字数装箱，单篇超上限自动独占并警告（本工作区有 7 篇超 3 万字，手工切分曾致代理读不完被截断）。每组即一次派单输入：
+
+```bash
+python .agents/skills/math-audit/scripts/batch.py --list _tools/_math_audit_papers.txt --out _tools/_math_audit_batches.md
+```
+
 批量模式另建进度表：
 
 ```bash
@@ -60,6 +66,8 @@ python .agents/skills/math-audit/scripts/progress.py init --list _tools/_math_au
 - **极限退化**：代入边界值（$m\to0$、$T\to\infty$、$\omega\to0$）看是否回到已知结果
 - **标准定理**：按定理原始前提逐条核对（如软引力子 Ward 条件是秩 1 而非秩 2）
 
+可复用 `scripts/verify.py` 的 `close`（数值比对，量级声明传 `order=True`）、`dims`（量纲指数相加，分母因子传 `('M L^2 T^-1', -1)`）、`num` 打印核对证据。它只做展示与比对，判错仍靠人工。**复算结果须留痕**到 `_tools/_math_audit_verify.md`（每条：篇号｜原文声明｜复算式｜复算值｜吻合/不符），这是"独立复算不可跳过"的审计证据；会话中临时 `python -c` 算完不留档等于没复算。
+
 **判定边界**（详版见 references）：只判真正的数学错误；不因框架与主流不同或推导非标准就判错；自建框架内自洽且代数合法的推导不算错；区分"物理立场分歧"与"数学错误"；不确定归存疑。
 
 **已作废章节的特殊处理**：作者已裁决降级/作废的方案里若有可复现代数错误，只就地登记"该段代数有误（正确为 X）"+注明"该构造已作废、不复活"，**不改写作废式本身**（改正会让它看起来可用，违背裁决）。同篇属于现行骨架的部分照常实改。
@@ -74,7 +82,11 @@ python .agents/skills/math-audit/scripts/progress.py init --list _tools/_math_au
 
 1. **正文就地留痕**：旧值保留并紧邻标 `YYYY-MM-DD 数学审查订正` 加新值出处，不静默替换。
 2. **修订记录外置**：`修订记录/<来源文件名>-修订记录.md` 倒序追加条目（一级带日期事件名与触发条件，二级写要点）；源文件尾留 `> 修订记录：[[<档案裸名>]]` 指针。档案不存在则新建并补指针。
-3. **机器自查**：逐文件跑 `check_discipline.py`，只处理本次改动命中的行，存量问题不回改。
+3. **机器自查**：逐文件跑 `check_discipline.py`，只处理本次改动命中的行，存量问题不回改。用 `check_changed.py` 自动过滤存量命中（它比对 `git diff HEAD` 的新增行号，全文级命中如"缺必备节"保留）：
+
+```bash
+python .agents/skills/math-audit/scripts/check_changed.py "<改动文件>" --root <工作区根>
+```
 4. **分篇提交**：一篇正文连同其修订记录一次提交。
 
 ```bash
