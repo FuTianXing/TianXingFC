@@ -24,6 +24,8 @@ def read_rows(path):
         if l.startswith('| '):
             parts = [x.strip() for x in l.split('|')]
             if len(parts) >= 6 and parts[1].isdigit():
+                if parts[1] in idx:
+                    sys.exit('错误：进度表编号重复 %s（第 %d 行），拒绝继续以免 update 改错篇' % (parts[1], i+1))
                 rows.append((i, parts)); idx[parts[1]] = i
     return lines, rows, idx
 
@@ -49,10 +51,13 @@ def main():
     pp = abspath(args.progress)
 
     if args.cmd == 'init':
-        rows = []
+        rows, seen = [], set()
         for line in open(abspath(args.list), encoding='utf-8'):
             seg = line.rstrip(chr(10)).split(chr(9))
             if len(seg) >= 3:
+                if seg[0] in seen:
+                    sys.exit('错误：清单编号重复 %s（%s），拒绝生成进度表' % (seg[0], seg[2]))
+                seen.add(seg[0])
                 rows.append('| %s | %s | %s | 待审 |  |' % (seg[0], seg[1], seg[2]))
         head = ['# 数学审查进度表', '', '状态：' + ' / '.join(STATUSES), '',
                 '| 编号 | 字数 | 论文 | 状态 | 发现 |', '|---|---|---|---|---|']
@@ -67,7 +72,9 @@ def main():
         i = idx[args.num]
         parts = [x.strip() for x in lines[i].split('|')]
         # parts = ['', 编号, 字数, 论文, 状态, 发现, '']，只取中间 5 列重建
-        fields = [parts[1], parts[2], parts[3], args.status, args.finding]
+        # 发现栏含半角 |（范数 ||x||）须转义，否则表格列错位
+        finding = args.finding.replace('\\|', '|').replace('|', '\\|')
+        fields = [parts[1], parts[2], parts[3], args.status, finding]
         lines[i] = '| ' + ' | '.join(fields) + ' |'
         open(pp, 'w', encoding='utf-8', newline='').write(chr(10).join(lines))
         print('更新', args.num, args.status, args.finding)
