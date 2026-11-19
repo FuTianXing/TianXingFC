@@ -70,6 +70,30 @@ def add_pointer(rel, recname):
     print('PTR', rel.split('/')[-1][:20])
 
 
+def set_wiki_meta(rel, new_value):
+    """wiki 专用：改元数据表末行 '| 修订记录 | ... |' 的现行口径一句话。
+
+    wiki 词条的修订记录是活字段、留在词条内（见 tianxing-wiki 技能），
+    详细条目另入 修订记录/<词条名>-修订记录.md 档案。故 wiki 模式：
+      - 用本函数改元数据口径句（replace 整行，不追加历史）；
+      - 用 rep 就地改含错公式；
+      - 用 append_rec 把详细条目追加到档案；
+      - 【不调用 add_pointer】——wiki 词条没有 '> 修订记录：[[]]' 指针行。
+    """
+    p = os.path.join(ROOT, rel)
+    s = open(p, encoding='utf-8', newline='').read()
+    lines = s.split(N)
+    hit = 0
+    for i, l in enumerate(lines):
+        if l.startswith('| 修订记录 |'):
+            lines[i] = '| 修订记录 | %s |' % new_value
+            hit += 1
+    if hit != 1:
+        raise AssertionError(('wiki 修订记录行命中数 != 1', rel, hit))
+    open(p, 'w', encoding='utf-8', newline='').write(N.join(lines))
+    print('META', rel.split('/')[-1][:20])
+
+
 # ==================== 在此填正文修正 ====================
 # S = r'论文初稿/<文件名>.md'
 # rep(S, r'旧片段', r'新片段')
@@ -79,5 +103,13 @@ def add_pointer(rel, recname):
 #     N.join([r'- **YYYY-MM-DD 数学审查订正：事件名**（触发：...）',
 #             r'    - 要点（旧值→新值、复算依据）', r'']))
 # 或 newfile(...) + add_pointer(S, '<档案裸名>')
+# ---- wiki 词条模式（不建指针！）----
+# W = r'wiki/<词条名>.md'
+# rep(W, r'旧公式片段', r'新公式片段')                    # 就地改含错公式
+# set_wiki_meta(W, r'现行口径一句话（含订正来源与日期）')  # 改元数据表口径句
+# append_rec(r'修订记录/<词条名>-修订记录.md', [r'<词条名>', r'wiki/<词条名>'],
+#     N.join([r'- **YYYY-MM-DD 数学审查订正：事件名**（触发：...）',
+#             r'    - 要点（旧值改为新值、复算依据）', r'']))
+# 注意 wiki 词条切勿调用 add_pointer()
 
 print('==== 模板：填入锚点后运行 ====')
