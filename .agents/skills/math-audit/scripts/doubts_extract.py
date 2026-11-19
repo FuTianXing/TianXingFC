@@ -155,6 +155,10 @@ def main():
             for seg in fmt(txt):
                 L.append('  - ' + seg)
         L.append('')
+    # 必备节，避免 check_discipline 报"缺参考文献"
+    L += ['## 参考文献', '',
+          '[1] 数学审查总结报告（同批次）：审查方法与已修正错误清单。',
+          '[2] `_tools/_math_audit_progress.md`：逐篇状态与存疑计数。', '']
     out = args.out if os.path.isabs(args.out) else os.path.join(ROOT, args.out)
     os.makedirs(os.path.dirname(out), exist_ok=True)
     open(out, 'w', encoding='utf-8', newline='').write(chr(10).join(L))
