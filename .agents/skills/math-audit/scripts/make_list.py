@@ -35,8 +35,9 @@ def collect(args):
                           if x.endswith('.md') and x not in skip]
             else:
                 paths.append(p)
-        # 去重并按文件名排序，保证编号稳定
-        paths = sorted(set(os.path.abspath(p) for p in paths), key=lambda x: os.path.basename(x))
+        # 去重并按 (文件名, 全路径) 排序：同名时全路径兜底，避免 set 迭代序导致编号漂移
+        paths = sorted(set(os.path.abspath(p) for p in paths),
+                       key=lambda x: (os.path.basename(x), x))
     else:
         d = os.path.join(ROOT, args.dir)
         paths = sorted(os.path.join(d, x) for x in os.listdir(d)
@@ -65,9 +66,11 @@ def main():
     for i, p in enumerate(paths, 1):
         name = os.path.basename(p)
         try:
-            n = len(open(p, encoding='utf-8', newline='').read())
-        except Exception:
+            # 默认 newline 转换 CRLF->LF，字数不含 \r；newline='' 会让每行多算 1 字符
+            n = len(open(p, encoding='utf-8').read())
+        except Exception as e:
             n = 0
+            print('WARN 读取失败', p, repr(e), file=sys.stderr)
         rows.append('%03d\t%d\t%s' % (i, n, name))
     open(outp, 'w', encoding='utf-8', newline='').write(chr(10).join(rows) + chr(10))
     print('写入 %d 篇 -> %s' % (len(rows), out))
