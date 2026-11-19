@@ -3,8 +3,12 @@
 
 用法：
   python make_list.py --all                          # 全库 论文初稿/*.md
-  python make_list.py --all --dir <论文目录> --out <清单路径>
+  python make_list.py --all --dir wiki --out <清单>   # wiki 词条（自动跳过 README.md 索引）
+  python make_list.py --all --dir wiki --skip README.md 另索引.md  # 自定义跳过
   python make_list.py --files "论文初稿/A.md" "B.md" # 指定多篇/单篇（路径或文件名）
+
+索引文件 README.md 默认跳过（wiki/README.md 是 5 万字词条索引，不是可审词条）；
+用 --no-skip-readme 可强制纳入。
 """
 import os, sys, argparse
 
@@ -12,6 +16,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.d
 
 
 def collect(args):
+    skip = set(args.skip or [])
+    if not args.no_skip_readme:
+        skip.add('README.md')
     if args.files:
         paths = []
         for f in args.files:
@@ -24,14 +31,16 @@ def collect(args):
                 else:
                     print('WARN 找不到', f, file=sys.stderr); continue
             if os.path.isdir(p):
-                paths += [os.path.join(p, x) for x in os.listdir(p) if x.endswith('.md')]
+                paths += [os.path.join(p, x) for x in os.listdir(p)
+                          if x.endswith('.md') and x not in skip]
             else:
                 paths.append(p)
         # 去重并按文件名排序，保证编号稳定
         paths = sorted(set(os.path.abspath(p) for p in paths), key=lambda x: os.path.basename(x))
     else:
         d = os.path.join(ROOT, args.dir)
-        paths = sorted(os.path.join(d, x) for x in os.listdir(d) if x.endswith('.md'))
+        paths = sorted(os.path.join(d, x) for x in os.listdir(d)
+                       if x.endswith('.md') and x not in skip)
     return paths
 
 
@@ -39,8 +48,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--all', action='store_true', help='扫描论文目录全部 .md')
     ap.add_argument('--files', nargs='+', help='指定文件（路径或文件名）')
-    ap.add_argument('--dir', default='论文初稿', help='论文目录（相对工作区根）')
+    ap.add_argument('--dir', default='论文初稿', help='论文目录（相对工作区根）；审 wiki 传 wiki')
     ap.add_argument('--out', default=None, help='输出清单路径（相对工作区根）')
+    ap.add_argument('--skip', nargs='*', default=[], help='额外跳过的文件名（索引类等）')
+    ap.add_argument('--no-skip-readme', action='store_true', help='强制纳入 README.md')
     args = ap.parse_args()
     if not args.all and not args.files:
         ap.error('须给 --all 或 --files')
