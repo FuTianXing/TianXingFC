@@ -32,11 +32,16 @@ def close(label, reported, recomputed, reltol=1e-3, order=False):
     """
     if order:
         import math as _m
-        # 数量级定义 10^N <= x < 10^(N+1)，取 floor 而非 round：
-        # 3.6e51 属 10^51 量级（floor=51），round 会错判为 52。
-        ok = int(_m.floor(_m.log10(abs(recomputed)))) == int(_m.floor(_m.log10(abs(reported))))
-        detail = '数量级 %d vs %d' % (int(_m.floor(_m.log10(abs(recomputed)))),
-                                     int(_m.floor(_m.log10(abs(reported)))))
+        # 零值 log10 会抛 domain error；零只能按绝对误差比对
+        if recomputed == 0 or reported == 0:
+            ok = abs(recomputed - reported) < reltol
+            detail = '含零值，按绝对误差比对'
+        else:
+            # 数量级定义 10^N <= x < 10^(N+1)，取 floor 而非 round：
+            # 3.6e51 属 10^51 量级（floor=51），round 会错判为 52。
+            ok = int(_m.floor(_m.log10(abs(recomputed)))) == int(_m.floor(_m.log10(abs(reported))))
+            detail = '数量级 %d vs %d' % (int(_m.floor(_m.log10(abs(recomputed)))),
+                                         int(_m.floor(_m.log10(abs(reported)))))
     elif reported == 0:
         ok = abs(recomputed) < reltol
         detail = ''
