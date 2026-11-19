@@ -16,6 +16,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.d
 
 def changed_lines(rel):
     ab = rel if os.path.isabs(rel) else os.path.join(ROOT, rel)
+    # 未跟踪文件（新建修订记录档案等）git diff 无输出，须视为全新增，
+    # 否则 check_changed 会把新档案的所有行级命中误当存量过滤掉。
+    tracked = subprocess.run(['git', 'ls-files', '--error-unmatch', ab],
+                             cwd=ROOT, capture_output=True).returncode == 0
+    if not tracked:
+        if not os.path.exists(ab):
+            return set()
+        return set(range(1, len(open(ab, encoding='utf-8', errors='replace').read().splitlines()) + 1))
     out = subprocess.run(['git', 'diff', '--unified=0', 'HEAD', '--', ab],
                          cwd=ROOT, capture_output=True, text=True).stdout
     lines, cur = set(), None
@@ -39,7 +47,8 @@ def tool_cmd(rel, tool, root):
         if root:
             cmd += ['--root', root]
     elif tool == 'control':
-        cmd = ['python', '.githooks/check_md_control.py']
+        # check_md_control 只认 --files/--all/--dirty，位置参数被忽略后会退扫暂存区
+        cmd = ['python', '.githooks/check_md_control.py', '--files']
     else:
         sys.exit('未知工具：' + tool)
     return cmd + [rel]
