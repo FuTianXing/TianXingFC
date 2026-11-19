@@ -9,6 +9,8 @@
 用法：
   python doubts_extract.py --agents <代理报告根> --out <输出.md>
   python doubts_extract.py --agents <根> --progress <进度表> --out <输出.md> --date 'YYYY-MM-DD HH:MM:SS'
+  # 审 wiki（进度表缺失时用 wiki/ 枚举词条名，自动跳过 README.md）：
+  python doubts_extract.py --agents <根> --dir wiki --out <输出.md>
 """
 import os, re, glob, difflib, argparse
 
@@ -47,6 +49,8 @@ def main():
                     help='进度表，用于篇名->编号映射')
     ap.add_argument('--out', required=True, help='输出清单路径（相对工作区根）')
     ap.add_argument('--date', default='', help='头部日期（精确到时分秒）')
+    ap.add_argument('--dir', default='论文初稿',
+                    help='篇名目录（相对工作区根），进度表缺失时用它枚举；审 wiki 传 wiki')
     args = ap.parse_args()
 
     # 全库论文名 -> 编号
@@ -59,8 +63,9 @@ def main():
                 if len(p) >= 6 and p[1].isdigit():
                     papers[p[1]] = p[3].replace('.md', '')
     else:
-        d = os.path.join(ROOT, '论文初稿')
-        for i, f in enumerate(sorted(x for x in os.listdir(d) if x.endswith('.md')), 1):
+        d = os.path.join(ROOT, args.dir)
+        names = sorted(x for x in os.listdir(d) if x.endswith('.md') and x != 'README.md')
+        for i, f in enumerate(names, 1):
             papers['%03d' % i] = f[:-3]
     nmap = {norm(f): n for n, f in papers.items()}
 
@@ -87,10 +92,12 @@ def main():
         t = open(fp, encoding='utf-8', errors='replace').read()
         if '疑点' not in t:
             continue
+        # wiki 词条名短（2-8 字），论文名长；标题阈值随对象类型放宽
+        min_len = 2 if args.dir == 'wiki' else 8
         heads = [(m.start(), re.sub(r'\.md$', '', m.group(1).strip().strip('*').strip()))
-                 for m in re.finditer(r'^###\s+([^\n]{4,90})$', t, re.M)]
+                 for m in re.finditer(r'^###\s+([^\n]{2,90})$', t, re.M)]
         heads = [(pos, h) for pos, h in heads if h not in FAKE and not h.startswith('第')
-                 and '核对结果' not in h and '逐式' not in h and len(h) > 8]
+                 and '核对结果' not in h and '逐式' not in h and len(h) >= min_len]
         bounds = [m.start() for m in BOUND.finditer(t)]
         for k, s0 in enumerate(bounds):
             e0 = bounds[k+1] if k+1 < len(bounds) else len(t)
