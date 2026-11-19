@@ -10,18 +10,40 @@
     verify.dims('Gm/hbar 量纲', {'G':'L^3 M^-1 T^-2','m':'M',
                                 'hbar':('M L^2 T^-1', -1)})       # hbar 在分母用 -1
 
-更常用的是直接 `python -c "import math; print(...)"` 手算；本模块用于需要
-留痕到复算记录（_tools/_math_audit_verify.md）的场景，每条打印 '吻合/不符'。
+复算留痕：每个审查脚本开头调一次 verify.set_log('_tools/_math_audit_verify.md')，
+之后所有 close/dims/num 的输出既打印也追加到该文件（首行自动写文件头）。
 close 的 order=True 按数量级（floor(log10)）比对，避免 3.6e51 对"10^51"被误判。
 """
-import math
+import math, os
+
+_LOG = None  # set_log() 后所有核对行同步追加，实现复算留痕
+
+def set_log(path, header=True):
+    """开启复算留痕：后续 close/dims/num 的输出同步追加到 path。
+
+    path 相对工作区根解析。用 Write/Edit 落脚本调用本函数，避免命令通道转义。
+    例：verify.set_log('_tools/_math_audit_verify.md')
+    """
+    global _LOG
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
+    _LOG = path if os.path.isabs(path) else os.path.join(root, path)
+    if header and not os.path.exists(_LOG):
+        with open(_LOG, 'w', encoding='utf-8') as f:
+            f.write('# 数学审查复算记录\n\n日期：2026-11-19\n\n'
+                    '格式：篇号｜原文声明｜复算式｜复算值｜吻合/不符\n\n')
+
+def _emit(line):
+    print(line)
+    if _LOG:
+        with open(_LOG, 'a', encoding='utf-8') as f:
+            f.write('- ' + line + chr(10))
 
 def num(label, fn):
     """打印一个数值及其表达式，供人工比对原文声明。"""
     try:
-        print('[%s] %s = %.12g' % (label, getattr(fn, '__doc__', '') or '值', fn()))
+        _emit('[%s] %s = %.12g' % (label, getattr(fn, '__doc__', '') or '值', fn()))
     except Exception as e:
-        print('[%s] 计算失败：%s' % (label, e))
+        _emit('[%s] 计算失败：%s' % (label, e))
 
 def close(label, reported, recomputed, reltol=1e-3, order=False):
     """比对原文声明值与复算值，打印是否吻合。
@@ -48,7 +70,7 @@ def close(label, reported, recomputed, reltol=1e-3, order=False):
     else:
         ok = abs(recomputed - reported) / abs(reported) < reltol
         detail = ''
-    print('[%s] 声明 %.12g ｜ 复算 %.12g ｜ %s%s' % (
+    _emit('[%s] 声明 %.12g ｜ 复算 %.12g ｜ %s%s' % (
         label, reported, recomputed, '吻合' if ok else '不符——须升级核对',
         ('（' + detail + '）') if detail else ''))
 
@@ -72,5 +94,5 @@ def dims(label, factors):
             if sym == 'L': L += exp
             elif sym == 'M': M += exp
             else: T += exp
-        print('  %s: %s (×%d)' % (name, d, mult))
-    print('[%s] 合成量纲 L^%d M^%d T^%d（人工核对指数）' % (label, L, M, T))
+        _emit('  %s: %s (×%d)' % (name, d, mult))
+    _emit('[%s] 合成量纲 L^%d M^%d T^%d（人工核对指数）' % (label, L, M, T))
