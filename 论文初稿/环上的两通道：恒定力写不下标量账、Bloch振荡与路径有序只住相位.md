@@ -96,7 +96,7 @@ $$\langle x\rangle(t)=\frac{1-\cos(Ft)}{mF},$$
 
 **这就是「相位通道不做功」在环上的形态。** 电动势一直加着，但粒子被布里渊区的边界折回，绕一圈的净功为零。第 1336 号的「磁场不做功」是空间上的，这里是拓扑上的：不是力不做功，是沿闭合路径积分为零。
 
-![图 1：左：Bloch 振荡的群速度（蓝：格点演化；红虚线：$\sin(Ft)/m$）。中：能带能量 $\langle H(A)\rangle$ 在 $[-2J,2J]$ 内有界振荡。右：位移 $\langle x\rangle$ 峰峰 $2/(mF)$。](images/p1363_bloch.png)
+![图 1：左：Bloch 振荡的群速度（蓝：格点演化；红虚线：$\sin(Ft)/m$）。中：能带能量 $\langle H(A)\rangle$ 在 $[0,4J]$ 内有界振荡。右：位移 $\langle x\rangle$ 峰峰 $2/(mF)$。](images/p1363_bloch.png)
 
 ### 4.3 位移的两界
 
