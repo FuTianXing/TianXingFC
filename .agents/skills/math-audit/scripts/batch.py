@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
 """按字数自动分批，避免审查代理因长文被截断（本工作区实测：单篇超 1.5 万字须一篇一组）。
 
+注：默认 --max-chars 15000 与派单阈值一致（超此值代理易读不完被截断）；
+本工作区有 7 篇超 3 万字，均已独占一组。
+
 用法：
   python batch.py --list _tools/_math_audit_papers.txt --max-chars 30000
   python batch.py --list <清单> --per-group 3 --max-chars 30000   # 篇数与字数双限
@@ -17,11 +20,15 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.d
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--list', required=True, help='清单路径（相对工作区根）')
-    ap.add_argument('--max-chars', type=int, default=30000,
-                    help='单组字数软上限（默认 30000，超此值拆组；单篇超限则独占并警告）')
+    ap.add_argument('--max-chars', type=int, default=15000,
+                    help='单组字数软上限（默认 15000，与派单阈值一致；超此值拆组，单篇超限则独占并警告）')
     ap.add_argument('--per-group', type=int, default=3, help='单组最多篇数（默认 3）')
     ap.add_argument('--out', default=None, help='输出批次计划路径（相对工作区根）')
     args = ap.parse_args()
+    if args.max_chars <= 0:
+        ap.error('--max-chars 须为正整数')
+    if args.per_group <= 0:
+        ap.error('--per-group 须为正整数')
 
     lp = args.list if os.path.isabs(args.list) else os.path.join(ROOT, args.list)
     rows = []
