@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""zhihu2md.py —— 把抓到的知乎文章 HTML 转成 Markdown，公式还原为 LaTeX。
+"""zhihu2md.py —— 把抓到的知乎文章/回答 HTML 转成 Markdown，公式还原为 LaTeX。
 
 用法:
     python zhihu2md.py <article.html> <out.md> [--images] [--keep-headings]
@@ -7,11 +7,17 @@
 --images         下载正文图片到 <out>.assets/，md 用相对路径引用
 --keep-headings  保持原文标题层级，不把「一、二、三」章节从 h3 提到 h2
 
+自动读取 article.html 同目录的 meta.json（cdp_grab.mjs 产出）：
+回答页没有 h1.Post-Title，标题/作者/时间/发布地/原文一律从 meta.json 取；
+专栏页也可只用 HTML 内元素，meta.json 存在时优先。来源按 meta.type 写
+「知乎回答」或「知乎专栏」。
+
 依赖: beautifulsoup4, lxml；--images 用标准库 urllib，不依赖 requests。
 """
 import os
 import re
 import sys
+import json
 import html as htmllib
 import urllib.request
 
@@ -19,6 +25,8 @@ from bs4 import BeautifulSoup, NavigableString, Tag
 
 ZERO = '\u200b\u200c\u200d\ufeff'
 CN_NUM = '一二三四五六七八九十'
+BLOCK_TAGS = {'p', 'div', 'section', 'span', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+              'ul', 'ol', 'blockquote', 'pre', 'table', 'hr', 'figure'}
 IMG_SKIP_ALT = {'用户头像', ''}
 IMG_SKIP_CLASS = ('Avatar', 'AdvertImg', 'badge')
 REFERER = 'https://www.zhihu.com/'
@@ -160,8 +168,12 @@ class Converter:
             return self.inline(el).strip()
         if name == 'hr':
             return '---'
-        if name in ('div', 'section'):
-            return '\n\n'.join(self.block(c) for c in el.children if isinstance(c, Tag))
+        if name in ('div', 'section', 'span'):
+            # 回答页 span.RichText 里 p 嵌在深层 span 中，必须递归成块，
+            # 否则整篇被当行内节点、段落边界全丢；但纯行内 span 仍走 inline。
+            kids = [c for c in el.children if isinstance(c, Tag)]
+            if any(c.name in BLOCK_TAGS for c in kids):
+                return '\n\n'.join(self.block(c) for c in kids)
         return self.inline(el).strip()
 
     def lst(self, el, depth=0):
@@ -209,23 +221,32 @@ def main():
 
     soup = BeautifulSoup(open(src, encoding='utf-8').read(), 'lxml')
     art = soup.find('article') or soup.body
-    body = art.select_one('div.RichText') or art
+    # 专栏 div.RichText；回答 span.RichText（且 p 嵌在深层 span 中）
+    body = art.select_one('div.RichText') or art.select_one('span.RichText') or art
+
+    meta = {}
+    meta_path = os.path.join(os.path.dirname(os.path.abspath(src)), 'meta.json')
+    if os.path.isfile(meta_path):
+        with open(meta_path, encoding='utf-8') as f:
+            meta = json.load(f)
 
     title_el = art.select_one('h1.Post-Title')
-    title = clean_text(title_el.get_text(strip=True)) if title_el else '未命名'
     author_el = art.select_one('.AuthorInfo-name')
-    author = clean_text(author_el.get_text(strip=True)) if author_el else ''
     time_el = art.select_one('.ContentItem-time')
-    pubtime = clean_text(time_el.get_text(strip=True)) if time_el else ''
-    pubtime = pubtime.replace('发布于', '').strip()
-    pub_place = ''
-    if '・' in pubtime:
-        pubtime, pub_place = [x.strip() for x in pubtime.split('・', 1)]
-
-    src_url = ''
     meta_el = art.select_one('meta[itemprop=url]')
-    if meta_el:
+
+    title = clean_text(meta.get('title') or (title_el.get_text(strip=True) if title_el else '未命名'))
+    author = clean_text(meta.get('author') or (author_el.get_text(strip=True) if author_el else ''))
+    pubtime = meta.get('time') or (time_el.get_text(strip=True) if time_el else '')
+    pubtime = pubtime.replace('发布于', '').strip()
+    pub_place = (meta.get('location') or '').strip()
+    if '・' in pubtime:
+        pubtime, tail = [x.strip() for x in pubtime.split('・', 1)]
+        pub_place = pub_place or tail
+    src_url = meta.get('url') or ''
+    if not src_url and meta_el:
         src_url = meta_el.get('content') or ''
+    source = '知乎回答' if meta.get('type') == 'answer' else '知乎专栏'
 
     md_dir = os.path.dirname(os.path.abspath(dst))
     img_dir = os.path.splitext(os.path.abspath(dst))[0] + '.assets'
@@ -254,7 +275,7 @@ def main():
         '发布时间: %s' % pubtime,
         '发布地: %s' % pub_place,
         '原文: %s' % src_url,
-        '来源: 知乎专栏',
+        '来源: %s' % source,
         '抓取日期: %s' % __import__('datetime').date.today().isoformat(),
         '---',
         '',
@@ -267,7 +288,8 @@ def main():
     with open(dst, 'w', encoding='utf-8', newline='\n') as f:
         f.write('\n'.join(header) + md_body + '\n')
     print('已写出:', dst)
-    print('正文 %d 字符 | 块 %d | 图片 %d' % (len(md_body), len(blocks), len(conv.images)))
+    print('正文 %d 字符 | 块 %d | 图片 %d | 类型 %s' %
+          (len(md_body), len(blocks), len(conv.images), meta.get('type', 'column')))
 
 
 if __name__ == '__main__':
