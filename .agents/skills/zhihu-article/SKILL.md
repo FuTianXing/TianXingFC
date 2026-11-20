@@ -29,7 +29,7 @@ description: 抓取知乎专栏文章或回答（zhuanlan.zhihu.com/p/<id>、zhi
 
 知乎风控响应体是 `{"error":{"message":"您当前请求存在异常，暂时限制本次访问...","code":40362}}`。看到 40362 不要立刻断定「没登录」，按下面两步分：
 
-1. 同一环境打开**另一篇**专栏文章。能正常渲染正文，说明登录态与网络都没问题，是本篇对当前环境受限（作者设了可见范围，或该篇被单独风控）；一切换通道都白费，直接请作者另存网页（`Ctrl+S`，选「网页，全部」）给你，走第 6 节解析。
+1. 同一环境打开**另一篇**专栏文章。能正常渲染正文，说明登录态与网络都没问题，是本篇对当前环境受限（作者设了可见范围，或该篇被单独风控）；一切换通道都白费，直接请作者另存网页（`Ctrl+S`，选「网页，全部」）给你，走第 5 节解析。
 2. 另一篇也 40362，说明是整个环境的指纹或 IP 被拦，换通道三（真实 Chrome 登录态）通常能过。
 
 辅助判据：`https://www.zhihu.com/p/<id>` 返回「404 - 知乎 你似乎来到了没有知识存在的荒原」说明该 URL 形式下资源不存在；站内与搜索引擎搜不到该 id 是常态（专栏页 `robots` 限制），不能据此判定文章已删。
@@ -65,7 +65,7 @@ node <技能目录>/scripts/cdp_grab.mjs "p/<文章id>" "<输出目录>"        
 node <技能目录>/scripts/cdp_grab.mjs "answer/<回答id>" "<输出目录>"   # 回答
 ```
 
-脚本连 9222，按 URL 片段选中目标标签页，`Runtime.evaluate` 取正文的 `outerHTML`、`innerText` 与元信息，写 `article.html`、`article.txt`、`meta.json` 三件。取 HTML 而不是 `innerText`，是因为公式的 LaTeX 源码只存在于属性与 `script` 标签里，纯文本会把公式变成渲染后的图片说明或空串。
+脚本连 9222，按 URL 片段选中目标标签页，先轮询等待正文容器出现（最多 15 秒）再抓，避免 SPA 首屏未加载完就抓到空壳；随后用 `Runtime.evaluate` 取正文的 `outerHTML`、`innerText` 与元信息，写 `article.html`、`article.txt`、`meta.json` 三件。取 HTML 而不是 `innerText`，是因为公式的 LaTeX 源码只存在于属性与 `script` 标签里，纯文本会把公式变成渲染后的图片说明或空串。
 
 脚本自动识别页面类型：专栏正文在 `article`，回答页**没有 `article`**，正文在 `.AnswerCard .RichText`。元信息随类型分流——回答页标题/作者取 `.AnswerItem[data-zop]` 的 `title`/`authorName`，时间优先取 `.ContentItem-time` 并用正则拆出日期与 `・` 后的发布地；该元素在部分页面状态下不渲染，此时回退到 `.AnswerCard meta[itemprop=dateCreated]` 的 ISO UTC 时间按 UTC+8 转为北京时间，发布地留空。专栏页仍取 `h1.Post-Title`/`.AuthorInfo-name`/`.ContentItem-time`。`meta.json` 统一输出 `type/title/author/time/location/url/canonical/mathCount/imgCount`。
 
@@ -88,7 +88,7 @@ python <技能目录>/scripts/zhihu2md.py <article.html> <输出.md> [--images]
 - 遍历时跳过 `script` 标签本身，否则公式源码会在正文里重复一遍。
 - 表格转 Markdown 表，单元格内的 `|` 换成 `\vert`（与工作区铁律一致）。
 - 文本里的零宽字符（U+200B/200C/200D/FEFF）与 `\xa0` 一律清掉，否则会污染后续检索与内链检查。
-- 图片 `article img` 里的头像与徽章要排除：作者头像在 `a.UserLink-link` 内，徽章是 18px 小图，文末广告卡头像带 `alt="用户头像"`。加 `--images` 时只下载正文流中的图，存到与 md 同级的 `<标题>.assets/`，md 用相对路径引用；此分支尚未在真实带图文章上实测，首次用要人工核对防盗链（下载请求带 `Referer: https://www.zhihu.com/`）。
+- 图片 `article img` 里的头像与徽章要排除：作者头像在 `a.UserLink-link` 内（无 `Avatar` 类时也按父链接排除），徽章是 18px 小图，文末广告卡头像带 `alt="用户头像"`。加 `--images` 时只下载正文流中的图，存到与 md 同级的 `<标题>.assets/`，md 用相对路径引用；下载请求带 `Referer: https://www.zhihu.com/`，单张失败自动回退为外链而非中断。YAML 头字段遇半角冒号加空格、引号等自动加双引号转义。
 
 ## 6. 校验（不可跳过）
 
@@ -96,12 +96,13 @@ python <技能目录>/scripts/zhihu2md.py <article.html> <输出.md> [--images]
 python <技能目录>/scripts/verify_zhihu_md.py <article.html> <输出.md>
 ```
 
-四项断言，任一不过就回到第 5 节改脚本重跑，不要手工补正文。
+五项断言，任一不过就回到第 5 节改脚本重跑，不要手工补正文。
 
 - 公式逐条对齐：HTML 里每个非空 `data-tex` 归一化空白后必须能在 md 全文里找到，条数相等。2026-11-05 实测专栏样本 59 条对齐 59/59；2026-11-20 实测回答样本 47 条对齐 47/47。
 - `$` 计数为偶数：防止定界符被拆开。
 - 残留扫描：`<标签>`、`&实体;`、零宽字符、连续三个以上换行，计数必须为零。
 - 段落数对照：HTML 非空 `<p>` 数应接近 MD 文本段 + 独立公式块（YAML 头与引用行不计）；允许因列表、表格合并而略少，差额较大时逐段核对。
+- 元信息完整性：标题不得为「未命名」、作者与原文链接不得为空；同目录有 `meta.json` 时再交叉核对标题、作者、发布时间与来源类型。
 
 ## 7. 标题层级与站内链接清理
 
