@@ -38,6 +38,18 @@ def clean_text(s):
     return s.replace('\xa0', ' ')
 
 
+def yaml_val(s):
+    """YAML 标量转义：含半角冒号加空格、行首特殊符号、引号或换行时加双引号。"""
+    s = str(s or '')
+    q = chr(34)
+    apos = chr(39)
+    if (chr(58) + chr(32) in s or s != s.strip() or q in s or apos in s
+            or chr(10) in s or chr(13) in s
+            or s.startswith(tuple('#&*!|>%@`{}[],'))):
+        return q + s.replace(q, chr(92) + q) + q
+    return s
+
+
 def tex_of(span):
     t = span.get('data-tex')
     if t is None:
@@ -111,8 +123,12 @@ class Converter:
     def image(self, img):
         alt = (img.get('alt') or '').strip()
         src = img.get('data-original') or img.get('data-actualsrc') or img.get('src') or ''
+        src = htmllib.unescape(src)   # 知乎图片 URL 常带 &amp;，先还原为 &
         cls = ' '.join(img.get('class') or [])
         w = img.get('width') or ''
+        # 头像可能不带 Avatar 类，但只要位于 UserLink 链接内就排除
+        if img.find_parent('a', class_=lambda c: c and 'UserLink' in c):
+            return ''
         if not src or alt in IMG_SKIP_ALT or any(k in cls for k in IMG_SKIP_CLASS):
             return ''
         if w.isdigit() and int(w) < 40:
@@ -129,14 +145,20 @@ class Converter:
         return '![' + alt + '](' + os.path.join(os.path.basename(self.img_dir), fn).replace('\\', '/') + ')'
 
     def fetch_images(self):
+        failed = []
         for url, fn in self.images:
             path = os.path.join(self.img_dir, fn)
             if os.path.exists(path):
                 continue
-            req = urllib.request.Request(url, headers={'Referer': REFERER, 'User-Agent': 'Mozilla/5.0'})
-            with urllib.request.urlopen(req, timeout=30) as r, open(path, 'wb') as f:
-                f.write(r.read())
-            print('  下载', fn)
+            try:
+                req = urllib.request.Request(url, headers={'Referer': REFERER, 'User-Agent': 'Mozilla/5.0'})
+                with urllib.request.urlopen(req, timeout=30) as r, open(path, 'wb') as f:
+                    f.write(r.read())
+                print('  下载', fn)
+            except Exception as e:
+                print('  下载失败，保留外链:', fn, str(e)[:80])
+                failed.append((url, fn))
+        return failed
 
     # ---------- 块级 ----------
     def heading(self, el):
@@ -150,6 +172,8 @@ class Converter:
 
     def block(self, el):
         name = el.name
+        if name == 'img':
+            return self.image(el)
         if name in ('h1', 'h2', 'h3', 'h4', 'h5', 'h6'):
             return self.heading(el)
         if name == 'p':
@@ -266,16 +290,18 @@ def main():
     md_body = re.sub(r'\n{3,}', '\n\n', '\n\n'.join(blocks)).strip()
 
     if dl and conv.images:
-        conv.fetch_images()
+        for url, fn in conv.fetch_images():
+            local = os.path.join(os.path.basename(img_dir), fn).replace(chr(92), '/')
+            md_body = md_body.replace('](' + local + ')', '](' + url + ')')
 
     header = [
         '---',
-        '标题: %s' % title,
-        '作者: %s' % author,
-        '发布时间: %s' % pubtime,
-        '发布地: %s' % pub_place,
-        '原文: %s' % src_url,
-        '来源: %s' % source,
+        '标题: %s' % yaml_val(title),
+        '作者: %s' % yaml_val(author),
+        '发布时间: %s' % yaml_val(pubtime),
+        '发布地: %s' % yaml_val(pub_place),
+        '原文: %s' % yaml_val(src_url),
+        '来源: %s' % yaml_val(source),
         '抓取日期: %s' % __import__('datetime').date.today().isoformat(),
         '---',
         '',
