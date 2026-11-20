@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>引力波的几何：横向无迹与法线轴的分工 · 交互演示</title>
+<style>
+  :root{
+    --bg:#f6f8fb; --card:#fff; --line:#e2e8f0; --ink:#1e293b; --muted:#64748b;
+    --real:#d14a2a; --imag:#0f8a5f; --norm:#2a6fd1; --gold:#c9a227; --amber:#d97706;
+    --warn:#dc2626;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;}
+  header{max-width:1180px;margin:0 auto;padding:26px 20px 8px;}
+  h1{font-size:23px;font-weight:600;margin:0 0 6px;letter-spacing:.2px;}
+  .sub{color:var(--muted);font-size:13.5px;line-height:1.75;max-width:960px;}
+  main{max-width:1180px;margin:0 auto;padding:0 20px 44px;}
+  .lead{margin-top:14px;background:linear-gradient(100deg,#eef4ff,#f6f8fb);border:1px solid #dbe7fb;
+    border-radius:12px;padding:12px 16px;font-size:13.5px;line-height:1.8;color:#334155;}
+  .lead b{color:#0f172a;}
+  .lead .bad{color:#b45309;}
+  .stage{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+    box-shadow:0 1px 2px rgba(15,23,42,.03);}
+  .phead{display:flex;justify-content:space-between;align-items:center;gap:10px;
+    padding:10px 14px;border-bottom:1px solid #eef2f7;font-size:13px;color:#475569;}
+  .tag{font-size:11px;color:var(--muted);background:#f1f5f9;padding:2px 8px;border-radius:999px;white-space:nowrap;}
+  .cbox{position:relative;height:400px;background:#fbfcfe;}
+  canvas{display:block;width:100%;height:100%;}
+  .readout{position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.92);
+    border:1px solid rgba(148,163,184,.4);border-radius:8px;padding:7px 10px;
+    font-size:12px;line-height:1.65;color:#475569;font-variant-numeric:tabular-nums;pointer-events:none;}
+  .readout b{color:#0f172a;}
+  .readout .ok{color:#0f8a5f;}
+  .readout .no{color:#dc2626;font-weight:600;}
+  .controls{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:12px 14px;display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;}
+  .group{display:flex;align-items:center;gap:8px;font-size:13px;color:#334155;}
+  input[type=range]{width:150px;accent-color:#185fa5;cursor:pointer;}
+  .val{font-variant-numeric:tabular-nums;color:#185fa5;font-weight:600;min-width:42px;text-align:right;display:inline-block;}
+  .seg{display:flex;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;flex-wrap:wrap;}
+  .seg button{border:0;background:#fff;padding:7px 12px;font-size:12.5px;cursor:pointer;color:#475569;}
+  .seg button.active{background:#185fa5;color:#fff;}
+  .btn{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:7px 14px;font-size:13px;
+    cursor:pointer;color:#334155;}
+  .btn:hover{background:#f1f5f9;}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:#64748b;margin-top:2px;}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;}
+  .notes{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .note{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;
+    font-size:13px;line-height:1.85;color:#475569;}
+  .note h2{font-size:14px;margin:0 0 8px;color:var(--ink);}
+  .note p{margin:0 0 9px;}
+  .note p:last-child{margin-bottom:0;}
+  .note code{background:#f1f5f9;padding:1px 5px;border-radius:4px;font-size:12px;color:#334155;}
+  .note .k{color:#0f172a;font-weight:600;}
+  .note .em{color:#185fa5;font-weight:600;}
+  .note .wr{color:#b45309;}
+  footer{max-width:1180px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:#94a3b8;line-height:1.7;}
+  @media(max-width:900px){.stage,.notes{grid-template-columns:1fr}.cbox{height:340px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>引力波的几何：横向无迹与法线轴的分工</h1>
+  <p class="sub">把内标架三脚架的三种自由度分开看：法线轴的<b>驻留倾角</b>管钟率与牛顿势（静态引力）；剩下的两维<b>横向无迹</b>剪切管引力波。二者共用同一副三脚架，读的是不同分量，互不串账。</p>
+</header>
+
+<main>
+  <div class="lead">
+    <b>要先纠正的那句话：</b>引力波不是"三脚架不歪、只是腿在动"。准确说法是 <span class="bad">法线轴的驻留倾角为零（钟率不变），三脚架姿态的偏离全部落在横向无迹的两支上</span>。下面左图看三脚架的分量，右图看剪切的几何，两者随同一状态联动。
+  </div>
+
+  <div class="stage">
+    <div class="panel">
+      <div class="phead"><span>① 内标架三脚架 · 三自由度分家</span><span class="tag" id="tagA">静态质量写入</span></div>
+      <div class="cbox">
+        <canvas id="cvA"></canvas>
+        <div class="readout" id="roA"></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="phead"><span>② 横向无迹 = 面积不变的纯剪切</span><span class="tag" id="tagB">各向同性收缩（有迹）</span></div>
+      <div class="cbox">
+        <canvas id="cvB"></canvas>
+        <div class="readout" id="roB"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="group"><span>扰动类型</span>
+      <div class="seg" id="segMode">
+        <button data-mode="static" class="active">静态质量（势）</button>
+        <button data-mode="plus">引力波 h₊</button>
+        <button data-mode="cross">引力波 h×</button>
+        <button data-mode="trace">纯迹呼吸（对照）</button>
+      </div>
+    </div>
+    <div class="group"><label>振幅 <input type="range" id="amp" min="0.05" max="0.7" step="0.01" value="0.35"><span class="val" id="ampV">0.35</span></label></div>
+    <button class="btn" id="play">⏸ 暂停</button>
+    <div class="legend">
+      <span><i style="background:var(--norm)"></i>法线轴 Z（钟率/势）</span>
+      <span><i style="background:var(--real)"></i>实轴 X</span>
+      <span><i style="background:var(--imag)"></i>虚轴 Y</span>
+    </div>
+  </div>
+
+  <div class="notes">
+    <div class="note">
+      <h2>三处必须分清</h2>
+      <p><span class="k">驻留倾角 ≠ 姿态全变。</span>纯 TT 波里 <code>h00 = 0</code>，钟率不变，只是法线轴驻留分量为零；三脚架仍偏离外标架，偏离全在横切两支上。说"不歪"会与"引力波是取向场偏离"冲突。</p>
+      <p><span class="k">波 ≠ θ 在抖。</span>引力波不是倾角读数 <code>θ</code> 的扰动波。静态势走 <code>h00 = 2θ</code>（钟率通道），波走剪切通道；两本账分住不同自由度。</p>
+      <p><span class="k">"无迹"指扰动张量的迹，不是矩阵对角和。</span><code>h₊</code>：<code>hxx = +h, hyy = −h</code>，迹为零；<code>h×</code>：只有 <code>hxy</code>，对角皆零。两者一阶面积变化都为零——只改形状不改大小。右栏 <code>det−1</code> 显示的是有限振幅的二阶残差，线性引力波只在 <code>|h|≪1</code> 的一阶成立。</p>
+    </div>
+    <div class="note">
+      <h2>为什么需要"横向无迹"</h2>
+      <p><span class="em">① 分家：</span>把静态引力（钟率、牛顿势）与引力波（剪切）分到不同自由度，避免把钟率变化误读成波、或把波误读成势的扰动。纯 TT 波 <code>h00 = 0</code> 就是防串账的硬约束。</p>
+      <p><span class="em">② 筛选辐射：</span>只有无迹部分才辐射。切到"纯迹呼吸"看：正方形整体胀缩、面积在变，<code>tr(h) ≠ 0</code>，被无迹条件整项杀掉——所以球对称脉动不辐射引力波，辐射来自四极矩变化（如双星）。</p>
+      <p><span class="em">③ 定自由度数：</span>筛掉纵向与迹分量后只剩两支剪切，即 <code>h₊</code>、<code>h×</code> 两个偏振、引力子的两个螺旋度 <code>±2</code>。</p>
+      <p class="wr">局限：三脚架是内空间标架，不是物理空间里的实物；"菱形"是取向读数的几何。真实波在离散格点上逐格接力，短波端有色散修正。</p>
+    </div>
+  </div>
+</main>
+
+<footer>
+  体系口径来源：wiki/横向无迹、wiki/引力波、wiki/标架、wiki/记录场、理论总纲/元相子理论的时空观 §相关段、论文初稿/光响应侧前提的定理化与刚体旋转写入方案 §7.3 三自由度分工补注。纯 2D Canvas，无外部依赖，可直接双击打开。
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var state = { mode:"static", amp:0.35, playing:true, t:0 };
+
+  function setup(cv){
+    var dpr = window.devicePixelRatio || 1;
+    var w = cv.clientWidth, h = cv.clientHeight;
+    if(cv.width !== Math.round(w*dpr) || cv.height !== Math.round(h*dpr)){
+      cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
+    }
+    var ctx = cv.getContext("2d");
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    return {ctx:ctx, w:w, h:h};
+  }
+
+  // 扰动矩阵 M = I + h/2；返回形变后的坐标，同时给出行列式与扰动迹
+  function matrix(mode, a){
+    if(mode==="plus")   return {m:[1+a/2,0,0,1-a/2], det:(1+a/2)*(1-a/2), tr:0,   h00:0, note:"h₊：横竖菱形"};
+    if(mode==="cross")  return {m:[1,a/2,a/2,1],       det:1-a*a/4,          tr:0,   h00:0, note:"h×：斜菱形"};
+    if(mode==="trace")  return {m:[1+a/2,0,0,1+a/2],   det:(1+a/2)*(1+a/2),  tr:a,   h00:0, note:"纯迹：整体胀缩"};
+    /* static */        return {m:[1-a/2,0,0,1-a/2],   det:(1-a/2)*(1-a/2),  tr:-a,  h00:2*a, note:"静态势：各向同性收缩"};
+  }
+  function apply(mt,u,v){ return [ mt.m[0]*u + mt.m[1]*v, mt.m[2]*u + mt.m[3]*v ]; }
+
+  // 当前振幅随相位振荡（静态势取恒定，不随时间荡）
+  function currentAmp(){
+    if(state.mode === "static") return state.amp;
+    return state.amp * Math.sin(state.t);
+  }
+
+  // ---------- 面板 A：三脚架 ----------
+  function drawTripod(){
+    var s = setup(document.getElementById("cvA")), ctx=s.ctx, W=s.w, H=s.h;
+    ctx.clearRect(0,0,W,H);
+    var cx=W/2, cy=H/2+40, S=Math.min(W,H)*0.30;
+    var mt = matrix(state.mode, currentAmp());
+
+    // 外标架参考（灰色虚线）：竖直法线 + 正圆
+    ctx.save();
+    ctx.setLineDash([5,4]); ctx.strokeStyle="#cbd5e1"; ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx,cy-S*1.7); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(cx,cy,S,S*0.42,0,0,Math.PI*2); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle="#94a3b8"; ctx.font="12px sans-serif";
+    ctx.fillText("外标架参照",cx+8,cy-S*1.7+12);
+
+    // 法线轴顶点：静态写入时倾斜（驻留倾角≠0）；波时驻留为零，顶点不动
+    var tilt = state.mode==="static" ? state.amp*0.9 : 0;
+    var nx = cx + Math.sin(tilt)*S*1.7, ny = cy - Math.cos(tilt)*S*1.7;
+
+    // 圆盘（复平面横截面）：受形变矩阵作用，圆变椭圆（剪切）
+    ctx.strokeStyle = (state.mode==="trace"||state.mode==="static") ? "#d97706" : "#2a6fd1";
+    ctx.lineWidth=2; ctx.beginPath();
+    for(var k=0;k<=72;k++){
+      var ang=k/72*Math.PI*2, u=Math.cos(ang), v=Math.sin(ang);
+      var p=apply(mt,u,v);
+      var px=cx + p[0]*S, py=cy - p[1]*S*0.42;
+      if(k===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    }
+    ctx.closePath(); ctx.stroke();
+
+    // 实轴 X 与 虚轴 Y（在圆盘内，受形变）
+    function axis(u,v,color,label){
+      var p=apply(mt,u,v);
+      var px=cx+p[0]*S, py=cy-p[1]*S*0.42;
+      ctx.strokeStyle=color; ctx.lineWidth=2.4;
+      ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(px,py); ctx.stroke();
+      ctx.fillStyle=color; ctx.beginPath(); ctx.arc(px,py,3.5,0,7); ctx.fill();
+      ctx.font="12px sans-serif"; ctx.fillText(label,px+5,py-4);
+    }
+    axis(1,0,"#d14a2a","X"); axis(0,1,"#0f8a5f","Y");
+
+    // 法线轴 Z（彩色），顶点随 tilt 变化
+    ctx.strokeStyle="#2a6fd1"; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(nx,ny); ctx.stroke();
+    ctx.fillStyle="#2a6fd1"; ctx.beginPath(); ctx.arc(nx,ny,4.5,0,7); ctx.fill();
+    ctx.font="12px sans-serif"; ctx.fillText("Z",nx+7,ny-6);
+
+    // 顶点高度参考线：强调波时顶点不动
+    ctx.save(); ctx.setLineDash([3,3]); ctx.strokeStyle="#93c5fd";
+    ctx.beginPath(); ctx.moveTo(cx-S*0.5,ny); ctx.lineTo(cx+S*0.5,ny); ctx.stroke(); ctx.restore();
+
+    var ro=document.getElementById("roA");
+    var dwell = state.mode==="static";
+    ro.innerHTML =
+      "驻留倾角 θ："+(dwell ? ("<b>"+state.amp.toFixed(2)+"</b>（≠0）") : "<span class='ok'>0（顶点不动）</span>")+"<br>"+
+      "钟率 h00 = 2θ："+(dwell ? ("<b>"+(2*state.amp).toFixed(2)+"</b>，在变") : "<span class='ok'>0，不变</span>")+"<br>"+
+      "姿态偏离落在："+(dwell ? "驻留分量（势）" : "<span class='ok'>横向无迹两支</span>");
+    document.getElementById("tagA").textContent = ({static:"静态质量写入",plus:"纯 TT 波 h₊",cross:"纯 TT 波 h×",trace:"纯迹（真空禁止）"})[state.mode];
+  }
+
+  // ---------- 面板 B：方格网格剪切 ----------
+  function drawGrid(){
+    var s=setup(document.getElementById("cvB")), ctx=s.ctx, W=s.w, H=s.h;
+    ctx.clearRect(0,0,W,H);
+    var cx=W/2, cy=H/2, S=Math.min(W,H)*0.32, N=8;
+    var mt=matrix(state.mode,currentAmp());
+    var bad = (state.mode==="trace");
+    var col = bad ? "#dc2626" : (state.mode==="static" ? "#d97706" : (state.mode==="plus" ? "#2a6fd1" : "#0f8a5f"));
+
+    function pt(u,v){ var p=apply(mt,u,v); return [cx+p[0]*S, cy-p[1]*S]; }
+
+    ctx.strokeStyle=col; ctx.lineWidth=1.15; ctx.globalAlpha=.85;
+    var i,j,t,a,b;
+    for(i=0;i<=N;i++){
+      v=-1+2*i/N; ctx.beginPath();
+      for(j=0;j<=N;j++){ u=-1+2*j/N; a=pt(u,v); j===0?ctx.moveTo(a[0],a[1]):ctx.lineTo(a[0],a[1]); }
+      ctx.stroke();
+    }
+    for(i=0;i<=N;i++){
+      u=-1+2*i/N; ctx.beginPath();
+      for(j=0;j<=N;j++){ v=-1+2*j/N; b=pt(u,v); j===0?ctx.moveTo(b[0],b[1]):ctx.lineTo(b[0],b[1]); }
+      ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+    ctx.fillStyle=col; ctx.font="13px sans-serif";
+    ctx.fillText(mt.note,12,20);
+
+    var detTxt = (mt.det-1).toFixed(4);
+    var trOK = Math.abs(mt.tr) < 1e-9;
+    var ro=document.getElementById("roB");
+    ro.innerHTML =
+      "扰动迹 tr(h)："+(trOK ? "<span class='ok'>0</span>" : "<b>"+mt.tr.toFixed(2)+"</b>")+"<br>"+
+      "面积一阶变化：δA/tr = "+(trOK ? "<span class='ok'>0</span>" : "<b class='no'>"+mt.tr.toFixed(2)+"</b>")+"<br>"+
+      "有限振幅 det−1："+detTxt+"（二阶 −a²/4）<br>"+
+      "钟率 h00："+(state.mode==="static" ? "<b>"+(2*state.amp).toFixed(2)+"</b>" : "<span class='ok'>0</span>")+"<br>"+
+      (bad ? "<span class='no'>纯迹被杀 → 不辐射</span>" : "<span class='ok'>无迹 → 允许传播</span>");
+    document.getElementById("tagB").textContent = ({static:"各向同性收缩（有迹）",plus:"横竖剪切 h₊",cross:"斜剪切 h×",trace:"体积起伏 · 被排除"})[state.mode];
+  }
+
+  // ---------- 交互 ----------
+  var seg=document.getElementById("segMode");
+  seg.addEventListener("click",function(e){
+    var b=e.target.closest("button"); if(!b) return;
+    state.mode=b.getAttribute("data-mode"); state.t=0;
+    [].forEach.call(seg.querySelectorAll("button"),function(x){x.classList.toggle("active",x===b);});
+  });
+  var amp=document.getElementById("amp"), ampV=document.getElementById("ampV");
+  amp.addEventListener("input",function(){ state.amp=parseFloat(amp.value); ampV.textContent=state.amp.toFixed(2); });
+  var play=document.getElementById("play");
+  play.addEventListener("click",function(){
+    state.playing=!state.playing; play.textContent=state.playing?"⏸ 暂停":"▶ 播放";
+  });
+
+  function loop(){
+    if(state.playing) state.t += 0.035;
+    drawTripod(); drawGrid();
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+</script>
+</body>
+</html>
