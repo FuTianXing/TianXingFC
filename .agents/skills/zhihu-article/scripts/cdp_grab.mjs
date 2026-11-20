@@ -64,6 +64,15 @@ async function evaluate(expression) {
 // 回答页无 article，优先 .AnswerCard .RichText；专栏页用 article
 const BODY = "(document.querySelector('.AnswerCard .RichText') || document.querySelector('article') || document.querySelector('.Post-RichTextContainer') || document.body)";
 
+// 等正文容器渲染完成（SPA 首屏可能尚未加载），最多 15 秒，避免抓到加载中页面
+for (let i = 0; i < 30; i++) {
+  const ready = await evaluate(
+    "!!(document.querySelector('.AnswerCard .RichText') || document.querySelector('article div.RichText') || document.querySelector('article'))"
+  );
+  if (ready) break;
+  await new Promise((r) => setTimeout(r, 500));
+}
+
 const html = await evaluate(`(${BODY}).outerHTML`);
 const text = await evaluate(`(${BODY}).innerText`);
 const meta = await evaluate(
