@@ -25,7 +25,7 @@ def main():
 
     soup = BeautifulSoup(open(src, encoding='utf-8').read(), 'lxml')
     art = soup.find('article') or soup.body
-    body = art.select_one('div.RichText') or art
+    body = art.select_one('div.RichText') or art.select_one('span.RichText') or art
 
     html_tex = [norm(sp.get('data-tex')) for sp in body.select('.ztext-math')]
     html_tex = [t for t in html_tex if t]
@@ -76,14 +76,18 @@ def main():
             residue.append('%s %d 处' % (label, len(hits)))
     print('残留: ' + ('无' if not residue else '；'.join(residue)))
 
-    # 4. 段落数对照
+    # 4. 段落数对照（独立公式块在 HTML 里独占 p，MD 侧计入后再比）
     html_p = len([p for p in body.find_all('p') if p.get_text(strip=True)])
-    md_paras = [p for p in md.split('\n\n')
+    parts = md.split('\n\n')
+    md_display = [p for p in parts if p.strip().startswith('$$')]
+    md_paras = [p for p in parts
                 if p.strip() and not p.startswith('$$') and not p.startswith('#')
                 and not p.startswith('>') and not p.startswith('|')
-                and p.strip() != '---']
-    print('段落: HTML 非空 p %d | MD 段落 %d' % (html_p, len(md_paras)))
-    if html_p and len(md_paras) < html_p * 0.9:
+                and not p.startswith('---') and p.strip() != '---']
+    md_total = len(md_paras) + len(md_display)
+    print('段落: HTML 非空 p %d | MD %d（文本 %d + 独立公式 %d）' %
+          (html_p, md_total, len(md_paras), len(md_display)))
+    if html_p and md_total < html_p * 0.9:
         print('  [WARN] MD 段落数明显偏少，逐段核对是否合并或丢失')
 
     print('结论: ' + ('通过' if ok else '未通过'))
