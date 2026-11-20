@@ -1,7 +1,12 @@
-// cdp_grab.mjs —— 通过 Chrome 调试端口（9222）抓取知乎文章正文
+// cdp_grab.mjs —— 通过 Chrome 调试端口（9222）抓取知乎正文 HTML
 // 用法: node cdp_grab.mjs <pageUrlFragment> <outDir>
-// 例:   node cdp_grab.mjs "p/2101271041213460877" ./_raw
-// 输出: <outDir>/article.html（article.outerHTML）、article.txt、meta.json
+//   专栏: p/<文章id>       例: p/2101271041213460877
+//   回答: answer/<回答id>  例: answer/2107030484568098605
+// 自动识别页面类型：
+//   专栏 —— 正文在 article（article div.RichText），元信息取 h1.Post-Title / .AuthorInfo-name / .ContentItem-time
+//   回答 —— 无 article，正文在 .AnswerCard .RichText，元信息取 .AnswerItem[data-zop] 的 title/authorName
+// 输出: <outDir>/article.html（正文容器 outerHTML）、article.txt、meta.json
+// meta.json 统一字段: type/title/author/time/location/url/canonical/mathCount/imgCount
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -33,7 +38,6 @@ function send(method, params) {
     ws.send(JSON.stringify({ id, method, params }));
   });
 }
-
 ws.onmessage = (ev) => {
   const msg = JSON.parse(ev.data);
   if (msg.id && pending.has(msg.id)) {
@@ -43,7 +47,6 @@ ws.onmessage = (ev) => {
     else resolve(msg.result);
   }
 };
-
 await new Promise((r) => (ws.onopen = r));
 
 async function evaluate(expression) {
@@ -58,22 +61,60 @@ async function evaluate(expression) {
   return res.result.value;
 }
 
-const html = await evaluate(
-  "(document.querySelector('article')||document.querySelector('.Post-RichTextContainer')||document.body).outerHTML"
-);
-const text = await evaluate(
-  "(document.querySelector('article')||document.body).innerText"
-);
+// 回答页无 article，优先 .AnswerCard .RichText；专栏页用 article
+const BODY = "(document.querySelector('.AnswerCard .RichText') || document.querySelector('article') || document.querySelector('.Post-RichTextContainer') || document.body)";
+
+const html = await evaluate(`(${BODY}).outerHTML`);
+const text = await evaluate(`(${BODY}).innerText`);
 const meta = await evaluate(
-  `JSON.stringify({
-    title: (document.querySelector('h1.Post-Title')||{innerText:document.title}).innerText.trim(),
-    author: (document.querySelector('.AuthorInfo-name')||{innerText:''}).innerText.trim(),
-    time: (document.querySelector('.ContentItem-time')||{innerText:''}).innerText.trim(),
-    url: location.href,
-    canonical: (document.querySelector('link[rel=canonical]')||{href:''}).href,
-    mathCount: document.querySelectorAll('.ztext-math').length,
-    imgCount: document.querySelectorAll('article img').length
-  }, null, 2)`
+  `JSON.stringify((() => {
+    const item = document.querySelector('.AnswerItem');
+    const t = document.querySelector('.ContentItem-time');
+    const raw = t ? (t.textContent || '').trim() : '';
+    const loc = (raw.split('・')[1] || '').trim();
+    const m = raw.match(/(\\d{4}-\\d{2}-\\d{2}\\s+\\d{2}:\\d{2})/);
+    // 回答页的 .ContentItem-time 常未渲染，回退到卡片内 dateCreated（ISO UTC → 北京时间）
+    const isoEl = document.querySelector('.AnswerCard meta[itemprop=dateCreated]');
+    const fmt = (s) => {
+      if (!s) return '';
+      const d = new Date(s);
+      if (isNaN(d.getTime())) return '';
+      const x = new Date(d.getTime() + 8 * 3600 * 1000);
+      const p = (n) => String(n).padStart(2, '0');
+      return x.getUTCFullYear() + '-' + p(x.getUTCMonth() + 1) + '-' + p(x.getUTCDate()) + ' ' + p(x.getUTCHours()) + ':' + p(x.getUTCMinutes());
+    };
+    const cleanTime = m ? m[1] : (fmt(isoEl ? isoEl.content : '') || raw.replace(/^发布于\\s*/, '').trim());
+    const canon = (document.querySelector('link[rel=canonical]') || {href:''}).href;
+    const bodyEl = ${BODY};
+    const counts = {
+      mathCount: bodyEl.querySelectorAll('.ztext-math').length,
+      imgCount: bodyEl.querySelectorAll('img').length
+    };
+    if (item) {
+      let zop = {};
+      try { zop = JSON.parse(item.getAttribute('data-zop')) || {}; } catch (e) {}
+      return Object.assign({
+        type: 'answer',
+        title: zop.title || document.title.replace(/\\s*-\\s*知乎$/, ''),
+        author: zop.authorName || '',
+        time: cleanTime,
+        location: loc,
+        url: location.href,
+        canonical: canon
+      }, counts);
+    }
+    const titleEl = document.querySelector('h1.Post-Title');
+    const authorEl = document.querySelector('.AuthorInfo-name');
+    return Object.assign({
+      type: 'column',
+      title: titleEl ? titleEl.innerText.trim() : document.title.replace(/\\s*-\\s*知乎$/, ''),
+      author: authorEl ? authorEl.innerText.trim() : '',
+      time: raw,
+      location: '',
+      url: canon || location.href,
+      canonical: canon
+    }, counts);
+  })(), null, 2)`
 );
 
 writeFileSync(join(outDir, 'article.html'), html, 'utf8');
