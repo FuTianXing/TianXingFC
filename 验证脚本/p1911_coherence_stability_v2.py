@@ -81,19 +81,23 @@ EPS_GRID = [1e-3, 3e-3]
 
 
 def energy_of(A, v):
+    """梯度项系数 1.0 配对 accel 的 2·lap 项（2026-11-22 经第 1913 号
+    诊断更正：原 0.5 系数与 accel 不配对，D5 读数 17% 为账本伪影）。"""
     kin = 0.5 * float(np.sum(v ** 2))
     pot = LAM * float(np.sum((A * A - 1.0) ** 2))
     gx = np.diff(A, axis=0)
     gy = np.diff(A, axis=1)
-    return kin + pot + 0.5 * (float(np.sum(gx ** 2)) + float(np.sum(gy ** 2)))
+    return kin + pot + 1.0 * (float(np.sum(gx ** 2)) + float(np.sum(gy ** 2)))
 
 
 def lagrangian_at(A, v):
+    """梯度项系数 1.0 配对 accel（2026-11-22 经第 1913 号更正，原 0.5；
+    κ 读数为成对差分，系数缩放不改变 D1-D4 的结构与结论）。"""
     kin = 0.5 * float(np.sum(v ** 2))
     pot = LAM * float(np.sum((A * A - 1.0) ** 2))
     gx = np.diff(A, axis=0)
     gy = np.diff(A, axis=1)
-    return kin - pot - 0.5 * (float(np.sum(gx ** 2)) + float(np.sum(gy ** 2)))
+    return kin - pot - 1.0 * (float(np.sum(gx ** 2)) + float(np.sum(gy ** 2)))
 
 
 def cluster_coherence(snaps):
