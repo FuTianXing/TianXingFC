@@ -40,7 +40,9 @@ $$
 S_P = \beta\left(N - \mathrm{Re}\,\mathrm{Tr}\,U_P\right),\qquad \beta = \frac{2}{g^2},
 $$
 
-其中 $U_\mu(n) = \exp\left(iga\left[A_\mu + \frac{a}{2}\partial_\mu A_\mu\right]_{n+\frac{a}{2}\hat\mu}\right)$ 为中点规范链接（$U(1)$ 情形 $N=1$ 自动回退为 $\beta(1-\cos\Phi_P)$）。改进项取矩形圈求和 $S_R$（$2a\times a$，每格点两朝向），改进作用量为
+其中 $U_\mu(n) = \exp\left(iga\left[A_\mu + \frac{a}{2}\partial_\mu A_\mu\right]_{n+\frac{a}{2}\hat\mu}\right)$ 为中点规范链接（$U(1)$ 情形 $N=1$ 自动回退为 $\beta(1-\cos\Phi_P)$）。
+
+改进项取矩形圈求和 $S_R$（$2a\times a$，每格点两朝向；与 $S_P$ 同口径含 $\beta$，即 $S_R=\beta\sum_{\text{rect}}\left(N-\mathrm{Re}\,\mathrm{Tr}\,U_R\right)$），改进作用量为
 
 $$
 S_{\mathrm{impr}} = c_0\,S_P + c_1\,S_R .
