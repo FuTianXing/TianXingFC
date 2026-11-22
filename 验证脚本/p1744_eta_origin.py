@@ -6,7 +6,7 @@
   幅度率 omega_a = -ln(1-s)/(2 t_P) = lambda = omega_P，
   能量率 omega_e = -ln(1-s)/t_P = gamma = 2 lambda。
 桥：Delta = Q - B，dot Delta = -6 kappa Delta；平方偏离率 12 kappa。
-第 1740 号：M_rel = 54 mu / 89，kappa = eta / M_rel。
+第 1740 号：M_rel = 54 mu / 85，kappa = eta / M_rel。
 判据 K1 至 K10。
 """
 
@@ -26,7 +26,7 @@ plt.rcParams['axes.unicode_minus'] = False
 MU = 1.0
 LAM = 1.0
 TP = 2.0 * math.pi
-REL = 54.0 / 89.0
+REL = 54.0 / 85.0
 
 RESULTS = {}
 failures = []
@@ -61,16 +61,16 @@ def run_K2_K3():
 def run_K4_K5(kappa):
     eta = REL * MU * kappa
     ratio = eta / LAM
-    check('K4 摩擦系数', abs(ratio - 9.0 * MU / 89.0) < 1e-15,
-          'eta = M_rel kappa = (54/89)(1/6) mu lambda = 9 mu lambda/89；eta/lambda = %.12f mu'
+    check('K4 摩擦系数', abs(ratio - 9.0 * MU / 85.0) < 1e-15,
+          'eta = M_rel kappa = (54/85)(1/6) mu lambda = 9 mu lambda/85；eta/lambda = %.12f mu'
           % ratio)
     return ratio
 
 
 def run_K5(ratio):
     factor = 2.0 / ratio
-    check('K5 与 eta=2 lambda 的比', abs(factor - 178.0 / (9.0 * MU)) < 1e-12,
-          '2/(9 mu/89) = 178/(9 mu) = %.6f（mu=1），eta=2 lambda 大 %.2f 倍'
+    check('K5 与 eta=2 lambda 的比', abs(factor - 170.0 / (9.0 * MU)) < 1e-12,
+          '2/(9 mu/85) = 170/(9 mu) = %.6f（mu=1），eta=2 lambda 大 %.2f 倍'
           % (factor, factor))
 
 
@@ -98,8 +98,8 @@ def run_K8(kappa):
     k_eta_2lam = 2.0 * LAM / (REL * MU)
     r1 = k_eta_lam / kappa
     r2 = k_eta_2lam / kappa
-    check('K8 错档对照', abs(r1 - 89.0 / 54.0 * 6.0) < 1e-12
-          and abs(r2 - 178.0 / 54.0 * 6.0) < 1e-12,
+    check('K8 错档对照', abs(r1 - 85.0 / 54.0 * 6.0) < 1e-12
+          and abs(r2 - 170.0 / 54.0 * 6.0) < 1e-12,
           'eta=lambda 给 kappa=%.6f lambda/mu（放大 %.3f 倍）；eta=2 lambda 给 %.6f（放大 %.3f 倍）'
           % (k_eta_lam, r1, k_eta_2lam, r2))
 
@@ -116,8 +116,8 @@ def run_K9(kappa):
 
 
 def run_K10():
-    check('K10a 冒烟：M_rel', abs(REL - 54.0 / 89.0) < 1e-15,
-          'M_rel=54/89=%.12f' % REL)
+    check('K10a 冒烟：M_rel', abs(REL - 54.0 / 85.0) < 1e-15,
+          'M_rel=54/85=%.12f' % REL)
     check('K10b 冒烟：6 kappa=lambda', abs(6.0 * (LAM / 6.0) - LAM) < 1e-15, '6 kappa=1')
     check('K10c 冒烟：gamma=2 lambda', abs(2.0 * LAM - 2.0) < 1e-15, 'gamma=2')
 
@@ -143,8 +143,8 @@ def plot(kappa):
     ax.set_xlim(0, max(vals) * 1.25)
 
     ax = axes[1]
-    ratio_correct = 9.0 * MU / 89.0
-    names = ['正确：eta=(9mu/89)lambda', '错档：eta=lambda', '错档：eta=2lambda']
+    ratio_correct = 9.0 * MU / 85.0
+    names = ['正确：eta=(9mu/85)lambda', '错档：eta=lambda', '错档：eta=2lambda']
     vals2 = [ratio_correct, 1.0, 2.0]
     colors2 = ['#5cb85c', '#f0ad4e', '#d9534f']
     x = np.arange(len(vals2))
@@ -155,7 +155,7 @@ def plot(kappa):
     ax.set_xticks(x)
     ax.set_xticklabels(names, fontsize=9)
     ax.set_ylabel('eta/lambda（mu=1，对数）', fontsize=11)
-    ax.set_title('三种 eta/lambda 假定：2 比正确值大 19.78 倍', fontsize=12)
+    ax.set_title('三种 eta/lambda 假定：2 比正确值大 18.89 倍', fontsize=12)
     ax.set_ylim(0.05, 4.0)
 
     fig.tight_layout()

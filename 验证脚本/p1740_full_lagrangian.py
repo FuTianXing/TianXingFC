@@ -126,9 +126,9 @@ def run_J3():
     check('J3a 动能度规', max_err < 1e-9,
           '数值 T 与解析式最大偏差 %.2e' % max_err)
 
-    MQ = 27.0 * MU / (2.0 * G_STAR ** 2)
+    MQ = 27.0 * MU / (G_STAR ** 2)
     MB = MU * G_STAR ** 2 / 3.0
-    check('J3b 有效质量', abs(MQ - 27.0 * MU / 4.0) < 1e-12 and abs(MB - 2.0 * MU / 3.0) < 1e-12,
+    check('J3b 有效质量', abs(MQ - 27.0 * MU / 2.0) < 1e-12 and abs(MB - 2.0 * MU / 3.0) < 1e-12,
           'M_Q=%.6f mu、M_B=%.6f mu（g=sqrt2）' % (MQ, MB))
 
 
@@ -216,19 +216,19 @@ def run_J6():
 
 
 def run_J7():
-    MQ = 27.0 * MU / (2.0 * G_STAR ** 2)
+    MQ = 27.0 * MU / (G_STAR ** 2)
     MB = MU * G_STAR ** 2 / 3.0
     Mrel1 = MQ * MB / (MQ + MB)
     Mrel2 = 1.0 / (1.0 / MQ + 1.0 / MB)
-    check('J7a 约化质量', abs(Mrel1 - Mrel2) < 1e-15 and abs(Mrel1 - 54.0 * MU / 89.0) < 1e-12,
-          'M_rel=%.12f mu（=54/89 mu=%.12f），两种写法一致' % (Mrel1, 54.0 * MU / 89.0))
+    check('J7a 约化质量', abs(Mrel1 - Mrel2) < 1e-15 and abs(Mrel1 - 54.0 * MU / 85.0) < 1e-12,
+          'M_rel=%.12f mu（=54/85 mu=%.12f），两种写法一致' % (Mrel1, 54.0 * MU / 85.0))
 
     eta = 1.0
     kappa = eta / Mrel1
-    kappa_ana = 89.0 * eta / (54.0 * MU)
+    kappa_ana = 85.0 * eta / (54.0 * MU)
     check('J7b kappa 关系', abs(kappa - kappa_ana) < 1e-12,
           'kappa=%.6f eta/mu（解析 %.6f）；eta=2 lambda 时 kappa=%.6f lambda/mu'
-          % (kappa, kappa_ana, 89.0 * 2.0 * LAM / (54.0 * MU)))
+          % (kappa, kappa_ana, 85.0 * 2.0 * LAM / (54.0 * MU)))
 
 
 def run_J8():
@@ -280,16 +280,16 @@ def plot():
 
     ax = axes[1]
     gs = np.linspace(0.5, G_STAR, 200)
-    MQ = 27.0 * MU / (2.0 * gs ** 2)
+    MQ = 27.0 * MU / (gs ** 2)
     MB = MU * gs ** 2 / 3.0
     Mrel = MQ * MB / (MQ + MB)
     ratio = MU / Mrel
     ax.plot(gs, ratio, color='#5bc0de', linewidth=2.0)
     ax.axvline(G_STAR, color='gray', linewidth=0.8)
-    ax.plot([G_STAR], [89.0 / 54.0], 'o', color='#d9534f', label='g=sqrt2：89/54')
+    ax.plot([G_STAR], [85.0 / 54.0], 'o', color='#d9534f', label='g=sqrt2：85/54')
     ax.set_xlabel('g', fontsize=11)
     ax.set_ylabel('kappa / (eta/mu)', fontsize=11)
-    ax.set_title('kappa 的几何因子：M_Q=27mu/(2g^2)、M_B=mu g^2/3', fontsize=12)
+    ax.set_title('kappa 的几何因子：M_Q=27mu/g^2、M_B=mu g^2/3', fontsize=12)
     ax.legend(fontsize=9)
 
     fig.tight_layout()
