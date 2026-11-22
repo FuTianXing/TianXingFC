@@ -98,11 +98,11 @@ for a in range(H):
     for b in range(N):
         Mn = np.diag([1j * (s1[a] + s2[b]), 1j * (-s1[a] + s2[b])])
         Mn2 = Mn @ Mn
-        c = -0.5 * (np.trace(Mn2).real)
+        c = 0.5 * (np.trace(Mn2).real)
         bad = max(bad, np.abs(Mn2 - c * np.eye(2)).max())
-ana = 2 * (np.max(np.abs(s1)) ** 2 + np.max(np.abs(s1)) * np.max(np.abs(s2)) + np.max(np.abs(s2)) ** 2)
+ana = 2 * np.max(np.abs(s1)) * np.max(np.abs(s2))
 print("T5  朴素：与常数乘单位阵的最大偏差 = %.3e（期望非零）" % bad)
-print("    解析对照：max 2(s1^2+s1 s2+s2^2) = %.6f" % ana)
+print("    解析对照：max 2|s1 s2| = %.6f" % ana)
 
 # ---------- 图 ----------
 fig, ax = plt.subplots(1, 3, figsize=(13.5, 4.2))
@@ -130,7 +130,7 @@ for a in range(H):
     for b in range(N):
         Mn = np.diag([1j * (s1[a] + s2[b]), 1j * (-s1[a] + s2[b])])
         Mn2 = Mn @ Mn
-        c = -0.5 * (np.trace(Mn2).real)
+        c = 0.5 * (np.trace(Mn2).real)
         dev_map[a, b] = np.abs(Mn2 - c * np.eye(2)).max()
 im = ax[2].imshow(dev_map, cmap="magma", aspect="auto")
 ax[2].set_title("(c) 反例：朴素算子的偏差\n（零只在坐标轴上，非整片）")
