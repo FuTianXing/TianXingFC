@@ -9,8 +9,9 @@
 
 排除表（本轮实测）：海绵层 sigma 4 倍变化→残余不变；dt 减半→残余不变（相对 1e-5）；
 Omega 降到 0.2（二次谐波落回能隙）→残余仅降 84%；近场应随 r 指数衰减而实测 R=80→100
-只降 40%。四路排除后剩「运动源离散化」：A 标度精确 2.000，量级正比 (A Omega)^2 即
-源速度平方——只写密度项 rho(X(t)) 而遗漏对流项 J 的 O(v^2) 伪辐射。
+只降 40%。五路排除后剩「源的格点插值误差」：A 标度精确 2.000，换三次插值后残余
+降 21 倍——双线性分配的 O(dx^2) 项随源运动注入源项；V6（矩形对圆环）与 V7（双线性
+对三次）是直接检验。2026-11-23 二次更正：初写「遗漏对流项」有误，标量场只耦合密度项。
 
 V0 冒烟：三档装置读数齐备且有限。
 V1 核心·源头残余定性：A 标度指数（应 2.000，v^2 签名）与 R 依赖（应远慢于指数）。
@@ -130,6 +131,70 @@ def mean_win(tr, key, lo, hi):
     return float(np.mean(tr[key][m])) if m.any() else float('nan')
 
 
+def _cubic_weights(t):
+    return ((-t ** 3 + 3 * t ** 2 - 3 * t + 1) / 6.0,
+            (3 * t ** 3 - 6 * t ** 2 + 4) / 6.0,
+            (-3 * t ** 3 + 3 * t ** 2 + 3 * t + 1) / 6.0,
+            t ** 3 / 6.0)
+
+
+def run_variant(Omega=0.4, interp='bilinear', R=60, A=A_MAIN, T=T_LONG, dt=DT,
+                n=192, l_abs=32, sigma_max=4.0):
+    """V6/V7 用：同装置的可变体（插值阶数与测量几何）。返回 (矩形净通量, 圆环净通量)。"""
+    x0 = n // 2
+    dd = np.arange(l_abs).astype(float) / (l_abs - 1)
+    prof = sigma_max * dd ** 2
+    sigma = np.zeros((n, n))
+    sigma[:l_abs, :] = prof[::-1, None]
+    sigma[n - l_abs:, :] = prof[:, None]
+    sigma[:, :l_abs] = np.maximum(sigma[:, :l_abs], prof[::-1][None, :])
+    sigma[:, n - l_abs:] = np.maximum(sigma[:, n - l_abs:], prof[None, :])
+    exp_sig = np.exp(-sigma * dt)
+
+    ii, jj = np.meshgrid(np.arange(n), np.arange(n), indexing='ij')
+    rr = np.hypot(ii - x0, jj - x0)
+    ring = np.abs(rr - R) < 0.7
+    ex = (ii - x0) / (rr + 1e-12)
+    ey = (jj - x0) / (rr + 1e-12)
+
+    def src(a, xd, t_unused=None):
+        i0 = int(math.floor(xd))
+        fr = xd - i0
+        if interp == 'cubic':
+            w = _cubic_weights(fr)
+            for k in range(4):
+                a[i0 - 1 + k, x0] += COUPLING * W_SRC * w[k]
+        else:
+            a[i0, x0] += COUPLING * W_SRC * (1.0 - fr)
+            a[i0 + 1, x0] += COUPLING * W_SRC * fr
+        a[x0, x0] -= COUPLING * W_SRC
+
+    phi = np.zeros((n, n))
+    pi = np.zeros((n, n))
+    rect_vals, ring_vals = [], []
+    t = 0.0
+    steps = int(round(T / dt))
+    for s in range(steps):
+        acc = lap(phi) - M2 * phi
+        src(acc, x0 + A * math.cos(Omega * t))
+        pi_half = pi + 0.5 * dt * acc
+        phi = phi + dt * pi_half
+        t2 = t + dt
+        acc2 = lap(phi) - M2 * phi
+        src(acc2, x0 + A * math.cos(Omega * t2))
+        pi = pi_half + 0.5 * dt * acc2
+        if s % 10 == 0 and 400.0 <= t2 <= 680.0:
+            rect_vals.append(frame_net(phi, pi, x0, R))
+            dfx = np.roll(phi, -1, axis=0) - phi
+            dfy = np.roll(phi, -1, axis=1) - phi
+            jr = -pi * (ex * dfx + ey * dfy)
+            ring_vals.append(float(jr[ring].sum() / 1.4))
+        pi *= exp_sig
+        phi *= exp_sig
+        t = t2
+    return float(np.mean(rect_vals)), float(np.mean(ring_vals))
+
+
 def main():
     out = {}
     results = []
@@ -216,6 +281,7 @@ def main():
                      rel100=r100 / max(abs(ref_on), 1e-300))
     print('    R=60 读数 %.3e（相对 Omega>m 档 %.3e），R=100 读数 %.3e（%.3e）'
           % (r60, r60 / abs(ref_on), r100, r100 / abs(ref_on)))
+
     print('    两半径之比 %.2f：1/r 应为 0.60、1/r^2 应为 0.36，实测量级对应近场标度'
           % (r100 / max(r60, 1e-300)))
 
@@ -230,6 +296,26 @@ def main():
     report('V5 A 通道指数落在 [1.8,2.2]（Omega 通道登记）', a_ok,
            'A 通道 %.3f，Omega 通道 %.3f（Omega=0.2 档残余 %.3e）'
            % (p_scale, om_slope, net_02))
+
+    print()
+    print('[V6] 测量几何：矩形框对圆环')
+    rect_04, ring_04 = run_variant(Omega=0.4, interp='bilinear')
+    rect_10, ring_10 = run_variant(Omega=1.0, interp='bilinear')
+    r06 = ring_04 / max(abs(rect_04), 1e-300)
+    r10 = ring_10 / max(abs(rect_10), 1e-300)
+    out['V6'] = dict(rect_04=rect_04, ring_04=ring_04, ratio04=r06,
+                     rect_10=rect_10, ring_10=ring_10, ratio10=r10)
+    report('V6 两种几何同比（两档比值均落在 [0.9,1.1]）',
+           0.9 <= r06 <= 1.1 and 0.9 <= r10 <= 1.1,
+           'Omega=0.4 比 %.3f，Omega=1.0 比 %.3f' % (r06, r10))
+
+    print()
+    print('[V7] 插值阶数：双线性对三次')
+    rect_c, _ = run_variant(Omega=0.4, interp='cubic')
+    drop = abs(rect_04) / max(abs(rect_c), 1e-300)
+    out['V7'] = dict(bilinear=rect_04, cubic=rect_c, drop=drop)
+    report('V7 三次插值把残余降 5 倍以上（插值误差主导）', drop > 5.0,
+           '双线性 %.4e 对三次 %.4e，降 %.1f 倍' % (rect_04, rect_c, drop))
 
     with open('_tools/p1922_results.json', 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, indent=1, default=str)
