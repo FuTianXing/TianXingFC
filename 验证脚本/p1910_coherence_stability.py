@@ -75,10 +75,12 @@ U_MODE /= np.sqrt(np.sum(U_MODE ** 2))
 
 
 def grad_energy(A):
-    """梯度势 ½|∇A|²（相邻差分近似）。"""
+    """梯度势 |∇A|²（相邻差分近似）。系数 1.0 配对 accel 的 2·lap 项
+    （2026-11-22 经第 1913 号诊断更正：原 0.5 系数与 accel 不配对，
+    gcoef=1.0 机器级守恒 vs 0.5 极差 18%）。"""
     gx = np.diff(A, axis=0)
     gy = np.diff(A, axis=1)
-    return 0.5 * (np.sum(gx ** 2) + np.sum(gy ** 2))
+    return 1.0 * (np.sum(gx ** 2) + np.sum(gy ** 2))
 
 
 def energy_of(A, v):
