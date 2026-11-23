@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>兑现率的 3D 几何机制：方格纸与小陀螺</title>
+<style>
+  :root{
+    --bg:#f7f4ee; --ink:#2d3748; --muted:#718096;
+    --grid:#5b7a99; --inner:#d97706; --target:#2f855a;
+    --needle:#2b6cb0; --extra:#c53030;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);overflow:hidden;
+       font-family:"Noto Serif SC","Source Han Serif SC",Georgia,"Songti SC",serif}
+  #app{position:fixed;inset:0}
+  #app canvas{display:block}
+  .hud{position:fixed;left:24px;top:20px;max-width:430px;pointer-events:none}
+  .hud h1{font-size:22px;margin:0 0 6px;letter-spacing:.4px}
+  .hud p{margin:0;font-size:13px;color:var(--muted);line-height:1.65}
+  .panel{position:fixed;right:22px;top:20px;width:300px;background:rgba(255,253,248,.94);
+         border:1px solid #e6dfd2;border-radius:12px;padding:16px 18px;
+         box-shadow:0 2px 12px rgba(80,60,30,.08);backdrop-filter:blur(4px)}
+  .panel h2{font-size:14px;margin:0 0 10px;letter-spacing:.4px}
+  .row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .row label{font-size:12px;color:var(--muted);white-space:nowrap}
+  .row input[type=range]{flex:1;accent-color:var(--inner)}
+  .badge{font-variant-numeric:tabular-nums;background:#f1ece2;border-radius:6px;
+         padding:2px 7px;font-size:12px;min-width:52px;text-align:center}
+  .readout{display:grid;grid-template-columns:1fr auto;gap:5px 10px;font-size:13px;margin:10px 0}
+  .readout .k{color:var(--muted)}
+  .readout .v{font-variant-numeric:tabular-nums;font-weight:600}
+  .bar{height:7px;background:#eee6d8;border-radius:4px;overflow:hidden;margin:4px 0 3px}
+  .bar > i{display:block;height:100%;background:var(--needle);width:0%}
+  .small{font-size:11.5px;color:var(--muted)}
+  .btns{display:flex;gap:8px;margin-top:10px}
+  .btns button{flex:1;padding:8px 10px;border:1px solid #d8cfbf;border-radius:8px;
+               background:#fff;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+  .btns button:hover{background:#f6f1e7}
+  .formula{font-size:13px;text-align:center;background:#f7f2e8;border-radius:8px;
+           padding:8px;margin-top:10px}
+  .legend{position:fixed;left:24px;bottom:18px;display:grid;gap:5px;font-size:12px;color:var(--muted)}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+  @media(max-width:820px){
+    .panel{right:10px;top:10px;width:250px;padding:12px}
+    .hud{left:12px;top:10px;max-width:calc(100% - 280px)}
+    .legend{display:none}
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<div class="hud">
+  <h1>兑现率的 3D 几何机制</h1>
+  <p>方格纸是外标架，格子笔直不动；小陀螺是内标架，可以歪。倾斜让复平面里的对齐目标偏 ϑ，一拍两次交接各多转 ϑ，一格就从一拍变成 1+θ 拍。</p>
+</div>
+
+<div class="panel">
+  <h2>参数与读数</h2>
+  <div class="row">
+    <label for="tilt">倾斜 ϑ</label>
+    <input id="tilt" type="range" min="0" max="90" value="30" step="1">
+    <span id="tiltVal" class="badge">30°</span>
+  </div>
+  <div class="row">
+    <label for="speed">转速</label>
+    <input id="speed" type="range" min="30" max="220" value="100" step="5">
+    <span id="speedVal" class="badge">1.00×</span>
+  </div>
+
+  <div class="readout">
+    <span class="k">读数 θ = ϑ/180°</span><span class="v" id="thetaV">0.167</span>
+    <span class="k">每次交接多转</span><span class="v" id="perV">30°</span>
+    <span class="k">两次交接合计</span><span class="v" id="totalV">60°</span>
+    <span class="k">满一格所需拍数</span><span class="v" id="beatsV">1.167</span>
+    <span class="k">兑现率 N</span><span class="v" id="rateV">0.857</span>
+  </div>
+
+  <div class="bar"><i id="beatBar"></i></div>
+  <div class="small" id="barLabel">本拍进度 0% · 格进度 0%</div>
+
+  <div class="btns">
+    <button id="playBtn">播放</button>
+    <button id="resetView">重置视角</button>
+  </div>
+
+  <div class="formula">N = 1 / (1 + θ)</div>
+  <div class="small" style="margin-top:6px">拖拽旋转视角 · 滚轮缩放 · 右键平移</div>
+</div>
+
+<div class="legend">
+  <div><span class="dot" style="background:#5b7a99"></span>格键方向（外标架，固定）</div>
+  <div><span class="dot" style="background:#d97706"></span>内标架：法线轴与复平面，可歪 ϑ</div>
+  <div><span class="dot" style="background:#2f855a"></span>对齐目标（随倾斜偏 ϑ）</div>
+  <div><span class="dot" style="background:#2b6cb0"></span>相位指针（转速不变）</div>
+  <div><span class="dot" style="background:#c53030"></span>额外对齐量 2ϑ</div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./lib/three.module.js",
+    "three/addons/": "./lib/addons/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const app = document.getElementById('app');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf7f4ee);
+scene.fog = new THREE.Fog(0xf7f4ee, 9, 18);
+
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 100);
+const CAM0 = new THREE.Vector3(3.6, 3.0, 4.6);
+camera.position.copy(CAM0);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+app.appendChild(renderer.domElement);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 0.45, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minDistance = 2.5;
+controls.maxDistance = 12;
+
+scene.add(new THREE.AmbientLight(0xffffff, 1.15));
+const dl = new THREE.DirectionalLight(0xffffff, 1.5);
+dl.position.set(5, 9, 6);
+scene.add(dl);
+const dl2 = new THREE.DirectionalLight(0xffffff, 0.5);
+dl2.position.set(-6, 4, -5);
+scene.add(dl2);
+
+/* ---------- 方格纸（外标架） ---------- */
+const grid = new THREE.GridHelper(6, 6, 0xc7d3df, 0xe2e8ef);
+grid.position.y = 0;
+scene.add(grid);
+
+function cellFrame(cx, color, opacity = 1) {
+  const pts = [
+    new THREE.Vector3(cx - 0.5, 0.012, -0.5),
+    new THREE.Vector3(cx + 0.5, 0.012, -0.5),
+    new THREE.Vector3(cx + 0.5, 0.012, 0.5),
+    new THREE.Vector3(cx - 0.5, 0.012, 0.5),
+    new THREE.Vector3(cx - 0.5, 0.012, -0.5),
+  ];
+  const geo = new THREE.BufferGeometry().setFromPoints(pts);
+  const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity });
+  return new THREE.Line(geo, mat);
+}
+scene.add(cellFrame(-1, 0x9fb3c6, 0.8));
+scene.add(cellFrame(0, 0xd97706, 1));
+scene.add(cellFrame(1, 0x9fb3c6, 0.8));
+
+/* 碰撞点 */
+const cpGeo = new THREE.SphereGeometry(0.075, 18, 14);
+const cpMat = new THREE.MeshStandardMaterial({ color: 0xf0a020, emissive: 0x8a4a00, emissiveIntensity: 0.35, roughness: 0.4 });
+const cp1 = new THREE.Mesh(cpGeo, cpMat);
+const cp2 = new THREE.Mesh(cpGeo, cpMat);
+cp1.position.set(-0.5, 0.08, 0);
+cp2.position.set(0.5, 0.08, 0);
+scene.add(cp1, cp2);
+
+/* 格键方向箭头 */
+const gridArrow = new THREE.ArrowHelper(
+  new THREE.Vector3(1, 0, 0), new THREE.Vector3(-2.5, 0.05, 0), 5.0, 0x5b7a99, 0.2, 0.13
+);
+scene.add(gridArrow);
+
+/* 圆心平移箭头 */
+const shiftArrow = new THREE.ArrowHelper(
+  new THREE.Vector3(1, 0, 0), new THREE.Vector3(-0.5, 0.1, 0.62), 1.0, 0xf0a020, 0.14, 0.09
+);
+scene.add(shiftArrow);
+
+/* ---------- 内标架（倾斜组） ---------- */
+const tiltGroup = new THREE.Group();
+tiltGroup.position.y = 0.02;
+scene.add(tiltGroup);
+
+/* 复平面圆盘 */
+const planeMesh = new THREE.Mesh(
+  new THREE.CircleGeometry(1.2, 80),
+  new THREE.MeshBasicMaterial({ color: 0xf6c98a, transparent: true, opacity: 0.26, side: THREE.DoubleSide, depthWrite: false })
+);
+planeMesh.rotation.x = -Math.PI / 2;
+tiltGroup.add(planeMesh);
+
+const ring = new THREE.Mesh(
+  new THREE.RingGeometry(1.18, 1.21, 80),
+  new THREE.MeshBasicMaterial({ color: 0xd97706, transparent: true, opacity: 0.55, side: THREE.DoubleSide })
+);
+ring.rotation.x = -Math.PI / 2;
+tiltGroup.add(ring);
+
+/* 实轴、虚轴 */
+const e1Arrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0.03, 0), 1.2, 0xd97706, 0.12, 0.08);
+const e2Arrow = new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0.03, 0), 1.2, 0xb7791f, 0.12, 0.08);
+tiltGroup.add(e1Arrow, e2Arrow);
+
+/* 法线轴 */
+const nArrow = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0.02, 0), 1.35, 0x8a5a00, 0.15, 0.1);
+tiltGroup.add(nArrow);
+
+/* 相位指针 */
+const needle = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0.05, 0), 0.98, 0x2b6cb0, 0.13, 0.085);
+tiltGroup.add(needle);
+
+/* 对齐目标（在复平面内偏 ϑ） */
+const targetArrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0.06, 0), 1.0, 0x2f855a, 0.14, 0.09);
+tiltGroup.add(targetArrow);
+
+/* 额外弧：从 0 到 ϑ */
+let extraArc = null;
+function makeArc(radius, color, width) {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(129 * 3), 3));
+  const mat = new THREE.LineBasicMaterial({ color, linewidth: width });
+  const line = new THREE.Line(geo, mat);
+  return line;
+}
+extraArc = makeArc(1.34, 0xc53030, 3);
+tiltGroup.add(extraArc);
+
+function updateExtraArc(t) {
+  const pos = extraArc.geometry.attributes.position;
+  const N = 129;
+  for (let i = 0; i < N; i++) {
+    const a = t * (i / (N - 1));
+    pos.setXYZ(i, 1.34 * Math.cos(a), 0.065, 1.34 * Math.sin(a));
+  }
+  pos.needsUpdate = true;
+}
+
+/* ---------- 标签 ---------- */
+function makeLabel(text, color) {
+  const c = document.createElement('canvas');
+  const ctx = c.getContext('2d');
+  const dpr = 2;
+  c.width = 360 * dpr; c.height = 90 * dpr;
+  ctx.scale(dpr, dpr);
+  ctx.font = '600 28px "Noto Serif SC","Songti SC",serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = color;
+  ctx.fillText(text, 180, 45);
+  const tex = new THREE.CanvasTexture(c);
+  tex.anisotropy = 4;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+  sp.scale.set(1.55, 0.3875, 1);
+  return sp;
+}
+const lblGrid = makeLabel('格键（固定）', '#5b7a99');
+lblGrid.position.set(2.45, 0.72, 0.35);
+scene.add(lblGrid);
+
+const lblNormal = makeLabel('法线轴', '#8a5a00');
+tiltGroup.add(lblNormal);
+
+const lblPlane = makeLabel('复平面', '#b7791f');
+tiltGroup.add(lblPlane);
+
+const lblNeedle = makeLabel('相位指针', '#2b6cb0');
+tiltGroup.add(lblNeedle);
+
+const lblTarget = makeLabel('对齐目标', '#2f855a');
+tiltGroup.add(lblTarget);
+
+/* ---------- 参数与读数 ---------- */
+const tilt = document.getElementById('tilt');
+const speedEl = document.getElementById('speed');
+const tiltVal = document.getElementById('tiltVal');
+const speedVal = document.getElementById('speedVal');
+const thetaV = document.getElementById('thetaV');
+const perV = document.getElementById('perV');
+const totalV = document.getElementById('totalV');
+const beatsV = document.getElementById('beatsV');
+const rateV = document.getElementById('rateV');
+const beatBar = document.getElementById('beatBar');
+const barLabel = document.getElementById('barLabel');
+const playBtn = document.getElementById('playBtn');
+const resetView = document.getElementById('resetView');
+
+const state = {
+  tiltDeg: 30,
+  speed: 1,
+  phi: 0,
+  playing: false,
+  last: 0,
+};
+
+const TAU = Math.PI * 2;
+
+function updateReadouts() {
+  const theta = state.tiltDeg / 180;
+  const beats = 1 + theta;
+  const rate = 1 / beats;
+  tiltVal.textContent = state.tiltDeg + '°';
+  thetaV.textContent = theta.toFixed(3);
+  perV.textContent = state.tiltDeg + '°';
+  totalV.textContent = (2 * state.tiltDeg) + '°';
+  beatsV.textContent = beats.toFixed(3);
+  rateV.textContent = rate.toFixed(3);
+}
+
+function applyTilt() {
+  const t = state.tiltDeg * Math.PI / 180;
+  tiltGroup.rotation.z = -t;                 // 复平面绕 z 倾斜
+  updateExtraArc(t);                          // 红弧 0→t
+  // 对齐目标在复平面内偏 t
+  targetArrow.setDirection(new THREE.Vector3(Math.cos(t), 0, Math.sin(t)));
+  // 目标标签随目标方向，放到箭头末端外侧
+  lblTarget.position.set(1.42 * Math.cos(t), 0.5, 1.42 * Math.sin(t));
+  // 法线轴标签
+  lblNormal.position.set(0.18, 1.62, 0);
+  lblPlane.position.set(-0.05, 0.26, -1.42);
+  lblNeedle.position.set(0.72 * Math.cos(t), 0.34, 0.72 * Math.sin(t));
+  updateReadouts();
+}
+
+function render(now) {
+  if (!state.last) state.last = now;
+  const dt = Math.min((now - state.last) / 1000, 0.05);
+  state.last = now;
+
+  if (state.playing) {
+    state.phi += TAU * 0.42 * state.speed * dt;   // 每拍 2π
+  }
+
+  const t = state.tiltDeg * Math.PI / 180;
+  const total = TAU + 2 * t;
+  if (state.phi >= total) state.phi -= total;
+
+  // 指针方向（复平面内）
+  needle.setDirection(new THREE.Vector3(Math.cos(state.phi), 0, Math.sin(state.phi)));
+
+  // 指针位置标签，放到指针末端外侧
+  lblNeedle.position.set(0.98 * Math.cos(state.phi), 0.4, 0.98 * Math.sin(state.phi));
+
+  // 碰撞点高亮：指针经过 0 与 π 附近时
+  const d0 = Math.min(Math.abs(state.phi), Math.abs(TAU - state.phi));
+  const dPi = Math.abs(state.phi - Math.PI);
+  const near = Math.min(d0, dPi) < 0.25;
+  cp1.material.emissiveIntensity = cp2.material.emissiveIntensity = near ? 1.2 : 0.35;
+
+  // 进度
+  const beatFrac = state.phi / total;
+  beatBar.style.width = (beatFrac * 100).toFixed(1) + '%';
+  const phase = state.phi > TAU ? `补 2ϑ（${Math.round((state.phi - TAU) / (2 * t || 1) * 100)}%）` : '第 1 拍：转满一圈';
+  barLabel.textContent = `格进度 ${(beatFrac * 100).toFixed(0)}%　·　${phase}`;
+
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(render);
+}
+
+tilt.addEventListener('input', () => {
+  state.tiltDeg = Number(tilt.value);
+  state.phi = 0;
+  applyTilt();
+});
+speedEl.addEventListener('input', () => {
+  state.speed = Number(speedEl.value) / 100;
+  speedVal.textContent = state.speed.toFixed(2) + '×';
+});
+playBtn.addEventListener('click', () => {
+  state.playing = !state.playing;
+  playBtn.textContent = state.playing ? '暂停' : '播放';
+});
+resetView.addEventListener('click', () => {
+  camera.position.copy(CAM0);
+  controls.target.set(0, 0.45, 0);
+  controls.update();
+});
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+applyTilt();
+requestAnimationFrame(render);
+</script>
+</body>
+</html>
