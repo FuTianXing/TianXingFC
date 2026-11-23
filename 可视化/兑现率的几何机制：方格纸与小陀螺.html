@@ -8,7 +8,8 @@
   :root{
     --bg:#f7f4ee; --ink:#2d3748; --muted:#718096;
     --grid:#5b7a99; --inner:#d97706; --target:#2f855a;
-    --needle:#2b6cb0; --extra:#c53030; --card:#fffdf8;
+    --needle:#2b6cb0; --extra:#c53030; --re:#c05621; --im:#6b46c1;
+    --card:#fffdf8;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);
@@ -18,7 +19,7 @@
   h1{font-size:26px;margin:0 0 6px;letter-spacing:.5px}
   header p{margin:0;color:var(--muted);font-size:14px}
   main{max-width:1120px;margin:0 auto;padding:16px 24px 8px;
-       display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px}
+       display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px}
   @media(max-width:860px){main{grid-template-columns:1fr}}
   .card{background:var(--card);border:1px solid #e6dfd2;border-radius:12px;
         box-shadow:0 2px 8px rgba(80,60,30,.06)}
@@ -26,20 +27,24 @@
   svg{display:block;width:100%;height:auto}
   .panel{padding:18px}
   .panel h2{font-size:15px;margin:0 0 10px;letter-spacing:.5px}
-  .slider-row{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-  .slider-row input{flex:1;accent-color:var(--inner)}
+  .slider-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .slider-row label{font-size:13px;color:#718096;white-space:nowrap}
+  .slider-row input[type=range]{flex:1;accent-color:var(--inner)}
+  .checkrow{display:flex;align-items:center;gap:7px;margin:-2px 0 12px;
+            font-size:12px;color:#5a6577}
   .badge{font-variant-numeric:tabular-nums;background:#f1ece2;border-radius:6px;
-         padding:2px 8px;font-size:13px;min-width:64px;text-align:center}
-  .readout{display:grid;grid-template-columns:1fr auto;gap:6px 10px;
-           font-size:14px;margin:12px 0}
+         padding:2px 8px;font-size:13px;min-width:60px;text-align:center}
+  .readout{display:grid;grid-template-columns:1fr auto;gap:5px 10px;
+           font-size:13.5px;margin:10px 0}
   .readout .k{color:var(--muted)}
   .readout .v{font-variant-numeric:tabular-nums;font-weight:600}
-  .bar{height:8px;background:#eee6d8;border-radius:4px;overflow:hidden;margin:6px 0 14px}
+  .bar{display:flex;height:8px;background:#eee6d8;border-radius:4px;overflow:hidden;margin:6px 0 10px}
   .bar > i{display:block;height:100%;background:var(--needle);width:0%}
+  .bar > b{display:block;height:100%;background:var(--extra);width:0%}
   .btn{width:100%;padding:9px 12px;border:1px solid #d8cfbf;border-radius:8px;
        background:#fff;color:var(--ink);font:inherit;cursor:pointer}
   .btn:hover{background:#f6f1e7}
-  .legend{display:grid;gap:6px;font-size:13px;color:var(--muted);margin-top:14px}
+  .legend{display:grid;gap:6px;font-size:12.5px;color:var(--muted);margin-top:14px}
   .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
   .explain{max-width:1120px;margin:0 auto;padding:8px 24px 40px;
            display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
@@ -58,7 +63,7 @@
 <body>
 <header>
   <h1>兑现率是怎么来的：方格纸与小陀螺</h1>
-  <p>外标架是格子笔直的方格纸，内标架是可选歪的小陀螺。倾斜让对齐目标偏 ϑ，每次碰撞多转 ϑ，两次交接合计 2ϑ——一格就从一拍变成 1+θ 拍。</p>
+  <p>外标架是格子笔直的方格纸。倾斜 ϑ 只定法线轴朝向；复平面绕法线轴的自转 φ 不被倾斜指定，须另行设定（勾选跟随即 φ=ϑ）。自转使格键相位像相对实轴偏 φ，每次交接补 φ，两次合计 2φ——一格从一拍变成 1+φ/180° 拍。</p>
 </header>
 
 <main>
@@ -66,54 +71,61 @@
     <svg id="scene" viewBox="0 0 640 560" role="img" aria-label="兑现率几何示意">
       <!-- 方格纸：两个格胞 -->
       <g id="paper">
-        <rect x="70" y="60" width="500" height="150" fill="#eef2f6" stroke="#c7d3df"/>
-        <line x1="320" y1="60" x2="320" y2="210" stroke="#9fb3c6" stroke-dasharray="6 4"/>
-        <circle cx="195" cy="135" r="7" fill="#5b7a99"/>
-        <circle cx="445" cy="135" r="7" fill="#5b7a99"/>
-        <text x="195" y="122" text-anchor="middle" font-size="12" fill="#5b7a99">格点 A</text>
-        <text x="445" y="122" text-anchor="middle" font-size="12" fill="#5b7a99">格点 B</text>
-        <text x="320" y="98" text-anchor="middle" font-size="12" fill="#718096">公共边界（碰撞点）</text>
-        <!-- 格键方向 -->
-        <line x1="70" y1="192" x2="570" y2="192" stroke="#5b7a99" stroke-width="1.5"
+        <rect x="70" y="35" width="500" height="120" fill="#eef2f6" stroke="#c7d3df"/>
+        <line x1="320" y1="35" x2="320" y2="155" stroke="#9fb3c6" stroke-dasharray="6 4"/>
+        <circle cx="195" cy="95" r="7" fill="#5b7a99"/>
+        <circle cx="445" cy="95" r="7" fill="#5b7a99"/>
+        <text x="195" y="82" text-anchor="middle" font-size="12" fill="#5b7a99">格点 A</text>
+        <text x="445" y="82" text-anchor="middle" font-size="12" fill="#5b7a99">格点 B</text>
+        <text x="320" y="68" text-anchor="middle" font-size="12" fill="#718096">公共边界（碰撞点）</text>
+        <line x1="70" y1="137" x2="570" y2="137" stroke="#5b7a99" stroke-width="1.5"
               marker-end="url(#arrowGrid)" opacity=".65"/>
-        <text x="90" y="185" font-size="12" fill="#5b7a99">格键方向（外标架基准，不动）</text>
-        <!-- 圆心平移 -->
-        <line x1="195" y1="210" x2="445" y2="210" stroke="#d97706" stroke-width="1.5"
+        <text x="90" y="130" font-size="12" fill="#5b7a99">格键方向（外标架基准，不动）</text>
+        <line x1="195" y1="155" x2="445" y2="155" stroke="#d97706" stroke-width="1.5"
               marker-end="url(#arrowInner)" opacity=".8"/>
-        <text x="320" y="228" text-anchor="middle" font-size="12" fill="#d97706">一拍之内圆心平移一格 l_P</text>
+        <text x="320" y="172" text-anchor="middle" font-size="12" fill="#d97706">一拍之内圆心平移一格 l_P</text>
       </g>
 
       <!-- 复平面 -->
-      <g id="plane" transform="translate(320,395)">
-        <circle r="132" fill="#fffaf0" stroke="#e2d4bd"/>
+      <g id="plane" transform="translate(320,430)">
+        <circle r="120" fill="#fffaf0" stroke="#e2d4bd"/>
         <circle r="4" fill="#2d3748"/>
-        <!-- 无倾斜对齐目标 -->
-        <line id="target0" x1="0" y1="0" x2="126" y2="0" stroke="#a0aec0"
-              stroke-dasharray="5 5" stroke-width="1.4"/>
-        <text id="label0" x="132" y="-6" font-size="11" fill="#a0aec0">无倾斜目标</text>
-        <!-- 倾斜后对齐目标 -->
-        <line id="target1" x1="0" y1="0" x2="126" y2="0" stroke="#2f855a"
+
+        <!-- 格键相位像：世界锚定，竖直向上，不随任何转动 -->
+        <line id="targetLine" x1="0" y1="0" x2="0" y2="-114" stroke="#2f855a"
               stroke-width="2.2"/>
-        <text id="label1" x="132" y="14" font-size="11" fill="#2f855a">倾斜后目标</text>
-        <!-- 额外对齐弧 -->
+        <circle id="targetDot" cx="0" cy="-114" r="5" fill="#2f855a"/>
+        <text x="0" y="-128" text-anchor="middle" font-size="11"
+              fill="#2f855a">格键相位像</text>
+
+        <!-- 实轴、虚轴：随自转 φ 转 -->
+        <line id="reAxis" x1="0" y1="0" x2="114" y2="0" stroke="#c05621"
+              stroke-width="2.6"/>
+        <text id="reLabel" x="126" y="4" font-size="11" fill="#c05621">实轴 Re</text>
+        <line id="imAxis" x1="0" y1="0" x2="0" y2="-114" stroke="#6b46c1"
+              stroke-width="2.2" opacity=".85"/>
+        <text id="imLabel" x="8" y="-120" font-size="11" fill="#6b46c1">虚轴 Im</text>
+
+        <!-- 单次对齐量 φ（虚轴→相位像） -->
         <path id="extraArc" d="" fill="none" stroke="#c53030" stroke-width="5"
               stroke-linecap="round" opacity=".85"/>
-        <!-- 法线轴 -->
-        <line id="normalAxis" x1="0" y1="0" x2="0" y2="-150" stroke="#d97706"
-              stroke-width="3" marker-end="url(#arrowInner)"/>
-        <text id="normalLabel" x="0" y="-158" text-anchor="middle" font-size="12"
-              fill="#d97706">法线轴</text>
+        <text id="extraLabel" x="82" y="150" text-anchor="middle" font-size="11"
+              fill="#c53030">φ（两次 2φ）</text>
+
+        <!-- 法线轴：只表示倾斜 ϑ，不参与自转 -->
+        <line id="normalAxis" x1="0" y1="0" x2="0" y2="-114" stroke="#d97706"
+              stroke-width="2.4" marker-end="url(#arrowInner)" opacity=".9"/>
+        <text id="normalLabel" x="0" y="-122" text-anchor="middle" font-size="12"
+              fill="#d97706">法线轴（倾斜 ϑ）</text>
+
         <!-- 相位指针 -->
-        <line id="needle" x1="0" y1="0" x2="118" y2="0" stroke="#2b6cb0"
+        <line id="needle" x1="0" y1="0" x2="108" y2="0" stroke="#2b6cb0"
               stroke-width="3.2" stroke-linecap="round"/>
-        <circle id="needleTip" cx="118" cy="0" r="5" fill="#2b6cb0"/>
-        <!-- 指针扫过的弧 -->
+        <circle id="needleTip" cx="108" cy="0" r="5" fill="#2b6cb0"/>
         <path id="sweepArc" d="" fill="none" stroke="#2b6cb0" stroke-width="2"
               opacity=".35"/>
-        <text id="stateLabel" x="0" y="112" text-anchor="middle" font-size="13"
+        <text id="stateLabel" x="0" y="100" text-anchor="middle" font-size="13"
               fill="#2d3748">等待播放</text>
-        <text id="extraLabel" x="82" y="150" text-anchor="middle" font-size="11"
-              fill="#c53030">两次各 ϑ，合计 2ϑ</text>
       </g>
 
       <defs>
@@ -128,35 +140,46 @@
   <aside class="card panel">
     <h2>参数与读数</h2>
     <div class="slider-row">
-      <label for="tilt" style="font-size:13px;color:#718096">倾斜 ϑ</label>
+      <label for="tilt">倾斜 ϑ</label>
       <input id="tilt" type="range" min="0" max="90" value="30" step="1">
       <span id="tiltVal" class="badge">30°</span>
     </div>
+    <div class="slider-row">
+      <label for="spin">自转 φ</label>
+      <input id="spin" type="range" min="0" max="90" value="30" step="1">
+      <span id="spinVal" class="badge">30°</span>
+    </div>
+    <div class="checkrow">
+      <input id="follow" type="checkbox" checked>
+      <label for="follow">自转跟随倾斜（φ = ϑ，体系设定）</label>
+    </div>
 
     <div class="readout">
-      <span class="k">读数 θ = ϑ/180°</span><span class="v" id="thetaV">0.167</span>
-      <span class="k">每次交接多转</span><span class="v" id="perV">30°</span>
+      <span class="k">倾斜 ϑ</span><span class="v" id="tiltOut">30°</span>
+      <span class="k">自转 φ</span><span class="v" id="spinOut">30°</span>
+      <span class="k">每次交接补 φ</span><span class="v" id="perV">30°</span>
       <span class="k">两次交接合计</span><span class="v" id="totalV">60°</span>
       <span class="k">满一格所需拍数</span><span class="v" id="beatsV">1.167</span>
       <span class="k">兑现率 N</span><span class="v" id="rateV">0.857</span>
     </div>
 
-    <div class="bar"><i id="beatBar"></i></div>
-    <div class="small" id="barLabel">本拍进度 0%</div>
+    <div class="bar"><i id="beatBar"></i><b id="extraBar"></b></div>
+    <div class="small" id="barLabel">格进度 0% · 等待播放</div>
 
     <button class="btn" id="playBtn">播放 / 暂停</button>
 
     <div class="formula">
-      N = 1 / (1 + θ)<br>
-      <span class="small">θ = ϑ/180°，ϑ 为法线轴相对格键的偏角</span>
+      N = 1 / (1 + φ/180°)<br>
+      <span class="small">倾斜本身不改复平面内禀方位：φ = 0 时红弧为零、N = 1</span>
     </div>
 
     <div class="legend">
       <div><span class="dot" style="background:#5b7a99"></span>外标架：格键方向，固定不动</div>
-      <div><span class="dot" style="background:#d97706"></span>内标架：法线轴，可歪 ϑ</div>
-      <div><span class="dot" style="background:#2f855a"></span>倾斜后的对齐目标</div>
-      <div><span class="dot" style="background:#2b6cb0"></span>相位指针，转速不变</div>
-      <div><span class="dot" style="background:#c53030"></span>多转的额外对齐量 2ϑ</div>
+      <div><span class="dot" style="background:#d97706"></span>法线轴：倾斜 ϑ 只改它的朝向</div>
+      <div><span class="dot" style="background:#c05621"></span>实轴 Re　<span class="dot" style="background:#6b46c1;margin-left:6px"></span>虚轴 Im（随自转 φ 转）</div>
+      <div><span class="dot" style="background:#2f855a"></span>格键相位像（世界锚定，相对实轴偏 φ）</div>
+      <div><span class="dot" style="background:#2b6cb0"></span>相位指针，每拍 2π</div>
+      <div><span class="dot" style="background:#c53030"></span>补量 φ/2φ（自转不为零才出现）</div>
     </div>
   </aside>
 </main>
@@ -164,52 +187,62 @@
 <section class="explain">
   <div class="card step">
     <b><span class="num">1</span>格子笔直：外标架不动</b>
-    <p>方格纸的格线方向是全局基准，格距 l_P 不变。引力来了它也不动——这就是"格子笔直"。相邻格点交接时，相位对齐以格键方向为准。</p>
+    <p>方格纸的格线方向是全局基准，格距 l_P 不变。引力来了它也不动，相邻格点交接时的相位对齐以格键方向为准。</p>
   </div>
   <div class="card step">
-    <b><span class="num">2</span>朝向可歪：内标架倾斜</b>
-    <p>小陀螺的法线轴相对格键偏了 ϑ，复平面跟着偏。歪的是姿态，不是格子。复平面里的格键投影因此也偏了 ϑ——对齐目标变了。</p>
+    <b><span class="num">2</span>倾斜只定朝向</b>
+    <p>倾斜 ϑ 让法线轴从格键方向偏出，复平面随之倒。倾斜本身不改复平面内禀方位——实轴在平面内的方位角（绕法线轴的自转 φ）不被它指定，须另行设定。</p>
   </div>
   <div class="card step">
-    <b><span class="num">3</span>多转一点：两次交接</b>
-    <p>一拍之内圆心在公共边界上对表两次，每次多转 ϑ，两次合计 2ϑ。转速 ω_P 不变，所以走满一格要 1+θ 拍；每拍兑出的固有时就是 1/(1+θ)。</p>
+    <b><span class="num">3</span>自转才产生偏移</b>
+    <p>自转 φ 转动实轴方位，使世界锚定的格键相位像相对实轴偏 φ。一拍两次交接各补 φ，合计 2φ，满一格要 1+φ/180° 拍，兑现率 1/(1+φ/180°)。φ 设 0，红弧为零、N 回到 1。</p>
   </div>
 </section>
 
 <script>
 (function(){
-  const svg = document.getElementById('scene');
-  const plane = document.getElementById('plane');
   const needle = document.getElementById('needle');
   const tip = document.getElementById('needleTip');
   const sweepArc = document.getElementById('sweepArc');
   const extraArc = document.getElementById('extraArc');
-  const target0 = document.getElementById('target0');
-  const target1 = document.getElementById('target1');
+  const reAxis = document.getElementById('reAxis');
+  const reLabel = document.getElementById('reLabel');
+  const imAxis = document.getElementById('imAxis');
+  const imLabel = document.getElementById('imLabel');
   const normalAxis = document.getElementById('normalAxis');
   const normalLabel = document.getElementById('normalLabel');
-  const label1 = document.getElementById('label1');
+  const targetDot = document.getElementById('targetDot');
   const stateLabel = document.getElementById('stateLabel');
   const extraLabel = document.getElementById('extraLabel');
 
   const tilt = document.getElementById('tilt');
+  const spinEl = document.getElementById('spin');
+  const followEl = document.getElementById('follow');
   const tiltVal = document.getElementById('tiltVal');
-  const thetaV = document.getElementById('thetaV');
+  const spinVal = document.getElementById('spinVal');
+  const tiltOut = document.getElementById('tiltOut');
+  const spinOut = document.getElementById('spinOut');
   const perV = document.getElementById('perV');
   const totalV = document.getElementById('totalV');
   const beatsV = document.getElementById('beatsV');
   const rateV = document.getElementById('rateV');
   const beatBar = document.getElementById('beatBar');
+  const extraBar = document.getElementById('extraBar');
   const barLabel = document.getElementById('barLabel');
   const playBtn = document.getElementById('playBtn');
 
   const TAU = Math.PI * 2;
-  const R = 118;
-  let thetaDeg = 30;
-  let phi = 0;
+  const R = 108;
+  const SPEED = 1.4;                  // rad/s，一拍 2π
+  const D2R = Math.PI / 180;
+
+  let tiltDeg = 30;
+  let spinDeg = 30;
+  let follow = true;
+  let eta = 0;                        // 指针相位（从实轴起）
   let playing = false;
+  let holdUntil = 0;
   let last = null;
-  const SPEED = 1.4; // rad per second, 一拍 2π
 
   function pol(r, ang){
     return [r * Math.cos(ang), r * Math.sin(ang)];
@@ -217,93 +250,151 @@
   function arcPath(r, a0, a1){
     const [x0,y0] = pol(r, a0);
     const [x1,y1] = pol(r, a1);
-    let d = a1 - a0;
+    const d = a1 - a0;
     const large = Math.abs(d) > Math.PI ? 1 : 0;
     const sweep = d >= 0 ? 1 : 0;
     return `M ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 ${large} ${sweep} ${x1.toFixed(2)} ${y1.toFixed(2)}`;
   }
+  function wrapPi(a){
+    return Math.atan2(Math.sin(a), Math.cos(a));
+  }
 
   function updateReadouts(){
-    const t = thetaDeg * Math.PI / 180;
-    const theta = thetaDeg / 180;
-    const beats = 1 + theta;
+    const p = spinDeg * D2R;
+    const beats = 1 + spinDeg / 180;
     const rate = 1 / beats;
-    tiltVal.textContent = thetaDeg + '°';
-    thetaV.textContent = theta.toFixed(3);
-    perV.textContent = thetaDeg + '°';
-    totalV.textContent = (2 * thetaDeg) + '°';
+
+    tiltVal.textContent = tiltDeg + '°';
+    spinVal.textContent = spinDeg + '°';
+    tiltOut.textContent = tiltDeg + '°';
+    spinOut.textContent = spinDeg + '°';
+    perV.textContent = spinDeg + '°';
+    totalV.textContent = (2 * spinDeg) + '°';
     beatsV.textContent = beats.toFixed(3);
     rateV.textContent = rate.toFixed(3);
-    // 目标偏转：把格键投影画在相对水平偏 t 的方向
-    // 视觉上让法线轴指向上方偏 t，绿目标线在水平偏 t
-    const nAng = -Math.PI/2 + t;          // 法线轴（向上偏 t）
-    const gAng = t;                        // 对齐目标（水平偏 t）
-    const [nx,ny] = pol(148, nAng);
+
+    /* 实轴：屏幕角 φ（自转）；虚轴：φ−90°；相位像固定在 −90° */
+    const reAng = p;
+    const imAng = p - Math.PI / 2;
+    const targAng = -Math.PI / 2;
+
+    const [rx, ry] = pol(114, reAng);
+    reAxis.setAttribute('x2', rx.toFixed(2));
+    reAxis.setAttribute('y2', ry.toFixed(2));
+    reLabel.setAttribute('x', (rx * 1.09).toFixed(2));
+    reLabel.setAttribute('y', (ry * 1.09 + 4).toFixed(2));
+
+    const [ix, iy] = pol(114, imAng);
+    imAxis.setAttribute('x2', ix.toFixed(2));
+    imAxis.setAttribute('y2', iy.toFixed(2));
+    imLabel.setAttribute('x', (ix * 0.85 + 24).toFixed(2));
+    imLabel.setAttribute('y', (iy * 0.85 + 2).toFixed(2));
+
+    /* 法线轴：只表示倾斜 ϑ（向上偏），与自转无关 */
+    const nAng = Math.PI / 2 - tiltDeg * D2R;   // 法线向下偏 ϑ，与上方目标错开
+    const [nx, ny] = pol(114, nAng);
     normalAxis.setAttribute('x2', nx.toFixed(2));
     normalAxis.setAttribute('y2', ny.toFixed(2));
-    normalLabel.setAttribute('x', (nx*1.06).toFixed(2));
-    normalLabel.setAttribute('y', (ny*1.06 - 8).toFixed(2));
-    const [gx,gy] = pol(126, gAng);
-    target1.setAttribute('x2', gx.toFixed(2));
-    target1.setAttribute('y2', gy.toFixed(2));
-    label1.setAttribute('x', (gx*1.1).toFixed(2));
-    label1.setAttribute('y', (gy*1.1 + 12).toFixed(2));
-    // 额外对齐弧：从 0 到 t
-    extraArc.setAttribute('d', arcPath(140, 0, 2 * t));
-    extraLabel.setAttribute('x', (168 * Math.cos(2 * t)).toFixed(2));
-    extraLabel.setAttribute('y', (168 * Math.sin(2 * t) + 4).toFixed(2));
+    normalLabel.setAttribute('x', (nx * 1.12 + 32).toFixed(2));
+    normalLabel.setAttribute('y', (ny * 1.12 + 12).toFixed(2));
+
+    /* 红弧：虚轴 → 相位像，跨 φ */
+    extraArc.setAttribute('d', arcPath(128, imAng, targAng));
+    const [ex, ey] = pol(150, -Math.PI / 6);
+    extraLabel.setAttribute('x', ex.toFixed(2));
+    extraLabel.setAttribute('y', (ey + 4).toFixed(2));
+    extraLabel.style.display = spinDeg > 3 ? '' : 'none';
   }
 
   function render(now){
     if (!last) last = now;
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
-    if (playing) phi += SPEED * dt;
 
-    const t = thetaDeg * Math.PI / 180;
-    const total = TAU + 2 * t;   // 满一格所需相位
-    if (!playing && phi > total) phi = 0;
-    if (phi >= total) phi -= total;
+    const p = spinDeg * D2R;
+    const total = TAU + 2 * p;
 
-    // 指针
-    const [nx,ny] = pol(R, phi);
+    if (playing && now >= holdUntil) {
+      const prev = eta;
+      eta += SPEED * dt;
+      if (2 * p > 0.005 && prev < TAU && eta >= TAU) {
+        eta = TAU;
+        holdUntil = now + 700;
+      } else if (eta >= total) {
+        eta -= total;
+      }
+    }
+
+    /* 指针世界角 = 自转 φ + 相位 η */
+    const wa = p + eta;
+    const [nx, ny] = pol(R, wa);
     needle.setAttribute('x2', nx.toFixed(2));
     needle.setAttribute('y2', ny.toFixed(2));
     tip.setAttribute('cx', nx.toFixed(2));
     tip.setAttribute('cy', ny.toFixed(2));
 
-    // 扫过弧（整圈部分与额外部分）
-    const base = Math.min(phi, TAU);
-    sweepArc.setAttribute('d', base > 0.001 ? arcPath(112, 0, base) : '');
-    if (phi > TAU) {
-      extraArc.setAttribute('d', arcPath(140, 0, 2 * t));
-      stateLabel.textContent = `补 2ϑ 中（已补 ${(((phi-TAU)/(2*t))*100).toFixed(0)}%）`;
-    } else {
-      extraArc.setAttribute('d', arcPath(140, 0, 2 * t));
-      stateLabel.textContent = phi < TAU ? '第 1 拍：转满一圈' : '';
-    }
-    if (phi >= total - 0.02) stateLabel.textContent = '对齐完成，走满一格';
+    /* 扫过弧 */
+    const base = Math.min(eta, TAU);
+    sweepArc.setAttribute('d', base > 0.001 ? arcPath(100, p, p + base) : '');
 
-    // 进度条：本拍进度
-    const beatFrac = (phi % TAU) / TAU;
-    beatBar.style.width = (beatFrac * 100).toFixed(1) + '%';
-    barLabel.textContent = `本拍进度 ${(beatFrac*100).toFixed(0)}%　·　格进度 ${(phi/total*100).toFixed(0)}%`;
+    /* 相位像闪烁：指针经过 90°−φ 或 270°−φ */
+    const d1 = Math.abs(wrapPi(eta - (Math.PI / 2 - p)));
+    const d2 = Math.abs(wrapPi(eta - (3 * Math.PI / 2 - p)));
+    targetDot.setAttribute('r', Math.min(d1, d2) < 0.09 ? 8 : 5);
+
+    /* 状态 */
+    if (eta > TAU) {
+      const q = 2 * p > 1e-6 ? (eta - TAU) / (2 * p) * 100 : 100;
+      stateLabel.textContent = `补 2φ：${Math.min(100, Math.round(q))}%`;
+    } else {
+      stateLabel.textContent = eta >= TAU - 0.02 ? '一拍完成，差 2φ' : '第 1 拍';
+    }
+    if (eta >= total - 0.02) stateLabel.textContent = '走满一格';
+
+    /* 进度：蓝段一拍、红段补量 */
+    beatBar.style.width = (Math.min(eta, TAU) / total * 100).toFixed(1) + '%';
+    extraBar.style.width = (Math.max(0, eta - TAU) / total * 100).toFixed(1) + '%';
+    barLabel.textContent = `格进度 ${(eta / total * 100).toFixed(0)}% · 拍进度 ${((eta % TAU) / TAU * 100).toFixed(0)}%`;
 
     requestAnimationFrame(render);
   }
 
+  function syncSpin(){
+    if (follow) {
+      spinDeg = tiltDeg;
+      spinEl.value = spinDeg;
+      spinEl.disabled = true;
+    } else {
+      spinEl.disabled = false;
+    }
+  }
+
   tilt.addEventListener('input', () => {
-    thetaDeg = Number(tilt.value);
-    phi = 0;
+    tiltDeg = Number(tilt.value);
+    if (follow) spinDeg = tiltDeg;
+    eta = 0;
+    syncSpin();
     updateReadouts();
   });
-
+  spinEl.addEventListener('input', () => {
+    spinDeg = Number(spinEl.value);
+    eta = 0;
+    updateReadouts();
+  });
+  followEl.addEventListener('change', () => {
+    follow = followEl.checked;
+    if (follow) spinDeg = tiltDeg;
+    eta = 0;
+    syncSpin();
+    updateReadouts();
+  });
   playBtn.addEventListener('click', () => {
     playing = !playing;
-    if (playing) phi = 0;
+    if (playing) eta = 0;
     playBtn.textContent = playing ? '暂停' : '播放 / 暂停';
   });
 
+  syncSpin();
   updateReadouts();
   requestAnimationFrame(render);
 })();
