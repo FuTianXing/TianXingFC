@@ -112,6 +112,8 @@
               opacity=".35"/>
         <text id="stateLabel" x="0" y="112" text-anchor="middle" font-size="13"
               fill="#2d3748">等待播放</text>
+        <text id="extraLabel" x="82" y="150" text-anchor="middle" font-size="11"
+              fill="#c53030">两次各 ϑ，合计 2ϑ</text>
       </g>
 
       <defs>
@@ -188,6 +190,7 @@
   const normalLabel = document.getElementById('normalLabel');
   const label1 = document.getElementById('label1');
   const stateLabel = document.getElementById('stateLabel');
+  const extraLabel = document.getElementById('extraLabel');
 
   const tilt = document.getElementById('tilt');
   const tiltVal = document.getElementById('tiltVal');
@@ -246,7 +249,9 @@
     label1.setAttribute('x', (gx*1.1).toFixed(2));
     label1.setAttribute('y', (gy*1.1 + 12).toFixed(2));
     // 额外对齐弧：从 0 到 t
-    extraArc.setAttribute('d', arcPath(140, 0, t));
+    extraArc.setAttribute('d', arcPath(140, 0, 2 * t));
+    extraLabel.setAttribute('x', (168 * Math.cos(2 * t)).toFixed(2));
+    extraLabel.setAttribute('y', (168 * Math.sin(2 * t) + 4).toFixed(2));
   }
 
   function render(now){
@@ -271,10 +276,10 @@
     const base = Math.min(phi, TAU);
     sweepArc.setAttribute('d', base > 0.001 ? arcPath(112, 0, base) : '');
     if (phi > TAU) {
-      extraArc.setAttribute('d', arcPath(140, 0, t));
-      stateLabel.textContent = `第 2 拍：补 2ϑ 中（已补 ${(((phi-TAU)/(2*t))*100).toFixed(0)}%）`;
+      extraArc.setAttribute('d', arcPath(140, 0, 2 * t));
+      stateLabel.textContent = `补 2ϑ 中（已补 ${(((phi-TAU)/(2*t))*100).toFixed(0)}%）`;
     } else {
-      extraArc.setAttribute('d', arcPath(140, 0, t));
+      extraArc.setAttribute('d', arcPath(140, 0, 2 * t));
       stateLabel.textContent = phi < TAU ? '第 1 拍：转满一圈' : '';
     }
     if (phi >= total - 0.02) stateLabel.textContent = '对齐完成，走满一格';
