@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>兑现率的 3D 几何机制：方格纸与小陀螺</title>
+<title>兑现率的 3D 几何机制：跳跃轴与小陀螺</title>
 <style>
   :root{
     --bg:#f7f4ee; --ink:#2d3748; --muted:#718096;
     --grid:#5b7a99; --inner:#d97706; --target:#2f855a;
-    --needle:#2b6cb0; --extra:#c53030;
+    --needle:#2b6cb0; --extra:#c53030; --re:#c05621; --im:#6b46c1;
   }
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -16,7 +16,7 @@
        font-family:"Noto Serif SC","Source Han Serif SC",Georgia,"Songti SC",serif}
   #app{position:fixed;inset:0}
   #app canvas{display:block}
-  .hud{position:fixed;left:24px;top:20px;max-width:440px;pointer-events:none}
+  .hud{position:fixed;left:24px;top:20px;max-width:460px;pointer-events:none}
   .hud h1{font-size:22px;margin:0 0 6px;letter-spacing:.4px}
   .hud p{margin:0;font-size:13px;color:var(--muted);line-height:1.65}
   .hud p.note{margin-top:6px;font-size:12px;color:#8a6d3b}
@@ -56,17 +56,18 @@
 
 <div class="hud">
   <h1>兑现率的 3D 几何机制</h1>
-  <p>方格纸是外标架，格子笔直不动；小陀螺是内标架，可以歪。倾斜让复平面里的对齐目标偏 ϑ，一拍两次交接各多转 ϑ，一格就从一拍变成 1+θ 拍。</p>
-  <p class="note">指针每拍固定转 2π。到拍界会短暂停一下——此时还差 2ϑ 才对上格，红色弧带就是这段补量；补完才走满一格。倾斜归零，红弧随之消失。</p>
-  <p class="note">示意而非严格几何：体系的约定是倾斜后格键在复平面里的投影相对基准偏 ϑ；图中把 ϑ 直接画成目标相对实轴的偏角，倾斜组的歪斜表示内标架姿态改变。</p>
+  <p>跳跃轴是外标架，方向笔直不动，每格 l_P；圆环是内标架，法线轴初始沿跳跃轴（平直时空），可以歪。</p>
+  <p class="note">倾斜后法线轴偏 ϑ，复平面里的对齐目标跟着偏 ϑ，一拍两次交接各多转 ϑ，一格就从一拍变成 1+θ 拍。</p>
+  <p class="note">指针每拍固定转 2π。到拍界会短暂停一下——此时还差 2ϑ 才对上格，红色弧带就是这段补量；补完才走满一格。倾斜归零，法线回到跳跃轴上，红弧消失。</p>
+  <p class="note">示意而非严格几何：体系的约定是倾斜后格键在复平面里的投影相对基准偏 ϑ；图中把 ϑ 直接画成目标相对实轴的偏角。</p>
 </div>
 
 <div class="panel">
   <h2>参数与读数</h2>
   <div class="row">
     <label for="tilt">倾斜 ϑ</label>
-    <input id="tilt" type="range" min="0" max="90" value="30" step="1">
-    <span id="tiltVal" class="badge">30°</span>
+    <input id="tilt" type="range" min="0" max="90" value="0" step="1">
+    <span id="tiltVal" class="badge">0°</span>
   </div>
   <div class="row">
     <label for="speed">转速</label>
@@ -75,11 +76,11 @@
   </div>
 
   <div class="readout">
-    <span class="k">读数 θ = ϑ/180°</span><span class="v" id="thetaV">0.167</span>
-    <span class="k">每次交接多转</span><span class="v" id="perV">30°</span>
-    <span class="k">两次交接合计</span><span class="v" id="totalV">60°</span>
-    <span class="k">满一格所需拍数</span><span class="v" id="beatsV">1.167</span>
-    <span class="k">兑现率 N</span><span class="v" id="rateV">0.857</span>
+    <span class="k">读数 θ = ϑ/180°</span><span class="v" id="thetaV">0.000</span>
+    <span class="k">每次交接多转</span><span class="v" id="perV">0°</span>
+    <span class="k">两次交接合计</span><span class="v" id="totalV">0°</span>
+    <span class="k">满一格所需拍数</span><span class="v" id="beatsV">1.000</span>
+    <span class="k">兑现率 N</span><span class="v" id="rateV">1.000</span>
   </div>
 
   <div class="bar"><i id="beatBar"></i><b id="extraBar"></b></div>
@@ -95,8 +96,9 @@
 </div>
 
 <div class="legend">
-  <div><span class="dot" style="background:#5b7a99"></span>格键方向（外标架，固定）</div>
-  <div><span class="dot" style="background:#d97706"></span>内标架：法线轴与复平面，可歪 ϑ</div>
+  <div><span class="dot" style="background:#5b7a99"></span>跳跃轴 / 格键方向（外标架，固定）</div>
+  <div><span class="dot" style="background:#8a5a00"></span>法线轴（初始与跳跃轴重合，可歪 ϑ）</div>
+  <div><span class="dot" style="background:#c05621"></span>实轴 Re　<span class="dot" style="background:#6b46c1;margin-left:8px"></span>虚轴 Im</div>
   <div><span class="dot" style="background:#2f855a"></span>对齐目标（随倾斜偏 ϑ）</div>
   <div><span class="dot" style="background:#2b6cb0"></span>相位指针（每拍 2π）</div>
   <div><span class="dot" style="background:#c53030"></span>补量 2ϑ（两次交接各 ϑ）</div>
@@ -116,10 +118,10 @@ if (typeof THREE === 'undefined') {
 const app = document.getElementById('app');
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xf7f4ee);
-scene.fog = new THREE.Fog(0xf7f4ee, 10, 20);
+scene.fog = new THREE.Fog(0xf7f4ee, 12, 26);
 
 const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 100);
-const CAM0 = new THREE.Vector3(2.6, 3.7, 3.9);
+const CAM0 = new THREE.Vector3(3.4, 2.4, 4.6);
 camera.position.copy(CAM0);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -128,79 +130,91 @@ renderer.setSize(innerWidth, innerHeight);
 app.appendChild(renderer.domElement);
 
 const controls = new THREE.OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 1.05, 0);
+controls.target.set(0, 0.1, 0);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
-controls.minDistance = 2.5;
+controls.minDistance = 2.6;
 controls.maxDistance = 12;
 
 scene.add(new THREE.AmbientLight(0xffffff, 1.15));
-const dl = new THREE.DirectionalLight(0xffffff, 1.5);
+const dl = new THREE.DirectionalLight(0xffffff, 1.4);
 dl.position.set(5, 9, 6);
 scene.add(dl);
-const dl2 = new THREE.DirectionalLight(0xffffff, 0.5);
-dl2.position.set(-6, 4, -5);
-scene.add(dl2);
 
-/* ---------- 方格纸（外标架） ---------- */
-const grid = new THREE.GridHelper(6, 6, 0xc7d3df, 0xe2e8ef);
-grid.position.y = 0;
-scene.add(grid);
-
-/* 格键方向箭头 */
+/* ---------- 外标架：跳跃轴（格键方向） ---------- */
 const gridArrow = new THREE.ArrowHelper(
-  new THREE.Vector3(1, 0, 0), new THREE.Vector3(-2.5, 0.05, 0), 5.0, 0x5b7a99, 0.2, 0.13
+  new THREE.Vector3(1, 0, 0), new THREE.Vector3(-2.8, 0, 0), 5.6, 0x5b7a99, 0.22, 0.14
 );
 scene.add(gridArrow);
 
-/* ---------- 内标架（悬浮的复平面 + 倾斜组） ---------- */
+/* 格点刻度 */
+for (const x of [-2, -1, 1, 2]) {
+  const g = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(x, 0, 0),
+    new THREE.Vector3(x, 0.12, 0),
+  ]);
+  scene.add(new THREE.Line(g, new THREE.LineBasicMaterial({ color: 0x9fb3c6 })));
+}
+
+/* 相邻格点上的复平面（淡环，示意每格一个） */
+function makeCircleLine(x, color, opacity) {
+  const pts = [];
+  for (let i = 0; i <= 72; i++) {
+    const a = i / 72 * Math.PI * 2;
+    pts.push(new THREE.Vector3(x, 1.15 * Math.sin(a), 1.15 * Math.cos(a)));
+  }
+  const geo = new THREE.BufferGeometry().setFromPoints(pts);
+  return new THREE.Line(geo, new THREE.LineBasicMaterial({ color, transparent: true, opacity }));
+}
+scene.add(makeCircleLine(-1, 0xc7d3df, 0.55));
+scene.add(makeCircleLine(1, 0xc7d3df, 0.55));
+
+/* ---------- 内标架：原点处的复平面（倾斜组） ---------- */
 const tiltGroup = new THREE.Group();
-tiltGroup.position.set(0, 1.15, 0);
 scene.add(tiltGroup);
 
-/* 复平面圆盘 */
+/* 复平面圆盘：法线初始沿 +X（与跳跃轴重合） */
 const planeMesh = new THREE.Mesh(
   new THREE.CircleGeometry(1.15, 80),
-  new THREE.MeshBasicMaterial({ color: 0xf6c98a, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false })
+  new THREE.MeshBasicMaterial({ color: 0xf6c98a, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false })
 );
-planeMesh.rotation.x = -Math.PI / 2;
+planeMesh.rotation.y = Math.PI / 2;
 tiltGroup.add(planeMesh);
 
 const ring = new THREE.Mesh(
   new THREE.RingGeometry(1.13, 1.16, 80),
   new THREE.MeshBasicMaterial({ color: 0xd97706, transparent: true, opacity: 0.55, side: THREE.DoubleSide })
 );
-ring.rotation.x = -Math.PI / 2;
+ring.rotation.y = Math.PI / 2;
 tiltGroup.add(ring);
 
-/* 实轴、虚轴 */
-const e1Arrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0.02, 0), 1.1, 0xd97706, 0.1, 0.065);
-const e2Arrow = new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0.02, 0), 1.1, 0xb7791f, 0.1, 0.065);
-tiltGroup.add(e1Arrow, e2Arrow);
+/* 实轴 Re（局部 +Z，复平面内） */
+const reArrow = new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0.012, 0, 0), 1.12, 0xc05621, 0.1, 0.065);
+/* 虚轴 Im（局部 +Y，复平面内） */
+const imArrow = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0.012, 0, 0), 1.12, 0x6b46c1, 0.1, 0.065);
+/* 法线轴（局部 +X，初始与跳跃轴重合） */
+const nArrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 0), 1.45, 0x8a5a00, 0.14, 0.09);
+tiltGroup.add(reArrow, imArrow, nArrow);
 
-/* 法线轴 */
-const nArrow = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0.01, 0), 1.28, 0x8a5a00, 0.14, 0.09);
-tiltGroup.add(nArrow);
-
-/* 相位指针 */
-const needle = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0.04, 0), 0.95, 0x2b6cb0, 0.12, 0.075);
+/* 相位指针（复平面内） */
+const needle = new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0.02, 0, 0), 0.95, 0x2b6cb0, 0.12, 0.075);
 tiltGroup.add(needle);
 
 /* 对齐目标：细射线 + 端点小球 */
-const targetLineGeo = new THREE.BufferGeometry().setFromPoints([
-  new THREE.Vector3(0, 0.04, 0),
-  new THREE.Vector3(1.02, 0.04, 0),
-]);
-const targetLine = new THREE.Line(targetLineGeo, new THREE.LineBasicMaterial({ color: 0x2f855a }));
+const targetLine = new THREE.Line(
+  new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0.02, 0, 0), new THREE.Vector3(0.02, 0, 1)]),
+  new THREE.LineBasicMaterial({ color: 0x2f855a })
+);
 tiltGroup.add(targetLine);
 
 const targetBall = new THREE.Mesh(
   new THREE.SphereGeometry(0.055, 16, 12),
   new THREE.MeshBasicMaterial({ color: 0x2f855a })
 );
+targetBall.position.set(0.02, 0, 1.02);
 tiltGroup.add(targetBall);
 
-/* 弧线工具 */
+/* 弧线工具：复平面内，角从实轴（+Z）起，向虚轴（+Y）转 */
 function makeArc(radius, color, opacity) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(129 * 3), 3));
@@ -215,14 +229,16 @@ function setArc(line, radius, a0, a1) {
   const d = a1 - a0;
   for (let i = 0; i < N; i++) {
     const a = a0 + d * (i / (N - 1));
-    pos.setXYZ(i, radius * Math.cos(a), 0.05, radius * Math.sin(a));
+    pos.setXYZ(i, 0.012, radius * Math.sin(a), radius * Math.cos(a));
   }
   pos.needsUpdate = true;
 }
 
-/* 补量红弧（预设）：0→2ϑ */
 const extraArc = makeArc(1.24, 0xc53030, 0.45);
-/* 补量红带：与红弧同角域，加宽便于观察 */
+const sweepBlue = makeArc(1.06, 0x2b6cb0, 0.4);
+const sweepRed = makeArc(1.26, 0xc53030, 0.95);
+
+/* 补量红带：复平面内 0→2ϑ 的环形扇区 */
 let extraFan = null;
 function updateExtraFan(t) {
   if (extraFan) {
@@ -231,20 +247,29 @@ function updateExtraFan(t) {
     extraFan.material.dispose();
     extraFan = null;
   }
-  const len = 2 * t;
-  if (len < 0.01) return;
-  extraFan = new THREE.Mesh(
-    new THREE.RingGeometry(1.17, 1.31, 64, 1, 0, len),
-    new THREE.MeshBasicMaterial({ color: 0xc53030, transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false })
-  );
-  extraFan.rotation.x = Math.PI / 2;
+  const len = -2 * t;
+  if (len > -0.01) return;
+  const N = 64, r0 = 1.16, r1 = 1.30;
+  const pos = new Float32Array((N + 1) * 6);
+  for (let i = 0; i <= N; i++) {
+    const a = len * i / N;
+    const s = Math.sin(a), c = Math.cos(a);
+    pos[i * 6] = 0.008; pos[i * 6 + 1] = r0 * s; pos[i * 6 + 2] = r0 * c;
+    pos[i * 6 + 3] = 0.008; pos[i * 6 + 4] = r1 * s; pos[i * 6 + 5] = r1 * c;
+  }
+  const idx = [];
+  for (let i = 0; i < N; i++) {
+    const b = i * 2;
+    idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setIndex(idx);
+  extraFan = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
+    color: 0xc53030, transparent: true, opacity: 0.30, side: THREE.DoubleSide, depthWrite: false
+  }));
   tiltGroup.add(extraFan);
 }
-/* 已扫过的蓝弧：0→min(phi,2π) */
-const sweepBlue = makeArc(1.05, 0x2b6cb0, 0.4);
-/* 补 2ϑ 阶段已扫的红弧：0→(phi−2π) */
-const sweepRed = makeArc(1.24, 0xc53030, 0.95);
-
 
 /* ---------- 标签 ---------- */
 function makeLabel(text, color) {
@@ -263,8 +288,8 @@ function makeLabel(text, color) {
   sp.scale.set(1.36, 0.306, 1);
   return sp;
 }
-const lblGrid = makeLabel('格键（固定）', '#5b7a99');
-lblGrid.position.set(-2.75, 0.55, 0);
+const lblGrid = makeLabel('格键（跳跃轴，固定）', '#5b7a99');
+lblGrid.position.set(-2.95, 0.5, 0);
 scene.add(lblGrid);
 
 const lblNormal = makeLabel('法线轴', '#8a5a00');
@@ -272,6 +297,12 @@ tiltGroup.add(lblNormal);
 
 const lblPlane = makeLabel('复平面', '#b7791f');
 tiltGroup.add(lblPlane);
+
+const lblReal = makeLabel('实轴 Re', '#c05621');
+tiltGroup.add(lblReal);
+
+const lblImag = makeLabel('虚轴 Im', '#6b46c1');
+tiltGroup.add(lblImag);
 
 const lblTarget = makeLabel('对齐目标', '#2f855a');
 tiltGroup.add(lblTarget);
@@ -293,7 +324,7 @@ const playBtn = document.getElementById('playBtn');
 const resetView = document.getElementById('resetView');
 
 const state = {
-  tiltDeg: 30,
+  tiltDeg: 0,
   speed: 1,
   phi: 0,
   playing: false,
@@ -317,19 +348,23 @@ function updateReadouts() {
 
 function applyTilt() {
   const t = state.tiltDeg * Math.PI / 180;
-  tiltGroup.rotation.z = -t;
-  setArc(extraArc, 1.24, 0, 2 * t);
+  tiltGroup.rotation.z = -t;                   // 法线从跳跃轴方向向下倾 ϑ
+  setArc(extraArc, 1.24, 0, -2 * t);
   updateExtraFan(t);
-  setArc(sweepBlue, 1.05, 0, 0);
-  setArc(sweepRed, 1.24, 0, 0);
+  setArc(sweepBlue, 1.06, 0, 0);
+  setArc(sweepRed, 1.26, 0, 0);
+  const gy = -Math.sin(t), gz = Math.cos(t);
   targetLine.geometry.setFromPoints([
-    new THREE.Vector3(0, 0.04, 0),
-    new THREE.Vector3(Math.cos(t), 0.04, Math.sin(t)),
+    new THREE.Vector3(0.02, 0, 0),
+    new THREE.Vector3(0.02, gy, gz),
   ]);
-  targetBall.position.set(Math.cos(t), 0.07, Math.sin(t));
-  lblTarget.position.set(1.44 * Math.cos(t), 0.95, 1.44 * Math.sin(t));
-  lblNormal.position.set(0.1, 1.5, 0);
-  lblPlane.position.set(-1.4, 0.12, 0);
+  targetBall.position.set(0.02, gy, gz);
+  lblTarget.visible = state.tiltDeg > 3;
+  lblTarget.position.set(0.05, 1.38 * gy - 0.1, 1.38 * gz);
+  lblNormal.position.set(1.55, 0.18, 0);
+  lblPlane.position.set(0.12, 0.2, -1.34);
+  lblReal.position.set(0.15, -0.18, 1.24);
+  lblImag.position.set(0.16, 1.3, 0);
   updateReadouts();
 }
 
@@ -356,18 +391,17 @@ function render(now) {
     }
   }
 
-  /* 指针方向与颜色 */
-  needle.setDirection(new THREE.Vector3(Math.cos(state.phi), 0, Math.sin(state.phi)));
+  /* 指针方向与颜色（顺时针，偏向法线一侧） */
+  needle.setDirection(new THREE.Vector3(0, -Math.sin(state.phi), Math.cos(state.phi)));
   needle.setColor(new THREE.Color(state.phi > TAU ? 0xc53030 : 0x2b6cb0));
 
   /* 扫过弧 */
-  setArc(sweepBlue, 1.05, 0, Math.min(state.phi, TAU));
-  setArc(sweepRed, 1.24, 0, Math.max(0, state.phi - TAU));
+  setArc(sweepBlue, 1.06, 0, -Math.min(state.phi, TAU));
+  setArc(sweepRed, 1.26, 0, -Math.max(0, state.phi - TAU));
 
   /* 对齐目标闪烁：指针经过 ϑ 方向附近 */
   const aligned = Math.abs(wrapPi(state.phi - t)) < 0.09;
-  const s = aligned ? 1.55 : 1.0;
-  targetBall.scale.setScalar(s);
+  targetBall.scale.setScalar(aligned ? 1.55 : 1.0);
 
   /* 进度：蓝段一拍、红段补量 */
   const beatFrac = Math.min(state.phi, TAU) / total;
@@ -405,7 +439,7 @@ playBtn.addEventListener('click', () => {
 });
 resetView.addEventListener('click', () => {
   camera.position.copy(CAM0);
-  controls.target.set(0, 1.05, 0);
+  controls.target.set(0, 0.1, 0);
   controls.update();
 });
 
