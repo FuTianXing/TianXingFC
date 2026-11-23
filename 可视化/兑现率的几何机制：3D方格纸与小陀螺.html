@@ -58,8 +58,9 @@
   <h1>兑现率的 3D 几何机制</h1>
   <p>跳跃轴是外标架，方向笔直不动，每格 l_P；圆环是内标架，法线轴初始沿跳跃轴（平直时空），可以歪。</p>
   <p class="note">倾斜后法线轴偏 ϑ，复平面里的对齐目标跟着偏 ϑ，一拍两次交接各多转 ϑ，一格就从一拍变成 1+θ 拍。</p>
+  <p class="note">对齐目标是外标架的格键投影，不是实轴：平直时它与实轴重合，倾斜后它离开实轴 ϑ，指针从实轴方向出发，两次交接各要追 ϑ。实轴只是内标架自己的参考轴。</p>
   <p class="note">指针每拍固定转 2π。到拍界会短暂停一下——此时还差 2ϑ 才对上格，红色弧带就是这段补量；补完才走满一格。倾斜归零，法线回到跳跃轴上，红弧消失。</p>
-  <p class="note">示意而非严格几何：体系的约定是倾斜后格键在复平面里的投影相对基准偏 ϑ；图中把 ϑ 直接画成目标相对实轴的偏角。</p>
+  <p class="note">示意而非严格几何：严格把格键投影到倾斜复平面上，投影方向落在虚轴方向、与 ϑ 无关；图中「目标偏 ϑ」是四步里基准偏移这一步的一阶设定画法，不是刚体转动的推论。</p>
 </div>
 
 <div class="panel">
@@ -99,7 +100,7 @@
   <div><span class="dot" style="background:#5b7a99"></span>跳跃轴 / 格键方向（外标架，固定）</div>
   <div><span class="dot" style="background:#8a5a00"></span>法线轴（初始与跳跃轴重合，可歪 ϑ）</div>
   <div><span class="dot" style="background:#c05621"></span>实轴 Re　<span class="dot" style="background:#6b46c1;margin-left:8px"></span>虚轴 Im</div>
-  <div><span class="dot" style="background:#2f855a"></span>对齐目标（随倾斜偏 ϑ）</div>
+  <div><span class="dot" style="background:#2f855a"></span>对齐目标＝格键投影（外标架基准，平直时与实轴重合，偏 ϑ）</div>
   <div><span class="dot" style="background:#2b6cb0"></span>相位指针（每拍 2π）</div>
   <div><span class="dot" style="background:#c53030"></span>补量 2ϑ（两次交接各 ϑ）</div>
 </div>
@@ -304,7 +305,7 @@ tiltGroup.add(lblReal);
 const lblImag = makeLabel('虚轴 Im', '#6b46c1');
 tiltGroup.add(lblImag);
 
-const lblTarget = makeLabel('对齐目标', '#2f855a');
+const lblTarget = makeLabel('格键投影（目标）', '#2f855a');
 tiltGroup.add(lblTarget);
 
 /* ---------- 参数与读数 ---------- */
