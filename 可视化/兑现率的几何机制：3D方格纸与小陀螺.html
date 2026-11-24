@@ -16,7 +16,7 @@
        font-family:"Noto Serif SC","Source Han Serif SC",Georgia,"Songti SC",serif}
   #app{position:fixed;inset:0}
   #app canvas{display:block}
-  .hud{position:fixed;left:24px;top:20px;max-width:470px;pointer-events:none}
+  .hud{position:fixed;left:24px;top:20px;max-width:380px;pointer-events:none}
   .hud h1{font-size:22px;margin:0 0 6px;letter-spacing:.4px}
   .hud p{margin:0;font-size:13px;color:var(--muted);line-height:1.65}
   .hud p.note{margin-top:6px;font-size:12px;color:#8a6d3b}
@@ -42,7 +42,13 @@
   .btns button:hover{background:#f6f1e7}
   .formula{font-size:13px;text-align:center;background:#f7f2e8;border-radius:8px;
            padding:8px;margin-top:10px}
-  .legend{position:fixed;left:24px;bottom:18px;display:grid;gap:5px;font-size:12px;color:var(--muted)}
+  .state-banner{position:fixed;top:16px;left:50%;transform:translateX(-50%);
+  padding:10px 22px;border-radius:10px;border:1px solid #2b6cb0;background:#eaf1fa;
+  color:#2b6cb0;font-size:17px;font-weight:600;letter-spacing:.5px;white-space:nowrap;
+  box-shadow:0 2px 10px rgba(80,60,30,.08);pointer-events:none;z-index:5}
+.state-banner.collision{border-color:#dd6b20;background:#fdf1e7;color:#b7571c}
+@media(max-width:1100px){.state-banner{font-size:14px;padding:8px 14px;top:auto;bottom:70px}}
+.legend{position:fixed;left:24px;bottom:18px;display:grid;gap:5px;font-size:12px;color:var(--muted)}
   .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
   @media(max-width:820px){
     .panel{right:10px;top:10px;width:252px;padding:12px}
@@ -53,6 +59,8 @@
 </head>
 <body>
 <div id="app"></div>
+
+<div id="stateBanner" class="state-banner">震荡往返 · 普朗克时间增加（t_P）</div>
 
 <div class="hud">
   <h1>兑现率的 3D 几何机制</h1>
@@ -254,6 +262,7 @@ const rateV = document.getElementById('rateV');
 const phaseBar = document.getElementById('phaseBar');
 const postureBar = document.getElementById('postureBar');
 const barLabel = document.getElementById('barLabel');
+const stateBanner = document.getElementById('stateBanner');
 const playBtn = document.getElementById('playBtn');
 const resetView = document.getElementById('resetView');
 
@@ -353,21 +362,19 @@ function render(now) {
   phaseBar.style.width = (phaseDone / cycle * 100).toFixed(1) + '%';
   postureBar.style.width = (postureDone / cycle * 100).toFixed(1) + '%';
 
-  let status;
-  if (theta < 1e-6) {
-    status = '平直时空：一格一拍';
-  } else if (previewing) {
-    status = '倾斜预览：法线偏出 ϑ（播放开始去程）';
-  } else if (state.t < 1) {
-    status = '去程：圆心平移一格 l_P，指针转 2π';
-  } else if (state.t < 1 + theta) {
-    status = '碰撞：指针冻结，标架倾斜';
-  } else if (state.t < 2 + theta) {
-    status = '返程：倾斜保持，指针继续转 2π';
+  const inCollision = !previewing && theta > 1e-6 &&
+    ((state.t >= 1 && state.t < 1 + theta) || state.t >= 2 + theta);
+  if (inCollision) {
+    stateBanner.textContent = '碰撞写入 · 相对论时间增加（Δt_g = θ·t_P）';
+    stateBanner.classList.add('collision');
+  } else if (previewing && theta > 1e-6) {
+    stateBanner.textContent = '倾斜预览 · 法线偏出 ϑ';
+    stateBanner.classList.remove('collision');
   } else {
-    status = '碰撞：指针冻结，倾斜保持';
+    stateBanner.textContent = '震荡往返 · 普朗克时间增加（t_P）';
+    stateBanner.classList.remove('collision');
   }
-  barLabel.textContent = `格进度 ${(state.t / cycle * 100).toFixed(0)}% · ${status}`;
+  barLabel.textContent = `格进度 ${(state.t / cycle * 100).toFixed(0)}%`;
 
   timeline.value = Math.round(state.t / cycle * 1000);
   timeVal.textContent = Math.round(state.t / cycle * 100) + '%';
