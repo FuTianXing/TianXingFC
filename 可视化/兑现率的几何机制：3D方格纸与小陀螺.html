@@ -77,7 +77,7 @@
 <div class="hud">
   <h1>兑现率的 3D 几何机制</h1>
   <p>跳跃轴是外标架，方向固定；复平面垂直于内标架法线轴，平直时即垂直于格键方向。法线轴朝向住在 S² 上：倾斜 ϑ（0–180°）、方位 φ（0–360°），内标架整体刚体转动，实轴虚轴随之一起动。</p>
-  <p>动画按「去程—碰撞—返程—碰撞」循环：两段各平移一格 l_P、指针各转 2π；去程碰撞时指针冻结、标架转到倾斜（慢动作），引力时间只在此增加；返程碰撞无新倾斜，引力时间不计。质量源一直在，标架此后一直保持倾斜；普朗克时间跨循环持续累计、不归零。倾斜越大碰撞段越长；默认平直（ϑ=0）一格恰好一拍。法线轴标签实时显示倾角 ϑ。</p>
+  <p>动画按「去程—碰撞—返程—碰撞」循环：两段各平移一格 l_P、指针各转 2π；去程碰撞时指针冻结、标架转到倾斜（慢动作），每次发生倾斜都增加引力时间；返程碰撞无新倾斜，引力时间不计。普朗克时间跨循环持续累计、不归零。倾斜越大碰撞段越长；默认平直（ϑ=0）一格恰好一拍。法线轴标签实时显示倾角 ϑ。</p>
 </div>
 
 <div class="panel">
@@ -335,7 +335,7 @@ function render(now) {
   const slowNow = theta > 1e-6 && state.t >= 1 && state.t < 1 + theta;
   if (state.playing) {
     state.t += dt * 0.42 * state.speed * (slowNow ? 0.30 : 1);
-    if (state.t >= cycle) { state.t -= cycle; state.basePhase += 2; }
+    if (state.t >= cycle) { state.t -= cycle; state.basePhase += 2; state.gravTotal += theta; }
   }
 
   const previewing = !state.playing && state.t < 0.01 && !state.scrub;
@@ -395,7 +395,7 @@ function render(now) {
 
   const phaseDone = Math.min(state.t, 1) + Math.min(Math.max(state.t - (1 + theta), 0), 1);
   const gravGrow = theta > 1e-6 ? Math.min(Math.max(state.t - 1, 0), theta) : 0;
-  state.gravTotal = Math.max(state.gravTotal, gravGrow);
+  const gravShown = state.gravTotal + gravGrow;
   const postureDone = Math.min(Math.max(state.t - 1, 0), theta) + Math.min(Math.max(state.t - (2 + theta), 0), theta);
   phaseBar.style.width = (phaseDone / cycle * 100).toFixed(1) + '%';
   postureBar.style.width = (postureDone / cycle * 100).toFixed(1) + '%';
@@ -419,9 +419,9 @@ function render(now) {
   const phaseShown = state.basePhase + phaseDone;
   timeCounter.textContent = `普朗克时间 ${Math.max(0.01, phaseShown).toFixed(2)} t_P`;
   timeCounter.classList.toggle('frozen', inCollision);
-  gravCounter.textContent = `引力时间 ${Math.max(0.01, state.gravTotal).toFixed(2)} t_P`;
+  gravCounter.textContent = `引力时间 ${Math.max(0.01, gravShown).toFixed(2)} t_P`;
   gravCounter.classList.toggle('frozen', !inCollision1);
-  totalCounter.textContent = `总时间 ${Math.max(0.01, phaseShown + state.gravTotal).toFixed(2)} t_P`;
+  totalCounter.textContent = `总时间 ${Math.max(0.01, phaseShown + gravShown).toFixed(2)} t_P`;
 
   barLabel.textContent = `格进度 ${(state.t / cycle * 100).toFixed(0)}%`;
 
