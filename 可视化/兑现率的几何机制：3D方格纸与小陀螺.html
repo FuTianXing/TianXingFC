@@ -7,8 +7,8 @@
 <style>
   :root{
     --bg:#f7f4ee; --ink:#2d3748; --muted:#718096;
-    --grid:#5b7a99; --inner:#d97706; --target:#2f855a;
-    --needle:#2b6cb0; --extra:#c53030; --re:#c05621; --im:#6b46c1;
+    --grid:#5b7a99; --inner:#d97706; --needle:#2b6cb0;
+    --posture:#dd6b20; --re:#c05621; --im:#6b46c1;
   }
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -20,7 +20,7 @@
   .hud h1{font-size:22px;margin:0 0 6px;letter-spacing:.4px}
   .hud p{margin:0;font-size:13px;color:var(--muted);line-height:1.65}
   .hud p.note{margin-top:6px;font-size:12px;color:#8a6d3b}
-  .panel{position:fixed;right:22px;top:20px;width:312px;background:#fffdf8;
+  .panel{position:fixed;right:22px;top:20px;width:308px;background:#fffdf8;
          border:1px solid #e6dfd2;border-radius:12px;padding:16px 18px;
          box-shadow:0 2px 12px rgba(80,60,30,.08)}
   .panel h2{font-size:14px;margin:0 0 10px;letter-spacing:.4px}
@@ -29,13 +29,12 @@
   .row input[type=range]{flex:1;accent-color:var(--inner)}
   .badge{font-variant-numeric:tabular-nums;background:#f1ece2;border-radius:6px;
          padding:2px 7px;font-size:12px;min-width:52px;text-align:center}
-  .checkrow{display:flex;align-items:center;gap:7px;margin:-2px 0 10px;font-size:12px;color:#5a6577}
   .readout{display:grid;grid-template-columns:1fr auto;gap:5px 10px;font-size:13px;margin:10px 0}
   .readout .k{color:var(--muted)}
   .readout .v{font-variant-numeric:tabular-nums;font-weight:600}
   .bar{display:flex;height:8px;background:#eee6d8;border-radius:4px;overflow:hidden;margin:6px 0 3px}
   .bar > i{display:block;height:100%;background:var(--needle);width:0%}
-  .bar > b{display:block;height:100%;background:var(--extra);width:0%}
+  .bar > b{display:block;height:100%;background:var(--posture);width:0%}
   .small{font-size:11.5px;color:var(--muted)}
   .btns{display:flex;gap:8px;margin-top:10px}
   .btns button{flex:1;padding:8px 10px;border:1px solid #d8cfbf;border-radius:8px;
@@ -57,57 +56,49 @@
 
 <div class="hud">
   <h1>兑现率的 3D 几何机制</h1>
-  <p>跳跃轴是外标架，方向笔直不动，每格 l_P；复平面竖立，法线轴初始沿跳跃轴（平直时空）。</p>
-  <p>写入只定法线轴朝向：倾斜 ϑ 让它从跳跃轴方向向下偏出。复平面绕法线轴的自转 φ（实轴在平面内的方位）不被倾斜指定，须另行设定；勾选「自转跟随倾斜」就是体系的 φ=ϑ 设定。</p>
-  <p>对齐基准是格键的相位像（世界锚定），自转使它在复平面内偏 φ；一拍两次交接各补 φ，合计 2φ。倾斜本身不改复平面内禀方位：把自转设 0，红弧为零、兑现率回到 1。</p>
-  <p class="note">示意而非严格几何：φ=ϑ 是设定，不是倾斜的几何后果；严格正交投影在平直时退化，图中绿球画的是世界锚定的格键相位像，不是正交投影。</p>
+  <p>跳跃轴是外标架，方向固定。复平面竖立，垂直于内标架的法线轴；平直时空法线轴沿跳跃轴，复平面即垂直于格键方向。</p>
+  <p>每格由两段拼接。相位段：指针在复平面内转满 2π，用账面拍长 t_P。姿态段：指针冻结，法线轴从跳跃轴方向转到倾斜 ϑ，用 Δt_g = θ·t_P。倾斜越大姿态段越长，兑现率 N = 1/(1+θ) 越低。</p>
+  <p class="note">默认平直（ϑ = 0），姿态段为零，一格恰好一拍。复平面始终垂直于内标架法线轴；倾斜时随它一起倒，不单独转动。</p>
 </div>
 
 <div class="panel">
   <h2>参数与读数</h2>
   <div class="row">
     <label for="tilt">倾斜 ϑ</label>
-    <input id="tilt" type="range" min="0" max="90" value="30" step="1">
-    <span id="tiltVal" class="badge">30°</span>
+    <input id="tilt" type="range" min="0" max="90" value="0" step="1">
+    <span id="tiltVal" class="badge">0°</span>
   </div>
   <div class="row">
-    <label for="spin">自转 φ</label>
-    <input id="spin" type="range" min="0" max="90" value="30" step="1">
-    <span id="spinVal" class="badge">30°</span>
-  </div>
-  <div class="checkrow">
-    <input id="follow" type="checkbox" checked>
-    <label for="follow">自转跟随倾斜（φ = ϑ，体系设定）</label>
+    <label for="speed">速度</label>
+    <input id="speed" type="range" min="30" max="220" value="100" step="5">
+    <span id="speedVal" class="badge">1.00×</span>
   </div>
 
   <div class="readout">
-    <span class="k">倾斜 ϑ</span><span class="v" id="tiltOut">30°</span>
-    <span class="k">自转 φ</span><span class="v" id="spinOut">30°</span>
-    <span class="k">每次交接补 φ</span><span class="v" id="perV">30°</span>
-    <span class="k">两次交接合计</span><span class="v" id="totalV">60°</span>
-    <span class="k">满一格所需拍数</span><span class="v" id="beatsV">1.167</span>
-    <span class="k">兑现率 N</span><span class="v" id="rateV">0.857</span>
+    <span class="k">倾斜 ϑ</span><span class="v" id="tiltOut">0°</span>
+    <span class="k">姿态段 Δt_g</span><span class="v" id="postV">0.000 t_P</span>
+    <span class="k">每格所需拍数</span><span class="v" id="beatsV">1.000</span>
+    <span class="k">兑现率 N</span><span class="v" id="rateV">1.000</span>
   </div>
 
-  <div class="bar"><i id="beatBar"></i><b id="extraBar"></b></div>
-  <div class="small" id="barLabel">格进度 0% · 等待播放</div>
+  <div class="bar"><i id="phaseBar"></i><b id="postureBar"></b></div>
+  <div class="small" id="barLabel">平直时空：一格一拍</div>
 
   <div class="btns">
     <button id="playBtn">播放</button>
     <button id="resetView">重置视角</button>
   </div>
 
-  <div class="formula">N = 1 / (1 + φ/180°)</div>
+  <div class="formula">N = 1 / (1 + ϑ/180°)</div>
   <div class="small" style="margin-top:6px">拖拽旋转视角 · 滚轮缩放 · 右键平移</div>
 </div>
 
 <div class="legend">
   <div><span class="dot" style="background:#5b7a99"></span>跳跃轴 / 格键方向（外标架，固定）</div>
   <div><span class="dot" style="background:#8a5a00"></span>法线轴（初始沿跳跃轴，倾斜 ϑ 偏出）</div>
+  <div><span class="dot" style="background:#d97706"></span>复平面（垂直于内标架法线轴）</div>
   <div><span class="dot" style="background:#c05621"></span>实轴 Re　<span class="dot" style="background:#6b46c1;margin-left:8px"></span>虚轴 Im</div>
-  <div><span class="dot" style="background:#2f855a"></span>对齐基准＝格键相位像（世界锚定，自转使它偏 φ）</div>
-  <div><span class="dot" style="background:#2b6cb0"></span>相位指针（每拍 2π）</div>
-  <div><span class="dot" style="background:#c53030"></span>补量 2φ（两次交接各 φ，只在自转不为零时出现）</div>
+  <div><span class="dot" style="background:#2b6cb0"></span>相位指针（相位段转 2π，姿态段冻结）</div>
 </div>
 
 <script src="./lib/three.min.js"></script>
@@ -127,7 +118,7 @@ scene.background = new THREE.Color(0xf7f4ee);
 scene.fog = new THREE.Fog(0xf7f4ee, 12, 28);
 
 const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 100);
-const CAM0 = new THREE.Vector3(3.6, 2.1, 3.6);
+const CAM0 = new THREE.Vector3(2.4, 2.5, 5.0);
 camera.position.copy(CAM0);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -153,7 +144,7 @@ const gridArrow = new THREE.ArrowHelper(
 );
 scene.add(gridArrow);
 
-/* 格点刻度（沿 x 的小横线） */
+/* 格点刻度 */
 for (const z of [-2, -1, 1, 2]) {
   const g = new THREE.BufferGeometry().setFromPoints([
     new THREE.Vector3(0, 0, z),
@@ -175,109 +166,33 @@ function makeCircleLine(z, color, opacity) {
 scene.add(makeCircleLine(-1, 0xc7d3df, 0.55));
 scene.add(makeCircleLine(1, 0xc7d3df, 0.55));
 
-/* ---------- 内标架：倾斜组（绕 x 转 ϑ）----------
+/* ---------- 内标架：倾斜组（绕 x 转 λ）----------
    局部：x = 实轴，y = 虚轴，z = 法线轴（平直时沿跳跃轴） */
 const tiltGroup = new THREE.Group();
 scene.add(tiltGroup);
 
-/* 自转组：绕局部 z（法线轴）转 −φ，使实轴方位转 φ */
-const spinGroup = new THREE.Group();
-tiltGroup.add(spinGroup);
-
-/* 复平面圆盘（xy 平面，法线 +z） */
 const planeMesh = new THREE.Mesh(
   new THREE.CircleGeometry(1.15, 80),
   new THREE.MeshBasicMaterial({ color: 0xf6c98a, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false })
 );
-spinGroup.add(planeMesh);
+tiltGroup.add(planeMesh);
 
 const ring = new THREE.Mesh(
   new THREE.RingGeometry(1.13, 1.16, 80),
   new THREE.MeshBasicMaterial({ color: 0xd97706, transparent: true, opacity: 0.55, side: THREE.DoubleSide })
 );
-spinGroup.add(ring);
+tiltGroup.add(ring);
 
 /* 实轴 Re（局部 +x）、虚轴 Im（局部 +y） */
 const reArrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 0.012), 1.12, 0xc05621, 0.1, 0.065);
 const imArrow = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 0.012), 1.12, 0x6b46c1, 0.1, 0.065);
 /* 法线轴（局部 +z，平直时与跳跃轴重合） */
 const nArrow = new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, 0), 1.42, 0x8a5a00, 0.14, 0.09);
-spinGroup.add(reArrow, imArrow, nArrow);
+tiltGroup.add(reArrow, imArrow, nArrow);
 
 /* 相位指针（复平面内，角度从实轴 +x 起向虚轴 +y） */
 const needle = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 0.02), 0.95, 0x2b6cb0, 0.12, 0.075);
-spinGroup.add(needle);
-
-/* 对齐基准：格键相位像（世界锚定），复平面内 + (0,1,0) 方向在倾斜后对应目标 */
-const targetLine = new THREE.Line(
-  new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0.02), new THREE.Vector3(0, 1, 0.02)]),
-  new THREE.LineBasicMaterial({ color: 0x2f855a })
-);
-spinGroup.add(targetLine);
-
-const targetBall = new THREE.Mesh(
-  new THREE.SphereGeometry(0.055, 16, 12),
-  new THREE.MeshBasicMaterial({ color: 0x2f855a })
-);
-targetBall.position.set(0, 1.02, 0.02);
-spinGroup.add(targetBall);
-
-/* 弧线工具：xy 平面内，角从 +x 起 */
-function makeArc(radius, color, opacity) {
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(129 * 3), 3));
-  const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity });
-  const line = new THREE.Line(geo, mat);
-  spinGroup.add(line);
-  return line;
-}
-function setArc(line, radius, a0, a1) {
-  const pos = line.geometry.attributes.position;
-  const N = 129;
-  const d = a1 - a0;
-  for (let i = 0; i < N; i++) {
-    const a = a0 + d * (i / (N - 1));
-    pos.setXYZ(i, radius * Math.cos(a), radius * Math.sin(a), 0.014);
-  }
-  pos.needsUpdate = true;
-}
-
-const extraArc = makeArc(1.24, 0xc53030, 0.45);
-const sweepBlue = makeArc(1.06, 0x2b6cb0, 0.4);
-const sweepRed = makeArc(1.26, 0xc53030, 0.95);
-
-/* 补量红带：xy 平面内 0→2φ 的环形扇区 */
-let extraFan = null;
-function updateExtraFan(p) {
-  if (extraFan) {
-    spinGroup.remove(extraFan);
-    extraFan.geometry.dispose();
-    extraFan.material.dispose();
-    extraFan = null;
-  }
-  const len = 2 * p;
-  if (len < 0.01) return;
-  const N = 64, r0 = 1.16, r1 = 1.30;
-  const pos = new Float32Array((N + 1) * 6);
-  for (let i = 0; i <= N; i++) {
-    const a = len * i / N;
-    const c = Math.cos(a), s = Math.sin(a);
-    pos[i * 6] = r0 * c; pos[i * 6 + 1] = r0 * s; pos[i * 6 + 2] = 0.008;
-    pos[i * 6 + 3] = r1 * c; pos[i * 6 + 4] = r1 * s; pos[i * 6 + 5] = 0.008;
-  }
-  const idx = [];
-  for (let i = 0; i < N; i++) {
-    const b = i * 2;
-    idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  geo.setIndex(idx);
-  extraFan = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
-    color: 0xc53030, transparent: true, opacity: 0.30, side: THREE.DoubleSide, depthWrite: false
-  }));
-  spinGroup.add(extraFan);
-}
+tiltGroup.add(needle);
 
 /* ---------- 标签 ---------- */
 function makeLabel(text, color) {
@@ -293,95 +208,59 @@ function makeLabel(text, color) {
   const tex = new THREE.CanvasTexture(c);
   tex.anisotropy = 4;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
-  sp.scale.set(1.36, 0.306, 1);
+  sp.scale.set(1.3, 0.2925, 1);
   return sp;
 }
 const lblNormal = makeLabel('法线轴', '#8a5a00');
-spinGroup.add(lblNormal);
+lblNormal.position.set(0.38, 0.12, 1.62);
+tiltGroup.add(lblNormal);
 
 const lblPlane = makeLabel('复平面', '#b7791f');
-spinGroup.add(lblPlane);
+lblPlane.position.set(-1.3, 0.3, 0.05);
+tiltGroup.add(lblPlane);
 
 const lblReal = makeLabel('实轴 Re', '#c05621');
-spinGroup.add(lblReal);
+lblReal.position.set(1.18, 0.28, 0.05);
+tiltGroup.add(lblReal);
 
 const lblImag = makeLabel('虚轴 Im', '#6b46c1');
-spinGroup.add(lblImag);
-
-const lblTarget = makeLabel('格键相位像', '#2f855a');
-spinGroup.add(lblTarget);
+lblImag.position.set(0.12, 1.26, 0.05);
+tiltGroup.add(lblImag);
 
 /* ---------- 参数与读数 ---------- */
 const tilt = document.getElementById('tilt');
-const spinEl = document.getElementById('spin');
-const followEl = document.getElementById('follow');
+const speedEl = document.getElementById('speed');
 const tiltVal = document.getElementById('tiltVal');
-const spinVal = document.getElementById('spinVal');
+const speedVal = document.getElementById('speedVal');
 const tiltOut = document.getElementById('tiltOut');
-const spinOut = document.getElementById('spinOut');
-const perV = document.getElementById('perV');
-const totalV = document.getElementById('totalV');
+const postV = document.getElementById('postV');
 const beatsV = document.getElementById('beatsV');
 const rateV = document.getElementById('rateV');
-const beatBar = document.getElementById('beatBar');
-const extraBar = document.getElementById('extraBar');
+const phaseBar = document.getElementById('phaseBar');
+const postureBar = document.getElementById('postureBar');
 const barLabel = document.getElementById('barLabel');
 const playBtn = document.getElementById('playBtn');
 const resetView = document.getElementById('resetView');
 
 const state = {
-  tiltDeg: 30,
-  spinDeg: 30,
-  follow: true,
+  tiltDeg: 0,
   speed: 1,
-  phi: 0,
+  t: 0,
   playing: false,
-  holdUntil: 0,
   last: 0,
 };
 
 const TAU = Math.PI * 2;
 
 function updateReadouts() {
-  const p = state.spinDeg / 180;                 // φ 的归一化读数
-  const beats = 1 + p;
+  const theta = state.tiltDeg / 180;
+  const beats = 1 + theta;
   const rate = 1 / beats;
   tiltVal.textContent = state.tiltDeg + '°';
-  spinVal.textContent = state.spinDeg + '°';
   tiltOut.textContent = state.tiltDeg + '°';
-  spinOut.textContent = state.spinDeg + '°';
-  perV.textContent = state.spinDeg + '°';
-  totalV.textContent = (2 * state.spinDeg) + '°';
+  postV.textContent = theta.toFixed(3) + ' t_P';
   beatsV.textContent = beats.toFixed(3);
   rateV.textContent = rate.toFixed(3);
-}
-
-function applyTilt() {
-  const t = state.tiltDeg * Math.PI / 180;
-  const p = state.spinDeg * Math.PI / 180;
-  tiltGroup.rotation.x = t;                     // 法线从跳跃轴方向向下偏 ϑ
-  spinGroup.rotation.z = -p;                    // 复平面绕法线自转，实轴方位转 φ
-  setArc(extraArc, 1.24, 0, 2 * p);
-  updateExtraFan(p);
-  setArc(sweepBlue, 1.06, 0, 0);
-  setArc(sweepRed, 1.26, 0, 0);
-  const tx = -Math.sin(p), ty = Math.cos(p);    // 目标 η = 90° + φ
-  targetLine.geometry.setFromPoints([
-    new THREE.Vector3(0, 0, 0.02),
-    new THREE.Vector3(tx, ty, 0.02),
-  ]);
-  targetBall.position.set(tx, ty, 0.04);
-  lblTarget.visible = state.spinDeg > 3;
-  lblTarget.position.set(1.4 * tx, 1.4 * ty, 0.15);
-  lblNormal.position.set(0.15, 0.1, 1.5);
-  lblPlane.position.set(-1.25, 0.35, 0.1);
-  lblReal.position.set(1.24, 0.05, 0.1);
-  lblImag.position.set(0.1, 1.3, 0.1);
-  updateReadouts();
-}
-
-function wrapPi(a) {
-  return Math.atan2(Math.sin(a), Math.cos(a));
 }
 
 function render(now) {
@@ -389,88 +268,57 @@ function render(now) {
   const dt = Math.min((now - state.last) / 1000, 0.05);
   state.last = now;
 
-  const p = state.spinDeg * Math.PI / 180;
-  const total = TAU + 2 * p;
+  const theta = state.tiltDeg / 180;
+  const tiltRad = state.tiltDeg * Math.PI / 180;
+  const total = 1 + theta;
 
-  if (state.playing && now >= state.holdUntil) {
-    const prev = state.phi;
-    state.phi += TAU * 0.42 * state.speed * dt;
-    if (2 * p > 0.005 && prev < TAU && state.phi >= TAU) {
-      state.phi = TAU;
-      state.holdUntil = now + 700;
-    } else if (state.phi >= total) {
-      state.phi -= total;
-    }
+  if (state.playing) {
+    state.t += dt * 0.42 * state.speed;
+    if (state.t >= total) state.t = 0;
   }
 
-  /* 指针方向与颜色 */
-  needle.setDirection(new THREE.Vector3(Math.cos(state.phi), Math.sin(state.phi), 0));
-  needle.setColor(new THREE.Color(state.phi > TAU ? 0xc53030 : 0x2b6cb0));
+  /* 相位段 0→1：指针转 2π，法线在平直位置 */
+  const phaseU = Math.min(state.t, 1);
+  const eta = TAU * phaseU;
 
-  /* 扫过弧 */
-  setArc(sweepBlue, 1.06, 0, Math.min(state.phi, TAU));
-  setArc(sweepRed, 1.26, 0, Math.max(0, state.phi - TAU));
+  /* 姿态段 1→1+θ：指针冻结，法线从跳跃轴转到倾斜 ϑ */
+  const posU = theta > 1e-6 ? Math.min(Math.max((state.t - 1) / theta, 0), 1) : 0;
+  tiltGroup.rotation.x = tiltRad * posU;
+  lblNormal.visible = state.tiltDeg > 3;
 
-  /* 对齐基准闪烁：指针经过 90°+φ 或 270°+φ */
-  const a1 = Math.abs(wrapPi(state.phi - (Math.PI / 2 + p)));
-  const a2 = Math.abs(wrapPi(state.phi - (3 * Math.PI / 2 + p)));
-  targetBall.scale.setScalar(Math.min(a1, a2) < 0.09 ? 1.55 : 1.0);
+  needle.setDirection(new THREE.Vector3(Math.cos(eta), Math.sin(eta), 0));
+  needle.setColor(new THREE.Color(state.t <= 1 ? 0x2b6cb0 : 0x9aa7b5));
 
-  /* 进度：蓝段一拍、红段补量 */
-  const beatFrac = Math.min(state.phi, TAU) / total;
-  const extraFrac = Math.max(0, state.phi - TAU) / total;
-  beatBar.style.width = (beatFrac * 100).toFixed(1) + '%';
-  extraBar.style.width = (extraFrac * 100).toFixed(1) + '%';
+  phaseBar.style.width = (Math.min(state.t, 1) / total * 100).toFixed(1) + '%';
+  postureBar.style.width = (Math.max(0, state.t - 1) / total * 100).toFixed(1) + '%';
 
-  let phase;
-  if (state.phi <= TAU) {
-    phase = state.phi >= TAU - 0.02 ? '一拍完成，还差 2φ' : '第 1 拍（每拍转 2π）';
+  let status;
+  if (state.t <= 1) {
+    status = '相位段：指针转 2π（用时 t_P）';
+  } else if (state.t < total - 0.01) {
+    status = `姿态段：指针冻结，法线已转 ${Math.round(posU * 100)}%`;
   } else {
-    const q = 2 * p > 1e-6 ? (state.phi - TAU) / (2 * p) * 100 : 100;
-    phase = `补 2φ：${Math.min(100, Math.round(q))}%`;
+    status = '走满一格';
   }
-  barLabel.textContent = `格进度 ${(state.phi / total * 100).toFixed(0)}% · ${phase}`;
+  barLabel.textContent = `格进度 ${(state.t / total * 100).toFixed(0)}% · ${status}`;
 
   controls.update();
   renderer.render(scene, camera);
   requestAnimationFrame(render);
 }
 
-function syncSpin() {
-  if (state.follow) {
-    state.spinDeg = state.tiltDeg;
-    spinEl.value = state.spinDeg;
-    spinEl.disabled = true;
-    spinVal.style.opacity = 0.65;
-  } else {
-    spinEl.disabled = false;
-    spinVal.style.opacity = 1;
-  }
-}
-
 tilt.addEventListener('input', () => {
   state.tiltDeg = Number(tilt.value);
-  if (state.follow) state.spinDeg = state.tiltDeg;
-  state.phi = 0;
-  syncSpin();
-  applyTilt();
+  state.t = 0;
+  updateReadouts();
 });
-spinEl.addEventListener('input', () => {
-  state.spinDeg = Number(spinEl.value);
-  state.phi = 0;
-  applyTilt();
-});
-followEl.addEventListener('change', () => {
-  state.follow = followEl.checked;
-  if (state.follow) state.spinDeg = state.tiltDeg;
-  state.phi = 0;
-  syncSpin();
-  applyTilt();
+speedEl.addEventListener('input', () => {
+  state.speed = Number(speedEl.value) / 100;
+  speedVal.textContent = state.speed.toFixed(2) + '×';
 });
 playBtn.addEventListener('click', () => {
   state.playing = !state.playing;
-  const total = TAU + 2 * state.spinDeg * Math.PI / 180;
-  if (state.playing && state.phi >= total - 1e-6) state.phi = 0;
+  if (state.playing) state.t = 0;
   playBtn.textContent = state.playing ? '暂停' : '播放';
 });
 resetView.addEventListener('click', () => {
@@ -485,8 +333,7 @@ addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight);
 });
 
-syncSpin();
-applyTilt();
+updateReadouts();
 requestAnimationFrame(render);
 </script>
 </body>
