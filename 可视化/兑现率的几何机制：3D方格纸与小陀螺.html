@@ -171,8 +171,8 @@ function makeCircleLine(z, color, opacity) {
   const geo = new THREE.BufferGeometry().setFromPoints(pts);
   return new THREE.Line(geo, new THREE.LineBasicMaterial({ color, transparent: true, opacity }));
 }
-scene.add(makeCircleLine(-0.5, 0xc7d3df, 0.55));
-scene.add(makeCircleLine(0.5, 0xc7d3df, 0.55));
+scene.add(makeCircleLine(-1, 0xc7d3df, 0.55));
+scene.add(makeCircleLine(1, 0xc7d3df, 0.55));
 
 /* ---------- 内标架：倾斜组（绕 x 转 λ）----------
    局部：x = 实轴，y = 虚轴，z = 法线轴（平直时沿跳跃轴） */
@@ -232,7 +232,7 @@ lblReal.position.set(-1.2, 0.28, 0.05);
 tiltGroup.add(lblReal);
 
 const lblImag = makeLabel('虚轴 Im', '#6b46c1');
-lblImag.position.set(0.12, 1.26, 0.05);
+lblImag.position.set(0.92, 0.52, 0.05);
 tiltGroup.add(lblImag);
 
 /* ---------- 参数与读数 ---------- */
@@ -297,32 +297,32 @@ function render(now) {
 
   let zPos, eta, lam;
   if (previewing) {
-    zPos = 0.5;
+    zPos = 1;
     eta = 0;
     lam = tiltRad;
   } else if (theta < 1e-6) {
     if (state.t < 1) {
-      zPos = 0.5 - state.t;
+      zPos = 1 - 2 * state.t;
       eta = TAU * state.t;
     } else {
-      zPos = -0.5 + (state.t - 1);
+      zPos = -1 + 2 * (state.t - 1);
       eta = TAU * (state.t - 1);
     }
     lam = 0;
   } else if (state.t < 1) {
-    zPos = 0.5 - state.t;
+    zPos = 1 - 2 * state.t;
     eta = TAU * state.t;
     lam = state.everTilted ? tiltRad : 0;
   } else if (state.t < 1 + theta) {
-    zPos = -0.5;
+    zPos = -1;
     eta = TAU;
     lam = tiltRad * Math.min((state.t - 1) / theta, 1);
   } else if (state.t < 2 + theta) {
-    zPos = -0.5 + (state.t - 1 - theta);
+    zPos = -1 + 2 * (state.t - 1 - theta);
     eta = TAU * (state.t - 1 - theta);
     lam = tiltRad;
   } else {
-    zPos = 0.5;
+    zPos = 1;
     eta = TAU;
     lam = tiltRad;
   }
