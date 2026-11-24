@@ -192,7 +192,7 @@ const ring = new THREE.Mesh(
 tiltGroup.add(ring);
 
 /* 实轴 Re（局部 +x）、虚轴 Im（局部 +y） */
-const reArrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 0.012), 1.12, 0xc05621, 0.1, 0.065);
+const reArrow = new THREE.ArrowHelper(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 0, 0.012), 1.12, 0xc05621, 0.1, 0.065);
 const imArrow = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 0.012), 1.12, 0x6b46c1, 0.1, 0.065);
 /* 法线轴（局部 +z，平直时与跳跃轴重合） */
 const nArrow = new THREE.ArrowHelper(new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 0, 0), 1.42, 0x8a5a00, 0.14, 0.09);
@@ -224,11 +224,11 @@ lblNormal.position.set(0.38, 0.12, -1.62);
 tiltGroup.add(lblNormal);
 
 const lblPlane = makeLabel('复平面', '#b7791f');
-lblPlane.position.set(-1.3, 0.55, 0.05);
+lblPlane.position.set(-1.05, 0.95, 0.05);
 tiltGroup.add(lblPlane);
 
 const lblReal = makeLabel('实轴 Re', '#c05621');
-lblReal.position.set(1.2, 0.28, 0.05);
+lblReal.position.set(-1.2, 0.28, 0.05);
 tiltGroup.add(lblReal);
 
 const lblImag = makeLabel('虚轴 Im', '#6b46c1');
@@ -302,15 +302,15 @@ function render(now) {
   const previewing = !state.playing && state.t < 0.01;
   const lam = previewing ? tiltRad : (state.t <= 1 ? 0 : tiltRad * posU);
   const n = new THREE.Vector3(
-    Math.sin(lam) * Math.cos(phiRad),
     Math.sin(lam) * Math.sin(phiRad),
+    -Math.sin(lam) * Math.cos(phiRad),
     -Math.cos(lam)
   );
   const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, -1), n);
   tiltGroup.quaternion.copy(q);
   lblNormal.visible = state.tiltDeg > 3;
 
-  needle.setDirection(new THREE.Vector3(Math.cos(eta), Math.sin(eta), 0));
+  needle.setDirection(new THREE.Vector3(-Math.cos(eta), Math.sin(eta), 0));
   needle.setColor(new THREE.Color(state.t <= 1 ? 0x2b6cb0 : 0x9aa7b5));
 
   phaseBar.style.width = (Math.min(state.t, 1) / total * 100).toFixed(1) + '%';
