@@ -58,8 +58,8 @@
   <h1>兑现率的 3D 几何机制</h1>
   <p>跳跃轴是外标架，方向固定（箭头向右）。复平面竖立，垂直于内标架的法线轴；平直时空法线轴沿跳跃轴、与格键同向，复平面即垂直于格键方向。</p>
   <p>法线轴朝向住在球面 S² 上：倾斜 ϑ（0–180°）定偏出角，方位 φ（0–360°）定偏向；内标架整体作刚体转动，实轴、虚轴随之一起动。拖动两个滑块即可看它指向球面任意方向。</p>
-  <p>播放时两段严格串行：姿态段法线转向 ϑ，指针冻结；相位段法线在平直位，指针才转 2π。归平是瞬时的，不安排在指针转动期间。</p>
-  <p>每格由两段拼接。平移段：圆心从一侧格点走到另一侧，正好一格 l_P，指针在复平面内转满 2π，用账面拍长 t_P。姿态段：到达格点发生碰撞，指针冻结，法线轴从跳跃轴方向转到倾斜 ϑ，用 Δt_g = θ·t_P。倾斜越大姿态段越长，兑现率 N = 1/(1+θ) 越低。</p>
+  <p>播放严格串行：指针转动期间法线保持当时姿态，碰撞时指针冻结、标架倾斜。碰撞之后倾斜保持，折返期间仍是斜的，不再归平。</p>
+  <p>动画按「去程—碰撞—返程—碰撞」循环：去程与返程各平移一格 l_P、指针各转 2π；两次碰撞指针冻结。倾斜只在第一次碰撞时写入，此后一直保持。倾斜越大碰撞段越长，兑现率 N = 1/(1+θ) 越低。</p>
   <p class="note">默认平直（ϑ = 0），姿态段为零，一格恰好一拍。复平面始终垂直于内标架法线轴；倾斜时随它一起倒，不单独转动。暂停时画面停在倾斜完成的姿态，拖动滑块即可看到法线偏出。</p>
 </div>
 
@@ -106,7 +106,7 @@
   <div><span class="dot" style="background:#8a5a00"></span>法线轴（初始沿跳跃轴，S² 上按 ϑ、φ 偏出）</div>
   <div><span class="dot" style="background:#d97706"></span>复平面（垂直于内标架法线轴）</div>
   <div><span class="dot" style="background:#c05621"></span>实轴 Re（随刚体转动）　<span class="dot" style="background:#6b46c1;margin-left:8px"></span>虚轴 Im</div>
-  <div><span class="dot" style="background:#2b6cb0"></span>相位指针（相位段转 2π，姿态段冻结）</div>
+  <div><span class="dot" style="background:#2b6cb0"></span>相位指针（平移段转 2π，碰撞时冻结）</div>
 </div>
 
 <script src="./lib/three.min.js"></script>
@@ -259,6 +259,7 @@ const state = {
   speed: 1,
   t: 0,
   playing: false,
+  everTilted: false,
   last: 0,
 };
 
@@ -284,24 +285,49 @@ function render(now) {
 
   const theta = state.tiltDeg / 180;
   const tiltRad = state.tiltDeg * Math.PI / 180;
-  const total = 1 + theta;
+  const cycle = 2 + 2 * theta;
 
   if (state.playing) {
     state.t += dt * 0.42 * state.speed;
-    if (state.t >= total) state.t = 0;
+    if (state.t >= cycle) state.t -= cycle;
   }
 
-  /* 相位段 0→1：指针转 2π，法线在平直位置 */
-  const phaseU = Math.min(state.t, 1);
-  const eta = TAU * phaseU;
-
-  /* 姿态段：指针冻结，λ 从 0 升到 ϑ；相位段法线停在平直位（归平瞬时，不占指针转动时间）。
-     暂停在 t=0 时显示倾斜完成姿态，滑块调整即时可见。 */
-  const posU = theta > 1e-6 ? Math.min(Math.max((state.t - 1) / theta, 0), 1) : 0;
-  const phiRad = state.azimDeg * Math.PI / 180;
   const previewing = !state.playing && state.t < 0.01;
-  const lam = previewing ? tiltRad : (state.t <= 1 ? 0 : tiltRad * posU);
-  const zPos = previewing ? 0.5 : (state.t <= 1 ? 0.5 - Math.min(state.t, 1) : -0.5);
+  const phiRad = state.azimDeg * Math.PI / 180;
+
+  let zPos, eta, lam;
+  if (previewing) {
+    zPos = 0.5;
+    eta = 0;
+    lam = tiltRad;
+  } else if (theta < 1e-6) {
+    if (state.t < 1) {
+      zPos = 0.5 - state.t;
+      eta = TAU * state.t;
+    } else {
+      zPos = -0.5 + (state.t - 1);
+      eta = TAU * (state.t - 1);
+    }
+    lam = 0;
+  } else if (state.t < 1) {
+    zPos = 0.5 - state.t;
+    eta = TAU * state.t;
+    lam = state.everTilted ? tiltRad : 0;
+  } else if (state.t < 1 + theta) {
+    zPos = -0.5;
+    eta = TAU;
+    lam = tiltRad * Math.min((state.t - 1) / theta, 1);
+  } else if (state.t < 2 + theta) {
+    zPos = -0.5 + (state.t - 1 - theta);
+    eta = TAU * (state.t - 1 - theta);
+    lam = tiltRad;
+  } else {
+    zPos = 0.5;
+    eta = TAU;
+    lam = tiltRad;
+  }
+  if (state.t >= 1 + theta) state.everTilted = true;
+
   tiltGroup.position.z = zPos;
   const n = new THREE.Vector3(
     Math.sin(lam) * Math.sin(phiRad),
@@ -313,24 +339,30 @@ function render(now) {
   lblNormal.visible = lam > 0.05;
 
   needle.setDirection(new THREE.Vector3(-Math.cos(eta), Math.sin(eta), 0));
-  needle.setColor(new THREE.Color(state.t <= 1 ? 0x2b6cb0 : 0x9aa7b5));
+  const frozen = !previewing && theta > 1e-6 &&
+    ((state.t >= 1 && state.t < 1 + theta) || state.t >= 2 + theta);
+  needle.setColor(new THREE.Color(frozen ? 0x9aa7b5 : 0x2b6cb0));
 
-  phaseBar.style.width = (Math.min(state.t, 1) / total * 100).toFixed(1) + '%';
-  postureBar.style.width = (Math.max(0, state.t - 1) / total * 100).toFixed(1) + '%';
+  const phaseDone = Math.min(state.t, 1) + Math.min(Math.max(state.t - (1 + theta), 0), 1);
+  const postureDone = Math.min(Math.max(state.t - 1, 0), theta) + Math.min(Math.max(state.t - (2 + theta), 0), theta);
+  phaseBar.style.width = (phaseDone / cycle * 100).toFixed(1) + '%';
+  postureBar.style.width = (postureDone / cycle * 100).toFixed(1) + '%';
 
   let status;
-  if (state.tiltDeg <= 0.5) {
+  if (previewing) {
+    status = '倾斜预览：法线偏出 ϑ（播放开始去程）';
+  } else if (theta < 1e-6) {
     status = '平直时空：一格一拍';
-  } else if (state.t <= 1) {
-    status = (state.t < 0.01 && !state.playing)
-      ? '倾斜预览：法线偏出 ϑ（播放后回到起点平移）'
-      : '平移段：圆心走一格 l_P，指针转 2π';
-  } else if (state.t < total - 0.01) {
-    status = `碰撞：标架倾斜，指针冻结（已转 ${Math.round(posU * 100)}%）`;
+  } else if (state.t < 1) {
+    status = '去程：圆心平移一格 l_P，指针转 2π';
+  } else if (state.t < 1 + theta) {
+    status = '碰撞：指针冻结，标架倾斜';
+  } else if (state.t < 2 + theta) {
+    status = '返程：倾斜保持，指针继续转 2π';
   } else {
-    status = '走满一格';
+    status = '碰撞：指针冻结，倾斜保持';
   }
-  barLabel.textContent = `格进度 ${(state.t / total * 100).toFixed(0)}% · ${status}`;
+  barLabel.textContent = `格进度 ${(state.t / cycle * 100).toFixed(0)}% · ${status}`;
 
   controls.update();
   renderer.render(scene, camera);
@@ -340,6 +372,7 @@ function render(now) {
 tilt.addEventListener('input', () => {
   state.tiltDeg = Number(tilt.value);
   state.t = 0;
+  state.everTilted = false;
   updateReadouts();
 });
 azimEl.addEventListener('input', () => {
@@ -352,7 +385,7 @@ speedEl.addEventListener('input', () => {
 });
 playBtn.addEventListener('click', () => {
   state.playing = !state.playing;
-  if (state.playing) state.t = 0;
+  if (state.playing) { state.t = 0; state.everTilted = false; }
   playBtn.textContent = state.playing ? '暂停' : '播放';
 });
 resetView.addEventListener('click', () => {
