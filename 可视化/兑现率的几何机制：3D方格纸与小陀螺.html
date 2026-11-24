@@ -91,7 +91,7 @@
 
   <div class="btns">
     <button id="playBtn">播放</button>
-    <button id="resetView">重置</button>
+    <button id="resetView">重置相位</button>
   </div>
 
   <div class="formula">N = 1 / (1 + ϑ/180°)</div>
@@ -386,9 +386,6 @@ playBtn.addEventListener('click', () => {
   playBtn.textContent = state.playing ? '暂停' : '播放';
 });
 resetView.addEventListener('click', () => {
-  camera.position.copy(CAM0);
-  controls.target.set(0, 0, 0);
-  controls.update();
   state.t = 0;
   state.everTilted = false;
   state.playing = true;
