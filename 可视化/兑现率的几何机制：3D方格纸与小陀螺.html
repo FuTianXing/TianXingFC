@@ -74,7 +74,7 @@
 <div class="hud">
   <h1>兑现率的 3D 几何机制</h1>
   <p>跳跃轴是外标架，方向固定；复平面垂直于内标架法线轴，平直时即垂直于格键方向。法线轴朝向住在 S² 上：倾斜 ϑ（0–180°）、方位 φ（0–360°），内标架整体刚体转动，实轴虚轴随之一起动。</p>
-  <p>动画按「去程—碰撞—返程—碰撞」循环：两段各平移一格 l_P、指针各转 2π；去程碰撞时指针冻结、标架转到倾斜，折返期间保持倾斜，返程碰撞再转回平直。倾斜越大碰撞段越长，N = 1/(1+θ) 越低；默认平直（ϑ=0）一格恰好一拍。碰撞段慢动作播放，法线轴标签实时显示倾角 ϑ。</p>
+  <p>动画按「去程—碰撞—返程—碰撞」循环：两段各平移一格 l_P、指针各转 2π；去程碰撞时指针冻结、标架转到倾斜，此后一直保持倾斜（质量源一直在），每次碰撞都是一次写入（法线轴闪动）。倾斜越大碰撞段越长，N = 1/(1+θ) 越低；默认平直（ϑ=0）一格恰好一拍。碰撞段慢动作播放，法线轴标签实时显示倾角 ϑ。</p>
 </div>
 
 <div class="panel">
@@ -215,6 +215,9 @@ const reArrow = new THREE.ArrowHelper(new THREE.Vector3(-1, 0, 0), new THREE.Vec
 const imArrow = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 0.012), 1.12, 0x6b46c1, 0.1, 0.065);
 /* 法线轴（局部 +z，平直时与跳跃轴重合） */
 const nArrow = new THREE.ArrowHelper(new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 0, 0), 1.42, 0x8a5a00, 0.14, 0.09);
+const nBaseColor = new THREE.Color(0x8a5a00);
+const nWriteColor = new THREE.Color(0xd98e04);
+const nCurColor = new THREE.Color();
 tiltGroup.add(reArrow, imArrow, nArrow);
 
 /* 相位指针（复平面内，角度从实轴 +x 起向虚轴 +y） */
@@ -295,6 +298,7 @@ const state = {
   t: 0,
   playing: false,
   scrub: false,
+  everTilted: false,
   last: 0,
 };
 
@@ -349,7 +353,7 @@ function render(now) {
   } else if (state.t < 1) {
     zPos = 1 - 2 * state.t;
     eta = TAU * state.t;
-    lam = 0;
+    lam = state.everTilted ? tiltRad : 0;
   } else if (state.t < 1 + theta) {
     zPos = -1;
     eta = TAU;
@@ -361,8 +365,9 @@ function render(now) {
   } else {
     zPos = 1;
     eta = TAU;
-    lam = tiltRad * (1 - Math.min((state.t - (2 + theta)) / theta, 1));
+    lam = tiltRad;
   }
+  if (state.t >= 1 + theta) state.everTilted = true;
   setLabel(lblNormal, `法线轴 ϑ = ${Math.round(lam * 180 / Math.PI)}°`);
 
   tiltGroup.position.z = zPos;
@@ -379,6 +384,9 @@ function render(now) {
   const frozen = !previewing && theta > 1e-6 &&
     ((state.t >= 1 && state.t < 1 + theta) || state.t >= 2 + theta);
   needle.setColor(new THREE.Color(frozen ? 0x9aa7b5 : 0x2b6cb0));
+  const writeGlow = frozen ? 0.5 + 0.5 * Math.sin(now / 130) : 0;
+  nCurColor.copy(nBaseColor).lerp(nWriteColor, writeGlow * 0.85);
+  nArrow.setColor(nCurColor);
 
   const phaseDone = Math.min(state.t, 1) + Math.min(Math.max(state.t - (1 + theta), 0), 1);
   const postureDone = Math.min(Math.max(state.t - 1, 0), theta) + Math.min(Math.max(state.t - (2 + theta), 0), theta);
@@ -421,6 +429,7 @@ function render(now) {
 tilt.addEventListener('input', () => {
   state.tiltDeg = Number(tilt.value);
   state.t = 0;
+  state.everTilted = false;
   updateReadouts();
 });
 azimEl.addEventListener('input', () => {
@@ -438,15 +447,17 @@ timeline.addEventListener('input', () => {
   const theta = state.tiltDeg / 180;
   const cycle = 2 + 2 * theta;
   state.t = Number(timeline.value) / 1000 * cycle;
+  state.everTilted = state.t >= 1 + theta;
 });
 playBtn.addEventListener('click', () => {
   state.playing = !state.playing;
   state.scrub = false;
-  if (state.playing) { state.t = 0; }
+  if (state.playing) { state.t = 0; state.everTilted = false; }
   playBtn.textContent = state.playing ? '暂停' : '播放';
 });
 resetView.addEventListener('click', () => {
   state.t = 0;
+  state.everTilted = false;
   state.scrub = false;
   state.playing = false;
   playBtn.textContent = '播放';
