@@ -56,11 +56,8 @@
 
 <div class="hud">
   <h1>兑现率的 3D 几何机制</h1>
-  <p>跳跃轴是外标架，方向固定（箭头向右）。复平面竖立，垂直于内标架的法线轴；平直时空法线轴沿跳跃轴、与格键同向，复平面即垂直于格键方向。</p>
-  <p>法线轴朝向住在球面 S² 上：倾斜 ϑ（0–180°）定偏出角，方位 φ（0–360°）定偏向；内标架整体作刚体转动，实轴、虚轴随之一起动。拖动两个滑块即可看它指向球面任意方向。</p>
-  <p>播放严格串行：指针转动期间法线保持当时姿态，碰撞时指针冻结、标架倾斜。碰撞之后倾斜保持，折返期间仍是斜的，不再归平。</p>
-  <p>动画按「去程—碰撞—返程—碰撞」循环：去程与返程各平移一格 l_P、指针各转 2π；两次碰撞指针冻结。倾斜只在第一次碰撞时写入，此后一直保持。倾斜越大碰撞段越长，兑现率 N = 1/(1+θ) 越低。</p>
-  <p class="note">默认平直（ϑ = 0），姿态段为零，一格恰好一拍。复平面始终垂直于内标架法线轴；倾斜时随它一起倒，不单独转动。暂停时画面停在倾斜完成的姿态，拖动滑块即可看到法线偏出。</p>
+  <p>跳跃轴是外标架，方向固定；复平面垂直于内标架法线轴，平直时即垂直于格键方向。法线轴朝向住在 S² 上：倾斜 ϑ（0–180°）、方位 φ（0–360°），内标架整体刚体转动，实轴虚轴随之一起动。</p>
+  <p>动画按「去程—碰撞—返程—碰撞」循环：两段各平移一格 l_P、指针各转 2π；碰撞时指针冻结、标架倾斜，此后倾斜一直保持、折返不归平。倾斜越大碰撞段越长，N = 1/(1+θ) 越低；默认平直（ϑ=0）一格恰好一拍。</p>
 </div>
 
 <div class="panel">
@@ -94,7 +91,7 @@
 
   <div class="btns">
     <button id="playBtn">播放</button>
-    <button id="resetView">重置视角</button>
+    <button id="resetView">重置</button>
   </div>
 
   <div class="formula">N = 1 / (1 + ϑ/180°)</div>
@@ -126,7 +123,7 @@ scene.background = new THREE.Color(0xf7f4ee);
 scene.fog = new THREE.Fog(0xf7f4ee, 12, 28);
 
 const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 100);
-const CAM0 = new THREE.Vector3(4.6, 1.7, 2.4);
+const CAM0 = new THREE.Vector3(5.2, 1.0, 2.0);
 camera.position.copy(CAM0);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -232,7 +229,7 @@ lblReal.position.set(-1.2, 0.28, 0.05);
 tiltGroup.add(lblReal);
 
 const lblImag = makeLabel('虚轴 Im', '#6b46c1');
-lblImag.position.set(0.92, 0.52, 0.05);
+lblImag.position.set(0.7, 1.0, 0.05);
 tiltGroup.add(lblImag);
 
 /* ---------- 参数与读数 ---------- */
@@ -392,6 +389,10 @@ resetView.addEventListener('click', () => {
   camera.position.copy(CAM0);
   controls.target.set(0, 0, 0);
   controls.update();
+  state.t = 0;
+  state.everTilted = false;
+  state.playing = true;
+  playBtn.textContent = '暂停';
 });
 
 addEventListener('resize', () => {
