@@ -271,6 +271,13 @@ const lblImag = makeLabel('虚轴 Im', '#6b46c1');
 lblImag.position.set(0.7, 1.0, 0.05);
 tiltGroup.add(lblImag);
 
+const lblA = makeLabel('A', '#4a5b6d');
+lblA.position.set(0, 1.3, 1);
+scene.add(lblA);
+const lblB = makeLabel('B', '#4a5b6d');
+lblB.position.set(0, 1.3, -1);
+scene.add(lblB);
+
 /* ---------- 参数与读数 ---------- */
 const tilt = document.getElementById('tilt');
 const azimEl = document.getElementById('azim');
