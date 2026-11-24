@@ -388,8 +388,8 @@ playBtn.addEventListener('click', () => {
 resetView.addEventListener('click', () => {
   state.t = 0;
   state.everTilted = false;
-  state.playing = true;
-  playBtn.textContent = '暂停';
+  state.playing = false;
+  playBtn.textContent = '播放';
 });
 
 addEventListener('resize', () => {
