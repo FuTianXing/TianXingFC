@@ -47,6 +47,11 @@
   color:#2b6cb0;font-size:17px;font-weight:600;letter-spacing:.5px;white-space:nowrap;
   box-shadow:0 2px 10px rgba(80,60,30,.08);pointer-events:none;z-index:5}
 .state-banner.collision{border-color:#dd6b20;background:#fdf1e7;color:#b7571c}
+.time-counter{position:fixed;top:66px;left:50%;transform:translateX(-50%);
+  font-size:14px;color:#2b6cb0;font-variant-numeric:tabular-nums;letter-spacing:.4px;
+  pointer-events:none;z-index:5}
+.time-counter.collision{color:#b7571c}
+@media(max-width:1100px){.time-counter{top:auto;bottom:46px}}
 @media(max-width:1100px){.state-banner{font-size:14px;padding:8px 14px;top:auto;bottom:70px}}
 .legend{position:fixed;left:24px;bottom:18px;display:grid;gap:5px;font-size:12px;color:var(--muted)}
   .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
@@ -61,6 +66,7 @@
 <div id="app"></div>
 
 <div id="stateBanner" class="state-banner">震荡往返 · 普朗克时间增加（t_P）</div>
+<div id="timeCounter" class="time-counter">普朗克时间 0.01 t_P</div>
 
 <div class="hud">
   <h1>兑现率的 3D 几何机制</h1>
@@ -263,6 +269,7 @@ const phaseBar = document.getElementById('phaseBar');
 const postureBar = document.getElementById('postureBar');
 const barLabel = document.getElementById('barLabel');
 const stateBanner = document.getElementById('stateBanner');
+const timeCounter = document.getElementById('timeCounter');
 const playBtn = document.getElementById('playBtn');
 const resetView = document.getElementById('resetView');
 
@@ -374,6 +381,18 @@ function render(now) {
     stateBanner.textContent = '震荡往返 · 普朗克时间增加（t_P）';
     stateBanner.classList.remove('collision');
   }
+  let timeText;
+  if (inCollision) {
+    const gt = state.t < 2 + theta ? (state.t - 1) : (state.t - (2 + theta));
+    timeText = `引力时间 ${Math.max(0.01, gt).toFixed(2)} t_P`;
+  } else if (theta > 1e-6 && state.t >= 1 + theta) {
+    timeText = `普朗克时间 ${Math.max(0.01, state.t - (1 + theta)).toFixed(2)} t_P`;
+  } else {
+    timeText = `普朗克时间 ${Math.max(0.01, Math.min(state.t, 1)).toFixed(2)} t_P`;
+  }
+  timeCounter.textContent = timeText;
+  timeCounter.classList.toggle('collision', inCollision);
+
   barLabel.textContent = `格进度 ${(state.t / cycle * 100).toFixed(0)}%`;
 
   timeline.value = Math.round(state.t / cycle * 1000);
