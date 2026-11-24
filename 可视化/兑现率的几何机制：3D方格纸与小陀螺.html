@@ -77,7 +77,7 @@
 <div class="hud">
   <h1>兑现率的 3D 几何机制</h1>
   <p>跳跃轴是外标架，方向固定；复平面垂直于内标架法线轴，平直时即垂直于格键方向。法线轴朝向住在 S² 上：倾斜 ϑ（0–180°）、方位 φ（0–360°），内标架整体刚体转动，实轴虚轴随之一起动。</p>
-  <p>动画按「去程—碰撞—返程—碰撞」循环：两段各平移一格 l_P、指针各转 2π；去程碰撞时指针冻结、标架转到倾斜，此后一直保持倾斜（质量源一直在），每次碰撞都是一次写入（法线轴闪动）。倾斜越大碰撞段越长，N = 1/(1+θ) 越低；默认平直（ϑ=0）一格恰好一拍。碰撞段慢动作播放，法线轴标签实时显示倾角 ϑ。</p>
+  <p>动画按「去程—碰撞—返程—碰撞」循环：两段各平移一格 l_P、指针各转 2π；去程碰撞时指针冻结、标架转到倾斜（慢动作），引力时间只在此增加；返程碰撞无新倾斜，引力时间不计。质量源一直在，标架此后一直保持倾斜；普朗克时间跨循环持续累计、不归零。倾斜越大碰撞段越长；默认平直（ϑ=0）一格恰好一拍。法线轴标签实时显示倾角 ϑ。</p>
 </div>
 
 <div class="panel">
@@ -303,6 +303,8 @@ const state = {
   playing: false,
   scrub: false,
   everTilted: false,
+  basePhase: 0,
+  gravTotal: 0,
   last: 0,
 };
 
@@ -330,11 +332,10 @@ function render(now) {
   const tiltRad = state.tiltDeg * Math.PI / 180;
   const cycle = 2 + 2 * theta;
 
-  const slowNow = theta > 1e-6 &&
-    ((state.t >= 1 && state.t < 1 + theta) || (state.t >= 2 + theta && state.t < 2 + 2 * theta));
+  const slowNow = theta > 1e-6 && state.t >= 1 && state.t < 1 + theta;
   if (state.playing) {
     state.t += dt * 0.42 * state.speed * (slowNow ? 0.30 : 1);
-    if (state.t >= cycle) state.t -= cycle;
+    if (state.t >= cycle) { state.t -= cycle; state.basePhase += 2; }
   }
 
   const previewing = !state.playing && state.t < 0.01 && !state.scrub;
@@ -393,14 +394,20 @@ function render(now) {
   nArrow.setColor(nCurColor);
 
   const phaseDone = Math.min(state.t, 1) + Math.min(Math.max(state.t - (1 + theta), 0), 1);
+  const gravGrow = theta > 1e-6 ? Math.min(Math.max(state.t - 1, 0), theta) : 0;
+  state.gravTotal = Math.max(state.gravTotal, gravGrow);
   const postureDone = Math.min(Math.max(state.t - 1, 0), theta) + Math.min(Math.max(state.t - (2 + theta), 0), theta);
   phaseBar.style.width = (phaseDone / cycle * 100).toFixed(1) + '%';
   postureBar.style.width = (postureDone / cycle * 100).toFixed(1) + '%';
 
-  const inCollision = !previewing && theta > 1e-6 &&
-    ((state.t >= 1 && state.t < 1 + theta) || state.t >= 2 + theta);
-  if (inCollision) {
+  const inCollision1 = !previewing && theta > 1e-6 && state.t >= 1 && state.t < 1 + theta;
+  const inCollision2 = !previewing && theta > 1e-6 && state.t >= 2 + theta;
+  const inCollision = inCollision1 || inCollision2;
+  if (inCollision1) {
     stateBanner.textContent = '碰撞写入 · 慢动作 · 相对论时间增加（Δt_g = θ·t_P）';
+    stateBanner.classList.add('collision');
+  } else if (inCollision2) {
+    stateBanner.textContent = '碰撞 · 无新倾斜 · 引力时间不计';
     stateBanner.classList.add('collision');
   } else if (previewing && theta > 1e-6) {
     stateBanner.textContent = '倾斜预览 · 法线偏出 ϑ';
@@ -409,11 +416,12 @@ function render(now) {
     stateBanner.textContent = '震荡往返 · 普朗克时间增加（t_P）';
     stateBanner.classList.remove('collision');
   }
-  timeCounter.textContent = `普朗克时间 ${Math.max(0.01, phaseDone).toFixed(2)} t_P`;
+  const phaseShown = state.basePhase + phaseDone;
+  timeCounter.textContent = `普朗克时间 ${Math.max(0.01, phaseShown).toFixed(2)} t_P`;
   timeCounter.classList.toggle('frozen', inCollision);
-  gravCounter.textContent = `引力时间 ${Math.max(0.01, postureDone).toFixed(2)} t_P`;
-  gravCounter.classList.toggle('frozen', !inCollision);
-  totalCounter.textContent = `总时间 ${Math.max(0.01, phaseDone + postureDone).toFixed(2)} t_P`;
+  gravCounter.textContent = `引力时间 ${Math.max(0.01, state.gravTotal).toFixed(2)} t_P`;
+  gravCounter.classList.toggle('frozen', !inCollision1);
+  totalCounter.textContent = `总时间 ${Math.max(0.01, phaseShown + state.gravTotal).toFixed(2)} t_P`;
 
   barLabel.textContent = `格进度 ${(state.t / cycle * 100).toFixed(0)}%`;
 
@@ -429,6 +437,8 @@ tilt.addEventListener('input', () => {
   state.tiltDeg = Number(tilt.value);
   state.t = 0;
   state.everTilted = false;
+  state.basePhase = 0;
+  state.gravTotal = 0;
   updateReadouts();
 });
 azimEl.addEventListener('input', () => {
@@ -447,16 +457,20 @@ timeline.addEventListener('input', () => {
   const cycle = 2 + 2 * theta;
   state.t = Number(timeline.value) / 1000 * cycle;
   state.everTilted = state.t >= 1 + theta;
+  state.basePhase = 0;
+  state.gravTotal = 0;
 });
 playBtn.addEventListener('click', () => {
   state.playing = !state.playing;
   state.scrub = false;
-  if (state.playing) { state.t = 0; state.everTilted = false; }
+  if (state.playing) { state.t = 0; state.everTilted = false; state.basePhase = 0; state.gravTotal = 0; }
   playBtn.textContent = state.playing ? '暂停' : '播放';
 });
 resetView.addEventListener('click', () => {
   state.t = 0;
   state.everTilted = false;
+  state.basePhase = 0;
+  state.gravTotal = 0;
   state.scrub = false;
   state.playing = false;
   playBtn.textContent = '播放';
