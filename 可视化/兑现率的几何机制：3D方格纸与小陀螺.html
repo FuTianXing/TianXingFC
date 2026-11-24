@@ -50,10 +50,12 @@
 .time-counter{position:fixed;top:66px;left:50%;transform:translateX(-50%);
   font-size:14px;color:#2b6cb0;font-variant-numeric:tabular-nums;letter-spacing:.4px;
   pointer-events:none;z-index:5}
-.time-counter.collision{color:#b7571c}
-.time-counter.total{top:90px;font-weight:600}
-@media(max-width:1100px){.time-counter{top:auto;bottom:46px}}
-@media(max-width:1100px){.time-counter.total{bottom:24px}}
+.time-counter.grav{top:90px;color:#b7571c}
+.time-counter.total{top:114px;font-weight:600;color:#4a4036}
+.time-counter.frozen{opacity:.4}
+@media(max-width:1100px){.time-counter{top:auto;bottom:66px}}
+@media(max-width:1100px){.time-counter.grav{bottom:44px}}
+@media(max-width:1100px){.time-counter.total{bottom:22px}}
 @media(max-width:1100px){.state-banner{font-size:14px;padding:8px 14px;top:auto;bottom:70px}}
 .legend{position:fixed;left:24px;bottom:18px;display:grid;gap:5px;font-size:12px;color:var(--muted)}
   .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
@@ -69,6 +71,7 @@
 
 <div id="stateBanner" class="state-banner">震荡往返 · 普朗克时间增加（t_P）</div>
 <div id="timeCounter" class="time-counter">普朗克时间 0.01 t_P</div>
+<div id="gravCounter" class="time-counter grav">引力时间 0.00 t_P</div>
 <div id="totalCounter" class="time-counter total">总时间 0.01 t_P</div>
 
 <div class="hud">
@@ -287,6 +290,7 @@ const postureBar = document.getElementById('postureBar');
 const barLabel = document.getElementById('barLabel');
 const stateBanner = document.getElementById('stateBanner');
 const timeCounter = document.getElementById('timeCounter');
+const gravCounter = document.getElementById('gravCounter');
 const totalCounter = document.getElementById('totalCounter');
 const playBtn = document.getElementById('playBtn');
 const resetView = document.getElementById('resetView');
@@ -329,7 +333,7 @@ function render(now) {
   const slowNow = theta > 1e-6 &&
     ((state.t >= 1 && state.t < 1 + theta) || (state.t >= 2 + theta && state.t < 2 + 2 * theta));
   if (state.playing) {
-    state.t += dt * 0.42 * state.speed * (slowNow ? 0.60 : 1);
+    state.t += dt * 0.42 * state.speed * (slowNow ? 0.30 : 1);
     if (state.t >= cycle) state.t -= cycle;
   }
 
@@ -405,16 +409,11 @@ function render(now) {
     stateBanner.textContent = '震荡往返 · 普朗克时间增加（t_P）';
     stateBanner.classList.remove('collision');
   }
-  let timeText;
-  if (inCollision) {
-    timeText = `引力时间 ${Math.max(0.01, postureDone).toFixed(2)} t_P`;
-  } else {
-    timeText = `普朗克时间 ${Math.max(0.01, phaseDone).toFixed(2)} t_P`;
-  }
-  timeCounter.textContent = timeText;
-  timeCounter.classList.toggle('collision', inCollision);
+  timeCounter.textContent = `普朗克时间 ${Math.max(0.01, phaseDone).toFixed(2)} t_P`;
+  timeCounter.classList.toggle('frozen', inCollision);
+  gravCounter.textContent = `引力时间 ${Math.max(0.01, postureDone).toFixed(2)} t_P`;
+  gravCounter.classList.toggle('frozen', !inCollision);
   totalCounter.textContent = `总时间 ${Math.max(0.01, phaseDone + postureDone).toFixed(2)} t_P`;
-  totalCounter.classList.toggle('collision', inCollision);
 
   barLabel.textContent = `格进度 ${(state.t / cycle * 100).toFixed(0)}%`;
 
