@@ -58,7 +58,7 @@
   <h1>兑现率的 3D 几何机制</h1>
   <p>跳跃轴是外标架，方向固定。复平面竖立，垂直于内标架的法线轴；平直时空法线轴沿跳跃轴，复平面即垂直于格键方向。</p>
   <p>每格由两段拼接。相位段：指针在复平面内转满 2π，用账面拍长 t_P。姿态段：指针冻结，法线轴从跳跃轴方向转到倾斜 ϑ，用 Δt_g = θ·t_P。倾斜越大姿态段越长，兑现率 N = 1/(1+θ) 越低。</p>
-  <p class="note">默认平直（ϑ = 0），姿态段为零，一格恰好一拍。复平面始终垂直于内标架法线轴；倾斜时随它一起倒，不单独转动。</p>
+  <p class="note">默认平直（ϑ = 0），姿态段为零，一格恰好一拍。复平面始终垂直于内标架法线轴；倾斜时随它一起倒，不单独转动。暂停时画面停在倾斜完成的姿态，拖动滑块即可看到法线偏出。</p>
 </div>
 
 <div class="panel">
@@ -118,7 +118,7 @@ scene.background = new THREE.Color(0xf7f4ee);
 scene.fog = new THREE.Fog(0xf7f4ee, 12, 28);
 
 const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 100);
-const CAM0 = new THREE.Vector3(2.4, 2.5, 5.0);
+const CAM0 = new THREE.Vector3(4.6, 1.7, 2.4);
 camera.position.copy(CAM0);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -281,9 +281,11 @@ function render(now) {
   const phaseU = Math.min(state.t, 1);
   const eta = TAU * phaseU;
 
-  /* 姿态段 1→1+θ：指针冻结，法线从跳跃轴转到倾斜 ϑ */
+  /* 相位段：离开碰撞点即归平，λ 从 ϑ 降到 0；姿态段：指针冻结，λ 从 0 升到 ϑ。
+     暂停在 t=0 时显示倾斜完成姿态，滑块调整即时可见。 */
   const posU = theta > 1e-6 ? Math.min(Math.max((state.t - 1) / theta, 0), 1) : 0;
-  tiltGroup.rotation.x = tiltRad * posU;
+  const lam = state.t <= 1 ? tiltRad * (1 - Math.min(state.t, 1)) : tiltRad * posU;
+  tiltGroup.rotation.x = lam;
   lblNormal.visible = state.tiltDeg > 3;
 
   needle.setDirection(new THREE.Vector3(Math.cos(eta), Math.sin(eta), 0));
@@ -293,8 +295,12 @@ function render(now) {
   postureBar.style.width = (Math.max(0, state.t - 1) / total * 100).toFixed(1) + '%';
 
   let status;
-  if (state.t <= 1) {
-    status = '相位段：指针转 2π（用时 t_P）';
+  if (state.tiltDeg <= 0.5) {
+    status = '平直时空：一格一拍';
+  } else if (state.t <= 1) {
+    status = (state.t < 0.01 && !state.playing)
+      ? '倾斜预览：法线偏出 ϑ（播放后相位段归平）'
+      : '相位段：归平并转 2π（用时 t_P）';
   } else if (state.t < total - 0.01) {
     status = `姿态段：指针冻结，法线已转 ${Math.round(posU * 100)}%`;
   } else {
