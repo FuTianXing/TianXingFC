@@ -56,7 +56,8 @@
 
 <div class="hud">
   <h1>兑现率的 3D 几何机制</h1>
-  <p>跳跃轴是外标架，方向固定。复平面竖立，垂直于内标架的法线轴；平直时空法线轴沿跳跃轴，复平面即垂直于格键方向。</p>
+  <p>跳跃轴是外标架，方向固定（箭头向右）。复平面竖立，垂直于内标架的法线轴；平直时空法线轴沿跳跃轴、与格键同向，复平面即垂直于格键方向。</p>
+  <p>法线轴朝向住在球面 S² 上：倾斜 ϑ（0–180°）定偏出角，方位 φ（0–360°）定偏向。拖动两个滑块即可看它指向球面任意方向。</p>
   <p>每格由两段拼接。相位段：指针在复平面内转满 2π，用账面拍长 t_P。姿态段：指针冻结，法线轴从跳跃轴方向转到倾斜 ϑ，用 Δt_g = θ·t_P。倾斜越大姿态段越长，兑现率 N = 1/(1+θ) 越低。</p>
   <p class="note">默认平直（ϑ = 0），姿态段为零，一格恰好一拍。复平面始终垂直于内标架法线轴；倾斜时随它一起倒，不单独转动。暂停时画面停在倾斜完成的姿态，拖动滑块即可看到法线偏出。</p>
 </div>
@@ -65,8 +66,13 @@
   <h2>参数与读数</h2>
   <div class="row">
     <label for="tilt">倾斜 ϑ</label>
-    <input id="tilt" type="range" min="0" max="90" value="0" step="1">
+    <input id="tilt" type="range" min="0" max="180" value="0" step="1">
     <span id="tiltVal" class="badge">0°</span>
+  </div>
+  <div class="row">
+    <label for="azim">方位 φ</label>
+    <input id="azim" type="range" min="0" max="360" value="0" step="1">
+    <span id="azimVal" class="badge">0°</span>
   </div>
   <div class="row">
     <label for="speed">速度</label>
@@ -76,6 +82,7 @@
 
   <div class="readout">
     <span class="k">倾斜 ϑ</span><span class="v" id="tiltOut">0°</span>
+    <span class="k">方位 φ</span><span class="v" id="azimOut">0°</span>
     <span class="k">姿态段 Δt_g</span><span class="v" id="postV">0.000 t_P</span>
     <span class="k">每格所需拍数</span><span class="v" id="beatsV">1.000</span>
     <span class="k">兑现率 N</span><span class="v" id="rateV">1.000</span>
@@ -95,7 +102,7 @@
 
 <div class="legend">
   <div><span class="dot" style="background:#5b7a99"></span>跳跃轴 / 格键方向（外标架，固定）</div>
-  <div><span class="dot" style="background:#8a5a00"></span>法线轴（初始沿跳跃轴，倾斜 ϑ 偏出）</div>
+  <div><span class="dot" style="background:#8a5a00"></span>法线轴（初始沿跳跃轴，S² 上按 ϑ、φ 偏出）</div>
   <div><span class="dot" style="background:#d97706"></span>复平面（垂直于内标架法线轴）</div>
   <div><span class="dot" style="background:#c05621"></span>实轴 Re　<span class="dot" style="background:#6b46c1;margin-left:8px"></span>虚轴 Im</div>
   <div><span class="dot" style="background:#2b6cb0"></span>相位指针（相位段转 2π，姿态段冻结）</div>
@@ -140,7 +147,7 @@ scene.add(dl);
 
 /* ---------- 外标架：跳跃轴（世界 z，格键方向） ---------- */
 const gridArrow = new THREE.ArrowHelper(
-  new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, -2.8), 5.6, 0x5b7a99, 0.22, 0.14
+  new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 0, 2.8), 5.6, 0x5b7a99, 0.22, 0.14
 );
 scene.add(gridArrow);
 
@@ -187,7 +194,7 @@ tiltGroup.add(ring);
 const reArrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 0.012), 1.12, 0xc05621, 0.1, 0.065);
 const imArrow = new THREE.ArrowHelper(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 0.012), 1.12, 0x6b46c1, 0.1, 0.065);
 /* 法线轴（局部 +z，平直时与跳跃轴重合） */
-const nArrow = new THREE.ArrowHelper(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, 0), 1.42, 0x8a5a00, 0.14, 0.09);
+const nArrow = new THREE.ArrowHelper(new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 0, 0), 1.42, 0x8a5a00, 0.14, 0.09);
 tiltGroup.add(reArrow, imArrow, nArrow);
 
 /* 相位指针（复平面内，角度从实轴 +x 起向虚轴 +y） */
@@ -212,7 +219,7 @@ function makeLabel(text, color) {
   return sp;
 }
 const lblNormal = makeLabel('法线轴', '#8a5a00');
-lblNormal.position.set(0.38, 0.12, 1.62);
+lblNormal.position.set(0.38, 0.12, -1.62);
 tiltGroup.add(lblNormal);
 
 const lblPlane = makeLabel('复平面', '#b7791f');
@@ -229,6 +236,9 @@ tiltGroup.add(lblImag);
 
 /* ---------- 参数与读数 ---------- */
 const tilt = document.getElementById('tilt');
+const azimEl = document.getElementById('azim');
+const azimVal = document.getElementById('azimVal');
+const azimOut = document.getElementById('azimOut');
 const speedEl = document.getElementById('speed');
 const tiltVal = document.getElementById('tiltVal');
 const speedVal = document.getElementById('speedVal');
@@ -244,6 +254,7 @@ const resetView = document.getElementById('resetView');
 
 const state = {
   tiltDeg: 0,
+  azimDeg: 0,
   speed: 1,
   t: 0,
   playing: false,
@@ -258,6 +269,8 @@ function updateReadouts() {
   const rate = 1 / beats;
   tiltVal.textContent = state.tiltDeg + '°';
   tiltOut.textContent = state.tiltDeg + '°';
+  azimVal.textContent = state.azimDeg + '°';
+  azimOut.textContent = state.azimDeg + '°';
   postV.textContent = theta.toFixed(3) + ' t_P';
   beatsV.textContent = beats.toFixed(3);
   rateV.textContent = rate.toFixed(3);
@@ -285,7 +298,10 @@ function render(now) {
      暂停在 t=0 时显示倾斜完成姿态，滑块调整即时可见。 */
   const posU = theta > 1e-6 ? Math.min(Math.max((state.t - 1) / theta, 0), 1) : 0;
   const lam = state.t <= 1 ? tiltRad * (1 - Math.min(state.t, 1)) : tiltRad * posU;
-  tiltGroup.rotation.x = lam;
+  const phiRad = state.azimDeg * Math.PI / 180;
+  const qx = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -lam);
+  const qz = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), phiRad);
+  tiltGroup.quaternion.copy(qz.multiply(qx));
   lblNormal.visible = state.tiltDeg > 3;
 
   needle.setDirection(new THREE.Vector3(Math.cos(eta), Math.sin(eta), 0));
@@ -316,6 +332,10 @@ function render(now) {
 tilt.addEventListener('input', () => {
   state.tiltDeg = Number(tilt.value);
   state.t = 0;
+  updateReadouts();
+});
+azimEl.addEventListener('input', () => {
+  state.azimDeg = Number(azimEl.value);
   updateReadouts();
 });
 speedEl.addEventListener('input', () => {
