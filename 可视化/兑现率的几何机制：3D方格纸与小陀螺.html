@@ -74,7 +74,7 @@
 <div class="hud">
   <h1>兑现率的 3D 几何机制</h1>
   <p>跳跃轴是外标架，方向固定；复平面垂直于内标架法线轴，平直时即垂直于格键方向。法线轴朝向住在 S² 上：倾斜 ϑ（0–180°）、方位 φ（0–360°），内标架整体刚体转动，实轴虚轴随之一起动。</p>
-  <p>动画按「去程—碰撞—返程—碰撞」循环：两段各平移一格 l_P、指针各转 2π；碰撞时指针冻结、标架倾斜，此后倾斜一直保持、折返不归平。倾斜越大碰撞段越长，N = 1/(1+θ) 越低；默认平直（ϑ=0）一格恰好一拍。</p>
+  <p>动画按「去程—碰撞—返程—碰撞」循环：两段各平移一格 l_P、指针各转 2π；碰撞时指针冻结、标架倾斜，此后倾斜一直保持、折返不归平。倾斜越大碰撞段越长，N = 1/(1+θ) 越低；默认平直（ϑ=0）一格恰好一拍。碰撞段慢动作播放，法线轴标签实时显示倾角 ϑ。</p>
 </div>
 
 <div class="panel">
@@ -228,18 +228,29 @@ function makeLabel(text, color) {
   const dpr = 2;
   c.width = 400 * dpr; c.height = 90 * dpr;
   ctx.scale(dpr, dpr);
-  ctx.font = '600 28px "Noto Serif SC","Songti SC",serif';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = color;
-  ctx.fillText(text, 200, 45);
+  const draw = (t) => {
+    ctx.clearRect(0, 0, 400, 90);
+    ctx.font = '600 28px "Noto Serif SC","Songti SC",serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = color;
+    ctx.fillText(t, 200, 45);
+  };
+  draw(text);
   const tex = new THREE.CanvasTexture(c);
   tex.anisotropy = 4;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
   sp.scale.set(1.3, 0.2925, 1);
+  sp.userData = { draw, tex, text };
   return sp;
 }
-const lblNormal = makeLabel('法线轴', '#8a5a00');
-lblNormal.position.set(0.05, -0.22, -1.3);
+function setLabel(sp, text) {
+  if (sp.userData.text === text) return;
+  sp.userData.text = text;
+  sp.userData.draw(text);
+  sp.userData.tex.needsUpdate = true;
+}
+const lblNormal = makeLabel('法线轴 ϑ = 0°', '#8a5a00');
+lblNormal.position.set(-0.42, -0.22, -1.3);
 tiltGroup.add(lblNormal);
 
 const lblPlane = makeLabel('复平面', '#b7791f');
@@ -312,8 +323,10 @@ function render(now) {
   const tiltRad = state.tiltDeg * Math.PI / 180;
   const cycle = 2 + 2 * theta;
 
+  const slowNow = theta > 1e-6 &&
+    ((state.t >= 1 && state.t < 1 + theta) || (state.t >= 2 + theta && state.t < 2 + 2 * theta));
   if (state.playing) {
-    state.t += dt * 0.42 * state.speed;
+    state.t += dt * 0.42 * state.speed * (slowNow ? 0.35 : 1);
     if (state.t >= cycle) state.t -= cycle;
   }
 
@@ -352,6 +365,7 @@ function render(now) {
     lam = tiltRad;
   }
   if (state.t >= 1 + theta) state.everTilted = true;
+  setLabel(lblNormal, `法线轴 ϑ = ${Math.round(lam * 180 / Math.PI)}°`);
 
   tiltGroup.position.z = zPos;
   const n = new THREE.Vector3(
@@ -376,7 +390,7 @@ function render(now) {
   const inCollision = !previewing && theta > 1e-6 &&
     ((state.t >= 1 && state.t < 1 + theta) || state.t >= 2 + theta);
   if (inCollision) {
-    stateBanner.textContent = '碰撞写入 · 相对论时间增加（Δt_g = θ·t_P）';
+    stateBanner.textContent = '碰撞写入 · 慢动作 · 相对论时间增加（Δt_g = θ·t_P）';
     stateBanner.classList.add('collision');
   } else if (previewing && theta > 1e-6) {
     stateBanner.textContent = '倾斜预览 · 法线偏出 ϑ';
