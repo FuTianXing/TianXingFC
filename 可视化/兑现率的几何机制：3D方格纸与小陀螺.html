@@ -59,7 +59,7 @@
   <p>跳跃轴是外标架，方向固定（箭头向右）。复平面竖立，垂直于内标架的法线轴；平直时空法线轴沿跳跃轴、与格键同向，复平面即垂直于格键方向。</p>
   <p>法线轴朝向住在球面 S² 上：倾斜 ϑ（0–180°）定偏出角，方位 φ（0–360°）定偏向；内标架整体作刚体转动，实轴、虚轴随之一起动。拖动两个滑块即可看它指向球面任意方向。</p>
   <p>播放时两段严格串行：姿态段法线转向 ϑ，指针冻结；相位段法线在平直位，指针才转 2π。归平是瞬时的，不安排在指针转动期间。</p>
-  <p>每格由两段拼接。相位段：指针在复平面内转满 2π，用账面拍长 t_P。姿态段：指针冻结，法线轴从跳跃轴方向转到倾斜 ϑ，用 Δt_g = θ·t_P。倾斜越大姿态段越长，兑现率 N = 1/(1+θ) 越低。</p>
+  <p>每格由两段拼接。平移段：圆心从一侧格点走到另一侧，正好一格 l_P，指针在复平面内转满 2π，用账面拍长 t_P。姿态段：到达格点发生碰撞，指针冻结，法线轴从跳跃轴方向转到倾斜 ϑ，用 Δt_g = θ·t_P。倾斜越大姿态段越长，兑现率 N = 1/(1+θ) 越低。</p>
   <p class="note">默认平直（ϑ = 0），姿态段为零，一格恰好一拍。复平面始终垂直于内标架法线轴；倾斜时随它一起倒，不单独转动。暂停时画面停在倾斜完成的姿态，拖动滑块即可看到法线偏出。</p>
 </div>
 
@@ -171,8 +171,8 @@ function makeCircleLine(z, color, opacity) {
   const geo = new THREE.BufferGeometry().setFromPoints(pts);
   return new THREE.Line(geo, new THREE.LineBasicMaterial({ color, transparent: true, opacity }));
 }
-scene.add(makeCircleLine(-1, 0xc7d3df, 0.55));
-scene.add(makeCircleLine(1, 0xc7d3df, 0.55));
+scene.add(makeCircleLine(-0.5, 0xc7d3df, 0.55));
+scene.add(makeCircleLine(0.5, 0xc7d3df, 0.55));
 
 /* ---------- 内标架：倾斜组（绕 x 转 λ）----------
    局部：x = 实轴，y = 虚轴，z = 法线轴（平直时沿跳跃轴） */
@@ -224,7 +224,7 @@ lblNormal.position.set(0.38, 0.12, -1.62);
 tiltGroup.add(lblNormal);
 
 const lblPlane = makeLabel('复平面', '#b7791f');
-lblPlane.position.set(-1.05, 0.95, 0.05);
+lblPlane.position.set(0.85, -0.95, 0.05);
 tiltGroup.add(lblPlane);
 
 const lblReal = makeLabel('实轴 Re', '#c05621');
@@ -301,6 +301,8 @@ function render(now) {
   const phiRad = state.azimDeg * Math.PI / 180;
   const previewing = !state.playing && state.t < 0.01;
   const lam = previewing ? tiltRad : (state.t <= 1 ? 0 : tiltRad * posU);
+  const zPos = previewing ? 0.5 : (state.t <= 1 ? 0.5 - Math.min(state.t, 1) : -0.5);
+  tiltGroup.position.z = zPos;
   const n = new THREE.Vector3(
     Math.sin(lam) * Math.sin(phiRad),
     -Math.sin(lam) * Math.cos(phiRad),
@@ -308,7 +310,7 @@ function render(now) {
   );
   const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, -1), n);
   tiltGroup.quaternion.copy(q);
-  lblNormal.visible = state.tiltDeg > 3;
+  lblNormal.visible = lam > 0.05;
 
   needle.setDirection(new THREE.Vector3(-Math.cos(eta), Math.sin(eta), 0));
   needle.setColor(new THREE.Color(state.t <= 1 ? 0x2b6cb0 : 0x9aa7b5));
@@ -321,10 +323,10 @@ function render(now) {
     status = '平直时空：一格一拍';
   } else if (state.t <= 1) {
     status = (state.t < 0.01 && !state.playing)
-      ? '倾斜预览：法线偏出 ϑ（播放后相位段归平）'
-      : '相位段：指针转 2π（法线在平直位）';
+      ? '倾斜预览：法线偏出 ϑ（播放后回到起点平移）'
+      : '平移段：圆心走一格 l_P，指针转 2π';
   } else if (state.t < total - 0.01) {
-    status = `姿态段：指针冻结，法线已转 ${Math.round(posU * 100)}%`;
+    status = `碰撞：标架倾斜，指针冻结（已转 ${Math.round(posU * 100)}%）`;
   } else {
     status = '走满一格';
   }
