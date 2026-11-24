@@ -236,7 +236,7 @@ function makeLabel(text, color) {
   return sp;
 }
 const lblNormal = makeLabel('法线轴', '#8a5a00');
-lblNormal.position.set(0.38, 0.12, -1.62);
+lblNormal.position.set(0.38, -0.5, -1.5);
 tiltGroup.add(lblNormal);
 
 const lblPlane = makeLabel('复平面', '#b7791f');
@@ -357,7 +357,7 @@ function render(now) {
   );
   const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, -1), n);
   tiltGroup.quaternion.copy(q);
-  lblNormal.visible = lam > 0.05;
+  lblNormal.visible = true;
 
   needle.setDirection(new THREE.Vector3(-Math.cos(eta), Math.sin(eta), 0));
   const frozen = !previewing && theta > 1e-6 &&
