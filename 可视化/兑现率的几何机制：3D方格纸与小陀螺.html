@@ -77,6 +77,11 @@
     <input id="speed" type="range" min="30" max="220" value="100" step="5">
     <span id="speedVal" class="badge">1.00×</span>
   </div>
+  <div class="row">
+    <label for="timeline">时间轴</label>
+    <input id="timeline" type="range" min="0" max="1000" value="0" step="1">
+    <span id="timeVal" class="badge">0%</span>
+  </div>
 
   <div class="readout">
     <span class="k">倾斜 ϑ</span><span class="v" id="tiltOut">0°</span>
@@ -237,6 +242,8 @@ const tilt = document.getElementById('tilt');
 const azimEl = document.getElementById('azim');
 const azimVal = document.getElementById('azimVal');
 const azimOut = document.getElementById('azimOut');
+const timeline = document.getElementById('timeline');
+const timeVal = document.getElementById('timeVal');
 const speedEl = document.getElementById('speed');
 const tiltVal = document.getElementById('tiltVal');
 const speedVal = document.getElementById('speedVal');
@@ -257,6 +264,7 @@ const state = {
   t: 0,
   playing: false,
   everTilted: false,
+  scrub: false,
   last: 0,
 };
 
@@ -289,7 +297,7 @@ function render(now) {
     if (state.t >= cycle) state.t -= cycle;
   }
 
-  const previewing = !state.playing && state.t < 0.01;
+  const previewing = !state.playing && state.t < 0.01 && !state.scrub;
   const phiRad = state.azimDeg * Math.PI / 180;
 
   let zPos, eta, lam;
@@ -346,10 +354,10 @@ function render(now) {
   postureBar.style.width = (postureDone / cycle * 100).toFixed(1) + '%';
 
   let status;
-  if (previewing) {
-    status = '倾斜预览：法线偏出 ϑ（播放开始去程）';
-  } else if (theta < 1e-6) {
+  if (theta < 1e-6) {
     status = '平直时空：一格一拍';
+  } else if (previewing) {
+    status = '倾斜预览：法线偏出 ϑ（播放开始去程）';
   } else if (state.t < 1) {
     status = '去程：圆心平移一格 l_P，指针转 2π';
   } else if (state.t < 1 + theta) {
@@ -360,6 +368,9 @@ function render(now) {
     status = '碰撞：指针冻结，倾斜保持';
   }
   barLabel.textContent = `格进度 ${(state.t / cycle * 100).toFixed(0)}% · ${status}`;
+
+  timeline.value = Math.round(state.t / cycle * 1000);
+  timeVal.textContent = Math.round(state.t / cycle * 100) + '%';
 
   controls.update();
   renderer.render(scene, camera);
@@ -380,14 +391,25 @@ speedEl.addEventListener('input', () => {
   state.speed = Number(speedEl.value) / 100;
   speedVal.textContent = state.speed.toFixed(2) + '×';
 });
+timeline.addEventListener('input', () => {
+  state.scrub = true;
+  state.playing = false;
+  playBtn.textContent = '播放';
+  const theta = state.tiltDeg / 180;
+  const cycle = 2 + 2 * theta;
+  state.t = Number(timeline.value) / 1000 * cycle;
+  state.everTilted = state.t >= 1 + theta;
+});
 playBtn.addEventListener('click', () => {
   state.playing = !state.playing;
+  state.scrub = false;
   if (state.playing) { state.t = 0; state.everTilted = false; }
   playBtn.textContent = state.playing ? '暂停' : '播放';
 });
 resetView.addEventListener('click', () => {
   state.t = 0;
   state.everTilted = false;
+  state.scrub = false;
   state.playing = false;
   playBtn.textContent = '播放';
 });
