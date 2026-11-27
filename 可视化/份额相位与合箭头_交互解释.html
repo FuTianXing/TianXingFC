@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>份额的相位：从一根针到一张铺开的图</title>
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#fff; --line:#e3e6ea; --text:#1f2328; --muted:#6b7280;
+  --wave:#1a5fb4; --accent:#c2570f; --ok:#0f766e; --soft:#eef1f5; --gold:#b8860b;
+  --purple:#6b3fa0; --red:#c0392b;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  font-size:15px;line-height:1.75;}
+.wrap{max-width:1080px;margin:0 auto;padding:32px 20px 64px;}
+header h1{font-size:24px;font-weight:600;margin:0 0 10px;letter-spacing:.01em;}
+header p{margin:0 0 4px;color:var(--muted);font-size:14.5px;}
+.punch{background:var(--soft);border-left:3px solid var(--wave);border-radius:0 8px 8px 0;
+  padding:10px 16px;margin:16px 0 0;font-size:14.5px;}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:20px 22px;margin-top:22px;}
+h2{font-size:17px;font-weight:600;margin:0 0 6px;}
+h2 .no{color:var(--muted);font-weight:400;margin-right:6px;}
+.lead{margin:0 0 12px;color:var(--muted);font-size:14px;}
+p{margin:8px 0;}
+svg{display:block;width:100%;height:auto;border-radius:8px;background:#fbfcfd;}
+svg text{paint-order:stroke;}
+.controls{display:flex;flex-wrap:wrap;gap:22px;margin:14px 0 4px;align-items:flex-end;}
+.ctrl{flex:1 1 260px;}
+.ctrl label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px;}
+.ctrl output{font-variant-numeric:tabular-nums;color:var(--text);font-weight:600;}
+input[type=range]{width:100%;accent-color:var(--wave);}
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px;}
+.ro{background:var(--soft);border-radius:8px;padding:9px 12px;}
+.ro b{display:block;font-size:12px;font-weight:400;color:var(--muted);}
+.ro span{font-size:15px;font-variant-numeric:tabular-nums;font-weight:600;}
+.ro span.warn{color:var(--accent);}
+.note{font-size:13.5px;color:var(--muted);margin-top:12px;}
+.tri{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:8px;}
+.tri figure{margin:0;background:var(--soft);border-radius:10px;padding:12px 12px 10px;}
+.tri svg{background:#fff;border-radius:6px;}
+.tri figcaption{font-size:13px;margin-top:8px;}
+.tri figcaption b{display:block;font-size:13.5px;margin-bottom:2px;}
+.tag{display:inline-block;font-size:11.5px;border-radius:99px;padding:1px 9px;margin-left:4px;vertical-align:1px;}
+.tag.w{background:#e3edf8;color:var(--wave);}
+.tag.g{background:#e8e2f4;color:var(--purple);}
+.tag.o{background:#f7e6d4;color:var(--accent);}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:10px;}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;}
+th{background:var(--soft);font-weight:600;}
+footer{margin-top:26px;color:var(--muted);font-size:13px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>份额的相位：从一根针到一张铺开的图</h1>
+  <p>位置份额里的相位，是「一片格胞内相位指针相干平均后合箭头的辐角」。这个页面把它画出来：载体是什么、怎样跨越多个格胞、模与辐角各管什么。</p>
+  <div class="punch">一根针 → 一群针的合箭头 → 合箭头的方向（相位）与长度（份额）；全程只有一张圆，换的只是读数尺度。</div>
+</header>
+
+<!-- ============ 场景一 ============ -->
+<section>
+  <h2><span class="no">一</span>载体：每个格胞里一根相位指针</h2>
+  <p class="lead">每个格点（格胞）里住着元相子，它持有一根相位指针，在复平面单位圆上转动。取一根针读它的朝向，得到 $e^{i\Phi_n}$，其中 $\Phi_n=\alpha_n+\theta_n(t)$：实轴朝向加时钟旋转。数学上这是一张圆 $S^1$（相位通道 $L^2(S^1)$），物理上它是物理实轴的朝向结构。</p>
+  <svg id="s1" viewBox="0 0 720 250" role="img" aria-label="单个格胞内的相位指针与单位圆"></svg>
+  <div class="controls">
+    <div class="ctrl">
+      <label>这根针的相位角 $\Phi$<output id="o1ph">40°</output></label>
+      <input type="range" id="s1ph" min="0" max="359" step="1" value="40" aria-label="单体相位角">
+    </div>
+  </div>
+  <div class="readouts">
+    <div class="ro"><b>单体读数</b><span id="r1z">e^{i40°}</span></div>
+    <div class="ro"><b>它管什么</b><span>这一格针指哪儿</span></div>
+    <div class="ro"><b>载体</b><span>相位通道 $L^2(S^1)$</span></div>
+  </div>
+  <p class="note">每个格胞里其实有三根针（x/y/z 三类元相子各一根），这里先画一根。格胞的「墙」只是格点区间边界，没有物理墙体——针是挂在格点上的读数，不是画在空间里的实物。</p>
+</section>
+
+<!-- ============ 场景二 ============ -->
+<section>
+  <h2><span class="no">二</span>合箭头：把一片格胞的针加起来</h2>
+  <p class="lead">选一个窗口，把里面 $M$ 根针当复数矢量相加再除以 $M$，得到一根合箭头 $z$。它问的不是「哪根针指哪」，而是「这群针整体朝哪、朝得多齐」。这就是份额相位跨越多个格胞的地方：单根针是局部读数，合箭头是一片格胞的整体倾向。</p>
+  <svg id="s2" viewBox="0 0 720 330" role="img" aria-label="窗口内多根相位指针与合箭头"></svg>
+  <div class="controls">
+    <div class="ctrl">
+      <label>窗口跨多少格胞 $M$<output id="o2m">7</output></label>
+      <input type="range" id="s2m" min="1" max="13" step="1" value="7" aria-label="窗口格胞数">
+    </div>
+    <div class="ctrl">
+      <label>相邻格胞相位差 $\Delta\Phi$<output id="o2d">18°</output></label>
+      <input type="range" id="s2d" min="0" max="120" step="1" value="18" aria-label="相邻相位差">
+    </div>
+  </div>
+  <div class="readouts">
+    <div class="ro"><b>合箭头辐角 $\arg z$</b><span id="r2arg">—</span></div>
+    <div class="ro"><b>合箭头长度 $|z|$（相干度）</b><span id="r2len">—</span></div>
+    <div class="ro"><b>状态</b><span id="r2state">—</span></div>
+  </div>
+  <p class="note">把 $\Delta\Phi$ 拉到 0：所有针指向一致，合箭头最长——这是「相干」。把 $\Delta\Phi$ 拉大：针逐渐摊开、互相抵消，合箭头变短、方向漂移——这是「失配」。注意合箭头仍落在同一圆盘内（圆是凸的），没有去别的空间。</p>
+</section>
+
+<!-- ============ 场景三 ============ -->
+<section>
+  <h2><span class="no">三</span>整张份额图：每个位置一根合箭头</h2>
+  <p class="lead">在整条链的每个位置 $n$ 都取一个窗口、算一根合箭头 $z_n$，连起来就是一张铺开的份额图。两瓣叠加时，相位差由两瓣的相对位置决定：瓣间距 $D$ 越大，跨项被 $s_0(D)=\exp[-D^2/(8\sigma_x^2)]$ 压制越强，两瓣在局域读数上越「各占一档」。</p>
+  <svg id="s3" viewBox="0 0 720 340" role="img" aria-label="沿链每个位置的合箭头模长分布图"></svg>
+  <div class="controls">
+    <div class="ctrl">
+      <label>两瓣间距 $D$（格）<output id="o3d">12</output></label>
+      <input type="range" id="s3d" min="2" max="30" step="1" value="12" aria-label="两瓣间距">
+    </div>
+    <div class="ctrl">
+      <label>波包宽度 $\sigma_x$（格）<output id="o3s">6</output></label>
+      <input type="range" id="s3s" min="2" max="12" step="1" value="6" aria-label="波包宽度">
+    </div>
+  </div>
+  <div class="readouts">
+    <div class="ro"><b>重叠因子 $s_0(D)$</b><span id="r3s0">—</span></div>
+    <div class="ro"><b>读数形态</b><span id="r3shape">—</span></div>
+    <div class="ro"><b>展布尺度</b><span>由两瓣重叠定，远大于核</span></div>
+  </div>
+  <p class="note">横轴是格点位置，每根竖线的高度 = 那个位置窗口合箭头的模（份额），颜色深浅 = 辐角。两瓣离得越远，中间的重叠越少，双峰越分明。「全空间铺开」是求和域的表述约定——取「两瓣加几倍瓣宽」与取全域，读数机器精度不可分辨。</p>
+</section>
+
+<!-- ============ 场景四 ============ -->
+<section>
+  <h2><span class="no">四</span>分工：模管多少，辐角管何时</h2>
+  <p class="lead">份额相位 $\theta_a$ 的几何身份是合箭头的辐角，但它的物理职能不是给概率——概率数值全归模方。辐角决定的是抄写时刻：相对物理实轴的取向给出相位归零的时点。同一个复数场，两半各管一摊。</p>
+  <div class="tri">
+    <figure>
+      <svg id="s4a" viewBox="0 0 260 200" role="img" aria-label="模长决定抽样密度"></svg>
+      <figcaption><b>模长 $|c_a|$<span class="tag w">多少</span></b>由份额开方给出，决定采样密度：落在这一档的概率多大。这是 Born 规则的几何内容，与实轴取向无关。</figcaption>
+    </figure>
+    <figure>
+      <svg id="s4b" viewBox="0 0 260 200" role="img" aria-label="辐角决定抄写时刻"></svg>
+      <figcaption><b>辐角 $\theta_a$<span class="tag o">何时</span></b>相对物理实轴的取向决定抄写时刻：相位归零即一个可计数摆程完成的时点。概率数值不经过它。</figcaption>
+    </figure>
+    <figure>
+      <svg id="s4c" viewBox="0 0 260 200" role="img" aria-label="质心零模表针承载相对相位"></svg>
+      <figcaption><b>质心零模表针<span class="tag g">干涉</span></b>两瓣间的相对相位不住在局域合箭头里，而住在质心零模上——它是干涉条纹的来源，与「何时抄写」不同工。</figcaption>
+    </figure>
+  </div>
+  <table>
+    <tr><th>相位种类</th><th>载体</th><th>管什么</th></tr>
+    <tr><td>快相位 $\omega_P t$</td><td>时钟层</td><td>时间基底，处处同相、在差里抵消</td></tr>
+    <tr><td>实轴方向 $\alpha$</td><td>实轴方向场</td><td>梯度给波矢、光与静电（动力学）</td></tr>
+    <tr><td>慢相位 $\varphi^a$</td><td>慢相位场</td><td>绕数（电荷）、相对相位（质量）</td></tr>
+    <tr><td>内禀频率 $\omega_0$</td><td>锚核一侧</td><td>缺陷自身节拍，对孤立粒子不可观测</td></tr>
+    <tr><td><b>份额相位 $\theta_a$</b></td><td><b>相位通道／实轴朝向</b></td><td><b>抄写时刻（几何上是合箭头辐角）</b></td></tr>
+  </table>
+  <p class="note">「辐角即波函数相位」只回答几何身份（这量在圆上是什么），不回答物理职能（它管什么）——概率多少归模方，辐角归时序。两句合读不矛盾。</p>
+</section>
+
+<footer>
+  依据：统一图景注记 §三（三级读法与 2026-11-28 分层补）、序参量份额定理 §4.1 与 §7.2、概率幅与实轴 §4.2、位置词条（形状族与展布尺度）、相位通道与慢相位场词条。可视化为图像化表达，判据细节见原文档。
+</footer>
+
+</div>
+
+<script>
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e;}
+function txt(p,x,y,s,attrs={}){const t=el('text',Object.assign({x,y,'font-size':12,fill:'#333'},attrs));t.textContent=s;p.appendChild(t);return t;}
+function arrow(p,x1,y1,x2,y2,color,w=2){
+  const a=Math.atan2(y2-y1,x2-x1),L=8;
+  p.appendChild(el('line',{x1,y1,x2,y2,stroke:color,'stroke-width':w}));
+  p.appendChild(el('polygon',{points:`${x2},${y2} ${x2-L*Math.cos(a-0.4)},${y2-L*Math.sin(a-0.4)} ${x2-L*Math.cos(a+0.4)},${y2-L*Math.sin(a+0.4)}`,fill:color}));
+}
+const rad=d=>d*Math.PI/180;
+
+/* ---------- 场景一：单根针 ---------- */
+function draw1(){
+  const svg=document.getElementById('s1');svg.innerHTML='';
+  const ph=+document.getElementById('s1ph').value;
+  document.getElementById('o1ph').textContent=ph+'°';
+  document.getElementById('r1z').textContent='e^{i'+ph+'°}';
+  const cx=210,cy=125,R=88;
+  svg.appendChild(el('circle',{cx,cy,r:R,fill:'#fbfcff',stroke:'#dfe4ea','stroke-width':2}));
+  svg.appendChild(el('line',{x1:cx-R-10,y1:cy,x2:cx+R+10,y2:cy,stroke:'#cbd2da','stroke-width':1,'stroke-dasharray':'4 4'}));
+  svg.appendChild(el('line',{x1:cx,y1:cy-R-10,x2:cx,y2:cy+R+10,stroke:'#cbd2da','stroke-width':1,'stroke-dasharray':'4 4'}));
+  txt(svg,cx+R+14,cy+4,'实轴（参考方向）',{'font-size':11,fill:'#8a94a0'});
+  const x=cx+R*Math.cos(rad(ph)),y=cy-R*Math.sin(rad(ph));
+  arrow(svg,cx,cy,x,y,'#1a5fb4',3);
+  svg.appendChild(el('circle',{cx,cy,r:4,fill:'#1f2328'}));
+  // 格胞框
+  svg.appendChild(el('rect',{x:60,y:35,width:300,height:180,fill:'none',stroke:'#b8860b','stroke-width':1.5,'stroke-dasharray':'6 4'}));
+  txt(svg,66,28,'一个格胞（边界非物理墙）',{'font-size':11.5,fill:'#b8860b'});
+  // 说明
+  txt(svg,400,70,'相位圆 S¹（相位通道）',{'font-size':13,fill:'#1a5fb4','font-weight':600});
+  txt(svg,400,96,'每格一根针，取值在圆上',{'font-size':12,fill:'#6b7280'});
+  txt(svg,400,122,'数学载体：L²(S¹)',{'font-size':12,fill:'#6b7280'});
+  txt(svg,400,148,'物理载体：实轴朝向 α',{'font-size':12,fill:'#6b7280'});
+  txt(svg,400,180,'Φₙ = αₙ + θₙ(t)',{'font-size':13,fill:'#1f2328','font-weight':600});
+}
+
+/* ---------- 场景二：合箭头 ---------- */
+function draw2(){
+  const svg=document.getElementById('s2');svg.innerHTML='';
+  const M=+document.getElementById('s2m').value;
+  const dph=+document.getElementById('s2d').value;
+  document.getElementById('o2m').textContent=M;
+  document.getElementById('o2d').textContent=dph+'°';
+  // 指针阵列
+  const cx0=60,y0=150,sep=Math.min(46,600/M);
+  let sx=0,sy=0;
+  for(let k=0;k<M;k++){
+    const ph=(k-(M-1)/2)*dph;
+    const x=cx0+k*sep;
+    sx+=Math.cos(rad(ph));sy+=Math.sin(rad(ph));
+    const ex=x+26*Math.cos(rad(ph)),ey=y0-26*Math.sin(rad(ph));
+    arrow(svg,x,y0,ex,ey,'#1a5fb4',2);
+    svg.appendChild(el('circle',{cx:x,cy:y0,r:3,fill:'#1f2328'}));
+  }
+  const mag=Math.hypot(sx,sy)/M, arg=Math.atan2(sy,sx)*180/Math.PI;
+  // 合箭头（画在右侧圆盘里）
+  const cx=600,cy=150,R=70;
+  svg.appendChild(el('circle',{cx,cy,r:R,fill:'#fbfcff',stroke:'#dfe4ea','stroke-width':2}));
+  const zx=cx+R*mag*Math.cos(rad(arg)),zy=cy-R*mag*Math.sin(rad(arg));
+  arrow(svg,cx,cy,zx,zy,'#c2570f',3);
+  svg.appendChild(el('circle',{cx,cy,r:4,fill:'#1f2328'}));
+  txt(svg,cx,cy+R+22,'合箭头 z',{x:cx-26,'text-anchor':'middle','font-size':12,fill:'#c2570f'});
+  txt(svg,40,32,'窗口内的 M 根针（跨多个格胞）',{'font-size':13,fill:'#1f2328','font-weight':600});
+  txt(svg,520,32,'合箭头仍在同一圆盘内',{'font-size':12,fill:'#c2570f'});
+  document.getElementById('r2arg').textContent=arg.toFixed(1)+'°';
+  document.getElementById('r2len').textContent=mag.toFixed(3);
+  document.getElementById('r2state').textContent=mag>0.85?'相干（朝向齐）':(mag>0.4?'部分失配':'强失配（互相抵消）');
+  document.getElementById('r2state').className=mag>0.85?'':'warn';
+}
+
+/* ---------- 场景三：份额图 ---------- */
+function draw3(){
+  const svg=document.getElementById('s3');svg.innerHTML='';
+  const D=+document.getElementById('s3d').value;
+  const sig=+document.getElementById('s3s').value;
+  document.getElementById('o3d').textContent=D;
+  document.getElementById('o3s').textContent=sig;
+  const s0=Math.exp(-D*D/(8*sig*sig));
+  document.getElementById('r3s0').textContent=s0.toFixed(4);
+  document.getElementById('r3shape').textContent=s0>0.5?'融合（跨项强）':(s0>0.05?'部分分离':'双峰分明');
+  const W=680,h0=270,N=64;
+  // 两瓣高斯基（用窗口模近似份额）
+  const c1=32-D/2,c2=32+D/2;
+  function weight(x){return Math.exp(-(x-c1)*(x-c1)/(2*sig*sig))+Math.exp(-(x-c2)*(x-c2)/(2*sig*sig));}
+  const vals=[];for(let i=0;i<N;i++)vals.push(weight(i));
+  const mx=Math.max(...vals);
+  const x0=30;
+  svg.appendChild(el('line',{x1:x0,y1:h0,x2:x0+W,y2:h0,stroke:'#cbd2da','stroke-width':1.5}));
+  for(let i=0;i<N;i++){
+    const x=x0+i*(W/N),h=vals[i]/mx*180;
+    const fill=s0>0.5?'#6b3fa0':(i<32?'#1a5fb4':'#c2570f');
+    svg.appendChild(el('rect',{x:x+1,y:h0-h,width:Math.max(2,W/N-2),height:h,fill:fill,opacity:0.85}));
+  }
+  txt(svg,30,26,'份额图：每根竖线 = 一个位置窗口合箭头的模',{'font-size':13,fill:'#1f2328','font-weight':600});
+  txt(svg,30,48,`瓣间距 D=${D}，波包宽 σ=${sig} → 重叠 s₀=${s0.toFixed(3)}`,{'font-size':12,fill:'#6b7280'});
+  txt(svg,x0+W/2,h0+22,'格点位置 n（横轴跨多个格胞）',{'text-anchor':'middle','font-size':12,fill:'#6b7280'});
+  txt(svg,30,300,'摊开尺度由两瓣重叠定，远大于核；「全空间」是求和域约定，几倍瓣宽外指数尾巴无可测差别。',{'font-size':11.5,fill:'#8a94a0'});
+}
+
+/* ---------- 场景四：三幅职能图 ---------- */
+function draw4(){
+  // a: 模长→抽样密度
+  let a=document.getElementById('s4a');a.innerHTML='';
+  for(let i=0;i<5;i++){
+    const h=18+i*22;
+    a.appendChild(el('rect',{x:30+i*44,y:180-h,width:28,height:h,fill:'#1a5fb4',opacity:0.85}));
+    txt(a,30+i*44,196,String(i+1),{'text-anchor':'middle','font-size':11,fill:'#6b7280'});
+  }
+  txt(a,30,28,'模长大 → 抽样密',{'font-size':12.5,fill:'#1a5fb4','font-weight':600});
+  txt(a,30,158,'概率 ∝ |c|²',{'font-size':12,fill:'#6b7280'});
+  // b: 辐角→时刻
+  let b=document.getElementById('s4b');b.innerHTML='';
+  const cx=130,cy=105,R=68;
+  b.appendChild(el('circle',{cx,cy,r:R,fill:'#fbfcff',stroke:'#dfe4ea','stroke-width':2}));
+  b.appendChild(el('line',{x1:cx-R-8,y1:cy,x2:cx+R+8,y2:cy,stroke:'#b8860b','stroke-width':2}));
+  txt(b,cx,cy-R-14,'物理实轴（归零锚）',{'text-anchor':'middle','font-size':11,fill:'#b8860b'});
+  arrow(b,cx,cy,cx+R*Math.cos(rad(50)),cy-R*Math.sin(rad(50)),'#c2570f',3);
+  txt(b,cx,cy+R+20,'转到实轴 → 记一笔',{'text-anchor':'middle','font-size':11.5,fill:'#c2570f'});
+  // c: 质心零模表针
+  let c=document.getElementById('s4c');c.innerHTML='';
+  c.appendChild(el('circle',{cx:70,cy:100,r:26,fill:'#e3edf8',stroke:'#1a5fb4','stroke-width':1.5}));
+  c.appendChild(el('circle',{cx:190,cy:100,r:26,fill:'#f7e6d4',stroke:'#c2570f','stroke-width':1.5}));
+  arrow(c,130,100,70,100,'#1a5fb4',1.5);
+  arrow(c,130,100,190,100,'#c2570f',1.5);
+  arrow(c,130,100,130,45,'#6b3fa0',3);
+  txt(c,130,28,'质心零模表针（相对相位）',{'text-anchor':'middle','font-size':11.5,fill:'#6b3fa0'});
+  txt(c,70,145,'瓣 A',{'text-anchor':'middle','font-size':11,fill:'#1a5fb4'});
+  txt(c,190,145,'瓣 B',{'text-anchor':'middle','font-size':11,fill:'#c2570f'});
+}
+
+document.getElementById('s1ph').addEventListener('input',draw1);
+document.getElementById('s2m').addEventListener('input',draw2);
+document.getElementById('s2d').addEventListener('input',draw2);
+document.getElementById('s3d').addEventListener('input',draw3);
+document.getElementById('s3s').addEventListener('input',draw3);
+draw1();draw2();draw3();draw4();
+</script>
+</body>
+</html>
