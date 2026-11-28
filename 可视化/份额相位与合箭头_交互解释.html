@@ -128,25 +128,25 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;}
     <div class="ro"><b>读数形态</b><span id="r3shape">—</span></div>
     <div class="ro"><b>展布尺度</b><span>由两瓣重叠定，远大于核</span></div>
   </div>
-  <p class="note">横轴是格点位置，每根竖线的高度 = 那个位置窗口合箭头的模（份额）；颜色区分左右两瓣（蓝 = 左瓣、橙 = 右瓣），拥挤时（s₀&gt;0.5）统一用紫色标「融合」。此图只画模（份额），辐角不在此体现——它管抄写时刻（见场景四）。两瓣离得越远，中间重叠越少，双峰越分明。「全空间铺开」是求和域的表述约定——取「两瓣加几倍瓣宽」与取全域，读数机器精度不可分辨。</p>
+  <p class="note">横轴是格点位置，每根竖线的高度 = 那个位置窗口合箭头的模（份额）；颜色区分左右两瓣（蓝 = 左瓣、橙 = 右瓣），拥挤时（s₀&gt;0.5）统一用紫色标「融合」。此图只画模（份额），辐角不在此体现——它管碰撞时刻（见场景四）。两瓣离得越远，中间重叠越少，双峰越分明。「全空间铺开」是求和域的表述约定——取「两瓣加几倍瓣宽」与取全域，读数机器精度不可分辨。</p>
 </section>
 
 <!-- ============ 场景四 ============ -->
 <section>
   <h2><span class="no">四</span>分工：模管多少，辐角管何时</h2>
-  <p class="lead">份额相位 θₐ 的几何身份是合箭头的辐角，但它的物理职能不是给概率——概率数值全归模方。辐角决定的是抄写时刻：相对物理实轴的取向给出相位归零的时点。同一个复数场，两半各管一摊。</p>
+  <p class="lead">份额相位 θₐ 的几何身份是合箭头的辐角，但它的物理职能不是给概率——概率数值全归模方。辐角决定的是碰撞时刻：相对物理实轴的取向给出相位归零的时点，而相位归零正是相邻圆心重合、发生碰撞的那一刻。体系里「快照抄写 = 采样 = 碰撞 = 测量」是术语定案——真正关键的是碰撞时刻的采样与接力（圆心相撞、邻居读出实轴指向并接过去），抄写只是这场事件的读数侧面。同一个复数场，两半各管一摊。</p>
   <div class="tri">
     <figure>
       <svg id="s4a" viewBox="0 0 260 200" role="img" aria-label="模长决定抽样密度"></svg>
       <figcaption><b>模长 |cₐ|<span class="tag w">多少</span></b>由份额开方给出，决定采样密度：落在这一档的概率多大。这是 Born 规则的几何内容，与实轴取向无关。</figcaption>
     </figure>
     <figure>
-      <svg id="s4b" viewBox="0 0 260 200" role="img" aria-label="辐角决定抄写时刻"></svg>
-      <figcaption><b>辐角 θₐ<span class="tag o">何时</span></b>相对物理实轴的取向决定抄写时刻：相位归零即一个可计数摆程完成的时点。概率数值不经过它。</figcaption>
+      <svg id="s4b" viewBox="0 0 260 200" role="img" aria-label="辐角决定碰撞时刻"></svg>
+      <figcaption><b>辐角 θₐ<span class="tag o">何时</span></b>相对物理实轴的取向决定碰撞时刻：相位归零即相邻圆心重合、发生碰撞的时点，采样与接力在此发生。概率数值不经过它。</figcaption>
     </figure>
     <figure>
       <svg id="s4c" viewBox="0 0 260 200" role="img" aria-label="质心零模表针承载相对相位"></svg>
-      <figcaption><b>质心零模表针<span class="tag g">干涉</span></b>两瓣间的相对相位不住在局域合箭头里，而住在质心零模上——它是干涉条纹的来源，与「何时抄写」不同工。</figcaption>
+      <figcaption><b>质心零模表针<span class="tag g">干涉</span></b>两瓣间的相对相位不住在局域合箭头里，而住在质心零模上——它是干涉条纹的来源，与「何时碰撞」不同工。</figcaption>
     </figure>
   </div>
   <table>
@@ -155,7 +155,7 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;}
     <tr><td>实轴方向 α</td><td>实轴方向场</td><td>梯度给波矢、光与静电（动力学）</td></tr>
     <tr><td>慢相位 φᵃ</td><td>慢相位场</td><td>绕数（电荷）、相对相位（质量）</td></tr>
     <tr><td>内禀频率 ω₀</td><td>锚核一侧</td><td>缺陷自身节拍，对孤立粒子不可观测</td></tr>
-    <tr><td><b>份额相位 θₐ</b></td><td><b>相位通道／实轴朝向</b></td><td><b>抄写时刻（几何上是合箭头辐角）</b></td></tr>
+    <tr><td><b>份额相位 θₐ</b></td><td><b>相位通道／实轴朝向</b></td><td><b>碰撞时刻（相位归零、采样与接力；几何上是合箭头辐角）</b></td></tr>
   </table>
   <p class="note">「辐角即波函数相位」只回答几何身份（这量在圆上是什么），不回答物理职能（它管什么）——概率多少归模方，辐角归时序。两句合读不矛盾。</p>
 </section>
@@ -285,7 +285,7 @@ function draw4(){
   b.appendChild(el('line',{x1:cx-R-8,y1:cy,x2:cx+R+8,y2:cy,stroke:'#b8860b','stroke-width':2}));
   txt(b,cx,cy-R-14,'物理实轴（归零锚）',{'text-anchor':'middle','font-size':11,fill:'#b8860b'});
   arrow(b,cx,cy,cx+R*Math.cos(rad(50)),cy-R*Math.sin(rad(50)),'#c2570f',3);
-  txt(b,cx,cy+R+20,'转到实轴 → 记一笔',{'text-anchor':'middle','font-size':11.5,fill:'#c2570f'});
+  txt(b,cx,cy+R+20,'转到实轴 → 碰撞采样',{'text-anchor':'middle','font-size':11.5,fill:'#c2570f'});
   // c: 质心零模表针
   let c=document.getElementById('s4c');c.innerHTML='';
   c.appendChild(el('circle',{cx:70,cy:100,r:26,fill:'#e3edf8',stroke:'#1a5fb4','stroke-width':1.5}));
