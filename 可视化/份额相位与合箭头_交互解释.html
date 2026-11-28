@@ -191,9 +191,9 @@ function draw1(){
   const x=cx+R*Math.cos(rad(ph)),y=cy-R*Math.sin(rad(ph));
   arrow(svg,cx,cy,x,y,'#1a5fb4',3);
   svg.appendChild(el('circle',{cx,cy,r:4,fill:'#1f2328'}));
-  // 格胞框
-  svg.appendChild(el('rect',{x:60,y:35,width:300,height:180,fill:'none',stroke:'#b8860b','stroke-width':1.5,'stroke-dasharray':'6 4'}));
-  txt(svg,66,28,'一个格胞（边界非物理墙）',{'font-size':11.5,fill:'#b8860b'});
+  // 格胞框：正立方体的二维投影画成正方形
+  svg.appendChild(el('rect',{x:112,y:32,width:186,height:186,fill:'none',stroke:'#b8860b','stroke-width':1.5,'stroke-dasharray':'6 4'}));
+  txt(svg,112,24,'一个格胞的正方形投影（边界非物理墙）',{'font-size':11.5,fill:'#b8860b'});
   // 说明
   txt(svg,400,70,'相位圆 S¹（相位通道）',{'font-size':13,fill:'#1a5fb4','font-weight':600});
   txt(svg,400,96,'每格一根针，取值在圆上',{'font-size':12,fill:'#6b7280'});
