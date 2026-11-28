@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一圈被钉住的朝向：位置份额的几何来源</title>
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#fff; --line:#e3e6ea; --text:#1f2328; --muted:#6b7280;
+  --wave:#1a5fb4; --accent:#c2570f; --ok:#0f766e; --soft:#eef1f5; --gold:#b8860b;
+  --purple:#6b3fa0; --red:#c0392b; --gray:#9aa3ad;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  font-size:15px;line-height:1.75;}
+.wrap{max-width:1080px;margin:0 auto;padding:32px 20px 64px;}
+header h1{font-size:24px;font-weight:600;margin:0 0 10px;letter-spacing:.01em;}
+header p{margin:0 0 4px;color:var(--muted);font-size:14.5px;}
+.punch{background:var(--soft);border-left:3px solid var(--wave);border-radius:0 8px 8px 0;
+  padding:10px 16px;margin:16px 0 0;font-size:14.5px;}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:20px 22px;margin-top:22px;}
+h2{font-size:17px;font-weight:600;margin:0 0 6px;}
+h2 .no{color:var(--muted);font-weight:400;margin-right:6px;}
+.lead{margin:0 0 12px;color:var(--muted);font-size:14px;}
+p{margin:8px 0;}
+svg{display:block;width:100%;height:auto;border-radius:8px;background:#fbfcfd;}
+svg text{paint-order:stroke;}
+.controls{display:flex;flex-wrap:wrap;gap:22px;margin:14px 0 4px;align-items:flex-end;}
+.ctrl{flex:1 1 200px;}
+.ctrl label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px;}
+.ctrl output{font-variant-numeric:tabular-nums;color:var(--text);font-weight:600;}
+input[type=range]{width:100%;accent-color:var(--wave);}
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:14px;}
+.ro{background:var(--soft);border-radius:8px;padding:9px 12px;}
+.ro b{display:block;font-size:12px;font-weight:400;color:var(--muted);}
+.ro span{font-size:15px;font-variant-numeric:tabular-nums;font-weight:600;}
+.ro span.warn{color:var(--accent);}
+.note{font-size:13.5px;color:var(--muted);margin-top:12px;}
+.quad{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:10px;}
+.quad figure{margin:0;background:var(--soft);border-radius:10px;padding:10px 10px 8px;}
+.quad svg{background:#fff;border-radius:6px;}
+.quad figcaption{font-size:12.5px;margin-top:6px;color:var(--muted);}
+.quad figcaption b{display:block;color:var(--text);font-size:13px;margin-bottom:2px;}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:10px;}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;}
+th{background:var(--soft);font-weight:600;}
+.tag{display:inline-block;font-size:11.5px;border-radius:99px;padding:1px 9px;margin-left:4px;vertical-align:1px;}
+.tag.w{background:#e3edf8;color:var(--wave);}
+.tag.o{background:#f7e6d4;color:var(--accent);}
+footer{margin-top:26px;color:var(--muted);font-size:13px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>一圈被钉住的朝向：位置份额的几何来源</h1>
+  <p>位置份额不是「点在哪儿」的概率，而是「一片区域的实轴朝向有多齐」的读数。锚核把朝向钉住，失锁区挡住外部拨动，包层铺开软边，背景收尾。</p>
+  <div class="punch">齐度 → 平方 → 份额。一个载体，四件事：频率、方向、位置、绕数。</div>
+</header>
+
+<!-- ============ 场景一 ============ -->
+<section>
+  <h2><span class="no">一</span>一个载体，四件事</h2>
+  <p class="lead">同一根实轴朝向，换一种读法就换一个物理名字：转动的快慢读频率，相邻格的差读方向，窗口内的平均读位置份额，沿闭合回路绕几圈读绕数。</p>
+  <div class="quad">
+    <figure>
+      <svg id="q1" viewBox="0 0 200 160" role="img" aria-label="实轴朝向转动读频率"></svg>
+      <figcaption><b>转速 → 频率</b>箭头转得越快，频率越高</figcaption>
+    </figure>
+    <figure>
+      <svg id="q2" viewBox="0 0 200 160" role="img" aria-label="相邻格实轴差读方向"></svg>
+      <figcaption><b>相邻差 → 方向</b>两格朝向差给出波矢</figcaption>
+    </figure>
+    <figure>
+      <svg id="q3" viewBox="0 0 200 160" role="img" aria-label="窗口相干平均读位置份额"></svg>
+      <figcaption><b>窗口平均 → 份额</b>合箭头越长，份额越大</figcaption>
+    </figure>
+    <figure>
+      <svg id="q4" viewBox="0 0 200 160" role="img" aria-label="闭合环绕读绕数"></svg>
+      <figcaption><b>闭合环绕 → 绕数</b>沿环绕几圈，绕数是几</figcaption>
+    </figure>
+  </div>
+  <div class="note">四张图里只有一根箭头在动：实轴朝向。频率、方向、位置、绕数都是它的读数，不是四套各自独立的机制。</div>
+</section>
+
+<!-- ============ 场景二 ============ -->
+<section>
+  <h2><span class="no">二</span>风向标草地：锚核、失锁区与包层</h2>
+  <p class="lead">每个格点一根风向标（实轴朝向）。锚核是中心那根钉死的；盲区内它保持锚核朝向，盲区外通过包层弹性过渡，更远处被背景吹散。滑块调核半径、软边宽度与背景散乱度。</p>
+  <svg id="field" viewBox="0 0 720 380" role="img" aria-label="风向标草地：锚核锁定与背景散开"></svg>
+  <div class="controls">
+    <div class="ctrl">
+      <label>核半径 r<sub>c</sub><output id="o_rc">5 格</output></label>
+      <input type="range" id="s_rc" min="2" max="9" step="1" value="5">
+    </div>
+    <div class="ctrl">
+      <label>软边宽度 ξ<output id="o_xi">3 格</output></label>
+      <input type="range" id="s_xi" min="1" max="7" step="1" value="3">
+    </div>
+    <div class="ctrl">
+      <label>背景散乱度 σ<output id="o_sig">0.8</output></label>
+      <input type="range" id="s_sig" min="0" max="1" step="0.05" value="0.8">
+    </div>
+  </div>
+  <div class="readouts">
+    <div class="ro"><b>中心窗口齐度 |z|</b><span id="r_z">—</span></div>
+    <div class="ro"><b>份额 |z|²</b><span id="r_p">—</span></div>
+    <div class="ro"><b>盲区半径</b><span id="r_blind">—</span></div>
+  </div>
+  <div class="note">红点是锚核，虚线圆是盲区（半径约 2r<sub>c</sub>），蓝色箭头指向锚核朝向、灰色箭头已被背景吹散。盲区里对齐的箭头越多，窗口齐度越大。</div>
+</section>
+
+<!-- ============ 场景三 ============ -->
+<section>
+  <h2><span class="no">三</span>窗口扫过：齐度曲线与份额曲线</h2>
+  <p class="lead">把窗口沿一条链滑动，每个位置算一次窗口内朝向的齐度，得到一条曲线；把它平方，就是位置份额的分布。滑块调窗口宽度、核半径与软边宽度，看曲线的峰怎么长。</p>
+  <svg id="scan" viewBox="0 0 720 300" role="img" aria-label="沿链滑动的窗口齐度与份额曲线"></svg>
+  <div class="controls">
+    <div class="ctrl">
+      <label>窗口宽度 M<output id="o_m">15 格</output></label>
+      <input type="range" id="s_m" min="5" max="41" step="2" value="15">
+    </div>
+    <div class="ctrl">
+      <label>核半径 r<sub>c</sub><output id="o_rc2">5 格</output></label>
+      <input type="range" id="s_rc2" min="2" max="9" step="1" value="5">
+    </div>
+    <div class="ctrl">
+      <label>软边宽度 ξ<output id="o_xi2">3 格</output></label>
+      <input type="range" id="s_xi2" min="1" max="7" step="1" value="3">
+    </div>
+  </div>
+  <div class="readouts">
+    <div class="ro"><b>峰值齐度</b><span id="r_peak">—</span></div>
+    <div class="ro"><b>峰值份额</b><span id="r_peakp">—</span></div>
+    <div class="ro"><b>曲线来源</b><span>窗口内 ⟨e^(iα)⟩ 的模方</span></div>
+  </div>
+  <div class="note">曲线是判据级材料的几何示意：形状族的定量档位与干涉读数在《注记-瓣外尾型档的体系内推导链：二次化到高斯基态到叠加态传导（850号）》里逐档核过；本页只画「齐度怎么随位置变」，不替代数值判据。</div>
+</section>
+
+<!-- ============ 场景四 ============ -->
+<section>
+  <h2><span class="no">四</span>四件事的对照</h2>
+  <table>
+    <tr><th>读数操作</th><th>物理名字</th><th>它回答什么</th></tr>
+    <tr><td>实轴朝向转动的快慢</td><td>频率</td><td>这一拍转得多快</td></tr>
+    <tr><td>相邻格实轴朝向的差</td><td>波矢、传播方向</td><td>往哪儿走</td></tr>
+    <tr><td>窗口内朝向的相干平均模方</td><td>位置份额</td><td>在哪儿被读到、多大把握</td></tr>
+    <tr><td>沿闭合回路绕几圈</td><td>绕数、电荷</td><td>拧了几圈</td></tr>
+  </table>
+  <p class="note">同一个载体，四种几何操作。这不是四套机制碰巧凑在一起，而是相位类内容只有这一张圆可住。</p>
+</section>
+
+<footer>
+  <p>边界：本页是科普图像，不新增判据。盲区几何（第 1310 号）、包层宽度、高斯形状链（第 850 号）为判据级；「齐度是锁相畴的读数」这条五步链为解读层；盲区内的朝向分布直读、三维畴形状、多锚核干涉图样仍待形式化。</p>
+  <p>配套文章：《一圈被钉住的朝向：位置份额为什么长在锚核旁边》；配套注记：《注记-相干度的几何起源：锚核钉住、失锁区保护与包层过渡（2026-11-28）》。</p>
+</footer>
+
+</div>
+
+<script>
+(function(){
+  const TAU = Math.PI*2;
+  const NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs){
+    const e = document.createElementNS(NS, tag);
+    for(const k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+  function txt(svg, x, y, s, attrs={}){
+    const t = el("text", Object.assign({x:x, y:y, "font-size":12, fill:"#4b5563"}, attrs));
+    t.textContent = s;
+    svg.appendChild(t);
+    return t;
+  }
+  function arrow(svg, x1, y1, x2, y2, color, w=2){
+    const l = el("line", {x1:x1, y1:y1, x2:x2, y2:y2, stroke:color, "stroke-width":w,
+      "stroke-linecap":"round"});
+    svg.appendChild(l);
+    const ang = Math.atan2(y2-y1, x2-x1), h = 6;
+    const p = el("polygon", {points:
+      `${x2},${y2} ${x2-h*Math.cos(ang-0.4)},${y2-h*Math.sin(ang-0.4)} ${x2-h*Math.cos(ang+0.4)},${y2-h*Math.sin(ang+0.4)}`,
+      fill:color});
+    svg.appendChild(p);
+  }
+  function circle(svg, cx, cy, r, attrs){
+    const c = el("circle", Object.assign({cx:cx, cy:cy, r:r}, attrs));
+    svg.appendChild(c);
+    return c;
+  }
+
+  // ---------- 场景一：四小图 ----------
+  function drawStaticQuad(){
+    // q1 转速
+    const q1 = document.getElementById("q1");
+    circle(q1, 100, 82, 52, {fill:"none", stroke:"#d7dde4", "stroke-width":1.5});
+    circle(q1, 100, 82, 3, {fill:"#1a5fb4"});
+    txt(q1, 100, 150, "箭头匀速转 → 频率固定", {"text-anchor":"middle", fill:"#6b7280"});
+    const q1a = el("g", {id:"q1a"});
+    q1.appendChild(q1a);
+    const hand = el("line", {x1:100, y1:82, x2:148, y2:82, stroke:"#1a5fb4", "stroke-width":3, "stroke-linecap":"round"});
+    q1a.appendChild(hand);
+    const dot = el("circle", {cx:148, cy:82, r:4, fill:"#1a5fb4"});
+    q1a.appendChild(dot);
+    let t0 = performance.now();
+    function spin(now){
+      const ang = (now-t0)/700;
+      const x = 100+48*Math.cos(ang), y = 82+48*Math.sin(ang);
+      hand.setAttribute("x2", x); hand.setAttribute("y2", y);
+      dot.setAttribute("cx", x); dot.setAttribute("cy", y);
+      requestAnimationFrame(spin);
+    }
+    requestAnimationFrame(spin);
+
+    // q2 相邻差
+    const q2 = document.getElementById("q2");
+    [[55,0.5],[135,-0.35]].forEach(([cx,off])=>{
+      circle(q2, cx, 82, 34, {fill:"none", stroke:"#d7dde4", "stroke-width":1.2});
+      const a = -0.6+off;
+      arrow(q2, cx, 82, cx+28*Math.cos(a), 82+28*Math.sin(a), "#1a5fb4", 2.5);
+      circle(q2, cx, 82, 2.5, {fill:"#1a5fb4"});
+    });
+    txt(q2, 100, 148, "Δα → 波矢 k", {"text-anchor":"middle", fill:"#6b7280"});
+
+    // q3 窗口平均
+    const q3 = document.getElementById("q3");
+    circle(q3, 100, 78, 40, {fill:"#eef1f5", stroke:"#d7dde4", "stroke-width":1, "stroke-dasharray":"4 3"});
+    let sx=0, sy=0;
+    const angs=[-0.35,-0.15,0.05,0.2,0.4,-0.1,0.12];
+    angs.forEach((a,i)=>{
+      const x=100+(i-3)*11, y=78+((i%2)?7:-7);
+      arrow(q3, x, y, x+13*Math.cos(a), y+13*Math.sin(a), "#9aa3ad", 1.8);
+      sx+=Math.cos(a); sy+=Math.sin(a);
+    });
+    const mag=Math.hypot(sx,sy)/angs.length, arg=Math.atan2(sy,sx);
+    arrow(q3, 100, 78, 100+38*mag*Math.cos(arg), 78+38*mag*Math.sin(arg), "#c2570f", 3);
+    txt(q3, 100, 148, "|z| → 齐度，|z|² → 份额", {"text-anchor":"middle", fill:"#6b7280"});
+
+    // q4 绕数
+    const q4 = document.getElementById("q4");
+    circle(q4, 100, 78, 42, {fill:"none", stroke:"#d7dde4", "stroke-width":1.2});
+    for(let i=0;i<16;i++){
+      const a=i/16*TAU-1.2;
+      const x=100+42*Math.cos(a), y=78+42*Math.sin(a);
+      arrow(q4, x, y, x+11*Math.cos(a+1.2), y+11*Math.sin(a+1.2), "#6b3fa0", 1.6);
+    }
+    txt(q4, 100, 148, "∮dα = 2πn → 绕数 n", {"text-anchor":"middle", fill:"#6b7280"});
+  }
+  drawStaticQuad();
+
+  // ---------- 剖面函数 ----------
+  function hash(i, j){
+    const s = Math.sin(i*127.1 + j*311.7)*43758.5453;
+    return s - Math.floor(s);
+  }
+  // 一维：α(x) = (1-w)·背景，w 为锚核锁定权重；α_core = 0
+  function alpha1(i, x0, rc, xi, sigma){
+    const d = Math.abs(i-x0);
+    let w = 0;
+    if(d <= rc) w = 1;
+    else w = Math.exp(-((d-rc)*(d-rc))/(2*xi*xi));
+    const bg = (hash(i,3)*2-1)*Math.PI*Math.min(1,sigma);
+    return (1-w)*bg;
+  }
+  function coherenceAt(i, M, x0, rc, xi, sigma){
+    let sx=0, sy=0, cnt=0;
+    const half = Math.floor(M/2);
+    for(let k=-half;k<=half;k++){
+      const j=i+k;
+      const a = alpha1(j, x0, rc, xi, sigma);
+      sx += Math.cos(a); sy += Math.sin(a); cnt++;
+    }
+    return {z:Math.hypot(sx,sy)/cnt, a:Math.atan2(sy,sx)};
+  }
+
+  // ---------- 场景二：草地 ----------
+  const field = document.getElementById("field");
+  const W=720, H=380;
+  const cols=17, rows=9, sp=38, gx0=72, gy0=64;
+  let rc=5, xi=3, sigma=0.8;
+  const s_rc=document.getElementById("s_rc"), s_xi=document.getElementById("s_xi"), s_sig=document.getElementById("s_sig");
+  const o_rc=document.getElementById("o_rc"), o_xi=document.getElementById("o_xi"), o_sig=document.getElementById("o_sig");
+  const r_z=document.getElementById("r_z"), r_p=document.getElementById("r_p"), r_blind=document.getElementById("r_blind");
+
+  function drawField(){
+    field.innerHTML="";
+    const cx=(cols-1)/2, cy=(rows-1)/2;
+    const rcPx=rc*sp, xiPx=xi*sp;
+    let sx=0, sy=0, cnt=0;
+    // 盲区圈
+    circle(field, gx0+cx*sp, gy0+cy*sp, 2*rc*sp, {fill:"none", stroke:"#c0392b",
+      "stroke-width":1.3, "stroke-dasharray":"6 4", opacity:0.55});
+    for(let gy=0; gy<rows; gy++){
+      for(let gx=0; gx<cols; gx++){
+        const X=gx0+gx*sp, Y=gy0+gy*sp;
+        const dx=(gx-cx)*sp, dy=(gy-cy)*sp;
+        const d=Math.hypot(dx,dy);
+        let w = d<=rcPx ? 1 : Math.exp(-((d-rcPx)*(d-rcPx))/(2*xiPx*xiPx));
+        const bg=(hash(gx,gy)*2-1)*Math.PI*Math.min(1,sigma);
+        const a=(1-w)*bg;
+        // 颜色：与 0 的夹角越小越蓝
+        const dev=Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))/Math.PI;
+        const col=`hsl(${210 - 160*dev}, ${70-40*dev}%, ${42+18*dev}%)`;
+        arrow(field, X, Y, X+13*Math.cos(a), Y+13*Math.sin(a), col, 1.7);
+        if(Math.hypot(dx,dy)<1.6*sp){ sx+=Math.cos(a); sy+=Math.sin(a); cnt++; }
+      }
+    }
+    // 锚核
+    circle(field, gx0+cx*sp, gy0+cy*sp, 6, {fill:"#c0392b"});
+    txt(field, gx0+cx*sp+12, gy0+cy*sp-8, "锚核", {fill:"#c0392b", "font-size":12});
+    txt(field, gx0+cx*sp+2*rc*sp+10, gy0+cy*sp-2*rc*sp+10, "盲区 2r_c", {fill:"#c0392b", "font-size":11.5});
+    const z=cnt? Math.hypot(sx,sy)/cnt : 0;
+    r_z.textContent=z.toFixed(3);
+    r_p.textContent=(z*z).toFixed(3);
+    r_blind.textContent=(2*rc+1)+" 格";
+  }
+  function bindField(){
+    rc=+s_rc.value; xi=+s_xi.value; sigma=+s_sig.value;
+    o_rc.textContent=rc+" 格"; o_xi.textContent=xi+" 格"; o_sig.textContent=sigma.toFixed(2);
+    drawField();
+  }
+  [s_rc,s_xi,s_sig].forEach(s=>s.addEventListener("input",bindField));
+  bindField();
+
+  // ---------- 场景三：扫描曲线 ----------
+  const scan=document.getElementById("scan");
+  const s_m=document.getElementById("s_m"), s_rc2=document.getElementById("s_rc2"), s_xi2=document.getElementById("s_xi2");
+  const o_m=document.getElementById("o_m"), o_rc2=document.getElementById("o_rc2"), o_xi2=document.getElementById("o_xi2");
+  const r_peak=document.getElementById("r_peak"), r_peakp=document.getElementById("r_peakp");
+  const N1=81, x0=40;
+  const PX=40, PY=36, PW=640, PH=210;
+
+  function drawScan(){
+    scan.innerHTML="";
+    const M=+s_m.value, rc2=+s_rc2.value, xi2=+s_xi2.value;
+    o_m.textContent=M+" 格"; o_rc2.textContent=rc2+" 格"; o_xi2.textContent=xi2+" 格";
+    // 坐标轴
+    scan.appendChild(el("line", {x1:PX, y1:PY+PH, x2:PX+PW, y2:PY+PH, stroke:"#cfd6dd", "stroke-width":1}));
+    scan.appendChild(el("line", {x1:PX, y1:PY, x2:PX, y2:PY+PH, stroke:"#cfd6dd", "stroke-width":1}));
+    txt(scan, PX-8, PY+PH+16, "位置", {"text-anchor":"end", fill:"#6b7280"});
+    txt(scan, PX+PW, PY-8, "1", {"text-anchor":"end", fill:"#6b7280", "font-size":11});
+    txt(scan, PX, PY-8, "读数", {"fill":"#6b7280"});
+    // 计算曲线
+    const zs=[], ps=[];
+    for(let i=0;i<N1;i++){
+      const c=coherenceAt(i,M,x0,rc2,xi2,0.8);
+      zs.push(c.z); ps.push(c.z*c.z);
+    }
+    const peak=Math.max(...zs), peakp=Math.max(...ps);
+    r_peak.textContent=peak.toFixed(3);
+    r_peakp.textContent=peakp.toFixed(3);
+    function path(vals, color, w){
+      let d="";
+      for(let i=0;i<N1;i++){
+        const x=PX+PW*i/(N1-1);
+        const y=PY+PH*(1-vals[i]);
+        d += (i?"L":"M")+x.toFixed(1)+","+y.toFixed(1);
+      }
+      scan.appendChild(el("path", {d:d, fill:"none", stroke:color, "stroke-width":w, "stroke-linejoin":"round"}));
+    }
+    path(zs, "#1a5fb4", 2.4);
+    path(ps, "#c2570f", 2.4);
+    // 图例
+    txt(scan, PX+PW-8, PY+18, "齐度 |z|", {"text-anchor":"end", fill:"#1a5fb4", "font-weight":600});
+    txt(scan, PX+PW-8, PY+36, "份额 |z|²", {"text-anchor":"end", fill:"#c2570f", "font-weight":600});
+    // 锚核位置
+    const xA=PX+PW*x0/(N1-1);
+    scan.appendChild(el("line", {x1:xA, y1:PY, x2:xA, y2:PY+PH, stroke:"#c0392b", "stroke-width":1, "stroke-dasharray":"4 4", opacity:0.6}));
+    txt(scan, xA+6, PY+PH-6, "锚核", {fill:"#c0392b", "font-size":11.5});
+    // 峰值标记
+    const iPeak=zs.indexOf(peak);
+    const xP=PX+PW*iPeak/(N1-1), yP=PY+PH*(1-peak);
+    circle(scan, xP, yP, 4, {fill:"#1a5fb4"});
+    txt(scan, xP+8, yP-8, "峰 "+peak.toFixed(3), {fill:"#1a5fb4", "font-size":11.5});
+  }
+  [s_m,s_rc2,s_xi2].forEach(s=>s.addEventListener("input",drawScan));
+  drawScan();
+})();
+</script>
+</body>
+</html>
