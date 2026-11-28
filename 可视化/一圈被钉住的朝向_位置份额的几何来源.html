@@ -110,7 +110,7 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;}
     <div class="ro"><b>份额 |z|²</b><span id="r_p">—</span></div>
     <div class="ro"><b>盲区半径</b><span id="r_blind">—</span></div>
   </div>
-  <div class="note">红点是锚核，虚线圆是盲区（半径约 2r<sub>c</sub>），蓝色箭头指向锚核朝向、灰色箭头已被背景吹散。盲区里对齐的箭头越多，窗口齐度越大。</div>
+  <div class="note">红点是锚核，虚线圆是盲区（物理半径 2r<sub>c</sub>+1 格，图中缩比示意），蓝色箭头指向锚核朝向、灰色箭头已被背景吹散。盲区里对齐的箭头越多，窗口齐度越大。</div>
 </section>
 
 <!-- ============ 场景三 ============ -->
@@ -290,8 +290,9 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;}
     const cx=(cols-1)/2, cy=(rows-1)/2;
     const rcPx=rc*sp, xiPx=xi*sp;
     let sx=0, sy=0, cnt=0;
-    // 盲区圈
-    circle(field, gx0+cx*sp, gy0+cy*sp, (2*rc+1)*sp, {fill:"none", stroke:"#c0392b",
+    // 盲区圈（物理半径 2r_c+1 格，绘制定长上限，缩比示意）
+    const blindR = Math.min((2*rc+1)*sp, 150);
+    circle(field, gx0+cx*sp, gy0+cy*sp, blindR, {fill:"none", stroke:"#c0392b",
       "stroke-width":1.3, "stroke-dasharray":"6 4", opacity:0.55});
     for(let gy=0; gy<rows; gy++){
       for(let gx=0; gx<cols; gx++){
@@ -311,8 +312,8 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;}
     // 锚核
     circle(field, gx0+cx*sp, gy0+cy*sp, 6, {fill:"#c0392b"});
     txt(field, gx0+cx*sp+12, gy0+cy*sp-8, "锚核", {fill:"#c0392b", "font-size":12});
-    const lx = Math.min(gx0+cx*sp+(2*rc+1)*sp+10, W-95);
-    const ly = Math.max(gy0+cy*sp-(2*rc+1)*sp+10, 18);
+    const lx = Math.min(gx0+cx*sp+blindR+10, W-95);
+    const ly = Math.max(gy0+cy*sp-blindR+10, 18);
     txt(field, lx, ly, "盲区 2r_c", {fill:"#c0392b", "font-size":11.5});
     const z=cnt? Math.hypot(sx,sy)/cnt : 0;
     r_z.textContent=z.toFixed(3);
