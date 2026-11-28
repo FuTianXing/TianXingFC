@@ -65,7 +65,7 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;}
 <!-- ============ 场景一 ============ -->
 <section>
   <h2><span class="no">一</span>载体：每个格胞里一根相位指针</h2>
-  <p class="lead">每个格点（格胞）里住着元相子，它持有一根相位指针，在复平面单位圆上转动。取一根针读它的朝向，得到 e^(iΦₙ)，其中 Φₙ = αₙ + θₙ(t)：实轴朝向加时钟旋转。数学上这是一张圆 S¹（相位通道 L²(S¹)），物理上它是物理实轴的朝向结构。</p>
+  <p class="lead">每个格胞里住着三个元相子（三元组），每个持有一根相位指针，在复平面单位圆上转动；格点只是格胞中心的数学位置（无体量、非实体）。取一根针读它的朝向，得到 e^(iΦₙ)，其中 Φₙ = αₙ + θₙ(t)：实轴朝向加时钟旋转。数学上这是一张圆 S¹（相位通道 L²(S¹)），物理上它是物理实轴的朝向结构。</p>
   <svg id="s1" viewBox="0 0 720 250" role="img" aria-label="单个格胞内的相位指针与单位圆"></svg>
   <div class="controls">
     <div class="ctrl">
@@ -74,11 +74,11 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;}
     </div>
   </div>
   <div class="readouts">
-    <div class="ro"><b>单体读数</b><span id="r1z">e^{i40°}</span></div>
+    <div class="ro"><b>单体读数</b><span id="r1z">e^(i40°)</span></div>
     <div class="ro"><b>它管什么</b><span>这一格针指哪儿</span></div>
     <div class="ro"><b>载体</b><span>相位通道 L²(S¹)</span></div>
   </div>
-  <p class="note">每个格胞里其实有三根针（x/y/z 三类元相子各一根），这里先画一根。格胞的「墙」只是格点区间边界，没有物理墙体——针是挂在格点上的读数，不是画在空间里的实物。</p>
+  <p class="note">每个格胞里住着三根针（x/y/z 三类元相子各一根），这里先画一根。格胞的「墙」只是格点区间边界，没有物理墙体——针是格胞内元相子的读数，格点只是它的地址，不是画在空间里的实物。</p>
 </section>
 
 <!-- ============ 场景二 ============ -->
@@ -96,8 +96,8 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;}
       <input type="range" id="s2d" min="0" max="120" step="1" value="18" aria-label="相邻相位差">
     </div>
     <div class="ctrl">
-      <label>整体基准取向 α<output id="o2a">30°</output></label>
-      <input type="range" id="s2a" min="0" max="359" step="1" value="30" aria-label="整体基准取向">
+      <label>平均实轴朝向 ᾱ（整群平移）<output id="o2a">30°</output></label>
+      <input type="range" id="s2a" min="0" max="359" step="1" value="30" aria-label="平均实轴朝向">
     </div>
   </div>
   <div class="readouts">
@@ -105,7 +105,7 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;}
     <div class="ro"><b>合箭头长度 |z|（相干度）</b><span id="r2len">—</span></div>
     <div class="ro"><b>状态</b><span id="r2state">—</span></div>
   </div>
-  <p class="note">ΔΦ 管「针有多齐」（合箭头长度 = 相干度），α 管「整体朝哪」（合箭头方向 = 辐角）。把 ΔΦ 拉到 0：所有针指向一致、合箭头最长；拉大则互相抵消、合箭头变短——这是「失配」。拖动 α：整群针一起转，合箭头方向跟着转，但长度不变——这就是份额相位作为「取向」的含义。注意合箭头始终落在同一圆盘内（圆是凸的），没有去别的空间。</p>
+  <p class="note">每根针的朝向 αₖ = ᾱ +（k − (M−1)/2）·ΔΦ：ΔΦ 是相邻格胞的朝向差（管「针有多齐」= 合箭头长度 = 相干度），ᾱ 是每格实轴朝向的平均值（管「整体朝哪」= 合箭头方向 = 辐角）。把 ΔΦ 拉到 0：所有针指向一致、合箭头最长；拉大则互相抵消、合箭头变短——这是「失配」。拖动 ᾱ：整群针一起转，合箭头方向跟着转，但长度不变——这就是份额相位作为「取向」的含义。注意合箭头始终落在同一圆盘内（圆是凸的），没有去别的空间。</p>
 </section>
 
 <!-- ============ 场景三 ============ -->
@@ -128,7 +128,7 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;}
     <div class="ro"><b>读数形态</b><span id="r3shape">—</span></div>
     <div class="ro"><b>展布尺度</b><span>由两瓣重叠定，远大于核</span></div>
   </div>
-  <p class="note">横轴是格点位置，每根竖线的高度 = 那个位置窗口合箭头的模（份额），颜色深浅 = 辐角。两瓣离得越远，中间的重叠越少，双峰越分明。「全空间铺开」是求和域的表述约定——取「两瓣加几倍瓣宽」与取全域，读数机器精度不可分辨。</p>
+  <p class="note">横轴是格点位置，每根竖线的高度 = 那个位置窗口合箭头的模（份额）；颜色区分左右两瓣（蓝 = 左瓣、橙 = 右瓣），拥挤时（s₀&gt;0.5）统一用紫色标「融合」。此图只画模（份额），辐角不在此体现——它管抄写时刻（见场景四）。两瓣离得越远，中间重叠越少，双峰越分明。「全空间铺开」是求和域的表述约定——取「两瓣加几倍瓣宽」与取全域，读数机器精度不可分辨。</p>
 </section>
 
 <!-- ============ 场景四 ============ -->
@@ -161,7 +161,7 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;}
 </section>
 
 <footer>
-  依据：统一图景注记 §三（三级读法与 2026-11-28 分层补）、序参量份额定理 §4.1 与 §7.2、概率幅与实轴 §4.2、位置词条（形状族与展布尺度）、相位通道与慢相位场词条。可视化为图像化表达，判据细节见原文档。
+  依据：统一图景注记 §三（三级读法、2026-11-28 分层补与快相位语境分层）、序参量份额定理 §4.1 与 §7.2、概率幅与实轴 §4.2、位置词条（形状族与展布尺度）、相位通道与慢相位场词条、术语表第四节与五概念辨析基准（格点／格胞／三元组三层对象）。可视化为图像化表达，判据细节见原文档。
 </footer>
 
 </div>
@@ -182,7 +182,7 @@ function draw1(){
   const svg=document.getElementById('s1');svg.innerHTML='';
   const ph=+document.getElementById('s1ph').value;
   document.getElementById('o1ph').textContent=ph+'°';
-  document.getElementById('r1z').textContent='e^{i'+ph+'°}';
+  document.getElementById('r1z').textContent='e^(i'+ph+'°)';
   const cx=210,cy=125,R=88;
   svg.appendChild(el('circle',{cx,cy,r:R,fill:'#fbfcff',stroke:'#dfe4ea','stroke-width':2}));
   svg.appendChild(el('line',{x1:cx-R-10,y1:cy,x2:cx+R+10,y2:cy,stroke:'#cbd2da','stroke-width':1,'stroke-dasharray':'4 4'}));
