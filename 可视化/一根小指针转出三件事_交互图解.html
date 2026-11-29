@@ -95,7 +95,7 @@ legend-lite{color:var(--muted);}
     <svg id="svg1" viewBox="0 0 1000 300">
       <g id="row1"></g>
       <path id="curve1" fill="none" stroke="#c2570f" stroke-width="2.5"/>
-      <text x="500" y="290" text-anchor="middle" font-size="13" fill="#6b7280">上排：每个点的指针方向（橙色弧线标出被拧过的区域）；下排：拧度剖面——中间那处折痕就是粒子</text>
+      <text x="500" y="290" text-anchor="middle" font-size="13" fill="#6b7280">上排：每个点的指针方向（橙色指针 = 被拧过的区域）；下排：拧度剖面——中间那处折痕就是粒子</text>
     </svg>
   </div>
   <div class="cap">电子、质子，都是不同拧法的折痕。折痕的中心把指针拧得最重，这就是它「待的地方」。</div>
@@ -159,6 +159,7 @@ legend-lite{color:var(--muted);}
     </div>
     <div class="cap">拖动滑块：深浅连续变化，但折痕始终只有一道——「头」没有变成两个。</div>
   </div>
+  <div class="note">示意说明：这张图把两支贡献按深浅并成一幅画，便于看懂「同时倾向两处」。严格理论里，这道折痕由<b>单一场整体承载</b>；反过来，「经典地把拧痕劈成两半」的方案会算不平账并自己塌掉——正是第六节钢梁里验过的那条。所以这张图是画像，不是构造步骤。</div>
   <p style="margin-top:16px;"><b>还有一样容易漏掉的宝贝：整体倾斜。</b>折痕除了两处深浅，还带着两处之间的相对步调。平时看不见它，可一旦两处的波重新碰头，它就变成明暗条纹——双缝实验的亮暗纹，就是这笔「倾斜账」现出原形：</p>
   <div class="svgbox">
     <svg id="svg3b" viewBox="0 0 1000 150">
@@ -203,7 +204,7 @@ legend-lite{color:var(--muted);}
   <div class="svgbox">
     <svg id="svg5" viewBox="0 0 1000 220">
       <g id="row5"></g>
-      <text x="500" y="210" text-anchor="middle" font-size="13" fill="#6b7280">一排指针各转各的（灰）；定格后全体并进同一档（橙），档号由深浅早已写好的份额决定</text>
+      <text x="500" y="210" text-anchor="middle" font-size="13" fill="#6b7280">一排指针各转各的（灰）；定格后全体并进同一档（橙）。下方柱高 = 各档被写好的深浅（份额）：柱高的档更容易被定格到</text>
     </svg>
   </div>
   <div class="controls">
@@ -288,7 +289,7 @@ function needle(g, cx, cy, r, ang, color, w){
     if(on){ t+=0.02;
       const a=t*TAU;
       hand.setAttribute("x2",150+80*Math.sin(a)); hand.setAttribute("y2",150-80*Math.cos(a));
-      hands.forEach((h,i)=>{const ai=a+i*0; h.setAttribute("x2",380+i*68+26*Math.sin(ai)); h.setAttribute("y2",150-26*Math.cos(ai));});
+      hands.forEach((h,i)=>{const ai=a; h.setAttribute("x2",380+i*68+26*Math.sin(ai)); h.setAttribute("y2",150-26*Math.cos(ai));});
     }
     requestAnimationFrame(tick);
   }
@@ -299,7 +300,6 @@ function needle(g, cx, cy, r, ang, color, w){
 (function(){
   const g=document.getElementById("row1"), curve=document.getElementById("curve1");
   const N=33, W=1000, x0=16, L=2.2;
-  const wrap=(n)=>n;
   function kapp(a){ return Math.atan(Math.exp(a/L))/(Math.PI/2); }
   function draw(){
     g.innerHTML="";
@@ -323,7 +323,7 @@ function needle(g, cx, cy, r, ang, color, w){
   const g=document.getElementById("row2a"), dot=document.getElementById("dot2a");
   const N=13, W=440;
   const rng=document.getElementById("rng2a"), out=document.getElementById("out2a");
-  let t=0, slope=18;
+  let phase=0, slope=18;
   const hands=[];
   for(let i=0;i<N;i++){
     const cx=30+i*(W-60)/(N-1);
@@ -331,8 +331,7 @@ function needle(g, cx, cy, r, ang, color, w){
     hands.push(el("line",{x1:cx,y1:80,x2:cx,y2:58,stroke:"#1a5fb4","stroke-width":2.4,"stroke-linecap":"round"},g));
   }
   function tick(){
-    t+=0.016;
-    const phase=t*(0.2+slope*0.05);
+    phase+=0.016*(0.2+slope*0.05);
     hands.forEach((h,i)=>{
       const a=phase + i*slope*0.09;
       h.setAttribute("x2",30+i*(W-60)/(N-1)+22*Math.sin(a));
@@ -378,7 +377,6 @@ function needle(g, cx, cy, r, ang, color, w){
     for(let i=0;i<N;i++){
       const cx=40+i*(W-80)/(N-1);
       const a=kapp(i-xA), b=kapp(i-xB);
-      const m=(i<25? 0.5 : 1);          /* 展示用权重 */
       needle(g,cx,110,20,( (0.5*a+0.5*b)*TAU*0.5 ),"#1a5fb4",1.8);
       da+=(i===0?"M":"L")+cx+" "+(270-a*160);
       db+=(i===0?"M":"L")+cx+" "+(270-b*160);
@@ -441,7 +439,7 @@ function needle(g, cx, cy, r, ang, color, w){
     }
     curve.setAttribute("d", d+" L"+(W-40)+" 258 L40 258 Z");
     for(let i=0;i<26;i++){
-      const h=8+Math.random()*46;
+      const h=8+40*Math.abs(Math.sin(i*1.7+2));
       el("rect",{x:150+i*28,y:118-h*0.5,width:9,height:h,rx:2,fill:"#9db9d8"},bars);
     }
     lt.textContent="问「你到底在哪」——窄折痕（位置干净）";
@@ -472,10 +470,12 @@ function needle(g, cx, cy, r, ang, color, w){
   const g=document.getElementById("row5");
   const slot=document.getElementById("slot5");
   const N=15, W=1000;
-  const hands=[]; const phases=[];
+  const hands=[]; const phases=[]; const weights=[];
   let locked=false;
   for(let i=0;i<N;i++){
     const cx=50+i*(W-100)/(N-1);
+    weights.push(0.15+0.85*Math.exp(-Math.pow((i-(N-1)/2)/4.5,2)));
+    el("rect",{x:cx-9,y:162,width:18,height:weights[i]*36,rx:3,fill:"#9db9d8"},g);
     el("circle",{cx:cx,cy:95,r:26,fill:"none",stroke:"#d8dde3","stroke-width":1.5},g);
     hands.push(el("line",{x1:cx,y1:95,x2:cx,y2:69,stroke:"#9aa3ad","stroke-width":2.6,"stroke-linecap":"round"},g));
     phases.push(Math.random()*TAU);
@@ -492,9 +492,14 @@ function needle(g, cx, cy, r, ang, color, w){
     }
     requestAnimationFrame(tick);
   }
+  function pickSlot(){
+    let r=Math.random()*weights.reduce((a,b)=>a+b,0);
+    for(let i=0;i<N;i++){ r-=weights[i]; if(r<=0) return i; }
+    return N-1;
+  }
   document.getElementById("btn5").onclick=()=>{
     locked=true;
-    const pick=Math.floor(Math.random()*N);
+    const pick=pickSlot();
     hands.forEach((h,i)=>{
       const cx=50+i*(W-100)/(N-1);
       h.setAttribute("x2",cx); h.setAttribute("y2",95-26);
