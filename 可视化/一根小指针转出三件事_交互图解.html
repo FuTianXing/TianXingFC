@@ -234,12 +234,12 @@ legend-lite{color:var(--muted);}
 <!-- ============ §5 测量 ============ -->
 <section>
   <h2><span class="no">五</span>测量：不是骰子，是定格</h2>
-  <p class="lead">课本管测量那一下叫「坍缩」，听着像魔法。这套理论叫它「锁定」：像合唱队定格——队员原本各唱各的声部，唱到某个小节，突然并成一个整齐的档。</p>
+  <p class="lead">课本管测量那一下叫「坍缩」，听着像魔法。这套理论叫它「锁定」：像合唱中突然只留一个声部清晰现身，其余声部静下来——各档候选里<b>选出一档</b>，不是所有可能挤成一个。</p>
   <div class="svgbox">
     <svg id="svg5" viewBox="0 0 1000 220">
       <g id="row5"></g>
       <g id="freq5"></g>
-      <text x="500" y="210" text-anchor="middle" font-size="13" fill="#6b7280">一排指针各转各的（灰）；定格后全体并进同一档（橙）。下方柱高 = 各档被写好的深浅（份额）：柱高的档更容易被定格到</text>
+      <text x="500" y="210" text-anchor="middle" font-size="13" fill="#6b7280">一排指针各转各的（灰）= 各档候选；定格后只留一档现身（橙），其余退场。下方柱高 = 各档被写好的深浅（份额）：柱高的档更容易被定格到</text>
     </svg>
   </div>
   <div class="controls">
@@ -612,16 +612,24 @@ function needle(g, cx, cy, r, ang, color, w){
     drawFreq();
     cnt.textContent=lockCount;
     hands.forEach((h,i)=>{
-      const cx=50+i*(W-100)/(N-1);
-      h.setAttribute("x2",cx); h.setAttribute("y2",95-26);
-      h.setAttribute("stroke", i===pick? "#c2570f":"#1a5fb4");
-      h.setAttribute("stroke-width", i===pick? 4:2.6);
+      if(i===pick){
+        /* 被选档：停在定格瞬间的角度，清晰现身 */
+        h.setAttribute("stroke","#c2570f");
+        h.setAttribute("stroke-width",4);
+        h.setAttribute("opacity",1);
+      } else {
+        /* 落选档：原地淡出，不是变成同一个角度 */
+        h.setAttribute("opacity",0.15);
+        h.setAttribute("stroke","#9aa3ad");
+        h.setAttribute("stroke-width",2.6);
+      }
     });
     slot.textContent="第 "+(pick+1)+" 档";
   };
   document.getElementById("btn5r").onclick=()=>{
     locked=false; slot.textContent="—"; cnt.textContent="0"; lockCount=0;
     counts.forEach((c,i)=>counts[i]=0); drawFreq();
+    hands.forEach(h=>{ h.setAttribute("opacity",1); h.setAttribute("stroke","#9aa3ad"); h.setAttribute("stroke-width",2.6); });
     phases.forEach((p,i)=>phases[i]=Math.random()*TAU);
   };
   tick();
