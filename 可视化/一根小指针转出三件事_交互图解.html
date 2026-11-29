@@ -96,11 +96,14 @@ legend-lite{color:var(--muted);}
       <g id="row1"></g>
       <line x1="500" y1="42" x2="500" y2="252" stroke="#c2570f" stroke-width="1.4" stroke-dasharray="5 4"/>
       <text x="510" y="56" font-size="12.5" fill="#c2570f">拧得最重 = 粒子在这里</text>
+      <text x="120" y="30" text-anchor="middle" font-size="12.5" fill="#1a5fb4">左平台（朝向 A）</text>
+      <text x="830" y="30" text-anchor="middle" font-size="12.5" fill="#1a5fb4">右平台：多转一整圈，回到同一朝向 A</text>
       <path id="curve1" fill="none" stroke="#c2570f" stroke-width="2.5"/>
-      <text x="500" y="290" text-anchor="middle" font-size="13" fill="#6b7280">上排：每个点的指针方向（橙色指针 = 被拧过的区域）；下排：拧度剖面（S 形台阶）——平台之间的过渡处就是折痕</text>
+      <text x="898" y="88" font-size="12.5" fill="#c2570f">1 圈</text>
+      <text x="500" y="290" text-anchor="middle" font-size="13" fill="#6b7280">上排：指针方向——中间过渡区把整个圆绕了一圈；下排：拧度剖面从 0 升到 1 圈，过渡处就是折痕</text>
     </svg>
   </div>
-  <div class="cap">电子、质子，都是不同拧法的折痕。折痕的中心把指针拧得最重，这就是它「待的地方」。</div>
+  <div class="cap">数一数中间的指针：它们把圆不多不少绕了一整圈——这个整圈数叫<b>绕数</b>，是这颗粒子的身份。电子、质子，都是不同绕数的折痕；折痕的中心把指针拧得最重，这就是它「待的地方」。</div>
 </section>
 
 <!-- ============ §2 波函数 ============ -->
@@ -330,7 +333,7 @@ function needle(g, cx, cy, r, ang, color, w){
     for(let i=0;i<N;i++){
       const cx = 40+ i*(W-80)/(N-1);
       const s = (i-x0)/L;
-      const ang = kapp(s)*TAU*0.5;               /* 被拧过的转角 */
+      const ang = kapp(s)*TAU;               /* 绕数1：过渡区扫过整圆，两平台同向 */
       const col = Math.abs(i-x0)<5 ? "#c2570f" : "#1a5fb4";
       needle(g,cx,70,24,ang,col, Math.abs(i-x0)<5?3:2);
       const y = 250 - kapp(s)*180;
@@ -380,7 +383,7 @@ function needle(g, cx, cy, r, ang, color, w){
   for(let i=0;i<N;i++){
     const cx=30+i*(W-60)/(N-1);
     const s=i-x0;
-    const ang=kapp(s)*TAU*0.5;
+    const ang=kapp(s)*TAU;
     needle(g,cx,70,22,ang, Math.abs(s)<4?"#c2570f":"#1a5fb4", Math.abs(s)<4?3:2);
     const sech=1/Math.cosh(s/L);
     const y=210-sech*130;
