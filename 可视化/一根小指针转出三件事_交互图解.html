@@ -337,7 +337,7 @@ function needle(g, cx, cy, r, ang, color, w){
   const mark=document.getElementById("mark1"), out=document.getElementById("out1");
   const rng=document.getElementById("rng1");
   const N=33, x0=16, L=2.2, DISK={cx:140,cy:270,r:78}, X0=260, X1=960;
-  function kapp(a){ return Math.atan(Math.exp(a/L))/(Math.PI/2); }
+  function kapp(a){ return Math.atan(Math.exp(a))/(Math.PI/2); }
   const hands=[];
   for(let i=0;i<N;i++){
     const cx=X0+i*(X1-X0)/(N-1);
@@ -355,7 +355,9 @@ function needle(g, cx, cy, r, ang, color, w){
   curve.setAttribute("d", d);
   function update(pos01){
     const xi=pos01*(N-1);
-    const ang=kapp((xi-x0)/L)*TAU;
+    let ang=kapp((xi-x0)/L)*TAU;
+    if(pos01>=0.999) ang=TAU;
+    if(pos01<=0.001) ang=0;
     hand.setAttribute("x2",DISK.cx+DISK.r*Math.sin(ang));
     hand.setAttribute("y2",DISK.cy-DISK.r*Math.cos(ang));
     ro.textContent="已转 "+(ang/TAU).toFixed(2)+" 圈";
