@@ -167,21 +167,21 @@ legend-lite{color:var(--muted);}
     <div class="cap">拖动滑块：两条爪子一粗一细，但头始终只有一趴——粒子从来没有变成两个。</div>
   </div>
   <div class="note">示意说明：这张图把两支贡献按深浅并成一幅画，便于看懂「同时倾向两处」。严格理论里，这道折痕由<b>单一场整体承载</b>；反过来，「经典地把拧痕劈成两半」的方案会算不平账并自己塌掉——正是第六节钢梁里验过的那条。所以这张图是画像，不是构造步骤。</div>
-  <p style="margin-top:16px;">爪子其实伸向<b>许多处</b>——下图画出五处。五条爪子有粗有细，深浅各不相同，但头始终只有一份：</p>
+  <p style="margin-top:16px;">爪子其实伸向<b>许多处</b>——下图画出八处。八条爪子有粗有细，深浅各不相同，但头始终只有一份：</p>
   <div class="svgbox">
     <svg id="svg3c" viewBox="0 0 1000 340">
       <path id="curve3c" fill="#1a5fb422" stroke="#1a5fb4" stroke-width="2.8"/>
       <g id="arms3c"></g>
       <circle id="head3c" cx="500" cy="48" r="16" fill="#c2570f"/>
-      <text x="500" y="24" text-anchor="middle" font-size="13.5" fill="#c2570f" font-weight="600">头（粒子身份）：只有一份，五条爪子都连着它</text>
-      <text x="500" y="322" text-anchor="middle" font-size="12.5" fill="#6b7280">蓝色曲线：五条爪子铺开的深浅 = 找到粒子的机会分布；写法千变万化，粒子始终是一个</text>
+      <text x="500" y="24" text-anchor="middle" font-size="13.5" fill="#c2570f" font-weight="600">头（粒子身份）：只有一份，八条爪子都连着它</text>
+      <text x="500" y="322" text-anchor="middle" font-size="12.5" fill="#6b7280">蓝色曲线：八条爪子铺开的深浅 = 找到粒子的机会分布；写法千变万化，粒子始终是一个</text>
     </svg>
   </div>
   <div class="controls">
     <div class="ctrl" style="flex:0 0 200px;">
       <button class="btn" id="btn3c">换个分法</button>
     </div>
-    <div class="cap">每按一次，五条爪子的粗细就换一种分法——深浅写在形状里，怎么写都行，头只有一份不变。</div>
+    <div class="cap">每按一次，八条爪子的粗细就换一种分法——深浅写在形状里，怎么写都行，头只有一份不变。</div>
   </div>
   <p style="margin-top:16px;"><b>还有一样容易漏掉的宝贝：整体倾斜。</b>折痕除了两处深浅，还带着两处之间的相对步调。平时看不见它，可一旦两处的波重新碰头，它就变成明暗条纹——双缝实验的亮暗纹，就是这笔「倾斜账」现出原形：</p>
   <div class="svgbox">
@@ -420,15 +420,15 @@ function needle(g, cx, cy, r, ang, color, w){
   rng.oninput=drawMix;
 })();
 
-/* ---------- §3c 多爪演示：五处份额 ---------- */
+/* ---------- §3c 多爪演示：八处份额 ---------- */
 (function(){
   const arms=document.getElementById("arms3c");
   const c=document.getElementById("curve3c");
   const W=1000, base=290, wdt=30, h0=145;
-  const xs=[170,335,500,665,830];
+  const xs=[130,240,350,460,570,680,790,900];
   function bump(x,xc,h){ return h/Math.cosh((x-xc)/wdt); }
   function randWeights(){
-    const w=xs.map(()=>0.2+Math.random());
+    const w=xs.map(()=>0.3+Math.random());
     const s=w.reduce((a,b)=>a+b,0);
     return w.map(v=>v/s);
   }
@@ -442,7 +442,7 @@ function needle(g, cx, cy, r, ang, color, w){
       p.setAttribute("d","M500 64 C "+(500+(xs[i]-500)*0.3).toFixed(0)+" 150, "+midx.toFixed(0)+" "+(top-60).toFixed(0)+", "+xs[i]+" "+(top-5).toFixed(0));
       p.setAttribute("fill","none"); p.setAttribute("stroke","#c2570f");
       p.setAttribute("stroke-linecap","round");
-      p.setAttribute("stroke-width",(1.2+wi*13).toFixed(2));
+      p.setAttribute("stroke-width",(1.2+wi*18).toFixed(2));
       arms.appendChild(p);
     });
     let d="";
