@@ -94,8 +94,10 @@ legend-lite{color:var(--muted);}
   <div class="svgbox">
     <svg id="svg1" viewBox="0 0 1000 300">
       <g id="row1"></g>
+      <line x1="500" y1="42" x2="500" y2="252" stroke="#c2570f" stroke-width="1.4" stroke-dasharray="5 4"/>
+      <text x="510" y="56" font-size="12.5" fill="#c2570f">拧得最重 = 粒子在这里</text>
       <path id="curve1" fill="none" stroke="#c2570f" stroke-width="2.5"/>
-      <text x="500" y="290" text-anchor="middle" font-size="13" fill="#6b7280">上排：每个点的指针方向（橙色指针 = 被拧过的区域）；下排：拧度剖面——中间那处折痕就是粒子</text>
+      <text x="500" y="290" text-anchor="middle" font-size="13" fill="#6b7280">上排：每个点的指针方向（橙色指针 = 被拧过的区域）；下排：拧度剖面（S 形台阶）——平台之间的过渡处就是折痕</text>
     </svg>
   </div>
   <div class="cap">电子、质子，都是不同拧法的折痕。折痕的中心把指针拧得最重，这就是它「待的地方」。</div>
@@ -128,7 +130,7 @@ legend-lite{color:var(--muted);}
         <svg id="svg2b" viewBox="0 0 480 240">
           <g id="row2b"></g>
           <path id="curve2b" fill="#1a5fb422" stroke="#1a5fb4" stroke-width="2.5"/>
-          <text x="240" y="232" text-anchor="middle" font-size="12" fill="#6b7280">折痕剖面与凹痕深度（蓝色填充 = 找到粒子的机会分布）</text>
+          <text x="240" y="232" text-anchor="middle" font-size="12" fill="#6b7280">上排：指针被拧转（折痕）；蓝色钟形：拧得最重处的深浅 = 找到粒子的机会</text>
         </svg>
       </div>
       <div class="cap">注意一个容易搞反的点：粒子待的地方不是指针最精神的那片，而是拧痕最重的那片。</div>
@@ -141,23 +143,28 @@ legend-lite{color:var(--muted);}
 <section>
   <h2><span class="no">三</span>叠加态：一道折痕，同时倾向两处</h2>
   <p class="lead">先排除两个想当然的答案：「粒子分身了」不对——从头到尾只有一道折痕；「粒子其实在某处只是不知道」也不对——拧痕真的同时铺在两处。</p>
-  <p><b>正确图像是章鱼</b>：头只有一份（粒子本身），爪子同时伸到好几处（位置）。哪根爪子伸得长，在那里找到它的机会就大——这个「大小」是形状里早就写好的深浅，不是测量时才抽签。</p>
+  <p><b>正确图像是章鱼：头只有一份，爪子同时伸到好几处。</b>先看图——每条蓝线的高度，就是爪子伸到那里的长度，也就是在那里找到粒子的机会：</p>
   <div class="svgbox">
-    <svg id="svg3" viewBox="0 0 1000 320">
-      <g id="row3"></g>
+    <svg id="svg3" viewBox="0 0 1000 360">
       <path id="curve3a" fill="none" stroke="#9aa3ad" stroke-width="1.6" stroke-dasharray="4 3"/>
       <path id="curve3b" fill="none" stroke="#9aa3ad" stroke-width="1.6" stroke-dasharray="4 3"/>
       <path id="curve3" fill="#1a5fb422" stroke="#1a5fb4" stroke-width="2.8"/>
-      <text x="250" y="310" text-anchor="middle" font-size="12.5" fill="#6b7280">灰色虚线：两支折痕各自的样子</text>
-      <text x="750" y="310" text-anchor="middle" font-size="12.5" fill="#6b7280">蓝色实线：一道折痕同时倾向两处（深浅按权重分好）</text>
+      <path id="armA" fill="none" stroke="#c2570f" stroke-linecap="round"/>
+      <path id="armB" fill="none" stroke="#c2570f" stroke-linecap="round"/>
+      <circle id="head3" cx="500" cy="48" r="16" fill="#c2570f"/>
+      <text x="500" y="24" text-anchor="middle" font-size="13.5" fill="#c2570f" font-weight="600">头（粒子身份）：只有一份，两条爪子都连着它</text>
+      <text x="500" y="322" text-anchor="middle" font-size="12.5" fill="#6b7280">蓝色曲线：爪子伸到各处的高度 = 找到粒子的机会分布；峰越高，机会越大</text>
+      <text x="330" y="346" text-anchor="middle" font-size="12.5" fill="#6b7280">左爪伸到左边</text>
+      <text x="670" y="346" text-anchor="middle" font-size="12.5" fill="#6b7280">右爪伸到右边</text>
     </svg>
   </div>
+  <p>读图三步：① 头只有一个——粒子从来没有分身；② 两条爪子连着同一个头——位置同时铺在两处；③ 拖动下面的滑块，两条爪子一长一短——哪边伸得长，在哪边找到它的机会就大。这个「大小」是形状里早就写好的深浅，不是测量时才抽签。</p>
   <div class="controls">
     <div class="ctrl">
       <label>左边的份额 <output id="out3">50%</output></label>
       <input type="range" id="rng3" min="0" max="100" value="50">
     </div>
-    <div class="cap">拖动滑块：深浅连续变化，但折痕始终只有一道——「头」没有变成两个。</div>
+    <div class="cap">拖动滑块：两条爪子一长一短，但头始终只有一趴——粒子从来没有变成两个。</div>
   </div>
   <div class="note">示意说明：这张图把两支贡献按深浅并成一幅画，便于看懂「同时倾向两处」。严格理论里，这道折痕由<b>单一场整体承载</b>；反过来，「经典地把拧痕劈成两半」的方案会算不平账并自己塌掉——正是第六节钢梁里验过的那条。所以这张图是画像，不是构造步骤。</div>
   <p style="margin-top:16px;"><b>还有一样容易漏掉的宝贝：整体倾斜。</b>折痕除了两处深浅，还带着两处之间的相对步调。平时看不见它，可一旦两处的波重新碰头，它就变成明暗条纹——双缝实验的亮暗纹，就是这笔「倾斜账」现出原形：</p>
@@ -359,42 +366,41 @@ function needle(g, cx, cy, r, ang, color, w){
     const s=i-x0;
     const ang=kapp(s)*TAU*0.5;
     needle(g,cx,70,22,ang, Math.abs(s)<4?"#c2570f":"#1a5fb4", Math.abs(s)<4?3:2);
-    const y=210-kapp(s)*130;
+    const sech=1/Math.cosh(s/L);
+    const y=210-sech*130;
     d+=(i===0?"M":"L")+cx.toFixed(1)+" "+y.toFixed(1);
   }
   curve.setAttribute("d", d+" L"+(W-30)+" 210 L30 210 Z");
 })();
 
-/* ---------- §3 两瓣叠加 ---------- */
+/* ---------- §3 两瓣叠加：章鱼头爪 + 双峰机会分布 ---------- */
 (function(){
-  const g=document.getElementById("row3");
+  const head=document.getElementById("head3");
+  const armA=document.getElementById("armA"), armB=document.getElementById("armB");
   const c3=document.getElementById("curve3"), ca=document.getElementById("curve3a"), cb=document.getElementById("curve3b");
-  const N=49, W=1000, L=2.0, xA=17, xB=32;
-  function kapp(s){ return Math.atan(Math.exp(s/L))/(Math.PI/2); }
+  const W=1000, base=300, xA=330, xB=670, wdt=42, h0=158;
   const rng=document.getElementById("rng3"), out=document.getElementById("out3");
-  function build(){
-    let da="",db="",dm="";
-    for(let i=0;i<N;i++){
-      const cx=40+i*(W-80)/(N-1);
-      const a=kapp(i-xA), b=kapp(i-xB);
-      needle(g,cx,110,20,( (0.5*a+0.5*b)*TAU*0.5 ),"#1a5fb4",1.8);
-      da+=(i===0?"M":"L")+cx+" "+(270-a*160);
-      db+=(i===0?"M":"L")+cx+" "+(270-b*160);
+  function bump(x,xc,h){ return h/Math.cosh((x-xc)/wdt); }
+  function trace(fn, close){
+    let d="";
+    for(let i=0;i<=120;i++){
+      const x=40+i*(W-80)/120;
+      d+=(i===0?"M":"L")+x.toFixed(1)+" "+(base-fn(x)).toFixed(1);
     }
-    ca.setAttribute("d",da); cb.setAttribute("d",db);
+    if(close) d+=" L"+(W-40)+" "+base+" L40 "+base+" Z";
+    return d;
   }
   function drawMix(){
     const q=+rng.value/100; out.textContent=Math.round(q*100)+"%";
-    let dm="";
-    for(let i=0;i<N;i++){
-      const cx=40+i*(W-80)/(N-1);
-      const a=kapp(i-xA), b=kapp(i-xB);
-      const v=q*a+(1-q)*b;
-      dm+=(i===0?"M":"L")+cx+" "+(270-v*160);
-    }
-    c3.setAttribute("d", dm+" L"+(W-40)+" 270 L40 270 Z");
+    ca.setAttribute("d", trace(x=>bump(x,xA,h0), false));
+    cb.setAttribute("d", trace(x=>bump(x,xB,h0), false));
+    c3.setAttribute("d", trace(x=>q*bump(x,xA,h0)+(1-q)*bump(x,xB,h0), true));
+    armA.setAttribute("d","M500 64 C 460 150, "+(xA+80)+" "+(base-h0*q-110)+", "+xA+" "+(base-h0*q-6));
+    armB.setAttribute("d","M500 64 C 540 150, "+(xB-80)+" "+(base-h0*(1-q)-110)+", "+xB+" "+(base-h0*(1-q)-6));
+    armA.setAttribute("stroke-width",(1.5+q*9).toFixed(2));
+    armB.setAttribute("stroke-width",(1.5+(1-q)*9).toFixed(2));
   }
-  build(); drawMix();
+  drawMix();
   rng.oninput=drawMix;
 })();
 
@@ -459,7 +465,7 @@ function needle(g, cx, cy, r, ang, color, w){
       el("rect",{x:150+i*28,y:96,width:9,height:12,rx:2,fill:"#1a5fb4"},bars);
     }
     lt.textContent="问「你到底走多快」——纯音（快慢干净）";
-    lb.textContent="代价：位置那一栏完全铺开（指针等间距排列，处处都有份）";
+    lb.textContent="代价：位置那一栏完全铺开（每个点的指针都比前一个多转同一角度，像旋转楼梯）";
     pa.innerHTML="纯音：快慢有准话了（右边短柱一样齐 = 单一速度），可位置铺满全空间，处处都有它的份。";
   }
   bA.onclick=pos; bB.onclick=mono; pos();
