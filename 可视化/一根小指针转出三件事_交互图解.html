@@ -299,8 +299,9 @@ function el(name, attrs, parent){
 }
 function needle(g, cx, cy, r, ang, color, w){
   const x2 = cx + r*Math.sin(ang), y2 = cy - r*Math.cos(ang);
-  el("line",{x1:cx,y1:cy,x2:x2,y2:y2,stroke:color||"#1a5fb4","stroke-width":w||2,"stroke-linecap":"round"},g);
+  const ln = el("line",{x1:cx,y1:cy,x2:x2,y2:y2,stroke:color||"#1a5fb4","stroke-width":w||2,"stroke-linecap":"round"},g);
   el("circle",{cx:cx,cy:cy,r:2.4,fill:"#4b5563"},g);
+  return ln;
 }
 /* ---------- §0 总图 ---------- */
 (function(){
