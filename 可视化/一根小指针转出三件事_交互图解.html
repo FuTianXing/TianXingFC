@@ -186,6 +186,7 @@ legend-lite{color:var(--muted);}
       <circle id="head3c" cx="500" cy="48" r="16" fill="#c2570f"/>
       <text x="500" y="24" text-anchor="middle" font-size="13.5" fill="#c2570f" font-weight="600">头（粒子身份）：只有一份，八条爪子都连着它</text>
       <text x="500" y="322" text-anchor="middle" font-size="12.5" fill="#6b7280">蓝色曲线：八条爪子铺开的深浅 = 找到粒子的机会分布；写法千变万化，粒子始终是一个</text>
+      <text id="share3c" x="500" y="304" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1a5fb4"></text>
     </svg>
   </div>
   <div class="controls">
@@ -488,6 +489,8 @@ function needle(g, cx, cy, r, ang, color, w){
       d+=(i===0?"M":"L")+x.toFixed(1)+" "+(base-v).toFixed(1);
     }
     c.setAttribute("d", d+" L"+(W-40)+" "+base+" L40 "+base+" Z");
+    document.getElementById("share3c").textContent =
+      "各爪份额：" + w.map(vi=>Math.round(vi*100)+"%").join("  ") + "（合计 100%）";
   }
   draw();
   document.getElementById("btn3c").onclick=draw;
