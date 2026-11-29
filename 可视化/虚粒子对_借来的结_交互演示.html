@@ -103,6 +103,7 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;}
     <div class="ro"><b>状态</b><span id="roS">结已暂借</span></div>
   </div>
   <p class="note">中点粒子数到 $2$，说明中间态真出现过；「虚」不在短命，而在末态净痕迹为零。判据第 1687 号（往返闭合）与第 740 号（分支暂借）。</p>
+  <p class="note">演示层说明：蓝线取自第 1687 号的 $2\sin^2(\pi t)$，红线取自第 740 号的分支暂借，两者原本是独立判据、没有共享时间轴。这里把它们画在同一滑块上只是并置示意，并不同步——所以会看到「结已归位而粒子数未回零」的区段，这不是判据结论，不要据此推断两者有定量关系。</p>
 </section>
 
 <!-- ============ 场景三 ============ -->
@@ -248,7 +249,7 @@ function drawAnim(t){
   // 粒子数曲线 n=2sin²(pi t)
   let d='';
   for(let i=0;i<=100;i++){
-    const tt=i/100, yy=gy+gh-8-(2*Math.pow(Math.sin(Math.PI*tt),2)/2)*(gh-20);
+    const tt=i/100, yy=gy+gh-14-(2*Math.pow(Math.sin(Math.PI*tt),2)/2)*(gh-30);
     d+=(i?'L':'M')+(gx+tt*gw)+','+yy+' ';
   }
   el('path',{d,fill:'none',stroke:'#1a5fb4','stroke-width':2},svg);
@@ -262,7 +263,7 @@ function drawAnim(t){
   // 当前指示
   const xx=gx+t*gw;
   el('line',{x1:xx,y1:gy,x2:xx,y2:gy+gh,stroke:'#6b3fa0','stroke-width':1.5},svg);
-  txt(svg,gx+8,gy+14,'n(t) 粒子数（蓝） / W 绕数（红虚）',{fs:10,anchor:'start',fill:'#6b7280'});
+  txt(svg,gx+8,gy-8,'n(t) 粒子数（蓝） / W 绕数（红虚）',{fs:10,anchor:'start',fill:'#6b7280'});
   txt(svg,gx+gw-8,gy+gh-6,'t →',{fs:10,anchor:'end',fill:'#9aa3ad'});
 
   // 读数
