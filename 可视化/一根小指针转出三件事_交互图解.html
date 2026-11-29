@@ -526,11 +526,16 @@ function needle(g, cx, cy, r, ang, color, w){
   function pos(){
     setBtn(true,false);
     g.innerHTML=""; bars.innerHTML="";
-    let d="";
+    const xc0=40+ x0*(W-80)/(N-1);
     for(let i=0;i<N;i++){
       const cx=40+i*(W-80)/(N-1);
-      needle(g,cx,150,20,kapp(i-x0)*TAU*0.5, Math.abs(i-x0)<4?"#c2570f":"#1a5fb4",2);
-      d+=(i===0?"M":"L")+cx+" "+(258-kapp(i-x0)*170);
+      needle(g,cx,150,20,kapp(i-x0)*TAU, Math.abs(i-x0)<4?"#c2570f":"#1a5fb4",2);
+    }
+    let d="";
+    for(let i=0;i<=120;i++){
+      const x=40+i*(W-80)/120;
+      const v=Math.exp(-Math.pow((x-xc0)/34,2));
+      d+=(i===0?"M":"L")+x.toFixed(1)+" "+(258-v*170).toFixed(1);
     }
     curve.setAttribute("d", d+" L"+(W-40)+" 258 L40 258 Z");
     for(let i=0;i<26;i++){
@@ -538,7 +543,7 @@ function needle(g, cx, cy, r, ang, color, w){
       el("rect",{x:150+i*28,y:118-h*0.5,width:9,height:h,rx:2,fill:"#9db9d8"},bars);
     }
     lt.textContent="问「你到底在哪」——窄折痕（位置干净）";
-    lb.textContent="代价：快慢那一栏挤满了各种速度（右边短柱高低不齐 = 混杂）";
+    lb.textContent="代价：快慢那一栏挤满了各种速度（上方柱子高低不齐 = 混杂）；蓝色窄峰 = 找到粒子的机会集中在折痕中心";
     pa.innerHTML="窄折痕：位置有准话了，但它的快慢账是一团混声——很多速度各占一份。";
   }
   function mono(){
