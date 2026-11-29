@@ -92,18 +92,26 @@ legend-lite{color:var(--muted);}
   <h2><span class="no">一</span>粒子不是小球，是一处拧出来的折痕</h2>
   <p class="lead">想象有一片指针被拧离原来的朝向，拧出一个固定的拧度——拧好之后固定在那里，不会弹回去。</p>
   <div class="svgbox">
-    <svg id="svg1" viewBox="0 0 1000 300">
+    <svg id="svg1" viewBox="0 0 1000 430">
       <g id="row1"></g>
-      <line x1="500" y1="42" x2="500" y2="252" stroke="#c2570f" stroke-width="1.4" stroke-dasharray="5 4"/>
-      <text x="510" y="56" font-size="12.5" fill="#c2570f">拧得最重 = 粒子在这里</text>
-      <text x="120" y="30" text-anchor="middle" font-size="12.5" fill="#1a5fb4">左平台（朝向 A）</text>
-      <text x="830" y="30" text-anchor="middle" font-size="12.5" fill="#1a5fb4">右平台：多转一整圈，回到同一朝向 A</text>
+      <circle id="bigdisk1" cx="140" cy="270" r="78" fill="none" stroke="#d8dde3" stroke-width="2"/>
+      <line id="hand1" x1="140" y1="270" x2="140" y2="192" stroke="#c2570f" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="140" cy="270" r="3.5" fill="#4b5563"/>
+      <text id="ro1" x="140" y="160" text-anchor="middle" font-size="14.5" font-weight="600" fill="#c2570f">已转 0.00 圈</text>
+      <text x="140" y="382" text-anchor="middle" font-size="12.5" fill="#c2570f">放大圆盘：跟着走一圈</text>
+      <line id="mark1" x1="300" y1="240" x2="300" y2="390" stroke="#c2570f" stroke-width="1.4" stroke-dasharray="5 4"/>
       <path id="curve1" fill="none" stroke="#c2570f" stroke-width="2.5"/>
-      <text x="898" y="88" font-size="12.5" fill="#c2570f">1 圈</text>
-      <text x="500" y="290" text-anchor="middle" font-size="13" fill="#6b7280">上排：指针方向——中间过渡区把整个圆绕了一圈；下排：拧度剖面从 0 升到 1 圈，过渡处就是折痕</text>
+      <text x="630" y="230" text-anchor="middle" font-size="12.5" fill="#6b7280">拧度剖面：从 0 升到 1 圈，过渡处就是折痕</text>
+      <text x="630" y="418" text-anchor="middle" font-size="12.5" fill="#6b7280">走到底你会发现：右平台比左平台多转了一整圈，又回到同一朝向 A——这个整圈数就是绕数</text>
     </svg>
   </div>
-  <div class="cap">数一数中间的指针：它们把圆不多不少绕了一整圈——这个整圈数叫<b>绕数</b>，是这颗粒子的身份。电子、质子，都是不同绕数的折痕；折痕的中心把指针拧得最重，这就是它「待的地方」。</div>
+  <div class="controls">
+    <div class="ctrl">
+      <label>沿着折痕，从左走到右 <output id="out1">0%</output></label>
+      <input type="range" id="rng1" min="0" max="1000" value="0">
+    </div>
+  </div>
+  <div class="cap">拖动滑块：左边放大圆盘里的指针跟着你走——走到最右边，它不多不少转满一圈，又回到出发时的朝向。这个整圈数叫<b>绕数</b>，是这颗粒子的身份。电子、质子，都是不同绕数的折痕；折痕中心把指针拧得最重，就是它「待的地方」。</div>
 </section>
 
 <!-- ============ §2 波函数 ============ -->
@@ -322,26 +330,46 @@ function needle(g, cx, cy, r, ang, color, w){
   tick();
 })();
 
-/* ---------- §1 折痕 ---------- */
+/* ---------- §1 折痕：放大圆盘走一遍 ---------- */
 (function(){
   const g=document.getElementById("row1"), curve=document.getElementById("curve1");
-  const N=33, W=1000, x0=16, L=2.2;
+  const hand=document.getElementById("hand1"), ro=document.getElementById("ro1");
+  const mark=document.getElementById("mark1"), out=document.getElementById("out1");
+  const rng=document.getElementById("rng1");
+  const N=33, x0=16, L=2.2, DISK={cx:140,cy:270,r:78}, X0=260, X1=960;
   function kapp(a){ return Math.atan(Math.exp(a/L))/(Math.PI/2); }
-  function draw(){
-    g.innerHTML="";
-    let d="";
-    for(let i=0;i<N;i++){
-      const cx = 40+ i*(W-80)/(N-1);
-      const s = (i-x0)/L;
-      const ang = kapp(s)*TAU;               /* 绕数1：过渡区扫过整圆，两平台同向 */
-      const col = Math.abs(i-x0)<5 ? "#c2570f" : "#1a5fb4";
-      needle(g,cx,70,24,ang,col, Math.abs(i-x0)<5?3:2);
-      const y = 250 - kapp(s)*180;
-      d += (i===0?"M":"L") + cx.toFixed(1) + " " + y.toFixed(1);
-    }
-    curve.setAttribute("d", d);
+  const hands=[];
+  for(let i=0;i<N;i++){
+    const cx=X0+i*(X1-X0)/(N-1);
+    const s=(i-x0)/L;
+    const ang=kapp(s)*TAU;
+    if(Math.abs(i-x0)<=6) el("circle",{cx:cx,cy:80,r:23,fill:"none",stroke:"#e3e6ea","stroke-width":1.5},g);
+    hands.push({el:needle(g,cx,80,20,ang, Math.abs(i-x0)<6?"#c2570f":"#1a5fb4", Math.abs(i-x0)<6?3:2), cx:cx, ang:ang});
   }
-  draw();
+  let d="";
+  for(let i=0;i<N;i++){
+    const cx=X0+i*(X1-X0)/(N-1);
+    const y=380-kapp((i-x0)/L)*150;
+    d+=(i===0?"M":"L")+cx.toFixed(1)+" "+y.toFixed(1);
+  }
+  curve.setAttribute("d", d);
+  function update(pos01){
+    const xi=pos01*(N-1);
+    const ang=kapp((xi-x0)/L)*TAU;
+    hand.setAttribute("x2",DISK.cx+DISK.r*Math.sin(ang));
+    hand.setAttribute("y2",DISK.cy-DISK.r*Math.cos(ang));
+    ro.textContent="已转 "+(ang/TAU).toFixed(2)+" 圈";
+    out.textContent=Math.round(pos01*100)+"%";
+    const mx=X0+xi*(X1-X0)/(N-1);
+    mark.setAttribute("x1",mx); mark.setAttribute("x2",mx);
+    hands.forEach((h,i)=>{
+      const on = Math.round(xi)===i;
+      h.el.setAttribute("stroke", on?"#c0392b":(Math.abs(i-x0)<6?"#c2570f":"#1a5fb4"));
+      h.el.setAttribute("stroke-width", on?4:(Math.abs(i-x0)<6?3:2));
+    });
+  }
+  rng.oninput=()=>update(+rng.value/1000);
+  update(0);
 })();
 
 /* ---------- §2a 坡度行波 ---------- */
