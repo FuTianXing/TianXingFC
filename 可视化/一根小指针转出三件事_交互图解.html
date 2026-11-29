@@ -238,6 +238,7 @@ legend-lite{color:var(--muted);}
   <div class="svgbox">
     <svg id="svg5" viewBox="0 0 1000 220">
       <g id="row5"></g>
+      <g id="freq5"></g>
       <text x="500" y="210" text-anchor="middle" font-size="13" fill="#6b7280">一排指针各转各的（灰）；定格后全体并进同一档（橙）。下方柱高 = 各档被写好的深浅（份额）：柱高的档更容易被定格到</text>
     </svg>
   </div>
@@ -246,8 +247,8 @@ legend-lite{color:var(--muted);}
       <button class="btn" id="btn5">定格！</button>
       <button class="btn" id="btn5r" style="margin-left:8px;">重置</button>
     </div>
-    <div class="cap" style="flex:1 1 320px;">定格在哪一档？概率就是爪子的深浅——写在形状里，测量只负责选出一档并记下来。它不制造概率，也不需要小人在旁边偷看。</div>
-    <div class="readouts" style="flex:0 0 180px;"><div class="ro"><b>这一轮定格的档</b><span id="slot5">—</span></div></div>
+    <div class="cap" style="flex:1 1 320px;">定格在哪一档？概率就是爪子的深浅——写在形状里，测量只负责选出一档并记下来。它不制造概率，也不需要小人在旁边偷看。多按几次定格：橙色柱（各档出现频率）会越来越贴近蓝色柱（写好的深浅）——这就是「柱高 = 概率」的意思。</div>
+    <div class="readouts" style="flex:0 0 200px;"><div class="ro"><b>这一轮定格的档</b><span id="slot5">—</span></div><div class="ro"><b>已定格次数</b><span id="cnt5">0</span></div></div>
   </div>
   <div class="note">概率到底从哪来、为什么深浅恰好那样分配，科普《概率从哪来》专门讲这件事。</div>
 </section>
@@ -562,13 +563,16 @@ function needle(g, cx, cy, r, ang, color, w){
 /* ---------- §5 定格 ---------- */
 (function(){
   const g=document.getElementById("row5");
+  const fg=document.getElementById("freq5");
   const slot=document.getElementById("slot5");
+  const cnt=document.getElementById("cnt5");
   const N=15, W=1000;
-  const hands=[]; const phases=[]; const weights=[];
-  let locked=false;
+  const hands=[]; const phases=[]; const weights=[]; const counts=[];
+  let locked=false, lockCount=0;
   for(let i=0;i<N;i++){
     const cx=50+i*(W-100)/(N-1);
     weights.push(0.15+0.85*Math.exp(-Math.pow((i-(N-1)/2)/4.5,2)));
+    counts.push(0);
     el("rect",{x:cx-9,y:162,width:18,height:weights[i]*36,rx:3,fill:"#9db9d8"},g);
     el("circle",{cx:cx,cy:95,r:26,fill:"none",stroke:"#d8dde3","stroke-width":1.5},g);
     hands.push(el("line",{x1:cx,y1:95,x2:cx,y2:69,stroke:"#9aa3ad","stroke-width":2.6,"stroke-linecap":"round"},g));
@@ -586,6 +590,16 @@ function needle(g, cx, cy, r, ang, color, w){
     }
     requestAnimationFrame(tick);
   }
+  function drawFreq(){
+    fg.innerHTML="";
+    const m=Math.max.apply(null,counts);
+    if(m===0) return;
+    counts.forEach((c,i)=>{
+      if(c===0) return;
+      const cx=50+i*(W-100)/(N-1);
+      el("rect",{x:cx-9,y:198-(c/m)*34,width:18,height:(c/m)*34,rx:3,fill:"#c2570f66",stroke:"#c2570f","stroke-width":1.2},fg);
+    });
+  }
   function pickSlot(){
     let r=Math.random()*weights.reduce((a,b)=>a+b,0);
     for(let i=0;i<N;i++){ r-=weights[i]; if(r<=0) return i; }
@@ -594,6 +608,9 @@ function needle(g, cx, cy, r, ang, color, w){
   document.getElementById("btn5").onclick=()=>{
     locked=true;
     const pick=pickSlot();
+    counts[pick]++; lockCount++;
+    drawFreq();
+    cnt.textContent=lockCount;
     hands.forEach((h,i)=>{
       const cx=50+i*(W-100)/(N-1);
       h.setAttribute("x2",cx); h.setAttribute("y2",95-26);
@@ -603,7 +620,8 @@ function needle(g, cx, cy, r, ang, color, w){
     slot.textContent="第 "+(pick+1)+" 档";
   };
   document.getElementById("btn5r").onclick=()=>{
-    locked=false; slot.textContent="—";
+    locked=false; slot.textContent="—"; cnt.textContent="0"; lockCount=0;
+    counts.forEach((c,i)=>counts[i]=0); drawFreq();
     phases.forEach((p,i)=>phases[i]=Math.random()*TAU);
   };
   tick();
