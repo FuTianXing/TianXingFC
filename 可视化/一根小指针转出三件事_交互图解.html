@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一根小指针，转出三件事：波函数、叠加态与本征态</title>
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#fff; --line:#e3e6ea; --text:#1f2328; --muted:#6b7280;
+  --wave:#1a5fb4; --accent:#c2570f; --ok:#0f766e; --soft:#eef1f5; --gold:#b8860b;
+  --purple:#6b3fa0; --red:#c0392b;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  font-size:15px;line-height:1.8;}
+.wrap{max-width:1060px;margin:0 auto;padding:34px 20px 70px;}
+header h1{font-size:24px;font-weight:600;margin:0 0 10px;letter-spacing:.01em;}
+header p{margin:0 0 4px;color:var(--muted);font-size:14.5px;}
+.punch{background:var(--soft);border-left:3px solid var(--wave);border-radius:0 8px 8px 0;
+  padding:12px 16px;margin:16px 0 0;font-size:15px;}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:22px 24px;margin-top:24px;}
+h2{font-size:17.5px;font-weight:600;margin:0 0 8px;}
+h2 .no{color:var(--muted);font-weight:400;margin-right:8px;}
+.lead{margin:0 0 14px;color:var(--muted);font-size:14px;}
+p{margin:8px 0;}
+.svgbox{background:#fbfcfd;border:1px solid var(--line);border-radius:8px;padding:6px;}
+svg{display:block;width:100%;height:auto;}
+svg text{paint-order:stroke;}
+.controls{display:flex;flex-wrap:wrap;gap:20px;margin:14px 0 2px;align-items:flex-end;}
+.ctrl{flex:1 1 200px;}
+.ctrl label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px;}
+.ctrl output{font-variant-numeric:tabular-nums;color:var(--text);font-weight:600;}
+input[type=range]{width:100%;accent-color:var(--wave);}
+.btn{border:1px solid var(--line);background:var(--soft);color:var(--text);border-radius:8px;
+  padding:7px 16px;font-size:14px;cursor:pointer;}
+.btn:hover{background:#e4e9ef;}
+.btn.on{background:var(--wave);color:#fff;border-color:var(--wave);}
+.note{font-size:13.5px;color:var(--muted);margin-top:12px;}
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px;}
+.ro{background:var(--soft);border-radius:8px;padding:9px 12px;}
+.ro b{display:block;font-size:12px;font-weight:400;color:var(--muted);}
+.ro span{font-size:15px;font-variant-numeric:tabular-nums;font-weight:600;}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media (max-width:760px){.cols{grid-template-columns:1fr;}}
+.beam,.draft{border-radius:8px;padding:12px 16px;font-size:14px;}
+.beam{background:#e8f3ef;border-left:3px solid var(--ok);}
+.draft{background:#f7f0e8;border-left:3px solid var(--gold);}
+.beam b,.draft b{display:block;margin-bottom:4px;}
+ul.tight{margin:6px 0 0;padding-left:1.4em;}
+ul.tight li{margin:3px 0;}
+footer{margin-top:28px;color:var(--muted);font-size:13.5px;}
+legend-lite{color:var(--muted);}
+.cap{font-size:13px;color:var(--muted);margin-top:8px;}
+.tag{display:inline-block;background:var(--soft);border-radius:6px;padding:1px 8px;font-size:12px;color:var(--muted);margin-right:6px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>一根小指针，转出三件事：波函数、叠加态与本征态</h1>
+  <p>天行新学研究院 · 交互图解 · 面向初中生</p>
+  <div class="punch">
+    课本里的量子力学有三个词：<b>波函数、叠加态、本征态</b>，一个比一个抽象。这套原创理论说：不用背三个词，
+    它们是<b>同一根小指针</b>转出来的三件事。指针怎么记成账，叫波函数；折痕同时倾向两处，叫叠加态；
+    提问方式选出的干净形状，叫本征态。下面每节都配一个可以动手玩的图。
+  </div>
+</header>
+
+<!-- ============ §0 骨架总图 ============ -->
+<section>
+  <h2><span class="no">〇</span>先立总图：一个圆盘，一根指针</h2>
+  <p class="lead">全文的骨架就在这个轮盘上。记住三样东西：方向、坡、拧。</p>
+  <div class="svgbox">
+    <svg id="svg0" viewBox="0 0 1000 300">
+      <g id="disk0"></g>
+      <g id="row0"></g>
+      <text x="500" y="288" text-anchor="middle" font-size="13" fill="#6b7280">左边一个大圆盘（放大看一根指针），右边一排小圆盘（同一时刻的邻居们）：全体指针一样长、一样快</text>
+    </svg>
+  </div>
+  <div class="controls">
+    <div class="ctrl" style="flex:0 0 220px;">
+      <button class="btn on" id="btn0">暂停 / 播放</button>
+    </div>
+    <div class="cap">整个宇宙就是无数这样的小圆盘。相邻指针方向差多大，是「坡」；一片指针被拧离原朝向，是「拧」；拧好不弹回的一处痕迹，就是一颗粒子。</div>
+  </div>
+</section>
+
+<!-- ============ §1 粒子 ============ -->
+<section>
+  <h2><span class="no">一</span>粒子不是小球，是一处拧出来的折痕</h2>
+  <p class="lead">按住一片指针，把它拧离原来的朝向，拧出一个固定的拧度——拧好之后固定在那里，不会弹回去。</p>
+  <div class="svgbox">
+    <svg id="svg1" viewBox="0 0 1000 300">
+      <g id="row1"></g>
+      <path id="curve1" fill="none" stroke="#c2570f" stroke-width="2.5"/>
+      <text x="500" y="290" text-anchor="middle" font-size="13" fill="#6b7280">上排：每个点的指针方向（橙色弧线标出被拧过的区域）；下排：拧度剖面——中间那处折痕就是粒子</text>
+    </svg>
+  </div>
+  <div class="cap">电子、质子，都是不同拧法的折痕。折痕的中心把指针拧得最重，这就是它「待的地方」。</div>
+</section>
+
+<!-- ============ §2 波函数 ============ -->
+<section>
+  <h2><span class="no">二</span>波函数：指针的总账本</h2>
+  <p class="lead">把所有指针的状态记成一本账，账本记两笔，各管一件事。</p>
+  <div class="cols">
+    <div>
+      <p><b>第一笔：坡 → 往哪走。</b>相邻指针方向差越大，坡越陡，粒子跑得越快。拖动滑块改变坡度，看下面的小粒子怎么动。</p>
+      <div class="svgbox">
+        <svg id="svg2a" viewBox="0 0 480 240">
+          <g id="row2a"></g>
+          <circle id="dot2a" r="6" fill="#c0392b"/>
+          <text x="240" y="232" text-anchor="middle" font-size="12" fill="#6b7280">一列行波：指针方向逐格抬升（红色小点标粒子位置）</text>
+        </svg>
+      </div>
+      <div class="controls">
+        <div class="ctrl">
+          <label>坡度（方向差） <output id="out2a">中等</output></label>
+          <input type="range" id="rng2a" min="2" max="40" value="18">
+        </div>
+      </div>
+    </div>
+    <div>
+      <p><b>第二笔：拧 → 停在哪。</b>哪里被拧得最重、凹得最深，在哪里找到粒子的机会就大。</p>
+      <div class="svgbox">
+        <svg id="svg2b" viewBox="0 0 480 240">
+          <g id="row2b"></g>
+          <path id="curve2b" fill="#1a5fb422" stroke="#1a5fb4" stroke-width="2.5"/>
+          <text x="240" y="232" text-anchor="middle" font-size="12" fill="#6b7280">折痕剖面与凹痕深度（蓝色填充 = 找到粒子的机会分布）</text>
+        </svg>
+      </div>
+      <div class="cap">注意一个容易搞反的点：粒子待的地方不是指针最精神的那片，而是拧痕最重的那片。</div>
+    </div>
+  </div>
+  <div class="note">局限要说清：这本账记的不是普通数字，是「带旋转的数」——每条记录都带着「转到哪个方向」。所以波函数比水面波浪更抽象：水波只会上下起伏，指针账本连方向一起记。</div>
+</section>
+
+<!-- ============ §3 叠加态 ============ -->
+<section>
+  <h2><span class="no">三</span>叠加态：一道折痕，同时倾向两处</h2>
+  <p class="lead">先排除两个想当然的答案：「粒子分身了」不对——从头到尾只有一道折痕；「粒子其实在某处只是不知道」也不对——拧痕真的同时铺在两处。</p>
+  <p><b>正确图像是章鱼</b>：头只有一份（粒子本身），爪子同时伸到好几处（位置）。哪根爪子伸得长，在那里找到它的机会就大——这个「大小」是形状里早就写好的深浅，不是测量时才抽签。</p>
+  <div class="svgbox">
+    <svg id="svg3" viewBox="0 0 1000 320">
+      <g id="row3"></g>
+      <path id="curve3a" fill="none" stroke="#9aa3ad" stroke-width="1.6" stroke-dasharray="4 3"/>
+      <path id="curve3b" fill="none" stroke="#9aa3ad" stroke-width="1.6" stroke-dasharray="4 3"/>
+      <path id="curve3" fill="#1a5fb422" stroke="#1a5fb4" stroke-width="2.8"/>
+      <text x="250" y="310" text-anchor="middle" font-size="12.5" fill="#6b7280">灰色虚线：两支折痕各自的样子</text>
+      <text x="750" y="310" text-anchor="middle" font-size="12.5" fill="#6b7280">蓝色实线：一道折痕同时倾向两处（深浅按权重分好）</text>
+    </svg>
+  </div>
+  <div class="controls">
+    <div class="ctrl">
+      <label>左边的份额 <output id="out3">50%</output></label>
+      <input type="range" id="rng3" min="0" max="100" value="50">
+    </div>
+    <div class="cap">拖动滑块：深浅连续变化，但折痕始终只有一道——「头」没有变成两个。</div>
+  </div>
+  <p style="margin-top:16px;"><b>还有一样容易漏掉的宝贝：整体倾斜。</b>折痕除了两处深浅，还带着两处之间的相对步调。平时看不见它，可一旦两处的波重新碰头，它就变成明暗条纹——双缝实验的亮暗纹，就是这笔「倾斜账」现出原形：</p>
+  <div class="svgbox">
+    <svg id="svg3b" viewBox="0 0 1000 150">
+      <g id="stripes"></g>
+      <text x="500" y="142" text-anchor="middle" font-size="12.5" fill="#6b7280">两瓣的波重新碰头后，屏幕上明暗相间——倾斜量不同，条纹就挪动</text>
+    </svg>
+  </div>
+  <div class="controls">
+    <div class="ctrl" style="flex:0 0 300px;">
+      <label>两处的相对步调 <output id="out3b">0 圈</output></label>
+      <input type="range" id="rng3b" min="0" max="100" value="0">
+    </div>
+    <div class="cap">叠加态长什么样、怎么给它画像，科普《凹痕与表针：给叠加态画一张像》讲得更细。</div>
+  </div>
+</section>
+
+<!-- ============ §4 本征态 ============ -->
+<section>
+  <h2><span class="no">四</span>本征态：把问题问到底的干净形状</h2>
+  <p class="lead">追问「你到底在哪」，最干净的形状是一道窄折痕；追问「你到底走多快」，最干净的形状是一个纯音——像音叉，只有一个频率，却铺满整个空间。</p>
+  <div class="controls">
+    <button class="btn on" id="btn4a">问「在哪」：窄折痕</button>
+    <button class="btn" id="btn4b">问「走多快」：纯音</button>
+  </div>
+  <div class="svgbox" style="margin-top:12px;">
+    <svg id="svg4" viewBox="0 0 1000 300">
+      <g id="row4"></g>
+      <path id="curve4top" fill="#1a5fb422" stroke="#1a5fb4" stroke-width="2.5"/>
+      <g id="bars4"></g>
+      <text id="label4top" x="500" y="20" text-anchor="middle" font-size="13.5" fill="#1f2328" font-weight="600"></text>
+      <text id="label4bot" x="500" y="292" text-anchor="middle" font-size="12.5" fill="#6b7280"></text>
+    </svg>
+  </div>
+  <p id="para4"></p>
+  <div class="note">两个「干净」互相拆台：位置最干净时快慢最混杂，快慢最干净时位置完全铺开。这不是仪器不够好，是形状本身的规矩——鱼和熊掌来自同一块饼。所以<b>本征态不是搭世界的积木，而是提问方式选出来的标准形状</b>：换一个问题问，干净形状就换一整套。</div>
+</section>
+
+<!-- ============ §5 测量 ============ -->
+<section>
+  <h2><span class="no">五</span>测量：不是骰子，是定格</h2>
+  <p class="lead">课本管测量那一下叫「坍缩」，听着像魔法。这套理论叫它「锁定」：像合唱队定格——队员原本各唱各的声部，走到某个门槛，突然并成一个整齐的档。</p>
+  <div class="svgbox">
+    <svg id="svg5" viewBox="0 0 1000 220">
+      <g id="row5"></g>
+      <text x="500" y="210" text-anchor="middle" font-size="13" fill="#6b7280">一排指针各转各的（灰）；定格后全体并进同一档（橙），档号由深浅早已写好的份额决定</text>
+    </svg>
+  </div>
+  <div class="controls">
+    <div class="ctrl" style="flex:0 0 200px;">
+      <button class="btn" id="btn5">定格！</button>
+      <button class="btn" id="btn5r" style="margin-left:8px;">重置</button>
+    </div>
+    <div class="cap" style="flex:1 1 320px;">定格在哪一档？概率就是爪子的深浅——写在形状里，测量只负责选出一档并记下来。它不制造概率，也不需要小人在旁边偷看。</div>
+    <div class="readouts" style="flex:0 0 180px;"><div class="ro"><b>这一轮定格的档</b><span id="slot5">—</span></div></div>
+  </div>
+  <div class="note">概率到底从哪来、为什么深浅恰好那样分配，科普《概率从哪来》专门讲这件事。</div>
+</section>
+
+<!-- ============ §6 边界 ============ -->
+<section>
+  <h2><span class="no">六</span>哪些是算过的，哪些还在猜</h2>
+  <p class="lead">诚实交代：上面这幅画是天行新学的原创讲法，不是课本标准答案——考试请照课本写。</p>
+  <div class="cols">
+    <div class="beam">
+      <b>过了计算机逐条验算的（钢梁）</b>
+      <ul class="tight">
+        <li>一道折痕的总账，恰好等于一份记录的账——两种算法对到小数点后十几位</li>
+        <li>把拧痕劈成两半的经典方案算不平账，会自己塌掉</li>
+        <li>深浅份额由账本精确承载，与怎么分无关</li>
+      </ul>
+    </div>
+    <div class="draft">
+      <b>还在研究中的（草图）</b>
+      <ul class="tight">
+        <li>「测量定格」的具体门槛长什么样</li>
+        <li>多颗粒子的折痕如何互相牵挂（纠缠）的完整画像</li>
+        <li>快慢账本（动量分布）的逐格画像</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note">一幅画里有的部分是钢梁，有的部分还是草图——这篇文章把两者都画给你看，但没把草图说成钢梁。</div>
+</section>
+
+<!-- ============ 收束 ============ -->
+<section>
+  <h2><span class="no">收</span>回到那根指针</h2>
+  <p>它匀速转着。把它转动的状态记成账，这本账叫<b>波函数</b>；账本上折痕同时倾向两处，叫<b>叠加态</b>；换一个角度提问，账本里显出不同的干净形状，叫<b>本征态</b>；测量到门槛时定格一档，叫<b>锁定</b>。三个吓人的词，同一根指针。下次再遇到它们，先别慌，想想那根指针就好。</p>
+  <div class="note">配套阅读：《一根小指针，转出三件事》（同题科普文档，见 科普文章/ 目录）、《凹痕与表针：给叠加态画一张像》、《一杯紫色的水：量子叠加态的一把钥匙》、《队形与鼓包：态矢量和波函数在几何上对应什么》、《概率从哪来：元相子理论怎样理解量子随机性》。本文图像为天行新学体系原创口径，判据与推导以论文正稿与验证注记为准。</div>
+</section>
+
+<footer>天行新学研究院 · 一根小指针，转出三件事 · 交互图解 · 2026-11-30</footer>
+</div>
+
+<script>
+"use strict";
+const TAU = Math.PI*2;
+const NS = "http://www.w3.org/2000/svg";
+function el(name, attrs, parent){
+  const e = document.createElementNS(NS, name);
+  for(const k in attrs) e.setAttribute(k, attrs[k]);
+  if(parent) parent.appendChild(e);
+  return e;
+}
+function needle(g, cx, cy, r, ang, color, w){
+  const x2 = cx + r*Math.sin(ang), y2 = cy - r*Math.cos(ang);
+  el("line",{x1:cx,y1:cy,x2:x2,y2:y2,stroke:color||"#1a5fb4","stroke-width":w||2,"stroke-linecap":"round"},g);
+  el("circle",{cx:cx,cy:cy,r:2.4,fill:"#4b5563"},g);
+}
+/* ---------- §0 总图 ---------- */
+(function(){
+  const g = document.getElementById("disk0"), row = document.getElementById("row0");
+  el("circle",{cx:150,cy:150,r:80,fill:"none",stroke:"#d8dde3","stroke-width":2},g);
+  el("circle",{cx:150,cy:150,r:3.5,fill:"#4b5563"},g);
+  const hand = el("line",{x1:150,y1:150,x2:150,y2:70,stroke:"#1a5fb4","stroke-width":3.5,"stroke-linecap":"round"},g);
+  el("text",{x:150,y:258,"text-anchor":"middle","font-size":13,fill:"#6b7280"},g).textContent="一根指针：匀速转圈";
+  const N=9; const hands=[];
+  for(let i=0;i<N;i++){
+    const cx = 380+ i*68;
+    el("circle",{cx:cx,cy:150,r:26,fill:"none",stroke:"#d8dde3","stroke-width":1.6},row);
+    hands.push(el("line",{x1:cx,y1:150,x2:cx,y2:124,stroke:"#1a5fb4","stroke-width":2.4,"stroke-linecap":"round"},row));
+  }
+  el("text",{x:380+N*34,y:258,"text-anchor":"middle","font-size":13,fill:"#6b7280"},row).textContent="邻居们：一样长、一样快";
+  let t=0, on=true;
+  const btn=document.getElementById("btn0");
+  btn.onclick=()=>{on=!on; btn.classList.toggle("on",on);};
+  function tick(){
+    if(on){ t+=0.02;
+      const a=t*TAU;
+      hand.setAttribute("x2",150+80*Math.sin(a)); hand.setAttribute("y2",150-80*Math.cos(a));
+      hands.forEach((h,i)=>{const ai=a+i*0; h.setAttribute("x2",380+i*68+26*Math.sin(ai)); h.setAttribute("y2",150-26*Math.cos(ai));});
+    }
+    requestAnimationFrame(tick);
+  }
+  tick();
+})();
+
+/* ---------- §1 折痕 ---------- */
+(function(){
+  const g=document.getElementById("row1"), curve=document.getElementById("curve1");
+  const N=33, W=1000, x0=16, L=2.2;
+  const wrap=(n)=>n;
+  function kapp(a){ return Math.atan(Math.exp(a/L))/(Math.PI/2); }
+  function draw(){
+    g.innerHTML="";
+    let d="";
+    for(let i=0;i<N;i++){
+      const cx = 40+ i*(W-80)/(N-1);
+      const s = (i-x0)/L;
+      const ang = kapp(s)*TAU*0.5;               /* 被拧过的转角 */
+      const col = Math.abs(i-x0)<5 ? "#c2570f" : "#1a5fb4";
+      needle(g,cx,70,24,ang,col, Math.abs(i-x0)<5?3:2);
+      const y = 250 - kapp(s)*180;
+      d += (i===0?"M":"L") + cx.toFixed(1) + " " + y.toFixed(1);
+    }
+    curve.setAttribute("d", d);
+  }
+  draw();
+})();
+
+/* ---------- §2a 坡度行波 ---------- */
+(function(){
+  const g=document.getElementById("row2a"), dot=document.getElementById("dot2a");
+  const N=13, W=440;
+  const rng=document.getElementById("rng2a"), out=document.getElementById("out2a");
+  let t=0, slope=18;
+  const hands=[];
+  for(let i=0;i<N;i++){
+    const cx=30+i*(W-60)/(N-1);
+    el("circle",{cx:cx,cy:80,r:22,fill:"none",stroke:"#d8dde3","stroke-width":1.5},g);
+    hands.push(el("line",{x1:cx,y1:80,x2:cx,y2:58,stroke:"#1a5fb4","stroke-width":2.4,"stroke-linecap":"round"},g));
+  }
+  function tick(){
+    t+=0.016;
+    const phase=t*(0.2+slope*0.05);
+    hands.forEach((h,i)=>{
+      const a=phase + i*slope*0.09;
+      h.setAttribute("x2",30+i*(W-60)/(N-1)+22*Math.sin(a));
+      h.setAttribute("y2",80-22*Math.cos(a));
+    });
+    const prog=( (phase/(TAU)) % 1 + 1)%1;
+    dot.setAttribute("cx", 30+prog*(W-60));
+    dot.setAttribute("cy",150);
+    requestAnimationFrame(tick);
+  }
+  rng.oninput=()=>{ slope=+rng.value;
+    out.textContent = slope<10?"缓（走得慢）": slope<28?"中等":"陡（走得快）"; };
+  rng.oninput();
+  tick();
+})();
+
+/* ---------- §2b 折痕与凹痕 ---------- */
+(function(){
+  const g=document.getElementById("row2b"), curve=document.getElementById("curve2b");
+  const N=25, W=440, x0=12, L=2.0;
+  function kapp(s){ return Math.atan(Math.exp(s/L))/(Math.PI/2); }
+  let d="";
+  for(let i=0;i<N;i++){
+    const cx=30+i*(W-60)/(N-1);
+    const s=i-x0;
+    const ang=kapp(s)*TAU*0.5;
+    needle(g,cx,70,22,ang, Math.abs(s)<4?"#c2570f":"#1a5fb4", Math.abs(s)<4?3:2);
+    const y=210-kapp(s)*130;
+    d+=(i===0?"M":"L")+cx.toFixed(1)+" "+y.toFixed(1);
+  }
+  curve.setAttribute("d", d+" L"+(W-30)+" 210 L30 210 Z");
+})();
+
+/* ---------- §3 两瓣叠加 ---------- */
+(function(){
+  const g=document.getElementById("row3");
+  const c3=document.getElementById("curve3"), ca=document.getElementById("curve3a"), cb=document.getElementById("curve3b");
+  const N=49, W=1000, L=2.0, xA=17, xB=32;
+  function kapp(s){ return Math.atan(Math.exp(s/L))/(Math.PI/2); }
+  const rng=document.getElementById("rng3"), out=document.getElementById("out3");
+  function build(){
+    let da="",db="",dm="";
+    for(let i=0;i<N;i++){
+      const cx=40+i*(W-80)/(N-1);
+      const a=kapp(i-xA), b=kapp(i-xB);
+      const m=(i<25? 0.5 : 1);          /* 展示用权重 */
+      needle(g,cx,110,20,( (0.5*a+0.5*b)*TAU*0.5 ),"#1a5fb4",1.8);
+      da+=(i===0?"M":"L")+cx+" "+(270-a*160);
+      db+=(i===0?"M":"L")+cx+" "+(270-b*160);
+    }
+    ca.setAttribute("d",da); cb.setAttribute("d",db);
+  }
+  function drawMix(){
+    const q=+rng.value/100; out.textContent=Math.round(q*100)+"%";
+    let dm="";
+    for(let i=0;i<N;i++){
+      const cx=40+i*(W-80)/(N-1);
+      const a=kapp(i-xA), b=kapp(i-xB);
+      const v=q*a+(1-q)*b;
+      dm+=(i===0?"M":"L")+cx+" "+(270-v*160);
+    }
+    c3.setAttribute("d", dm+" L"+(W-40)+" 270 L40 270 Z");
+  }
+  build(); drawMix();
+  rng.oninput=drawMix;
+})();
+
+/* ---------- §3b 干涉条纹 ---------- */
+(function(){
+  const g=document.getElementById("stripes");
+  const rng=document.getElementById("rng3b"), out=document.getElementById("out3b");
+  const M=140, W=920, x0=40;
+  function draw(){
+    g.innerHTML="";
+    const ph=+rng.value/100*TAU; out.textContent=(+rng.value/100).toFixed(2)+" 圈";
+    for(let i=0;i<M;i++){
+      const x=x0+i*(W-80)/(M-1);
+      const env=Math.exp(-Math.pow((x-500)/420,2));
+      const I=env*Math.pow(Math.cos(ph+ (x-500)*0.02 ),2);
+      const h=8+I*92;
+      el("rect",{x:x-2.6,y:128-h,width:5.2,height:h,rx:2,fill:I>0.55?"#1a5fb4":"#9db9d8"},g);
+    }
+  }
+  rng.oninput=draw; draw();
+})();
+
+/* ---------- §4 本征态对偶 ---------- */
+(function(){
+  const g=document.getElementById("row4");
+  const curve=document.getElementById("curve4top");
+  const bars=document.getElementById("bars4");
+  const lt=document.getElementById("label4top"), lb=document.getElementById("label4bot");
+  const pa=document.getElementById("para4");
+  const bA=document.getElementById("btn4a"), bB=document.getElementById("btn4b");
+  const N=41, W=1000, x0=20, L=1.8;
+  function kapp(s){ return Math.atan(Math.exp(s/L))/(Math.PI/2); }
+  function setBtn(a,b){ bA.classList.toggle("on",a); bB.classList.toggle("on",b); }
+  function pos(){
+    setBtn(true,false);
+    g.innerHTML=""; bars.innerHTML="";
+    let d="";
+    for(let i=0;i<N;i++){
+      const cx=40+i*(W-80)/(N-1);
+      needle(g,cx,150,20,kapp(i-x0)*TAU*0.5, Math.abs(i-x0)<4?"#c2570f":"#1a5fb4",2);
+      d+=(i===0?"M":"L")+cx+" "+(258-kapp(i-x0)*170);
+    }
+    curve.setAttribute("d", d+" L"+(W-40)+" 258 L40 258 Z");
+    for(let i=0;i<26;i++){
+      const h=8+Math.random()*46;
+      el("rect",{x:150+i*28,y:118-h*0.5,width:9,height:h,rx:2,fill:"#9db9d8"},bars);
+    }
+    lt.textContent="问「你到底在哪」——窄折痕（位置干净）";
+    lb.textContent="代价：快慢那一栏挤满了各种速度（右边短柱高低不齐 = 混杂）";
+    pa.innerHTML="窄折痕：位置有准话了，但它的快慢账是一团混声——很多速度各占一份。";
+  }
+  function mono(){
+    setBtn(false,true);
+    g.innerHTML=""; bars.innerHTML="";
+    curve.setAttribute("d","");
+    for(let i=0;i<N;i++){
+      const cx=40+i*(W-80)/(N-1);
+      const a=TAU*(i*0.22);
+      needle(g,cx,150,20,a,"#1a5fb4",2);
+    }
+    for(let i=0;i<26;i++){
+      el("rect",{x:150+i*28,y:96,width:9,height:12,rx:2,fill:"#1a5fb4"},bars);
+    }
+    lt.textContent="问「你到底走多快」——纯音（快慢干净）";
+    lb.textContent="代价：位置那一栏完全铺开（指针等间距排列，处处都有份）";
+    pa.innerHTML="纯音：快慢有准话了（右边短柱一样齐 = 单一速度），可位置铺满全空间，处处都有它的份。";
+  }
+  bA.onclick=pos; bB.onclick=mono; pos();
+})();
+
+/* ---------- §5 定格 ---------- */
+(function(){
+  const g=document.getElementById("row5");
+  const slot=document.getElementById("slot5");
+  const N=15, W=1000;
+  const hands=[]; const phases=[];
+  let locked=false;
+  for(let i=0;i<N;i++){
+    const cx=50+i*(W-100)/(N-1);
+    el("circle",{cx:cx,cy:95,r:26,fill:"none",stroke:"#d8dde3","stroke-width":1.5},g);
+    hands.push(el("line",{x1:cx,y1:95,x2:cx,y2:69,stroke:"#9aa3ad","stroke-width":2.6,"stroke-linecap":"round"},g));
+    phases.push(Math.random()*TAU);
+  }
+  let t=0;
+  function tick(){
+    if(!locked){ t+=0.02;
+      hands.forEach((h,i)=>{
+        const a=phases[i]+t*TAU*0.6;
+        const cx=50+i*(W-100)/(N-1);
+        h.setAttribute("x2",cx+26*Math.sin(a)); h.setAttribute("y2",95-26*Math.cos(a));
+        h.setAttribute("stroke","#9aa3ad");
+      });
+    }
+    requestAnimationFrame(tick);
+  }
+  document.getElementById("btn5").onclick=()=>{
+    locked=true;
+    const pick=Math.floor(Math.random()*N);
+    hands.forEach((h,i)=>{
+      const cx=50+i*(W-100)/(N-1);
+      h.setAttribute("x2",cx); h.setAttribute("y2",95-26);
+      h.setAttribute("stroke", i===pick? "#c2570f":"#1a5fb4");
+      h.setAttribute("stroke-width", i===pick? 4:2.6);
+    });
+    slot.textContent="第 "+(pick+1)+" 档";
+  };
+  document.getElementById("btn5r").onclick=()=>{
+    locked=false; slot.textContent="—";
+    phases.forEach((p,i)=>phases[i]=Math.random()*TAU);
+  };
+  tick();
+})();
+</script>
+</body>
+</html>
