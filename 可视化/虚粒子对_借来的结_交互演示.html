@@ -79,10 +79,10 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;}
     </figure>
     <figure>
       <svg id="s3" viewBox="0 0 300 190" role="img" aria-label="虚对借来的结"></svg>
-      <figcaption><b>虚粒子对</b>一根柱暂抬又落，绕数 $0\to-1\to0$；无钉子、无包层</figcaption>
+      <figcaption><b>虚粒子对</b>两根反向柱（$+1$ 与 $-1$）同借同还，总绕数恒为 $0$；无钉子、无包层</figcaption>
     </figure>
   </div>
-  <p class="note">三图共用同一套几何。区别只在两点：结有没有被钉住，以及结留不留得住。</p>
+  <p class="note">三图共用同一套几何。实粒子与虚对都成对、都总绕数守恒；区别只在结有没有被钉住——钉住则留得住成为实粒子，没钉住则同借同还、瞬间归零。</p>
 </section>
 
 <!-- ============ 场景二 ============ -->
@@ -102,6 +102,7 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;}
     <div class="ro"><b>分支号 k（高亮键）</b><span id="roK">1</span></div>
     <div class="ro"><b>状态</b><span id="roS">结已暂借</span></div>
   </div>
+  <p class="note">为什么是 $2$：绕数守恒要求 $+1$ 与 $-1$ 同时从背景切出（注释 23「局部只能借取不能创造」），这就是一对；第 1687 号的粒子数 $2$ 是这份成对性在场论层的份额读数。动画演示的是其中单个成员的暂借，另一成员取反号、同借同还，总绕数全程为零。</p>
   <p class="note">中点粒子数到 $2$，说明中间态真出现过；「虚」不在短命，而在末态净痕迹为零。判据第 1687 号（往返闭合）与第 740 号（分支暂借）。</p>
   <p class="note">演示层说明：蓝线取自第 1687 号的 $2\sin^2(\pi t)$，红线取自第 740 号的分支暂借，两者原本是独立判据、没有共享时间轴。这里把它们画在同一滑块上只是并置示意，并不同步——所以会看到「结已归位而粒子数未回零」的区段，这不是判据结论，不要据此推断两者有定量关系。</p>
 </section>
@@ -171,19 +172,27 @@ function staticScene(id,kind){
   for(let i=0;i<N;i++){
     const a=2*Math.PI*i/N;
     const x=cx+R*Math.cos(a), y=cy+R*Math.sin(a);
-    el('circle',{cx:x,cy:y,r:2.6,fill:i===hi&&kind!=='vac'?'#c0392b':'#6b7280'},svg);
+    const hot=(i===hi&&kind!=='vac')||(kind==='virtual'&&i===hi+3);
+    el('circle',{cx:x,cy:y,r:2.6,fill:hot?'#c0392b':'#6b7280'},svg);
   }
-  // 分支柱
+  // 分支柱：虚对画两根反向柱（一个 +1、一个 −1），总绕数零
   const bx=30, bw=240, base=170, h=34;
+  const lo=kind==='virtual'?hi+3:-1;
   el('line',{x1:bx,y1:base,x2:bx+bw,y2:base,stroke:'#9aa3ad','stroke-width':1},svg);
   el('line',{x1:bx,y1:base-h,x2:bx+bw,y2:base-h,stroke:'#dfe4ea','stroke-width':1,'stroke-dasharray':'4 3'},svg);
   txt(svg,bx-4,base+3,'0',{fs:9,anchor:'end',fill:'#9aa3ad'});
   txt(svg,bx-4,base-h+3,'1圈',{fs:9,anchor:'end',fill:'#9aa3ad'});
+  txt(svg,bx-4,base+h+3,'−1圈',{fs:9,anchor:'end',fill:'#9aa3ad'});
   for(let i=0;i<N;i++){
     const x=bx+6+i*(bw-12)/(N-1);
-    const raised=kind!=='vac'&&i===hi;
-    const y=base-(raised?h:0);
-    el('rect',{x:x-5,y,width:10,height:base-y,fill:raised?'#c0392b':'#9aa3ad',rx:2},svg);
+    let y=base, bh=0, col='#9aa3ad';
+    if(kind==='virtual'){
+      if(i===hi){ bh=h; y=base-h; col='#c0392b'; }
+      else if(i===lo){ bh=h; y=base; col='#1a5fb4'; }
+    } else if(kind!=='vac'&&i===hi){
+      bh=h; y=base-h; col='#c0392b';
+    }
+    el('rect',{x:x-5,y,width:10,height:Math.max(bh,1),fill:col,rx:2},svg);
   }
   if(kind==='real'){
     // 钉子
@@ -192,12 +201,12 @@ function staticScene(id,kind){
     el('circle',{cx:x,cy:y-10,r:3,fill:'#6b3fa0'},svg);
     txt(svg,cx,cy+4,'钉住',{fs:10,fill:'#6b3fa0',fw:600});
   } else if(kind==='virtual'){
-    txt(svg,cx,cy+4,'借来',{fs:10,fill:'#c0392b',fw:600});
+    txt(svg,cx,cy+4,'成对借来',{fs:10,fill:'#c0392b',fw:600});
     el('path',{d:`M${cx-24},${cy+14} q24,-12 48,0`,fill:'none',stroke:'#c0392b','stroke-width':1.2,'stroke-dasharray':'3 3'},svg);
   } else {
     txt(svg,cx,cy+4,'齐',{fs:10,fill:'#0f766e',fw:600});
   }
-  txt(svg,150,186,{vac:'W = 0',real:'W = −1',virtual:'W = 0 → −1 → 0'}[kind],
+  txt(svg,150,186,{vac:'W = 0',real:'W = −1',virtual:'W = +1 + (−1) = 0'}[kind],
     {fs:11,fw:600,fill:kind==='vac'?'#0f766e':kind==='real'?'#6b3fa0':'#c0392b'});
 }
 staticScene('s1','vac'); staticScene('s2','real'); staticScene('s3','virtual');
