@@ -33,7 +33,7 @@ KS = p18.KS
 K_POT = p18.K_POT
 AMP = p18.AMP
 N = 256
-SIG1 = (6.0, 4.0, 3.0)
+SIG1 = (12.0, 8.0, 6.0)   # 第 1818 号 N=256 档（3*4, 2*4, 1.5*4）
 SIG2 = (5.0, 5.0, 2.0)
 
 
@@ -106,6 +106,24 @@ def main():
     print("\n[档二 sig=(5,5,2)]")
     chk_gt("C5a", rm2, 0.05, "总荷相对差（档二）")
     chk_gt("C5b", rq2, 0.05, "四极矩相对差（档二）")
+
+    print("\n[C5c] 正确构造下的远场偏差（第 1818 号 M3 协议）")
+    E, grad2, V, axes = field(N, SIG1)
+    theta = p18.poisson(E)
+    dirs, w = p18.sphere_dirs()
+    radii = [f * SIG1[0] for f in p18.R_FACTORS]
+    r_mid = radii[1]
+    m_alpha = float(E.sum())
+    c_fit = p18.read_coeffs(theta, r_mid, dirs, w, m_alpha)
+    q_far = p18.recover_q(c_fit, m_alpha, r_mid)
+    q_alpha = p18.moment(E, axes)
+    q_claim = p18.moment(2.0 * grad2 - 2.0 * V, axes)
+    rel_alpha = float(np.linalg.norm(q_far - q_alpha) / np.linalg.norm(q_alpha))
+    rel_beta = float(np.linalg.norm(q_far - q_claim) / np.linalg.norm(q_claim))
+    factor = rel_beta / max(rel_alpha, 1e-12)
+    print("    甲偏 %.2f%%、乙偏（正确构造） %.2f%%、倍数 %.1f"
+          % (rel_alpha * 100, rel_beta * 100, factor))
+    chk_gt("C5c", factor, 3.0, "正确构造下乙偏/甲偏倍数")
 
     print("\n[C6] 恒真检验")
     E, grad2, V, axes = field(N, SIG1)
