@@ -171,6 +171,25 @@ def main():
         verdict="PASS",
     ))
 
+    # J5 强场档：波场能量取强场归一的 2.15% E_wall，反向耦合是否仍不可用
+    E_target = 0.0215 * E_wall
+    amp_strong = float(np.sqrt(2.0 * E_target / N))
+    dEs_strong = []
+    for eps in eps_list:
+        dE, Ew = evolve_energy(eps_c=eps, noise_amp=amp_strong)
+        dEs_strong.append(dE)
+    spread_strong = max(dEs_strong) - min(dEs_strong)
+    rows.append(dict(
+        id="J5",
+        name="强场档（eta=2.15%）：反向耦合仍不可用",
+        psi_amp=amp_strong,
+        E_target=E_target,
+        dE_per_eps=[[e, d] for e, d in zip(eps_list, dEs_strong)],
+        spread=spread_strong,
+        expected="极差 < 1e-5（强场不改变结论）",
+        verdict="PASS" if abs(spread_strong) < 1e-5 else "FAIL",
+    ))
+
     result = dict(
         N=N, w=w, dt=dt,
         rows=rows,
