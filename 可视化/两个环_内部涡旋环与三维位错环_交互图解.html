@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>两个环：内部涡旋环与三维位错环</title>
+<link rel="stylesheet" href="lib/katex/katex.min.css">
+<script src="lib/katex/katex.min.js"></script>
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#fff; --line:#e3e6ea; --text:#1f2328; --muted:#6b7280;
+  --wave:#1a5fb4; --accent:#c2570f; --ok:#0f766e; --soft:#eef1f5; --gold:#b8860b;
+  --purple:#6b3fa0; --red:#c0392b; --grn:#2f7d5b;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  font-size:15px;line-height:1.8;}
+.wrap{max-width:1060px;margin:0 auto;padding:34px 20px 70px;}
+header h1{font-size:24px;font-weight:600;margin:0 0 10px;letter-spacing:.01em;}
+header p{margin:0 0 4px;color:var(--muted);font-size:14.5px;}
+.punch{background:var(--soft);border-left:3px solid var(--wave);border-radius:0 8px 8px 0;
+  padding:12px 16px;margin:16px 0 0;font-size:15px;}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:22px 24px;margin-top:24px;}
+h2{font-size:17.5px;font-weight:600;margin:0 0 8px;}
+h2 .no{color:var(--muted);font-weight:400;margin-right:8px;}
+.lead{margin:0 0 14px;color:var(--muted);font-size:14px;}
+p{margin:8px 0;}
+.svgbox{background:#fbfcfd;border:1px solid var(--line);border-radius:8px;padding:6px;}
+svg{display:block;width:100%;height:auto;}
+svg text{paint-order:stroke;}
+.controls{display:flex;flex-wrap:wrap;gap:20px;margin:14px 0 2px;align-items:flex-end;}
+.ctrl{flex:1 1 200px;}
+.ctrl label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px;}
+.ctrl output{font-variant-numeric:tabular-nums;color:var(--text);font-weight:600;}
+input[type=range]{width:100%;accent-color:var(--wave);}
+.btn{border:1px solid var(--line);background:var(--soft);color:var(--text);border-radius:8px;
+  padding:7px 16px;font-size:14px;cursor:pointer;}
+.btn:hover{background:#e4e9ef;}
+.btn.on{background:var(--wave);color:#fff;border-color:var(--wave);}
+.note{font-size:13.5px;color:var(--muted);margin-top:12px;}
+.cap{font-size:13px;color:var(--muted);margin-top:8px;}
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px;}
+.ro{background:var(--soft);border-radius:8px;padding:9px 12px;}
+.ro b{display:block;font-size:12px;font-weight:400;color:var(--muted);}
+.ro span{font-size:15px;font-variant-numeric:tabular-nums;font-weight:600;}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media (max-width:760px){.cols{grid-template-columns:1fr;}}
+.side{border-radius:8px;padding:12px 16px;font-size:14px;}
+.side.w{background:#eaf1fb;border-left:3px solid var(--wave);}
+.side.g{background:#eef6f1;border-left:3px solid var(--ok);}
+.side b{display:block;margin-bottom:4px;}
+table.cmp{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px;}
+table.cmp th,table.cmp td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;}
+table.cmp th{background:var(--soft);font-weight:600;}
+table.cmp td code{background:var(--soft);padding:1px 4px;border-radius:4px;}
+footer{margin-top:28px;color:var(--muted);font-size:13.5px;}
+.tag{display:inline-block;background:var(--soft);border-radius:6px;padding:1px 8px;font-size:12px;color:var(--muted);margin-right:6px;}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin-top:10px;}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>两个环：内部涡旋环与三维位错环</h1>
+  <p>天行新学研究院 · 交互图解 · 配套《注记-内部涡旋环与三维位错环的两层关系》</p>
+  <div class="punch">
+    <b>同一粒子的两层，不是两个东西。</b>内部涡旋环住在复平面（内部空间），只有绕数、没有半径；三维位错环住在格点阵（物理空间），有半径 $R_c$。
+    闭合的是<b>回路</b>，不是高度——沿回路走一圈回到原点，脚下高度却多了一层。两份内链：<span class="tag">波性侧给电荷身份</span><span class="tag">粒性侧给几何与能量</span>
+  </div>
+</header>
+
+<!-- §0 总览 -->
+<section>
+  <h2><span class="no">〇</span>一粒子，两侧：两个环的分工</h2>
+  <p class="lead">先看总图。左：内部涡旋环（复平面里的闭合路径，拧了 $n$ 圈）。右：三维位错环（格点阵里断口线闭合成环，回路闭合而高度不闭合）。</p>
+  <div class="svgbox">
+    <svg id="svg0" viewBox="0 0 1000 330">
+      <g id="left0"></g><g id="right0"></g>
+      <line x1="500" y1="30" x2="500" y2="300" stroke="#e3e6ea" stroke-width="2" stroke-dasharray="5 5"/>
+      <text x="250" y="315" text-anchor="middle" font-size="14" font-weight="600" fill="#1a5fb4">内部涡旋环 · 波性侧 · 复平面</text>
+      <text x="750" y="315" text-anchor="middle" font-size="14" font-weight="600" fill="#0f766e">三维位错环 · 粒性侧 · 格点阵</text>
+    </svg>
+  </div>
+  <div class="cols" style="margin-top:14px;">
+    <div class="side w"><b>内部涡旋环</b>相位缠绕沿闭合路径承载，环量 $2\pi n$ 即电荷。非局域、超选择保护；只有拓扑，无半径。几何身份是内部 $U(1)$ 圆上的缠绕。</div>
+    <div class="side g"><b>三维位错环</b>法线轴高度差上的缺陷，多余一层集中于邻域、断口线闭合成环。有几何半径 $R_c$（模型参数），载体是<b>法线轴高度差（非紧致）</b>，不是相位。</div>
+  </div>
+  <div class="note">命名沿用体系现行「内部涡旋环 / 三维位错环」，不改。关键是记住两者不同类：一个拓扑路径（无尺度），一个几何构型（有尺度）。</div>
+</section>
+
+<!-- §1 内部涡旋环 -->
+<section>
+  <h2><span class="no">一</span>内部涡旋环：一条闭合路径，拧出整数圈</h2>
+  <p class="lead">"环"指拓扑上闭合的路径，不是圆。沿它走一圈，看盘上指针转了几圈——只能得到整数。</p>
+  <div class="svgbox">
+    <svg id="svg1" viewBox="0 0 1000 330">
+      <path id="path1" fill="none" stroke="#c9d2dd" stroke-width="14" stroke-linecap="round"/>
+      <path id="path1b" fill="none" stroke="#1a5fb4" stroke-width="2" stroke-dasharray="4 4"/>
+      <g id="needles1"></g>
+      <circle id="cursor1" r="8" fill="#c2570f"/>
+      <circle cx="500" cy="165" r="62" fill="none" stroke="#e3e6ea" stroke-width="1.5"/>
+      <circle cx="500" cy="165" r="3" fill="#4b5563"/>
+      <line id="bigNeedle1" x1="500" y1="165" x2="500" y2="103" stroke="#c2570f" stroke-width="3.5" stroke-linecap="round"/>
+      <text id="ro1" x="500" y="65" text-anchor="middle" font-size="15" font-weight="600" fill="#c2570f">已转 0 圈</text>
+      <text x="500" y="248" text-anchor="middle" font-size="12.5" fill="#6b7280">放大盘：指针沿闭合路径走一圈，净转过整数圈</text>
+      <text x="500" y="310" text-anchor="middle" font-size="13" fill="#1a5fb4">环量 ∮dα = 2πn —— 电荷 q = n</text>
+    </svg>
+  </div>
+  <div class="controls">
+    <div class="ctrl">
+      <label>绕数 $n$（整数） <output id="out1n">1</output></label>
+      <input type="range" id="rng1n" min="1" max="3" step="1" value="1">
+    </div>
+    <div class="ctrl">
+      <label>沿路径走一圈 <output id="out1p">0%</output></label>
+      <input type="range" id="rng1p" min="0" max="1000" value="0">
+    </div>
+  </div>
+  <div class="readouts">
+    <div class="ro"><b>路径形状</b><span>任意闭合曲线</span></div>
+    <div class="ro"><b>几何半径</b><span>无（拓扑路径）</span></div>
+    <div class="ro"><b>可改物理量</b><span>只有整数 $n$</span></div>
+  </div>
+  <p class="note">拖动"绕数"换成 2、3：路径形状不变，指针多转了几圈。拖动"走一圈"看指针沿路径推进。无论形状怎么画，读数只有整数——这就是拓扑量的意思。判据第 630 号：宽度跨 16 倍，绕数恒 1、AB 相位恒 $2\pi$。</p>
+</section>
+
+<!-- §2 三维位错环 -->
+<section>
+  <h2><span class="no">二</span>三维位错环：回路闭合，高度不闭合</h2>
+  <p class="lead">关键一幕：沿空间里一条闭合回路绕位错线走一圈，回到原点；但脚下高度（法线轴层数）多了整整一层。这一层差就是 Burgers 矢量。</p>
+  <div class="svgbox">
+    <svg id="svg2" viewBox="0 0 1000 430">
+      <g id="stair2"></g>
+      <g id="ring2"></g>
+      <g id="walk2"></g>
+      <text x="500" y="22" text-anchor="middle" font-size="14" font-weight="600" fill="#0f766e">格点阵俯视图：断口线（灰环）闭合成环；沿红虚线回路走一圈</text>
+      <text id="ro2" x="500" y="416" text-anchor="middle" font-size="14" font-weight="600" fill="#c0392b">回到起点：高度差 0 层</text>
+    </svg>
+  </div>
+  <div class="controls">
+    <div class="ctrl" style="flex:0 0 240px;">
+      <button class="btn on" id="btn2">走一圈 ▶</button>
+      <button class="btn" id="btn2r" style="margin-left:8px;">重置</button>
+    </div>
+    <div class="ctrl" style="flex:0 0 220px;">
+      <label>多余层数 $\Delta n$ <output id="out2d">1</output></label>
+      <input type="range" id="rng2d" min="1" max="3" step="1" value="1">
+    </div>
+  </div>
+  <div class="readouts">
+    <div class="ro"><b>空间回路</b><span id="ro2closed">闭合：回到原点</span></div>
+    <div class="ro"><b>法线轴高度</b><span id="ro2height">不闭合：差 0 层</span></div>
+    <div class="ro"><b>Burgers 矢量</b><span id="ro2b">b = 0 l_P n̂</span></div>
+  </div>
+  <p class="note">"环"是断口线的形状，不是高度画成的圆。走回路时高度沿路累加，回到起点多出 $\Delta n$ 层——非紧致高度藏无可藏，位错必须以有限能量、有限宽度存在。真位错环要求枝切面是开曲面（绕它有非零读数）；闭曲面的"层泡"绕数为零、无 Burgers 矢量（第 1538、1541 号）。</p>
+</section>
+
+<!-- §3 载体澄清 -->
+<section>
+  <h2><span class="no">三</span>载体澄清：法线轴高度差，不是相位圆</h2>
+  <p class="lead">一个常见误读："位错环建立在相位上，相位属内部空间，那它也是内部环。"错。三维位错环的载体是<b>法线轴高度差</b>（非紧致平方型），不是相位圆。</p>
+  <div class="svgbox">
+    <svg id="svg3" viewBox="0 0 1000 300">
+      <g id="axis3"></g>
+      <text x="500" y="30" text-anchor="middle" font-size="14" font-weight="600" fill="#1f2328">两根不同的轴：相位圆（紧致角度） ≠ 法线轴（非紧致距离）</text>
+    </svg>
+  </div>
+  <div class="note">2026-09-06 作者弹性身份裁决：键弹性原始形式 = 法线轴高度差（非紧致平方型），$\cos$ 书写降级为角度投影。转换波变量 $u$ 把整数（法线轴层数）与小数（角度）写在一起，只是 $S^1\times\mathbb{R}$ 的记号，不表示位错环建立在相位上。</div>
+</section>
+
+<!-- §4 误读对照 -->
+<section>
+  <h2><span class="no">四</span>四问四答：把两层压成一层会错在哪</h2>
+  <table class="cmp">
+    <tr><th>问题</th><th>正确读法</th><th>常见误读</th></tr>
+    <tr><td>两个环是一个东西吗？</td><td>同一粒子的两侧：波性侧给电荷核，粒性侧给锚核包层</td><td>两个独立实体，或竞争方案</td></tr>
+    <tr><td>涡旋环有半径吗？</td><td>没有。拓扑闭合路径只有绕数，形状大小不构成读数</td><td>把内部环也画成有半径的圆</td></tr>
+    <tr><td>位错环的半径是物理量吗？</td><td>是模型档构型参数 $R_c$（随 $K$ 变），不是内禀常数</td><td>当成基本长度或电荷的载体</td></tr>
+    <tr><td>高度能形成闭合环吗？</td><td>闭合的是空间回路；高度沿回路累加多出整数层，恰恰不闭合</td><td>以为非紧致量不能形成环，或以为高度自己绕回原点</td></tr>
+  </table>
+  <p class="note">判据第 1523 号：闭合环的型别沿环变化（两个纯刃点、两处螺主导点），不是单一标签——回路形状不是标准圆。第 630 号：电荷与缺陷宽度、形状无关。</p>
+</section>
+
+<footer>天行新学研究院 · 两个环：内部涡旋环与三维位错环 · 交互图解 · 2026-11-30<br>判据与推导以论文正稿与验证注记为准。配套注记见《注记-内部涡旋环与三维位错环的两层关系》。</footer>
+</div>
+
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg", TAU=Math.PI*2;
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function T(x,y,s,a,p,extra){const e=el("text",Object.assign({x:x,y:y,"font-size":s,fill:a,"text-anchor":"middle"},extra||{}),p);e.textContent="";return e;}
+
+/* ---- KaTeX：本地优先，渲染正文文本节点里的 $...$（跳过 SVG/script/style/code） ---- */
+(function(){
+  function render(){
+    if(typeof katex==='undefined') return;
+    const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null);
+    const targets=[];let n;
+    while((n=walker.nextNode())){
+      const p=n.parentNode;
+      if(p&&p.closest&&p.closest('.katex,script,style,code,svg')) continue;
+      if(n.nodeValue.indexOf('$')<0) continue;
+      targets.push(n);
+    }
+    const re=/\$([^$]+)\$/g;
+    targets.forEach(function(node){
+      const raw=node.nodeValue;re.lastIndex=0;
+      if(!re.test(raw))return;re.lastIndex=0;
+      const frag=document.createDocumentFragment();let last=0,m;
+      while((m=re.exec(raw))){
+        frag.appendChild(document.createTextNode(raw.slice(last,m.index)));
+        const span=document.createElement('span');
+        try{span.innerHTML=katex.renderToString(m[1],{throwOnError:false});}
+        catch(e){span.textContent=m[0];}
+        frag.appendChild(span);last=m.index+m[0].length;
+      }
+      frag.appendChild(document.createTextNode(raw.slice(last)));
+      node.parentNode.replaceChild(frag,node);
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render);else render();
+})();
+
+/* ---------- §0 总览：两环并置 ---------- */
+(function(){
+  const L=document.getElementById("left0"), R=document.getElementById("right0");
+  /* 左：复平面单位圆上的闭合路径 + 绕数标记 */
+  el("circle",{cx:250,cy:150,r:95,fill:"none",stroke:"#dce4ee","stroke-width":2},L);
+  let d="";for(let i=0;i<=100;i++){const a=i/100*TAU;const r=72+16*Math.sin(3*a);
+    d+=(i?"L":"M")+(250+r*Math.cos(a)).toFixed(1)+" "+(150+r*Math.sin(a)).toFixed(1);}
+  el("path",{d:d,fill:"none",stroke:"#1a5fb4","stroke-width":5,"stroke-linejoin":"round"},L);
+  for(let i=0;i<9;i++){const a=i/9*TAU,r=72+16*Math.sin(3*a);
+    el("circle",{cx:250+r*Math.cos(a),cy:150+r*Math.sin(a),r:4,fill:"#c2570f"},L);}
+  T(250,40,13,"#1a5fb4",L).textContent="闭合路径（形状任意）";
+  T(250,280,13,"#6b7280",L).textContent="拧了 n 圈 → 只有整数读数";
+  /* 右：格点阵 + 断口线闭合成环 */
+  for(let i=0;i<7;i++)for(let j=0;j<5;j++){
+    el("circle",{cx:620+i*42,cy:95+j*40,r:7,fill:"none",stroke:"#d8dde3","stroke-width":1.2},R);}
+  el("ellipse",{cx:746,cy:175,rx:95,ry:62,fill:"none",stroke:"#0f766e","stroke-width":4},R);
+  el("ellipse",{cx:746,cy:175,rx:95,ry:62,fill:"none",stroke:"#0f766e88","stroke-width":10},R);
+  T(746,40,13,"#0f766e",R).textContent="断口线闭合成环";
+  T(746,280,13,"#6b7280",R).textContent="回路闭合、高度多一层";
+  T(746,300,12,"#6b7280",R).textContent="载体：法线轴高度差（非紧致）";
+})();
+
+/* ---------- §1 内部涡旋环 ---------- */
+(function(){
+  const path=document.getElementById("path1"), pathb=document.getElementById("path1b");
+  const cur=document.getElementById("cursor1"), hand=document.getElementById("bigNeedle1");
+  const ro=document.getElementById("ro1"), g=document.getElementById("needles1");
+  const rn=document.getElementById("rng1n"), rp=document.getElementById("rng1p");
+  const outN=document.getElementById("out1n"), outP=document.getElementById("out1p");
+  const CX=380,CY=165;
+  function pt(t){const a=t*TAU;const r=100+26*Math.sin(3*a);return [CX+r*Math.cos(a),CY+r*Math.sin(a)];}
+  let d="";for(let i=0;i<=140;i++){const [x,y]=pt(i/140);d+=(i?"L":"M")+x.toFixed(1)+" "+y.toFixed(1);}
+  path.setAttribute("d",d);pathb.setAttribute("d",d);
+  const N=30,hands=[];
+  for(let i=0;i<N;i++){const [x,y]=pt(i/N);
+    hands.push(el("line",{x1:x,y1:y,x2:x,y2:y-12,stroke:"#93a7c4","stroke-width":2,"stroke-linecap":"round"},g));}
+  function draw(){
+    const n=+rn.value, p=+rp.value/1000;
+    outN.textContent=n;outP.textContent=Math.round(p*100)+"%";
+    const [x,y]=pt(p);cur.setAttribute("cx",x);cur.setAttribute("cy",y);
+    const ang=p*n*TAU;
+    hand.setAttribute("x2",500+62*Math.sin(ang));hand.setAttribute("y2",165-62*Math.cos(ang));
+    ro.textContent="已转 "+(p*n).toFixed(2)+" 圈";
+    hands.forEach((h,i)=>{const [hx,hy]=pt(i/N);const a=i/N*n*TAU;
+      h.setAttribute("x2",hx+12*Math.sin(a));h.setAttribute("y2",hy-12*Math.cos(a));
+      h.setAttribute("stroke",Math.abs(i/N-p)<0.02?"#c0392b":"#93a7c4");});
+  }
+  rn.oninput=()=>{rp.value=1000;draw();};rp.oninput=draw;draw();
+})();
+
+/* ---------- §2 三维位错环：走回路，高度不闭合 ---------- */
+(function(){
+  const stair=document.getElementById("stair2"), ring=document.getElementById("ring2"), walk=document.getElementById("walk2");
+  const ro=document.getElementById("ro2"), dOut=document.getElementById("out2d");
+  const rd=document.getElementById("rng2d");
+  const rClosed=document.getElementById("ro2closed"), rHeight=document.getElementById("ro2height"), rB=document.getElementById("ro2b");
+  const btn=document.getElementById("btn2"), btnR=document.getElementById("btn2r");
+  const CX=500,CY=210,RX=170,RY=105;
+  /* 断口线：椭圆环（闭合回路投影） */
+  el("ellipse",{cx:CX,cy:CY,rx:RX,ry:RY,fill:"none",stroke:"#9aa3ad","stroke-width":3,"stroke-dasharray":"6 5"},ring);
+  el("ellipse",{cx:CX,cy:CY,rx:RX,ry:RY,fill:"none",stroke:"#0f766e","stroke-width":12,"opacity":0.12},ring);
+  T(CX,CY-RY-24,13,"#0f766e",ring).textContent="断口线（闭合环）";
+  /* 螺旋阶梯：沿回路一排格点，高度随角度线性上升 */
+  const steps=[];const N=40;
+  for(let i=0;i<N;i++){
+    const a=i/N*TAU;
+    const x=CX+RX*Math.cos(a), y=CY+RY*Math.sin(a);
+    const rect=el("rect",{x:x-7,y:y-7,width:14,height:14,rx:2,
+      fill:i<N/2?"#e8f1fa":"#dcebf3",stroke:"#9db9d8","stroke-width":1},stair);
+    let conn=null;
+    if(i%4===0)conn=el("line",{x1:x,y1:y,x2:x,y2:y,stroke:"#c9d6e4","stroke-width":1,"stroke-dasharray":"2 3"},stair);
+    steps.push({x:x,y:y,rect:rect,conn:conn});
+  }
+  function drawStair(d){
+    steps.forEach((s,i)=>{
+      const lift=-i/N*d*46;
+      s.rect.setAttribute("y",s.y-7+lift);
+      if(s.conn)s.conn.setAttribute("y2",s.y+lift);
+    });
+  }
+  /* 行走标记 */
+  const mark=el("circle",{cx:CX+RX,cy:CY,r:8,fill:"#c0392b"},walk);
+  const hline=el("line",{x1:CX,y1:CY,x2:CX,y2:CY,stroke:"#c0392b","stroke-width":2.5},walk);
+  let t=0,running=false,t0=0;const DUR=3000;
+  function state(p,d){
+    drawStair(d);
+    const i=Math.min(N-1,Math.floor(p*N));
+    const stair=steps[i];
+    const lifted=p*d*46;
+    mark.setAttribute("cx",stair.x);mark.setAttribute("cy",stair.y-7-lifted);
+    hline.setAttribute("x1",stair.x);hline.setAttribute("y1",stair.y);
+    hline.setAttribute("x2",stair.x);hline.setAttribute("y2",stair.y-lifted);
+    const layers=(p*d).toFixed(2);
+    ro.textContent=(p>=0.999?"回到起点：高度差 ":"沿路累计：高度 ")+layers+" 层";
+    rClosed.textContent=p>=0.999?"闭合：回到原点":"沿回路走 "+(p*100).toFixed(0)+"%";
+    rHeight.textContent="不闭合：差 "+layers+" 层";
+    rB.textContent="b = "+d+" l_P n̂";
+    return layers;
+  }
+  function loop(ts){
+    if(running){
+      if(!t0)t0=ts;
+      t=Math.min(1,(ts-t0)/DUR);
+      state(t,+rd.value);
+      if(t>=1)running=false;
+    }
+    requestAnimationFrame(loop);
+  }
+  btn.onclick=()=>{t=0;t0=0;running=true;};
+  btnR.onclick=()=>{t=0;t0=0;running=false;state(0,+rd.value);};
+  rd.oninput=()=>{dOut.textContent=rd.value;state(t,+rd.value);};
+  state(0,+rd.value);requestAnimationFrame(loop);
+})();
+
+/* ---------- §3 两根轴 ---------- */
+(function(){
+  const g=document.getElementById("axis3");
+  /* 左：相位圆（紧致） */
+  el("circle",{cx:250,cy:165,r:78,fill:"none",stroke:"#1a5fb4","stroke-width":3},g);
+  el("circle",{cx:250,cy:165,r:4,fill:"#4b5563"},g);
+  el("line",{x1:250,y1:165,x2:250,y2:87,stroke:"#c2570f","stroke-width":3,"stroke-linecap":"round"},g);
+  T(250,55,14,"#1a5fb4",g).textContent="相位圆：紧致角度差";
+  T(250,275,13,"#6b7280",g).textContent="转 2π 归位，是波性侧";
+  /* 右：法线轴（非紧致） */
+  el("line",{x1:750,y1:255,x2:750,y2:70,stroke:"#0f766e","stroke-width":3},g);
+  for(let i=0;i<5;i++){const y=240-i*40;
+    el("rect",{x:738,y:y-6,width:24,height:12,rx:2,fill:"#e8f3ef",stroke:"#0f766e","stroke-width":1.2},g);
+    T(715,y+4,11,"#6b7280",g).textContent="层 "+i;}
+  T(750,45,14,"#0f766e",g).textContent="法线轴：非紧致距离";
+  T(750,285,13,"#6b7280",g).textContent="向上无限累积，是粒性侧";
+  T(500,170,13,"#c0392b",g).textContent="≠";
+})();
+</script>
+</body>
+</html>
