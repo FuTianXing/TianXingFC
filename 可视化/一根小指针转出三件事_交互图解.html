@@ -63,7 +63,7 @@ legend-lite{color:var(--muted);}
   <p>天行新学研究院 · 交互图解 · 面向初中生</p>
   <div class="punch">
     课本里的量子力学有三个词：<b>波函数、叠加态、本征态</b>，一个比一个抽象。这套原创理论说：不用背三个词，
-    它们是<b>同一根小指针</b>转出来的三件事。指针怎么记成账，叫波函数；折痕同时倾向两处，叫叠加态；
+    它们是<b>同一根小指针</b>转出来的三件事。指针怎么记成账，叫波函数；漩涡的旋臂同时伸向两处，叫叠加态；
     提问方式选出的干净形状，叫本征态。下面每节都配一个可以动手玩的图。
   </div>
 </header>
@@ -89,7 +89,7 @@ legend-lite{color:var(--muted);}
 
 <!-- ============ §1 粒子 ============ -->
 <section>
-  <h2><span class="no">一</span>粒子不是小球，是一处拧出来的折痕</h2>
+  <h2><span class="no">一</span>粒子不是小球，是一处转出来的漩涡</h2>
   <p class="lead">想象有一片指针被拧离原来的朝向，拧出一个固定的拧度——拧好之后固定在那里，不会弹回去。</p>
   <div class="svgbox">
     <svg id="svg1" viewBox="0 0 1000 430">
@@ -101,17 +101,17 @@ legend-lite{color:var(--muted);}
       <text x="140" y="382" text-anchor="middle" font-size="12.5" fill="#c2570f">放大圆盘：跟着走一圈</text>
       <line id="mark1" x1="300" y1="240" x2="300" y2="390" stroke="#c2570f" stroke-width="1.4" stroke-dasharray="5 4"/>
       <path id="curve1" fill="none" stroke="#c2570f" stroke-width="2.5"/>
-      <text x="630" y="230" text-anchor="middle" font-size="12.5" fill="#6b7280">拧度剖面：从 0 升到 1 圈，过渡处就是折痕</text>
+      <text x="630" y="230" text-anchor="middle" font-size="12.5" fill="#6b7280">拧度剖面：从 0 升到 1 圈，过渡处就是漩涡</text>
       <text x="630" y="418" text-anchor="middle" font-size="12.5" fill="#6b7280">走到底你会发现：右平台比左平台多转了一整圈，又回到同一朝向 A——这个整圈数就是绕数</text>
     </svg>
   </div>
   <div class="controls">
     <div class="ctrl">
-      <label>沿着折痕，从左走到右 <output id="out1">0%</output></label>
+      <label>沿着漩涡，从左走到右 <output id="out1">0%</output></label>
       <input type="range" id="rng1" min="0" max="1000" value="0">
     </div>
   </div>
-  <div class="cap">拖动滑块：左边放大圆盘里的指针跟着你走——走到最右边，它不多不少转满一圈，又回到出发时的朝向。这个整圈数叫<b>绕数</b>，是这颗粒子的身份。电子和质子都带着这样的整圈数，只是拧的方向相反——所以电荷一负一正；折痕中心把指针拧得最重，就是它「待的地方」。</div>
+  <div class="cap">拖动滑块：左边放大圆盘里的指针跟着你走——走到最右边，它不多不少转满一圈，又回到出发时的朝向。这个整圈数叫<b>绕数</b>，是这颗粒子的身份。电子和质子都带着这样的整圈数，只是拧的方向相反——所以电荷一负一正；漩涡心把指针拧得最重，就是它「待的地方」。</div>
 </section>
 
 <!-- ============ §2 波函数 ============ -->
@@ -141,7 +141,7 @@ legend-lite{color:var(--muted);}
         <svg id="svg2b" viewBox="0 0 480 240">
           <g id="row2b"></g>
           <path id="curve2b" fill="#1a5fb422" stroke="#1a5fb4" stroke-width="2.5"/>
-          <text x="240" y="232" text-anchor="middle" font-size="12" fill="#6b7280">上排：指针被拧转（折痕）；蓝色钟形：拧得最重处的深浅 = 找到粒子的机会</text>
+          <text x="240" y="232" text-anchor="middle" font-size="12" fill="#6b7280">上排：指针被拧转（漩涡）；蓝色钟形：拧得最重处的深浅 = 找到粒子的机会</text>
         </svg>
       </div>
       <div class="cap">注意一个容易搞反的点：粒子待的地方不是指针最精神的那片，而是拧痕最重的那片。</div>
@@ -152,9 +152,9 @@ legend-lite{color:var(--muted);}
 
 <!-- ============ §3 叠加态 ============ -->
 <section>
-  <h2><span class="no">三</span>叠加态：一道折痕，同时倾向两处</h2>
-  <p class="lead">先排除两个想当然的答案：「粒子分身了」不对——从头到尾只有一道折痕；「粒子其实在某处只是不知道」也不对——拧痕真的同时铺在两处。</p>
-  <p><b>正确图像是章鱼：头只有一份，爪子同时伸向许多处。</b>先用最简单的两只爪看图——两条橙色的爪子连着头、伸向两处；蓝色曲线画出爪子在每一处铺开的深浅：峰越高，在那里找到粒子的机会就越大：</p>
+  <h2><span class="no">三</span>叠加态：一个漩涡的旋臂，同时伸向两处</h2>
+  <p class="lead">先排除两个想当然的答案：「粒子分身了」不对——从头到尾只有一个漩涡；「粒子其实在某处只是不知道」也不对——旋臂真的同时伸到两处。</p>
+  <p><b>正确图像是一个漩涡：漩涡心只有一份，旋臂同时伸向许多处。</b>先用最简单的两条旋臂看图——两条橙色的旋臂连着漩涡心、伸向两处；蓝色曲线画出旋臂在每一处铺开的深浅：峰越高，在那里找到粒子的机会就越大：</p>
   <div class="svgbox">
     <svg id="svg3" viewBox="0 0 1000 360">
       <path id="curve3a" fill="none" stroke="#9aa3ad" stroke-width="1.6" stroke-dasharray="4 3"/>
@@ -163,29 +163,29 @@ legend-lite{color:var(--muted);}
       <path id="armA" fill="none" stroke="#c2570f" stroke-linecap="round"/>
       <path id="armB" fill="none" stroke="#c2570f" stroke-linecap="round"/>
       <circle id="head3" cx="500" cy="48" r="16" fill="#c2570f"/>
-      <text x="500" y="24" text-anchor="middle" font-size="13.5" fill="#c2570f" font-weight="600">头（粒子身份）：只有一份，两条爪子都连着它</text>
-      <text x="500" y="322" text-anchor="middle" font-size="12.5" fill="#6b7280">蓝色曲线：爪子铺开的深浅 = 找到粒子的机会分布；峰越高，机会越大</text>
-      <text x="330" y="346" text-anchor="middle" font-size="12.5" fill="#6b7280">左爪 = 伸向左边的份额</text>
-      <text x="670" y="346" text-anchor="middle" font-size="12.5" fill="#6b7280">右爪 = 伸向右边的份额</text>
+      <text x="500" y="24" text-anchor="middle" font-size="13.5" fill="#c2570f" font-weight="600">漩涡心（粒子身份）：只有一份，两条旋臂都连着它</text>
+      <text x="500" y="322" text-anchor="middle" font-size="12.5" fill="#6b7280">蓝色曲线：旋臂铺开的深浅 = 找到粒子的机会分布；峰越高，机会越大</text>
+      <text x="330" y="346" text-anchor="middle" font-size="12.5" fill="#6b7280">左旋臂 = 伸向左边的份额</text>
+      <text x="670" y="346" text-anchor="middle" font-size="12.5" fill="#6b7280">右旋臂 = 伸向右边的份额</text>
     </svg>
   </div>
-  <p>读图三步：① 头只有一个——粒子从来没有分身；② 两条爪子连着同一个头——位置同时铺在两处；③ 拖动下面的滑块，两条爪子一粗一细——哪边伸得粗，在哪边找到它的机会就大。这个「粗细」是形状里早就写好的深浅，不是测量时才抽签。</p>
+  <p>读图三步：① 漩涡心只有一个——粒子从来没有分身；② 两条旋臂连着同一个漩涡心——位置同时铺在两处；③ 拖动下面的滑块，两条旋臂一粗一细——哪边伸得粗，在哪边找到它的机会就大。这个「粗细」是形状里早就写好的深浅，不是测量时才抽签。</p>
   <div class="controls">
     <div class="ctrl">
       <label>左边的份额 <output id="out3">50%</output></label>
       <input type="range" id="rng3" min="0" max="100" value="50">
     </div>
-    <div class="cap">拖动滑块：两条爪子一粗一细，但头始终只有一个——粒子从来没有变成两个。</div>
+    <div class="cap">拖动滑块：两条旋臂一粗一细，但漩涡心始终只有一个——粒子从来没有变成两个。</div>
   </div>
-  <div class="note">示意说明：这张图把两支贡献按深浅并成一幅画，便于看懂「同时倾向两处」。严格理论里，这道折痕由<b>单一场整体承载</b>；反过来，「经典地把拧痕劈成两半」的方案会算不平账并自己塌掉——正是第六节钢梁里验过的那条。所以这张图是画像，不是构造步骤。</div>
-  <p style="margin-top:16px;">爪子其实伸向<b>许多处</b>——下图画出八处。八条爪子有粗有细，深浅各不相同，但头始终只有一份：</p>
+  <div class="note">示意说明：这张图把两支贡献按深浅并成一幅画，便于看懂「同时倾向两处」。严格理论里，这个漩涡由<b>单一场整体承载</b>；反过来，「经典地把漩涡劈成两半」的方案会算不平账并自己塌掉——正是第六节钢梁里验过的那条。所以这张图是画像，不是构造步骤。</div>
+  <p style="margin-top:16px;">旋臂其实伸向<b>许多处</b>——下图画出八处。八条旋臂有粗有细，深浅各不相同，但漩涡心始终只有一份：</p>
   <div class="svgbox">
     <svg id="svg3c" viewBox="0 0 1000 340">
       <path id="curve3c" fill="#1a5fb422" stroke="#1a5fb4" stroke-width="2.8"/>
       <g id="arms3c"></g>
       <circle id="head3c" cx="500" cy="48" r="16" fill="#c2570f"/>
-      <text x="500" y="24" text-anchor="middle" font-size="13.5" fill="#c2570f" font-weight="600">头（粒子身份）：只有一份，八条爪子都连着它</text>
-      <text x="500" y="322" text-anchor="middle" font-size="12.5" fill="#6b7280">蓝色曲线：八条爪子铺开的深浅 = 找到粒子的机会分布；写法千变万化，粒子始终是一个</text>
+      <text x="500" y="24" text-anchor="middle" font-size="13.5" fill="#c2570f" font-weight="600">漩涡心（粒子身份）：只有一份，八条旋臂都连着它</text>
+      <text x="500" y="322" text-anchor="middle" font-size="12.5" fill="#6b7280">蓝色曲线：八条旋臂铺开的深浅 = 找到粒子的机会分布；写法千变万化，粒子始终是一个</text>
       <text id="share3c" x="500" y="304" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1a5fb4"></text>
     </svg>
   </div>
@@ -193,9 +193,9 @@ legend-lite{color:var(--muted);}
     <div class="ctrl" style="flex:0 0 200px;">
       <button class="btn" id="btn3c">换个分法</button>
     </div>
-    <div class="cap">每按一次，八条爪子的粗细就换一种分法——深浅写在形状里，怎么写都行，头只有一份不变。</div>
+    <div class="cap">每按一次，八条旋臂的粗细就换一种分法——深浅写在形状里，怎么写都行，漩涡心只有一份不变。</div>
   </div>
-  <p style="margin-top:16px;"><b>还有一样容易漏掉的宝贝：整体倾斜。</b>折痕除了两处深浅，还带着两处之间的相对步调。平时看不见它，可一旦两处的波重新碰头，它就变成明暗条纹——双缝实验的亮暗纹，就是这笔「倾斜账」现出原形：</p>
+  <p style="margin-top:16px;"><b>还有一样容易漏掉的宝贝：整体倾斜。</b>漩涡除了两处深浅，还带着两处之间的相对步调。平时看不见它，可一旦两处的波重新碰头，它就变成明暗条纹——双缝实验的亮暗纹，就是这笔「倾斜账」现出原形：</p>
   <div class="svgbox">
     <svg id="svg3b" viewBox="0 0 1000 150">
       <g id="stripes"></g>
@@ -214,9 +214,9 @@ legend-lite{color:var(--muted);}
 <!-- ============ §4 本征态 ============ -->
 <section>
   <h2><span class="no">四</span>本征态：把问题问到底的干净形状</h2>
-  <p class="lead">追问「你到底在哪」，最干净的形状是一道窄折痕；追问「你到底走多快」，最干净的形状是一个纯音——像音叉，只有一个频率，却铺满整个空间。</p>
+  <p class="lead">追问「你到底在哪」，最干净的形状是一个收紧的小漩涡；追问「你到底走多快」，最干净的形状是一个纯音——像音叉，只有一个频率，却铺满整个空间。</p>
   <div class="controls">
-    <button class="btn on" id="btn4a">问「在哪」：窄折痕</button>
+    <button class="btn on" id="btn4a">问「在哪」：窄漩涡</button>
     <button class="btn" id="btn4b">问「走多快」：纯音</button>
   </div>
   <div class="svgbox" style="margin-top:12px;">
@@ -248,7 +248,7 @@ legend-lite{color:var(--muted);}
       <button class="btn" id="btn5">定格！</button>
       <button class="btn" id="btn5r" style="margin-left:8px;">重置</button>
     </div>
-    <div class="cap" style="flex:1 1 320px;">定格在哪一档？概率就是爪子的深浅——写在形状里，测量只负责选出一档并记下来。它不制造概率，也不需要小人在旁边偷看。每按一次「定格」，相当于把同一份叠加态重新准备一遍、再测一次（上一轮淡出的候选会重新亮起来）；多按几次，橙色柱（各档出现频率）会越来越贴近蓝色柱（写好的深浅）——这就是「柱高 = 概率」的意思。</div>
+    <div class="cap" style="flex:1 1 320px;">定格在哪一档？概率就是旋臂的深浅——写在形状里，测量只负责选出一档并记下来。它不制造概率，也不需要小人在旁边偷看。每按一次「定格」，相当于把同一份叠加态重新准备一遍、再测一次（上一轮淡出的候选会重新亮起来）；多按几次，橙色柱（各档出现频率）会越来越贴近蓝色柱（写好的深浅）——这就是「柱高 = 概率」的意思。</div>
     <div class="readouts" style="flex:0 0 200px;"><div class="ro"><b>这一轮定格的档</b><span id="slot5">—</span></div><div class="ro"><b>已定格次数</b><span id="cnt5">0</span></div></div>
   </div>
   <div class="note">概率到底从哪来、为什么深浅恰好那样分配，科普《概率从哪来》专门讲这件事。</div>
@@ -262,7 +262,7 @@ legend-lite{color:var(--muted);}
     <div class="beam">
       <b>过了计算机逐条验算的（钢梁）</b>
       <ul class="tight">
-        <li>一道折痕的总账，恰好等于一份记录的账——两种算法对到小数点后十几位</li>
+        <li>一个漩涡的总账，恰好等于一份记录的账——两种算法对到小数点后十几位</li>
         <li>把拧痕劈成两半的经典方案算不平账，会自己塌掉</li>
         <li>深浅份额由账本精确承载，与怎么分无关</li>
       </ul>
@@ -280,7 +280,7 @@ legend-lite{color:var(--muted);}
 <!-- ============ 收束 ============ -->
 <section>
   <h2><span class="no">收</span>回到那根指针</h2>
-  <p>它匀速转着。把它转动的状态记成账，这本账叫<b>波函数</b>；账本上折痕同时倾向两处，叫<b>叠加态</b>；换一个角度提问，账本里显出不同的干净形状，叫<b>本征态</b>；测量到门槛时定格一档，叫<b>锁定</b>。三个吓人的词，同一根指针。下次再遇到它们，先别慌，想想那根指针就好。</p>
+  <p>它匀速转着。把它转动的状态记成账，这本账叫<b>波函数</b>；账本上一个漩涡的旋臂同时伸向两处，叫<b>叠加态</b>；换一个角度提问，账本里显出不同的干净形状，叫<b>本征态</b>；测量到门槛时定格一档，叫<b>锁定</b>。三个吓人的词，同一根指针。下次再遇到它们，先别慌，想想那根指针就好。</p>
   <div class="note">配套阅读：《一根小指针，转出三件事》（同题科普文档，见 科普文章/ 目录）、《凹痕与表针：给叠加态画一张像》、《一杯紫色的水：量子叠加态的一把钥匙》、《队形与鼓包：态矢量和波函数在几何上对应什么》、《概率从哪来：元相子理论怎样理解量子随机性》。本文图像为天行新学体系原创口径，判据与推导以论文正稿与验证注记为准。</div>
 </section>
 
@@ -331,7 +331,7 @@ function needle(g, cx, cy, r, ang, color, w){
   tick();
 })();
 
-/* ---------- §1 折痕：放大圆盘走一遍 ---------- */
+/* ---------- §1 漩涡：放大圆盘走一遍 ---------- */
 (function(){
   const g=document.getElementById("row1"), curve=document.getElementById("curve1");
   const hand=document.getElementById("hand1"), ro=document.getElementById("ro1");
@@ -405,7 +405,7 @@ function needle(g, cx, cy, r, ang, color, w){
   tick();
 })();
 
-/* ---------- §2b 折痕与凹痕 ---------- */
+/* ---------- §2b 漩涡与凹痕 ---------- */
 (function(){
   const g=document.getElementById("row2b"), curve=document.getElementById("curve2b");
   const N=25, W=440, x0=12, L=2.0;
@@ -423,7 +423,7 @@ function needle(g, cx, cy, r, ang, color, w){
   curve.setAttribute("d", d+" L"+(W-30)+" 210 L30 210 Z");
 })();
 
-/* ---------- §3 两瓣叠加：章鱼头爪 + 双峰机会分布 ---------- */
+/* ---------- §3 两瓣叠加：漩涡心与旋臂 + 双峰机会分布 ---------- */
 (function(){
   const head=document.getElementById("head3");
   const armA=document.getElementById("armA"), armB=document.getElementById("armB");
@@ -543,9 +543,9 @@ function needle(g, cx, cy, r, ang, color, w){
       const h=8+40*Math.abs(Math.sin(i*1.7+2));
       el("rect",{x:150+i*28,y:118-h*0.5,width:9,height:h,rx:2,fill:"#9db9d8"},bars);
     }
-    lt.textContent="问「你到底在哪」——窄折痕（位置干净）";
-    lb.textContent="代价：快慢那一栏挤满了各种速度（上方柱子高低不齐 = 混杂）；蓝色窄峰 = 找到粒子的机会集中在折痕中心";
-    pa.innerHTML="窄折痕：位置有准话了，但它的快慢账是一团混声——很多速度各占一份。";
+    lt.textContent="问「你到底在哪」——窄漩涡（位置干净）";
+    lb.textContent="代价：快慢那一栏挤满了各种速度（上方柱子高低不齐 = 混杂）；蓝色窄峰 = 找到粒子的机会集中在漩涡心";
+    pa.innerHTML="窄漩涡：位置有准话了，但它的快慢账是一团混声——很多速度各占一份。";
   }
   function mono(){
     setBtn(false,true);
