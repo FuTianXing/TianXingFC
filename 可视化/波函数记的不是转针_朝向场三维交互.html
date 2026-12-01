@@ -232,25 +232,29 @@ function scene1(){
 }
 function scene2(){
   gridPlane();
-  var R=3.2, steps=72, w=state.wind;
-  var pts=[], alpha=[];
-  for(var i=0;i<=steps;i++){
-    var th=i/steps*Math.PI*2, x=R*Math.cos(th), z=R*Math.sin(th);
+  // 回路沿格点走：取 -3..3 的正方形边界，共 24 个格点，指针正好落在格点上
+  var r=3, w=state.wind, path=[];
+  for(var k=-r;k<r;k++) path.push([k*SP,-r*SP]);       // 下边：从左到右
+  for(var k=-r;k<r;k++) path.push([r*SP,k*SP]);        // 右边：从下到上
+  for(var k=r;k>-r;k--) path.push([k*SP,r*SP]);        // 上边：从右到左
+  for(var k=r;k>-r;k--) path.push([-r*SP,k*SP]);       // 左边：从上到下
+  var n=path.length, pts=[];
+  for(var i=0;i<n;i++){
+    var x=path[i][0], z=path[i][1], t=i/n;
     disk(x,z);
-    var a=w*th + state.slope*.3*Math.sin(th);
-    alpha.push(a);
+    var a=w*2*Math.PI*t + state.slope*.25*Math.sin(2*Math.PI*t);
     arrow(x,.02,z,Math.cos(a),0,Math.sin(a),.34,C.alpha,.1);
     pts.push(new THREE.Vector3(x,.09,z));
   }
+  pts.push(pts[0].clone()); // 闭合
   var geo=new THREE.BufferGeometry().setFromPoints(pts);
   var line=new THREE.Line(geo,new THREE.LineBasicMaterial({color:C.wind,linewidth:2}));
   root.add(line);
-  // 中心标注：绕数整数
   var sph=new THREE.Mesh(new THREE.SphereGeometry(.22,20,20),new THREE.MeshBasicMaterial({color:C.wind}));
   sph.position.set(0,.3,0); root.add(sph);
   root.userData={kind:2};
   document.getElementById('canvasTitle').textContent='场景③：闭合环绕——绕数是扭不掉的整数';
-  document.getElementById('canvasHint').textContent='沿紫色闭合回路走一圈，青针朝向累计转过 w 整圈。w 只能取整数，连续扭动改不了它；它决定电荷与粒子数。';
+  document.getElementById('canvasHint').textContent='沿紫色闭合回路走一圈（回路经过格点，青针就住在格点上），青针朝向累计转过 w 整圈。w 只能取整数，连续扭动改不了它；它决定电荷与粒子数。';
 }
 function rebuild(){ clearRoot(); if(state.scene===0)scene0(); else if(state.scene===1)scene1(); else scene2(); updateReadout(); }
 function updateReadout(){
