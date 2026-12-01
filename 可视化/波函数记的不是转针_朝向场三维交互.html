@@ -11,7 +11,7 @@
   --paper:#f6f4ef; --sheet:#fff; --ink:#20242b; --ink2:#4c5563; --ink3:#717a8a;
   --line:#e6e2d9; --line2:#d8d3c8;
   --indigo:#4f46e5; --amber:#b45309; --teal:#0f766e; --rose:#be123c;
-  --alpha:#0f766e; --theta:#9aa1ad; --share:#b45309; --slope:#2563eb; --wind:#7c3aed;
+  --alpha:#0f766e; --imag:#b9a3dc; --theta:#9aa1ad; --share:#b45309; --slope:#2563eb; --wind:#7c3aed;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -101,9 +101,11 @@ p{margin:0 0 14px}
 <div class="inner">
   <h2 class="sec"><span class="no">0</span>读图纪律：两种指向，别混</h2>
   <p class="lead">圆盘上绕圆心匀速转的细针，转角记作 <b>θ</b>。它全体同步、谁也不落后，任何差值里都抵消——它记的是时间，不是空间。圆上量角的起点叫实轴，它朝向哪边记作 <b>α</b>；这个朝向每个格点可以不同，沿晶格连成一张场，叫实轴方向场。波函数记的是这张场。</p>
+  <p class="lead">每个圆盘上还画了一条淡紫短线，是<b>虚轴</b>：它总与实轴正交，和青针一起把这一格的复平面撑起来。有了虚轴，实轴的朝向就不再是一根孤零零的针——你能看出它相对虚轴转了多少、两格之间差了多少，这就是相位差的直观来源。</p>
   <div class="legend">
     <span><i style="background:var(--theta)"></i>匀速转针 θ（灰，全体同步）</span>
     <span><i style="background:var(--alpha)"></i>实轴朝向 α（青，自由取值）</span>
+    <span><i style="background:var(--imag)"></i>虚轴（淡紫，与实轴正交，撑起复平面）</span>
     <span><i style="background:var(--share)"></i>份额（橙，凹痕高度）</span>
     <span><i style="background:var(--slope)"></i>坡度（蓝，传播方向）</span>
     <span><i style="background:var(--wind)"></i>绕数轨迹（紫）</span>
@@ -145,7 +147,7 @@ if (typeof THREE === "undefined") {
   if(b) b.outerHTML='<div class="fallback">三维模块未加载，请确认 lib/three.min.js 与 lib/OrbitControls.js 存在。</div>';
   return;
 }
-var C={theta:0x5c6673, alpha:0x0f766e, share:0xb45309, slope:0x2563eb, wind:0x7c3aed,
+var C={theta:0x5c6673, alpha:0x0f766e, imag:0xb9a3dc, share:0xb45309, slope:0x2563eb, wind:0x7c3aed,
        grid:0xded9ce, paper:0xfcfbf8, disk:0xffffff, edge:0xe8e4da};
 var N=9, SP=1.0;
 var state={scene:0, showTheta:true, center:0, slope:0.4, wind:1, playing:true, t:0};
@@ -181,6 +183,15 @@ function arrow(x,y,z,dx,dy,dz,len,color,head){
   var a=new THREE.ArrowHelper(v,new THREE.Vector3(x,y,z),len,color,head||len*.28,(head||len*.28)*.55);
   root.add(a); return a;
 }
+// 虚轴：与实轴朝向 α 正交的淡紫短线，和青针一起构成该格点的复平面坐标架
+function imagAxis(x,z,a,len){
+  var ia=a+Math.PI/2;
+  var g=new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(x,.025,z),
+    new THREE.Vector3(x+Math.cos(ia)*len,.025,z+Math.sin(ia)*len)
+  ]);
+  root.add(new THREE.Line(g,new THREE.LineBasicMaterial({color:C.imag,transparent:true,opacity:.85})));
+}
 function alphaAt(x,z){
   // 高斯波包的实轴朝向：中心附近平缓，边缘带坡度
   var d=Math.hypot(x-state.center,z);
@@ -198,6 +209,7 @@ function scene0(){
   for(var ix=-4;ix<=4;ix++) for(var iz=-4;iz<=4;iz++){
     var x=ix*SP, z=iz*SP; disk(x,z);
     var a=alphaAt(x,z);
+    imagAxis(x,z,a,.30);
     var m=arrow(x,.02,z,Math.cos(a),0,Math.sin(a),.42,C.alpha,.13); arr.push({m:m,a:a,x:x,z:z});
   }
   var th=[];
@@ -214,6 +226,7 @@ function scene1(){
   for(var ix=-4;ix<=4;ix++) for(var iz=-4;iz<=4;iz++){
     var x=ix*SP,z=iz*SP; disk(x,z);
     var a=alphaAt(x,z);
+    imagAxis(x,z,a,.26);
     arrow(x,.02,z,Math.cos(a),0,Math.sin(a),.34,C.alpha,.11);
     var s=shareAt(x,z);
     if(s>.04){
@@ -243,6 +256,7 @@ function scene2(){
     var x=path[i][0], z=path[i][1], t=i/n;
     disk(x,z);
     var a=w*2*Math.PI*t + state.slope*.25*Math.sin(2*Math.PI*t);
+    imagAxis(x,z,a,.26);
     arrow(x,.02,z,Math.cos(a),0,Math.sin(a),.34,C.alpha,.1);
     pts.push(new THREE.Vector3(x,.09,z));
   }
