@@ -167,7 +167,8 @@ var key=new THREE.DirectionalLight(0xffffff,.9); key.position.set(7,11,8); scene
 var root=new THREE.Group(); scene.add(root);
 function clearRoot(){ while(root.children.length){ var o=root.children.pop(); if(o.traverse){o.traverse(function(n){if(n.geometry)n.geometry.dispose();if(n.material)n.material.dispose();});} root.remove(o); } }
 function gridPlane(){
-  var g=new THREE.GridHelper(N*SP,N,C.grid,C.grid);
+  // 网格线落在整数刻度上，与圆盘中心（ix*SP, iz*SP）一一重合，不再错开半格
+  var g=new THREE.GridHelper((N-1)*SP,N-1,C.grid,C.grid);
   g.position.y=-.12; root.add(g);
 }
 function disk(x,z){
@@ -183,9 +184,11 @@ function arrow(x,y,z,dx,dy,dz,len,color,head){
   var a=new THREE.ArrowHelper(v,new THREE.Vector3(x,y,z),len,color,head||len*.28,(head||len*.28)*.55);
   root.add(a); return a;
 }
-// 虚轴：与实轴朝向 α 正交的淡紫短线，和青针一起构成该格点的复平面坐标架
+// 虚轴：与实轴朝向 α 正交的淡紫短线，和青针一起构成该格点的复平面坐标架。
+// 标准复平面里从实轴到虚轴是逆时针 90°；场景俯视 XZ 平面、+Z 朝观察者，
+// 故取 α−π/2，屏幕上虚轴才落在实轴的「上方」（逆时针侧），不再是「下方」。
 function imagAxis(x,z,a,len){
-  var ia=a+Math.PI/2;
+  var ia=a-Math.PI/2;
   var g=new THREE.BufferGeometry().setFromPoints([
     new THREE.Vector3(x,.025,z),
     new THREE.Vector3(x+Math.cos(ia)*len,.025,z+Math.sin(ia)*len)
