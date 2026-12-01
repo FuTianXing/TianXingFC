@@ -101,11 +101,11 @@ p{margin:0 0 14px}
 <div class="inner">
   <h2 class="sec"><span class="no">0</span>读图纪律：两种指向，别混</h2>
   <p class="lead">圆盘上绕圆心匀速转的细针，转角记作 <b>θ</b>。它全体同步、谁也不落后，任何差值里都抵消——它记的是时间，不是空间。圆上量角的起点叫实轴，它朝向哪边记作 <b>α</b>；这个朝向每个格点可以不同，沿晶格连成一张场，叫实轴方向场。波函数记的是这张场。</p>
-  <p class="lead">每个圆盘上还画了一条淡紫短线，是<b>虚轴</b>：它总与实轴正交，和青针一起把这一格的复平面撑起来。有了虚轴，实轴的朝向就不再是一根孤零零的针——你能看出它相对虚轴转了多少、两格之间差了多少，这就是相位差的直观来源。</p>
+  <p class="lead">每个圆盘上还画了一根淡紫箭头，是<b>虚轴</b>：它总与实轴正交，和青针一起把这一格的复平面撑起来。青针与虚轴都带箭头，一眼看出谁指向哪边。有了虚轴，实轴的朝向就不再是一根孤零零的针——你能看出它相对虚轴转了多少、两格之间差了多少，这就是相位差的直观来源。</p>
   <div class="legend">
     <span><i style="background:var(--theta)"></i>匀速转针 θ（灰，全体同步）</span>
     <span><i style="background:var(--alpha)"></i>实轴朝向 α（青，自由取值）</span>
-    <span><i style="background:var(--imag)"></i>虚轴（淡紫，与实轴正交，撑起复平面）</span>
+    <span><i style="background:var(--imag)"></i>虚轴（淡紫箭头，与实轴正交，撑起复平面）</span>
     <span><i style="background:var(--share)"></i>份额（橙，凹痕高度）</span>
     <span><i style="background:var(--slope)"></i>坡度（蓝，传播方向）</span>
     <span><i style="background:var(--wind)"></i>绕数轨迹（紫）</span>
@@ -192,15 +192,13 @@ function arrow(x,y,z,dx,dy,dz,len,color,head){
 function arrowXZ(x,y,z,phi,len,color,head){
   var d=dirXZ(phi); return arrow(x,y,z,d[0],d[1],d[2],len,color,head);
 }
-// 虚轴：与实轴朝向 α 正交的淡紫短线，和青针一起构成该格点的复平面坐标架。
+// 虚轴：与实轴朝向 α 正交的淡紫箭头，和青针一起构成该格点的复平面坐标架。
 // 标准复平面里从实轴到虚轴是逆时针 90°，取 φ=α+π/2 即得（dirXZ 保证逆时针）。
+// 与青针、灰针同样带箭头，长度略短，主次分明；透明度让出青针的视觉优先。
 function imagAxis(x,z,a,len){
-  var d=dirXZ(a+Math.PI/2);
-  var g=new THREE.BufferGeometry().setFromPoints([
-    new THREE.Vector3(x,.020,z),
-    new THREE.Vector3(x+d[0]*len,.020,z+d[2]*len)
-  ]);
-  root.add(new THREE.Line(g,new THREE.LineBasicMaterial({color:C.imag,transparent:true,opacity:.85})));
+  var ax=arrowXZ(x,.020,z,a+Math.PI/2,len,C.imag,len*.30);
+  ax.line.material.transparent=true; ax.line.material.opacity=.9;
+  ax.cone.material.transparent=true; ax.cone.material.opacity=.9;
 }
 function alphaAt(x,z){
   // 高斯波包的实轴朝向：中心附近平缓，边缘带坡度
