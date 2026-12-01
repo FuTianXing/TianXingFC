@@ -167,31 +167,38 @@ var key=new THREE.DirectionalLight(0xffffff,.9); key.position.set(7,11,8); scene
 var root=new THREE.Group(); scene.add(root);
 function clearRoot(){ while(root.children.length){ var o=root.children.pop(); if(o.traverse){o.traverse(function(n){if(n.geometry)n.geometry.dispose();if(n.material)n.material.dispose();});} root.remove(o); } }
 function gridPlane(){
-  // 网格线落在整数刻度上，与圆盘中心（ix*SP, iz*SP）一一重合，不再错开半格
+  // 网格线落在整数刻度上，与圆盘中心（ix*SP, iz*SP）重合；
+  // 高度贴近圆盘平面（原 -0.12 与圆盘 0.01 相距 0.13，斜视角下产生视差错位）
   var g=new THREE.GridHelper((N-1)*SP,N-1,C.grid,C.grid);
-  g.position.y=-.12; root.add(g);
+  g.position.y=-.005; root.add(g);
 }
 function disk(x,z){
   var geo=new THREE.CircleGeometry(.40,28);
   var mat=new THREE.MeshBasicMaterial({color:0xf2efe6,side:THREE.DoubleSide});
-  var m=new THREE.Mesh(geo,mat); m.rotation.x=-Math.PI/2; m.position.set(x,.01,z); root.add(m);
+  var m=new THREE.Mesh(geo,mat); m.rotation.x=-Math.PI/2; m.position.set(x,.006,z); root.add(m);
   var ring=new THREE.RingGeometry(.38,.42,28);
   var rm=new THREE.Mesh(ring,new THREE.MeshBasicMaterial({color:C.edge,side:THREE.DoubleSide}));
-  rm.rotation.x=-Math.PI/2; rm.position.set(x,.015,z); root.add(rm);
+  rm.rotation.x=-Math.PI/2; rm.position.set(x,.008,z); root.add(rm);
 }
+// 把复相位 φ 映射到 XZ 平面：屏幕右≈+X、屏幕上≈−Z（默认斜俯视相机），
+// 故取 (cos φ, −sin φ)，角度增加即为屏幕上的逆时针旋转，与标准复平面一致。
+function dirXZ(phi){ return [Math.cos(phi),0,-Math.sin(phi)]; }
 function arrow(x,y,z,dx,dy,dz,len,color,head){
   var v=new THREE.Vector3(dx,dy,dz).normalize();
   var a=new THREE.ArrowHelper(v,new THREE.Vector3(x,y,z),len,color,head||len*.28,(head||len*.28)*.55);
   root.add(a); return a;
 }
+// 按复相位画箭头：角度增加即屏幕上逆时针，与标准复平面一致
+function arrowXZ(x,y,z,phi,len,color,head){
+  var d=dirXZ(phi); return arrow(x,y,z,d[0],d[1],d[2],len,color,head);
+}
 // 虚轴：与实轴朝向 α 正交的淡紫短线，和青针一起构成该格点的复平面坐标架。
-// 标准复平面里从实轴到虚轴是逆时针 90°；场景俯视 XZ 平面、+Z 朝观察者，
-// 故取 α−π/2，屏幕上虚轴才落在实轴的「上方」（逆时针侧），不再是「下方」。
+// 标准复平面里从实轴到虚轴是逆时针 90°，取 φ=α+π/2 即得（dirXZ 保证逆时针）。
 function imagAxis(x,z,a,len){
-  var ia=a-Math.PI/2;
+  var d=dirXZ(a+Math.PI/2);
   var g=new THREE.BufferGeometry().setFromPoints([
-    new THREE.Vector3(x,.025,z),
-    new THREE.Vector3(x+Math.cos(ia)*len,.025,z+Math.sin(ia)*len)
+    new THREE.Vector3(x,.020,z),
+    new THREE.Vector3(x+d[0]*len,.020,z+d[2]*len)
   ]);
   root.add(new THREE.Line(g,new THREE.LineBasicMaterial({color:C.imag,transparent:true,opacity:.85})));
 }
@@ -213,11 +220,11 @@ function scene0(){
     var x=ix*SP, z=iz*SP; disk(x,z);
     var a=alphaAt(x,z);
     imagAxis(x,z,a,.30);
-    var m=arrow(x,.02,z,Math.cos(a),0,Math.sin(a),.42,C.alpha,.13); arr.push({m:m,a:a,x:x,z:z});
+    var m=arrowXZ(x,.02,z,a,.42,C.alpha,.13); arr.push({m:m,a:a,x:x,z:z});
   }
   var th=[];
   for(var i=0;i<arr.length;i++){
-    var t=arrow(arr[i].x,.13,arr[i].z,Math.cos(state.t),0,Math.sin(state.t),.34,C.theta,.10);
+    var t=arrowXZ(arr[i].x,.012,arr[i].z,state.t,.34,C.theta,.10);
     th.push(t);
   }
   root.userData={thetaArrows:th, alphaArrows:arr, kind:0};
@@ -230,7 +237,7 @@ function scene1(){
     var x=ix*SP,z=iz*SP; disk(x,z);
     var a=alphaAt(x,z);
     imagAxis(x,z,a,.26);
-    arrow(x,.02,z,Math.cos(a),0,Math.sin(a),.34,C.alpha,.11);
+    arrowXZ(x,.02,z,a,.34,C.alpha,.11);
     var s=shareAt(x,z);
     if(s>.04){
       var h=Math.max(.06,s*3.0);
@@ -260,18 +267,22 @@ function scene2(){
     disk(x,z);
     var a=w*2*Math.PI*t + state.slope*.25*Math.sin(2*Math.PI*t);
     imagAxis(x,z,a,.26);
-    arrow(x,.02,z,Math.cos(a),0,Math.sin(a),.34,C.alpha,.1);
-    pts.push(new THREE.Vector3(x,.09,z));
+    arrowXZ(x,.02,z,a,.40,C.alpha,.11);
+    pts.push(new THREE.Vector3(x,.05,z));
   }
   pts.push(pts[0].clone()); // 闭合
   var geo=new THREE.BufferGeometry().setFromPoints(pts);
   var line=new THREE.Line(geo,new THREE.LineBasicMaterial({color:C.wind,linewidth:2}));
   root.add(line);
-  var sph=new THREE.Mesh(new THREE.SphereGeometry(.22,20,20),new THREE.MeshBasicMaterial({color:C.wind}));
-  sph.position.set(0,.3,0); root.add(sph);
-  root.userData={kind:2};
+  // 沿回路走动的游标：玫红球标记「走到哪」，跟随青针显示「此处朝向」；
+  // 走一圈即见朝向累计转过 w 整圈，比静止针阵更能看出缠绕
+  var cursorBall=new THREE.Mesh(new THREE.SphereGeometry(.12,16,16),new THREE.MeshBasicMaterial({color:0xbe123c}));
+  root.add(cursorBall);
+  var cursorNeedle=new THREE.ArrowHelper(new THREE.Vector3(1,0,0),new THREE.Vector3(),.52,C.alpha,.15,.09);
+  root.add(cursorNeedle);
+  root.userData={kind:2, path:path, cursorU:0, cursorBall:cursorBall, cursorNeedle:cursorNeedle};
   document.getElementById('canvasTitle').textContent='场景③：闭合环绕——绕数是扭不掉的整数';
-  document.getElementById('canvasHint').textContent='沿紫色闭合回路走一圈（回路经过格点，青针就住在格点上），青针朝向累计转过 w 整圈。w 只能取整数，连续扭动改不了它；它决定电荷与粒子数。';
+  document.getElementById('canvasHint').textContent='沿紫色闭合回路走一圈（回路经过格点，青针就住在格点上），青针朝向累计转过 w 整圈。玫红球带一根青针沿回路跑，把「转了几整圈」走给你看。w 只能取整数，连续扭动改不了它；它决定电荷与粒子数。';
 }
 function rebuild(){ clearRoot(); if(state.scene===0)scene0(); else if(state.scene===1)scene1(); else scene2(); updateReadout(); }
 function updateReadout(){
@@ -289,10 +300,25 @@ function animate(){
   state.t+=state.playing?.045:0;
   if(state.scene===0 && root.userData.kind===0){
     var th=root.userData.thetaArrows||[];
+    var d=dirXZ(state.t);
+    var v=new THREE.Vector3(d[0],d[1],d[2]);
     for(var i=0;i<th.length;i++){
-      var v=new THREE.Vector3(Math.cos(state.t),0,Math.sin(state.t));
       th[i].setDirection(v); th[i].visible=state.showTheta;
     }
+  }
+  if(state.scene===2 && root.userData.kind===2){
+    var u=root.userData.cursorU;
+    if(state.playing) root.userData.cursorU=(u+.0035)%1;
+    var path=root.userData.path, m=path.length, f=root.userData.cursorU*m;
+    var i0=Math.floor(f)%m, i1=(i0+1)%m, fr=f-Math.floor(f);
+    var x=path[i0][0]+(path[i1][0]-path[i0][0])*fr;
+    var z=path[i0][1]+(path[i1][1]-path[i0][1])*fr;
+    var t=root.userData.cursorU;
+    var a=state.wind*2*Math.PI*t + state.slope*.25*Math.sin(2*Math.PI*t);
+    var cd=dirXZ(a);
+    root.userData.cursorBall.position.set(x,.20,z);
+    root.userData.cursorNeedle.position.set(x,.20,z);
+    root.userData.cursorNeedle.setDirection(new THREE.Vector3(cd[0],cd[1],cd[2]));
   }
   ctl.update(); renderer.render(scene,cam);
 }
