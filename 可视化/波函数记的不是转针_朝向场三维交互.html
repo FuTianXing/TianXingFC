@@ -217,7 +217,7 @@ function scene0(){
   for(var ix=-4;ix<=4;ix++) for(var iz=-4;iz<=4;iz++){
     var x=ix*SP, z=iz*SP; disk(x,z);
     var a=alphaAt(x,z);
-    imagAxis(x,z,a,.30);
+    imagAxis(x,z,a,.42);
     var m=arrowXZ(x,.02,z,a,.42,C.alpha,.13); arr.push({m:m,a:a,x:x,z:z});
   }
   var th=[];
@@ -234,7 +234,7 @@ function scene1(){
   for(var ix=-4;ix<=4;ix++) for(var iz=-4;iz<=4;iz++){
     var x=ix*SP,z=iz*SP; disk(x,z);
     var a=alphaAt(x,z);
-    imagAxis(x,z,a,.26);
+    imagAxis(x,z,a,.34);
     arrowXZ(x,.02,z,a,.34,C.alpha,.11);
     var s=shareAt(x,z);
     if(s>.04){
@@ -264,7 +264,7 @@ function scene2(){
     var x=path[i][0], z=path[i][1], t=i/n;
     disk(x,z);
     var a=w*2*Math.PI*t + state.slope*.25*Math.sin(2*Math.PI*t);
-    imagAxis(x,z,a,.26);
+    imagAxis(x,z,a,.40);
     arrowXZ(x,.02,z,a,.40,C.alpha,.11);
     pts.push(new THREE.Vector3(x,.05,z));
   }
