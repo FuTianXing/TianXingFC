@@ -273,16 +273,17 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;}
     var n=+sn.value, showDual=sd.value==='1';
     o_n.textContent=n; o_d.textContent=showDual?'显示':'隐藏';
     clear(s1);
-    var G=mkGrid(n,720,330,60);
-    /* 原格画布偏移；对偶格 = 原格键中点，故对偶格的"顶点网格"就是原格的半格错位网格 */
-    var bx=40, by=70, dx=390, dy=70;
+    /* 画布 720 宽，左右各占半幅。mkGrid 的 P 已含 pad，故偏移只加图间位移，不重复加 pad */
+    var half=360, pad2=40;
+    var G=mkGrid(n,half,300,pad2);
+    var bx=0, by=62, dx=half, dy=62;
     var sx=G.sx, sy=G.sy;
 
-    /* 左右两块标题 */
-    txt(s1,180,28,'原格',{'font-size':14,'font-weight':600,'text-anchor':'middle'});
-    txt(s1,180,48,'方格是顶点，相邻顶点间的连线是键',{'font-size':12,fill:'#6b7280','text-anchor':'middle'});
-    txt(s1,530,28,'对偶格',{'font-size':14,'font-weight':600,'text-anchor':'middle'});
-    txt(s1,530,48,'取每条键的中点作顶点，相邻中点连线',{'font-size':12,fill:'#6b7280','text-anchor':'middle'});
+    /* 左右两块标题：各在半幅居中 */
+    txt(s1,half/2,28,'原格',{'font-size':14,'font-weight':600,'text-anchor':'middle'});
+    txt(s1,half/2,48,'方格是顶点，相邻顶点间的连线是键',{'font-size':12,fill:'#6b7280','text-anchor':'middle'});
+    txt(s1,half+half/2,28,'对偶格',{'font-size':14,'font-weight':600,'text-anchor':'middle'});
+    txt(s1,half+half/2,48,'取每条键的中点作顶点，相邻中点连线',{'font-size':12,fill:'#6b7280','text-anchor':'middle'});
 
     /* ---- 左：原格（顶点 + 键） ---- */
     for(var k=0;k<G.E.length;k++){
@@ -324,10 +325,10 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;}
             stroke:'#9aa3ad','stroke-width':1.2,'stroke-dasharray':'2 2'},s1);
         }
       }
-      /* 对偶格顶点：即原格每根键的中点 */
+      /* 对偶格顶点：即原格每根键的中点，平移到右图 */
       for(var k5=0;k5<G.E.length;k5++){
         var e5=G.E[k5];
-        dot(s1,e5.mx,e5.my,2.4,'#2fa898');
+        dot(s1,e5.mx+(dx-bx),e5.my+(dy-by),2.4,'#2fa898');
       }
       txt(s1,dx,dy+(n-1)*sy+22,'青点：键中点（对偶格顶点）　虚圈：对偶格格子中心 = 原格顶点',{'font-size':11.5,fill:'#6b7280'});
     }
@@ -336,25 +337,21 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;}
     r_d.textContent=showDual?(G.E.length+' 个'):'已隐藏';
     r_m.textContent=showDual?'一一对应':'—';
   }
-  /* 咬合关系：原格键 ↔ 对偶格边，原格顶点 ↔ 对偶格格心 */
+  /* 咬合关系：原格键 ↔ 对偶格上对应的边，用橙虚线横连两图 */
   function drawLinks(){
     var n=+sn.value, showDual=sd.value==='1';
     if(!showDual){ r_m.textContent='先显示对偶格'; r_m.className=''; return; }
-    var G=mkGrid(n,720,330,60);
-    var bx=40, by=60, dx=360, dy=60;
-    /* 橙色线：原格键中点（在对偶格上是格心）连到它对偶格的边中点 */
+    /* 与 draw1 同一套参数 */
+    var half=360, pad2=40;
+    var G=mkGrid(n,half,300,pad2);
+    var bx=0, by=62, dx=half, dy=62;
+    /* 每根原格键：左图键中点 → 右图对偶格上对应的位置，横拉一条橙虚线 */
     for(var k=0;k<G.E.length;k++){
       var e=G.E[k];
       var p1=G.P[e.t], p2=G.P[e.b];
       var mx=bx+(p1.x+p2.x)/2, my=by+(p1.y+p2.y)/2;
-      /* 对偶格上：这根键对应格心 (mx,my) 平移 dx-bx */
-      var gx=mx+(dx-bx), gy=my+(dy-by);
+      var gx=bx+e.mx+(dx-bx), gy=by+e.my+(dy-by);
       line(s1,mx,my,gx,gy,{'stroke':'#c2570f','stroke-width':1.2,'stroke-dasharray':'3 3'});
-    }
-    /* 原格顶点 → 对偶格格心（同一格心即该顶点对偶格中心） */
-    for(var k2=0;k2<G.P.length;k2++){
-      var p=G.P[k2];
-      dot(s1,bx+p.x+(dx-bx),by+p.y+(dy-by),3,'none');
     }
     r_m.textContent='已点亮';
     r_m.className='ok';
