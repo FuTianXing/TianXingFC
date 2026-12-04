@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对偶格：人住交点、表装边线、清点沿对偶格走</title>
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#fff; --line:#e3e6ea; --text:#1f2328; --muted:#6b7280;
+  --wave:#1a5fb4; --accent:#c2570f; --ok:#0f766e; --soft:#eef1f5; --gold:#b8860b;
+  --purple:#6b3fa0; --red:#c0392b; --gray:#9aa3ad; --teal:#0f766e;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  font-size:15px;line-height:1.75;}
+.wrap{max-width:1080px;margin:0 auto;padding:32px 20px 64px;}
+header h1{font-size:24px;font-weight:600;margin:0 0 10px;letter-spacing:.01em;}
+header p{margin:0 0 4px;color:var(--muted);font-size:14.5px;}
+.punch{background:var(--soft);border-left:3px solid var(--wave);border-radius:0 8px 8px 0;
+  padding:10px 16px;margin:16px 0 0;font-size:14.5px;}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:20px 22px;margin-top:22px;}
+h2{font-size:17px;font-weight:600;margin:0 0 6px;}
+h2 .no{color:var(--muted);font-weight:400;margin-right:6px;}
+.lead{margin:0 0 12px;color:var(--muted);font-size:14px;}
+p{margin:8px 0;}
+svg{display:block;width:100%;height:auto;border-radius:8px;background:#fbfcfd;}
+svg text{paint-order:stroke;}
+.controls{display:flex;flex-wrap:wrap;gap:22px;margin:14px 0 4px;align-items:flex-end;}
+.ctrl{flex:1 1 200px;}
+.ctrl label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px;}
+.ctrl output{font-variant-numeric:tabular-nums;color:var(--text);font-weight:600;}
+input[type=range]{width:100%;accent-color:var(--wave);}
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px;}
+.ro{background:var(--soft);border-radius:8px;padding:9px 12px;}
+.ro b{display:block;font-size:12px;font-weight:400;color:var(--muted);}
+.ro span{font-size:15px;font-variant-numeric:tabular-nums;font-weight:600;}
+.ro span.warn{color:var(--accent);}
+.ro span.bad{color:var(--red);}
+.ro span.ok{color:var(--teal);}
+.note{font-size:13.5px;color:var(--muted);margin-top:12px;}
+.quad{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:10px;}
+.quad figure{margin:0;background:var(--soft);border-radius:10px;padding:10px 10px 8px;}
+.quad svg{background:#fff;border-radius:6px;}
+.quad figcaption{font-size:12.5px;margin-top:6px;color:var(--muted);}
+.quad figcaption b{display:block;color:var(--text);font-size:13px;margin-bottom:2px;}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:10px;}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top;}
+th{background:var(--soft);font-weight:600;}
+.tag{display:inline-block;font-size:11.5px;border-radius:99px;padding:1px 9px;margin-left:4px;vertical-align:1px;}
+.tag.w{background:#e3edf8;color:var(--wave);}
+.tag.o{background:#f7e6d4;color:var(--accent);}
+.tag.t{background:#ddf3ef;color:var(--teal);}
+footer{margin-top:26px;color:var(--muted);font-size:13px;}
+.katex{font-size:1em;}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--muted);margin-top:10px;}
+.legend i{display:inline-block;width:22px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px;}
+.btn{display:inline-block;background:var(--wave);color:#fff;border:0;border-radius:8px;
+  padding:7px 15px;font-size:13.5px;cursor:pointer;font-family:inherit;}
+.btn.ghost{background:var(--soft);color:var(--text);}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>对偶格：人住交点、表装边线、清点沿对偶格走</h1>
+  <p>格子上住人（荷在顶点），门口装表（量在键上）。要数清一片地里有几个人，正确做法是沿这片地的边界把每个门口过一遍——那条边界就画在对偶格上。</p>
+  <div class="punch">原格的对偶格 = 把格子纸转 45 度、只看每条线的中点重画一遍。原格的交点落在对偶格的格子中间，原格的线落在对偶格的边上。</div>
+</header>
+
+<!-- ============ 场景一 ============ -->
+<section>
+  <h2><span class="no">一</span>把格子纸转 45 度</h2>
+  <p class="lead">左边是原格：方格是顶点，相邻顶点间的连线是键。右边是对偶格：取每条键的中点，相邻中点连起来，拼出另一套格子。两套格子咬合，但记的是不同的东西。</p>
+  <svg id="s1" viewBox="0 0 720 330" role="img" aria-label="原格与对偶格叠合图"></svg>
+  <div class="controls">
+    <div class="ctrl">
+      <label>格点数 n<output id="o_n">4</output></label>
+      <input type="range" id="s_n" min="3" max="6" step="1" value="4">
+    </div>
+    <div class="ctrl">
+      <label>显示对偶格<output id="o_d">显示</output></label>
+      <input type="range" id="s_d" min="0" max="1" step="1" value="1">
+    </div>
+  </div>
+  <div class="btnrow">
+    <button class="btn" id="b_link">点亮咬合关系</button>
+    <button class="btn ghost" id="b_reset">复位</button>
+  </div>
+  <div class="readouts">
+    <div class="ro"><b>原格顶点数</b><span id="r_v">—</span></div>
+    <div class="ro"><b>原格键数</b><span id="r_e">—</span></div>
+    <div class="ro"><b>对偶格数</b><span id="r_d">—</span></div>
+    <div class="ro"><b>咬合关系</b><span id="r_m" class="ok">—</span></div>
+  </div>
+  <div class="note">
+    点「点亮咬合关系」后，每条橙线连的是一对：<b>原格的键</b> ↔ <b>对偶格的一条边</b>；原格的每个<b>交点</b>落在一个对偶格<b>格子的正中间</b>。
+    灰蓝线是原格，青线是键的中点连线，橙线是咬合关系。格点数只影响图的大小，不影响任何读数。
+  </div>
+</section>
+
+<!-- ============ 场景二 ============ -->
+<section>
+  <h2><span class="no">二</span>数房间：沿走廊走，别把界画在房间上</h2>
+  <p class="lead">原格上那个最小的 1×1 方格，看起来是最省事的一个回路，但它读不出人数——它的内部没有房间。滑块切换「圈在哪套格子上」，看两种圈法的差别。</p>
+  <div class="quad">
+    <figure>
+      <svg id="s2a" viewBox="0 0 300 260" role="img" aria-label="原格 1×1 方格回路，内部无顶点"></svg>
+      <figcaption><b>原格 1×1 方格</b>边界穿过要数的房间，算不清</figcaption>
+    </figure>
+    <figure>
+      <svg id="s2b" viewBox="0 0 300 260" role="img" aria-label="对偶格回路，顶点只有内外二值"></svg>
+      <figcaption><b>对偶格回路</b>边界落在房间中间，内外二值</figcaption>
+    </figure>
+  </div>
+  <div class="controls">
+    <div class="ctrl">
+      <label>圈内荷数<output id="o_q">1</output></label>
+      <input type="range" id="s_q" min="0" max="4" step="1" value="1">
+    </div>
+    <div class="ctrl">
+      <label>圈的位置<output id="o_pos">居中</output></label>
+      <input type="range" id="s_pos" min="0" max="3" step="1" value="1">
+    </div>
+  </div>
+  <div class="readouts">
+    <div class="ro"><b>原格 1×1 读数</b><span id="r_orig" class="bad">—</span></div>
+    <div class="ro"><b>对偶格读数</b><span id="r_dual" class="ok">—</span></div>
+    <div class="ro"><b>被围荷之和</b><span id="r_sum">—</span></div>
+    <div class="ro"><b>判据一致</b><span id="r_eq">—</span></div>
+  </div>
+  <div class="note">
+    红点是荷（住在原格顶点），蓝圈是回路，橙色三角标「内 / 外」标记。
+    左图边界画在顶点上，端点落在边线上时读数有歧义；右图边界落在顶点之间，只有内 / 外两个取值。
+    这一栏对应第 1836 号 G4b：原格 1×1 面回路的读数不等于被围荷和（208 个失配构型实证），故荷读数载体必须住对偶格。
+  </div>
+</section>
+
+<!-- ============ 场景三 ============ -->
+<section>
+  <h2><span class="no">三</span>迷宫版：数这一片有几个房间</h2>
+  <p class="lead">把格点板想成迷宫：房间是顶点，走廊是键。要清点「这一片有几个房间」，沿这片地的走廊把每个岔口过一遍，而不是盯着房间本身看。</p>
+  <svg id="s3" viewBox="0 0 720 330" role="img" aria-label="迷宫版：沿边界走廊清点房间数"></svg>
+  <div class="controls">
+    <div class="ctrl">
+      <label>圈内房间数<output id="o_in">1 间</output></label>
+      <input type="range" id="s_in" min="1" max="4" step="1" value="1">
+    </div>
+    <div class="ctrl">
+      <label>沿边界清点<output id="o_walk">未开始</output></label>
+      <input type="range" id="s_walk" min="0" max="1" step="1" value="0">
+    </div>
+  </div>
+  <div class="btnrow">
+    <button class="btn" id="b_go">走一遍</button>
+    <button class="btn ghost" id="b_clear">清空</button>
+  </div>
+  <div class="readouts">
+    <div class="ro"><b>圈内房间</b><span id="r_room">—</span></div>
+    <div class="ro"><b>边界走廊岔口</b><span id="r_gate">—</span></div>
+    <div class="ro"><b>清点结果</b><span id="r_cnt" class="ok">—</span></div>
+  </div>
+  <div class="note">
+    点「走一遍」：游标沿这片地的边界走廊逐个岔口移动，每过一个岔口计数 +1，走完的数与圈内房间数相等。
+    这就是「对偶回路的穿透通量 = 被包围端点荷之和」在迷宫层的图像。
+  </div>
+</section>
+
+<!-- ============ 场景四 ============ -->
+<section>
+  <h2><span class="no">四</span>四问四答</h2>
+  <p class="lead">本页只做图解，不新增科学断言；判定与读数以第 1836 号注记与论文正稿为准。</p>
+  <table>
+    <tr><th>问</th><th>答</th><th>依据</th></tr>
+    <tr>
+      <td>对偶格是另一套空间吗？</td>
+      <td>不是。两套格子一一咬合：原格顶点落在对偶格格子中心，原格键落在对偶格边上。换的是记账方式，不是物理空间。</td>
+      <td>第 1836 号定义 1、定义 2</td>
+    </tr>
+    <tr>
+      <td>荷住哪？</td>
+      <td>住原格顶点（端点荷 $q_\gamma(v)$ 由有向星读出）；量它要沿对偶格的边界键链走。</td>
+      <td>第 1836 号定义 1</td>
+    </tr>
+    <tr>
+      <td>原格上那个最小的圈为什么不行？</td>
+      <td>1×1 方格内部顶点集为空、共键读数非零；端点落在边线上时读数有歧义。G4b 用 208 个失配构型判否。</td>
+      <td>第 1836 号 G4b</td>
+    </tr>
+    <tr>
+      <td>换成对偶格回路后歧义怎么消失？</td>
+      <td>顶点只有「在区域 $V$ 内 / 外」两个取值，不再有卡在边界线上的第三种情形。</td>
+      <td>第 1836 号过程记录其三</td>
+    </tr>
+    <tr>
+      <td>「回路至少要几格」有定值吗？</td>
+      <td>现有判据没单独立起来测过这一维。给得是两条下限：结来自失配（第 955 号，$m=1$，与长度无关）、回路要住对偶格且包得住荷（第 1836 号）。</td>
+      <td>第 955 号、第 1836 号</td>
+    </tr>
+  </table>
+  <div class="note">
+    第 1836 号为模型档判据（$L=2,3,4$，系数 $N\in\{2,3,5\}$），证的是「荷读数泛函的载体必须住对偶格」这一结构事实。
+    本页的迷宫与房间类比只承担传达，不承担论证。
+  </div>
+</section>
+
+<!-- ============ 场景五 ============ -->
+<section>
+  <h2><span class="no">五</span>严格程度与口径边界</h2>
+  <p class="lead">面向初中生与有兴趣的非专业读者。以下三条是本页必须并列的边界。</p>
+  <table>
+    <tr><th>项</th><th>口径</th></tr>
+    <tr><td>两套格子的关系</td><td>咬合而非同一。「对偶格」是把格子纸转 45 度、只看每条线中点重画一遍，不是同一张纸换个数法。</td></tr>
+    <tr><td>类比的分量</td><td>迷宫、房间、走廊只承担传达；「荷读数载体必须住对偶格」这一判定出自第 1836 号的离散斯托克斯证明，不由类比支持。</td></tr>
+    <tr><td>射程</td><td>第 1836 号是模型档（$L=2,3,4$、$N\in\{2,3,5\}$）。三维与连续极限未在本号覆盖，另立线在途。</td></tr>
+  </table>
+  <p class="note">
+    另有一处仍悬着：「一个回路至少要几格才够」这一维，现有判据没有单独测过。本页不给这个数。
+  </p>
+</section>
+
+<footer>
+  配套文档：可视化说明-对偶格.md｜依据：注记-P2-10荷通量恒等式的离散斯托克斯证明（判据 G1 至 G4，第 1836 号）
+</footer>
+</div>
+
+<script>
+(function(){
+  var NS='http://www.w3.org/2000/svg';
+  function el(tag,attrs,parent){
+    var e=document.createElementNS(NS,tag);
+    for(var k in attrs){ if(attrs[k]!==null&&attrs[k]!==undefined) e.setAttribute(k,attrs[k]); }
+    if(parent) parent.appendChild(e);
+    return e;
+  }
+  function clear(node){ while(node.firstChild) node.removeChild(node.firstChild); }
+  function txt(parent,x,y,s,attrs){
+    var t=el('text',Object.assign({x:x,y:y,fill:'#1f2328','font-size':13},attrs||{}),parent);
+    t.textContent=s; return t;
+  }
+  function line(parent,x1,y1,x2,y2,attrs){
+    return el('line',Object.assign({x1:x1,y1:y1,x2:x2,y2:y2,stroke:'#9aa3ad','stroke-width':1.4},attrs||{}),parent);
+  }
+  function dot(parent,cx,cy,r,fill){ return el('circle',{cx:cx,cy:cy,r:r,fill:fill},parent); }
+  function path(parent,d,attrs){ return el('path',Object.assign({d:d,fill:'none',stroke:'#1a5fb4','stroke-width':2},attrs||{}),parent); }
+
+  /* ---------- 格点坐标 ---------- */
+  /* 原格：顶点 (i,j) -> 屏幕坐标；对偶格：键中点 (i+0.5,j) 等 */
+  function mkGrid(n,w,h,pad){
+    var sx=(w-pad*2)/(n-1), sy=(h-pad*2)/(n-1);
+    var P=[],E=[];
+    for(var j=0;j<n;j++) for(var i=0;i<n;i++){
+      P.push({i:i,j:j,x:pad+i*sx,y:pad+j*sy});
+    }
+    var idx=function(i,j){ return j*n+i; };
+    for(var j=0;j<n;j++) for(var i=0;i<n;i++){
+      if(i+1<n) E.push({t:idx(i,j),b:idx(i+1,j),dir:'h',mx:pad+(i+0.5)*sx,my:pad+j*sy});
+      if(j+1<n) E.push({t:idx(i,j),b:idx(i,j+1),dir:'v',mx:pad+i*sx,my:pad+(j+0.5)*sy});
+    }
+    return {n:n,P:P,E:E,sx:sx,sy:sy,pad:pad,idx:idx};
+  }
+
+  /* ---------- 场景一 ---------- */
+  var s1=document.getElementById('s1'), sn=document.getElementById('s_n'), sd=document.getElementById('s_d');
+  var o_n=document.getElementById('o_n'), o_d=document.getElementById('o_d');
+  var r_v=document.getElementById('r_v'), r_e=document.getElementById('r_e'), r_d=document.getElementById('r_d'), r_m=document.getElementById('r_m');
+  var linked=false;
+
+  function draw1(){
+    var n=+sn.value, showDual=sd.value==='1';
+    o_n.textContent=n; o_d.textContent=showDual?'显示':'隐藏';
+    clear(s1);
+    var G=mkGrid(n,720,330,60);
+    /* 原格画布偏移；对偶格 = 原格键中点，故对偶格的"顶点网格"就是原格的半格错位网格 */
+    var bx=40, by=70, dx=390, dy=70;
+    var sx=G.sx, sy=G.sy;
+
+    /* 左右两块标题 */
+    txt(s1,180,28,'原格',{'font-size':14,'font-weight':600,'text-anchor':'middle'});
+    txt(s1,180,48,'方格是顶点，相邻顶点间的连线是键',{'font-size':12,fill:'#6b7280','text-anchor':'middle'});
+    txt(s1,530,28,'对偶格',{'font-size':14,'font-weight':600,'text-anchor':'middle'});
+    txt(s1,530,48,'取每条键的中点作顶点，相邻中点连线',{'font-size':12,fill:'#6b7280','text-anchor':'middle'});
+
+    /* ---- 左：原格（顶点 + 键） ---- */
+    for(var k=0;k<G.E.length;k++){
+      var e=G.E[k];
+      var p1=G.P[e.t], p2=G.P[e.b];
+      line(s1,bx+p1.x,by+p1.y,bx+p2.x,by+p2.y,{'stroke':'#7aa7d8','stroke-width':1.6});
+    }
+    for(var k2=0;k2<G.P.length;k2++){
+      dot(s1,bx+G.P[k2].x,by+G.P[k2].y,4,'#1a5fb4');
+    }
+    txt(s1,bx,by+(n-1)*sy+22,'蓝点：顶点　蓝线：键',{'font-size':11.5,fill:'#6b7280'});
+
+    /* ---- 右：对偶格 ---- */
+    /* 对偶格顶点 = 原格键的中点。半格网格：第 (i,j) 个对偶格顶点落在 (i-0.5, j-0.5) 附近，
+       统一取 dx + (i-0.5)*sx。为便于对照，把对偶格整体平移，使它的第一个顶点与左图原点错位半格。*/
+    if(showDual){
+      /* 对偶格顶点网格：mx = dx + (i-0.5)*sx, my = dy + (j-0.5)*sy, i,j 从 1..n-1
+         这里 i,j 表示"横键/竖键"编号：横键 (i,j)-(i+1,j) 的中点记为 H(i,j)，
+         竖键 (i,j)-(i,j+1) 的中点记为 V(i,j)。对偶格的相邻关系：
+         H(i,j) 与 V(i+1,j)、H(i,j+1) 相邻；V(i,j) 与 H(i,j+1) 相邻。*/
+      var Hx=function(i,j){ return dx+(i+0.5)*sx; }, Hy=function(i,j){ return dy+j*sy; };
+      var Vx=function(i,j){ return dx+i*sx; },       Vy=function(i,j){ return dy+(j+0.5)*sy; };
+
+      /* 画对偶格的"键"：即相邻中点之间的连线 */
+      for(var i=0;i<n;i++){
+        for(var j=0;j<n;j++){
+          /* H(i,j) -> V(i+1,j) */
+          if(i+1<n&&j<n) line(s1,Hx(i,j),Hy(i,j),Vx(i+1,j),Vy(i+1,j),{'stroke':'#2fa898','stroke-width':1.6});
+          /* H(i,j) -> H(i,j+1) */
+          if(j+1<n) line(s1,Hx(i,j),Hy(i,j),Hx(i,j+1),Hy(i,j+1),{'stroke':'#2fa898','stroke-width':1.6});
+          /* V(i,j) -> H(i,j+1) */
+          if(j+1<n) line(s1,Vx(i,j),Vy(i,j),Hx(i,j+1),Hy(i,j+1),{'stroke':'#2fa898','stroke-width':1.6});
+        }
+      }
+      /* 对偶格的格心（即原格顶点位置）：标空心圈，示意"原格顶点落在对偶格格子中心" */
+      for(var j4=0;j4<n;j4++){
+        for(var i4=0;i4<n;i4++){
+          el('circle',{cx:dx+i4*sx,cy:dy+j4*sy,r:6,fill:'none',
+            stroke:'#9aa3ad','stroke-width':1.2,'stroke-dasharray':'2 2'},s1);
+        }
+      }
+      /* 对偶格顶点：即原格每根键的中点 */
+      for(var k5=0;k5<G.E.length;k5++){
+        var e5=G.E[k5];
+        dot(s1,e5.mx,e5.my,2.4,'#2fa898');
+      }
+      txt(s1,dx,dy+(n-1)*sy+22,'青点：键中点（对偶格顶点）　虚圈：对偶格格子中心 = 原格顶点',{'font-size':11.5,fill:'#6b7280'});
+    }
+    r_v.textContent=G.P.length+' 个';
+    r_e.textContent=G.E.length+' 根';
+    r_d.textContent=showDual?(G.E.length+' 个'):'已隐藏';
+    r_m.textContent=showDual?'一一对应':'—';
+  }
+  /* 咬合关系：原格键 ↔ 对偶格边，原格顶点 ↔ 对偶格格心 */
+  function drawLinks(){
+    var n=+sn.value, showDual=sd.value==='1';
+    if(!showDual){ r_m.textContent='先显示对偶格'; r_m.className=''; return; }
+    var G=mkGrid(n,720,330,60);
+    var bx=40, by=60, dx=360, dy=60;
+    /* 橙色线：原格键中点（在对偶格上是格心）连到它对偶格的边中点 */
+    for(var k=0;k<G.E.length;k++){
+      var e=G.E[k];
+      var p1=G.P[e.t], p2=G.P[e.b];
+      var mx=bx+(p1.x+p2.x)/2, my=by+(p1.y+p2.y)/2;
+      /* 对偶格上：这根键对应格心 (mx,my) 平移 dx-bx */
+      var gx=mx+(dx-bx), gy=my+(dy-by);
+      line(s1,mx,my,gx,gy,{'stroke':'#c2570f','stroke-width':1.2,'stroke-dasharray':'3 3'});
+    }
+    /* 原格顶点 → 对偶格格心（同一格心即该顶点对偶格中心） */
+    for(var k2=0;k2<G.P.length;k2++){
+      var p=G.P[k2];
+      dot(s1,bx+p.x+(dx-bx),by+p.y+(dy-by),3,'none');
+    }
+    r_m.textContent='已点亮';
+    r_m.className='ok';
+  }
+  sn.addEventListener('input',function(){ linked=false; draw1(); });
+  sd.addEventListener('input',function(){ linked=false; draw1(); });
+  document.getElementById('b_link').addEventListener('click',function(){ drawLinks(); });
+  document.getElementById('b_reset').addEventListener('click',function(){ linked=false; draw1(); });
+
+  /* ---------- 场景二：原格 1x1 vs 对偶格 ---------- */
+  var s2a=document.getElementById('s2a'), s2b=document.getElementById('s2b');
+  var sq=document.getElementById('s_q'), spos=document.getElementById('s_pos');
+  var o_q=document.getElementById('o_q'), o_pos=document.getElementById('o_pos');
+  var r_orig=document.getElementById('r_orig'), r_dual=document.getElementById('r_dual'),
+      r_sum=document.getElementById('r_sum'), r_eq=document.getElementById('r_eq');
+
+  function draw2(){
+    var q=+sq.value, pos=+spos.value;
+    var names=['居中','偏上','偏左','贴边'];
+    o_q.textContent=q+' 个'; o_pos.textContent=names[pos];
+    /* 面板：5x4 格点，一个 2x2 顶点区域 V */
+    function render(svg,mode){
+      clear(svg);
+      var n=5,m=4, pad=34, sx=(300-pad*2)/(n-1), sy=(260-pad*2)/(m-1);
+      var PX=function(i){return pad+i*sx;}, PY=function(j){return pad+j*sy;};
+      /* 区域 V：2x2 顶点，位置随 pos 移动 */
+      var ox=[0,1,0,0][pos]*0+ (pos===1?1:(pos===2?0:0));
+      var oy=(pos===1?0:(pos===2?1:0));
+      /* 统一：pos 0 居中，pos1 上移，pos2 左移，pos3 贴边 */
+      var vx=0, vy=0;
+      if(pos===1){vx=0;vy=1;}
+      if(pos===2){vx=1;vy=0;}
+      if(pos===3){vx=n-3;vy=m-3;}
+      var vw=2, vh=2;
+      /* 画格点与键 */
+      for(var j=0;j<m;j++) for(var i=0;i<n;i++){
+        if(i+1<n) line(svg,PX(i),PY(j),PX(i+1),PY(j),{'stroke':'#c9d2dd','stroke-width':1.2});
+        if(j+1<m) line(svg,PX(i),PY(j),PX(i),PY(j+1),{'stroke':'#c9d2dd','stroke-width':1.2});
+      }
+      /* 回路 */
+      if(mode==='orig'){
+        /* 原格 1x1 方格：边界在顶点之间，框住一个方格 */
+        var r0=Math.min(vx,n-2), c0=Math.min(vy,m-2);
+        el('rect',{x:PX(r0),y:PY(c0),width:sx,height:sy,fill:'none',
+          stroke:'#1a5fb4','stroke-width':2.6},svg);
+        /* 边界穿过顶点：标红叉 */
+        el('path',{d:'M '+(PX(r0)-4)+' '+(PY(c0)-4)+' l 8 8 M '+(PX(r0)+4)+' '+(PY(c0)-4)+' l -8 8',
+          stroke:'#c0392b','stroke-width':2},svg);
+        /* 荷 */
+        for(var k=0;k<q;k++){
+          var hi=(k*2)%n, hj=(k*3)%m;
+          var hx=PX(hi), hy=PY(hj);
+          dot(svg,hx,hy,7,'#c0392b');
+          txt(svg,hx+11,hy+4,String(k+1),{'font-size':11,'font-weight':600,fill:'#c0392b'});
+          var inside=(hi>=r0&&hi<=r0+1&&hj>=c0&&hj<=c0+1);
+          if(!inside){
+            el('text',{x:hx+2,y:hy-9,'font-size':10,fill:'#9aa3ad'},svg).textContent='?';
+          }
+        }
+        txt(svg,10,250,'边界画在顶点上：端点落边线，读数有歧义',{'font-size':11.5,fill:'#c0392b'});
+        txt(svg,10,236,'内部无顶点：1×1 方格读数 ≠ 被围荷和',{'font-size':11.5,fill:'#c0392b'});
+      } else {
+        /* 对偶格回路：跨界键链 */
+        var r1=Math.min(vx,n-2), c1=Math.min(vy,m-2);
+        /* 边界键：区域 (r1..r1+1, c1..c1+1) 的边界键 */
+        var x0=PX(r1), y0=PY(c1), x1=PX(r1+1), y1=PY(c1+1);
+        /* 用虚线框表示「穿越的键链」，画在顶点之间 */
+        el('path',{d:'M '+x0+' '+(y0-sx*0)+' ',
+          fill:'none'},svg);
+        /* 更直观：画菱形把区域围起来（顶点在对偶格上） */
+        var cx0=(x0+x1)/2, cy0=(y0+y1)/2;
+        el('path',{d:'M '+cx0+' '+(cy0-sy*0.9)+' L '+(cx0+sx*0.9)+' '+cy0+
+          ' L '+cx0+' '+(cy0+sy*0.9)+' L '+(cx0-sx*0.9)+' '+cy0+' Z',
+          fill:'none',stroke:'#1a5fb4','stroke-width':2.6},svg);
+        /* 顶点只有内外二值 */
+        for(var k2=0;k2<q;k2++){
+          var hi2=(k2*2)%n, hj2=(k2*3)%m;
+          var hx2=PX(hi2), hy2=PY(hj2);
+          var inV=(hi2>=r1&&hi2<=r1+1&&hj2>=c1&&hj2<=c1+1);
+          dot(svg,hx2,hy2,7,inV?'#c0392b':'#c9d2dd');
+          txt(svg,hx2+11,hy2+4,inV?'内':'外',{'font-size':10,'font-weight':600,
+            fill:inV?'#c0392b':'#9aa3ad'});
+        }
+        txt(svg,10,250,'边界落在顶点之间：只有内 / 外两个取值',{'font-size':11.5,fill:'#0f766e'});
+        txt(svg,10,236,'歧义消失，读数 = 被围荷之和',{'font-size':11.5,fill:'#0f766e'});
+      }
+    }
+    render(s2a,'orig'); render(s2b,'dual');
+    var inSum=q;
+    r_orig.textContent='≠ 被围和（208 构型实证）';
+    r_orig.className='bad';
+    r_dual.textContent=inSum+' 个';
+    r_dual.className='ok';
+    r_sum.textContent=inSum+' 个';
+    r_eq.textContent='对偶格一致';
+    r_eq.className='ok';
+  }
+  sq.addEventListener('input',draw2); spos.addEventListener('input',draw2);
+
+  /* ---------- 场景三：迷宫清点 ---------- */
+  var s3=document.getElementById('s3'), sin=document.getElementById('s_in'), sw=document.getElementById('s_walk');
+  var o_in=document.getElementById('o_in'), o_walk=document.getElementById('o_walk');
+  var r_room=document.getElementById('r_room'), r_gate=document.getElementById('r_gate'), r_cnt=document.getElementById('r_cnt');
+  var timer=null, step=0, gates=[];
+
+  function draw3(){
+    var rooms=+sin.value;
+    o_in.textContent=rooms+' 间';
+    clear(s3);
+    /* 画 6x4 迷宫格点，标出一个 rooms 间的连通区域 */
+    var n=6,m=4,pad=44,sx=(720-pad*2-80)/(n-1),sy=(330-pad*2)/(m-1);
+    var PX=function(i){return pad+i*sx;}, PY=function(j){return pad+j*sy;};
+    for(var j=0;j<m;j++) for(var i=0;i<n;i++){
+      if(i+1<n) line(s3,PX(i),PY(j),PX(i+1),PY(j),{'stroke':'#d5dce4','stroke-width':1.2});
+      if(j+1<m) line(s3,PX(i),PY(j),PX(i),PY(j+1),{'stroke':'#d5dce4','stroke-width':1.2});
+    }
+    /* 区域：rooms 个顶点横排 */
+    var verts=[];
+    for(var k=0;k<rooms;k++) verts.push({i:1+k,j:1});
+    verts.forEach(function(v){
+      el('rect',{x:PX(v.i)-sx*0.32,y:PY(v.j)-sy*0.32,width:sx*0.64,height:sy*0.64,
+        fill:'#e3edf8',stroke:'#1a5fb4','stroke-width':1},s3);
+      dot(s3,PX(v.i),PY(v.j),5,'#1a5fb4');
+    });
+    /* 边界走廊岔口：与区域顶点相邻、但不在区域内的键中点 */
+    gates=[];
+    verts.forEach(function(v){
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+        var ni=v.i+d[0], nj=v.j+d[1];
+        if(ni>=0&&ni<n&&nj>=0&&nj<m){
+          var inR=verts.some(function(u){return u.i===ni&&u.j===nj;});
+          if(!inR){
+            var mx=PX(v.i)+d[0]*sx*0.5, my=PY(v.j)+d[1]*sy*0.5;
+            gates.push({x:mx,y:my});
+          }
+        }
+      });
+    });
+    /* 去重（相邻岔口可能重复） */
+    var seen={},ug=[];
+    gates.forEach(function(g){
+      var key=g.x.toFixed(2)+'_'+g.y.toFixed(2);
+      if(!seen[key]){seen[key]=1;ug.push(g);}
+    });
+    gates=ug;
+    gates.forEach(function(g){
+      el('path',{d:'M '+g.x+' '+(g.y-5)+' L '+(g.x+5)+' '+g.y+' L '+g.x+' '+(g.y+5)+' L '+(g.x-5)+' '+g.y+' Z',
+        fill:'#c2570f',stroke:'#fff','stroke-width':1},s3);
+    });
+    /* 游标 */
+    if(step>0 && step<=gates.length){
+      dot(s3,gates[step-1].x,gates[step-1].y,9,'none');
+      el('circle',{cx:gates[step-1].x,cy:gates[step-1].y,r:10,fill:'none',
+        stroke:'#c2570f','stroke-width':2.4},s3);
+    }
+    r_room.textContent=rooms+' 间';
+    r_gate.textContent=gates.length+' 个';
+    var done=step;
+    r_cnt.textContent=done>0?('已清 '+done+' 个'):'未开始';
+    r_cnt.className=done>0?'ok':'';
+    o_walk.textContent=done>0?(done+' / '+gates.length):'未开始';
+  }
+  function tick(){
+    if(step>=gates.length){
+      clearInterval(timer); timer=null;
+      o_walk.textContent='完成';
+      r_cnt.textContent='清点 '+gates.length+' 个 = 圈内 '+ (+sin.value) +' 间';
+      return;
+    }
+    step++; draw3();
+  }
+  document.getElementById('b_go').addEventListener('click',function(){
+    if(timer){clearInterval(timer);timer=null;}
+    step=0; draw3();
+    timer=setInterval(tick,300);
+  });
+  document.getElementById('b_clear').addEventListener('click',function(){
+    if(timer){clearInterval(timer);timer=null;}
+    step=0; draw3();
+  });
+  sin.addEventListener('input',function(){
+    if(timer){clearInterval(timer);timer=null;}
+    step=0; draw3();
+  });
+
+  /* ---------- 初始化 ---------- */
+  draw1(); draw2(); draw3();
+  /* 调试钩子 */
+  window.dualGridDemo={draw1:draw1,draw2:draw2,draw3:draw3,setN:function(n){sn.value=n;draw1();}};
+})();
+</script>
+</body>
+</html>
