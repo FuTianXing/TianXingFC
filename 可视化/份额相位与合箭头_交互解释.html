@@ -59,7 +59,7 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;}
 <header>
   <h1>份额的相位：从一根针到一张铺开的图</h1>
   <p>位置份额里的相位，是「一片格胞内相位指针相干平均后合箭头的辐角」。这个页面把它画出来：载体是什么、怎样跨越多个格胞、模与辐角各管什么。</p>
-  <div class="punch">一根针 → 一群针的合箭头 → 合箭头的方向（相位）与长度（份额）；全程只有一张圆，换的只是读数尺度。</div>
+  <div class="punch">一根针 → 一群针的合箭头 → 合箭头的方向（相位）与整张图的份额分布；合箭头长度是相干度，另管干涉可见度，不是份额。全程只有一张圆，换的只是读数尺度。</div>
 </header>
 
 <!-- ============ 场景一 ============ -->
@@ -111,8 +111,8 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;}
 <!-- ============ 场景三 ============ -->
 <section>
   <h2><span class="no">三</span>整张份额图：每个位置一根合箭头</h2>
-  <p class="lead">在整条链的每个位置 n 都取一个窗口、算一根合箭头 zₙ，连起来就是一张铺开的份额图。两瓣叠加时，相位差由两瓣的相对位置决定：瓣间距 D 越大，跨项被 s₀(D) = exp[−D²/(8σₓ²)] 压制越强，两瓣在局域读数上越「各占一档」。</p>
-  <svg id="s3" viewBox="0 0 720 340" role="img" aria-label="沿链每个位置的合箭头模长分布图"></svg>
+  <p class="lead">在整条链的每个位置 n 都取一个窗口、算一根合箭头 zₙ，得到局域相位与相干度；再把该位置的份额密度连起来，就是一张铺开的份额图。两瓣叠加时，相位差由两瓣的相对位置决定：瓣间距 D 越大，跨项被 s₀(D) = exp[−D²/(8σₓ²)] 压制越强，两瓣在局域读数上越「各占一档」。</p>
+  <svg id="s3" viewBox="0 0 720 340" role="img" aria-label="沿链每个位置的份额密度分布示意图"></svg>
   <div class="controls">
     <div class="ctrl">
       <label>两瓣间距 D（格）<output id="o3d">12</output></label>
@@ -128,7 +128,7 @@ footer{margin-top:26px;color:var(--muted);font-size:13px;}
     <div class="ro"><b>读数形态</b><span id="r3shape">—</span></div>
     <div class="ro"><b>展布尺度</b><span>由两瓣重叠定，远大于核</span></div>
   </div>
-  <p class="note">横轴是格点位置，每根竖线的高度 = 那个位置窗口合箭头的模（份额）；颜色区分左右两瓣（蓝 = 左瓣、橙 = 右瓣），拥挤时（s₀&gt;0.5）统一用紫色标「融合」。此图只画模（份额），辐角不在此体现——它管碰撞时刻（见场景四）。两瓣离得越远，中间重叠越少，双峰越分明。「全空间铺开」是求和域的表述约定——取「两瓣加几倍瓣宽」与取全域，读数机器精度不可分辨。</p>
+  <p class="note">横轴是格点位置，每根竖线的高度 = 该位置的份额密度（两瓣高斯叠加的示意，对应局域相干被挖走的深度归一化）；颜色区分左右两瓣（蓝 = 左瓣、橙 = 右瓣），拥挤时（s₀&gt;0.5）统一用紫色标「融合」。合箭头的模是相干度，另管干涉可见度，不是份额；此图只画份额密度，辐角与相干度不在此体现——辐角管碰撞时刻（见场景四）。两瓣离得越远，中间重叠越少，双峰越分明。「全空间铺开」是求和域的表述约定——取「两瓣加几倍瓣宽」与取全域，读数机器精度不可分辨。</p>
 </section>
 
 <!-- ============ 场景四 ============ -->
@@ -249,7 +249,7 @@ function draw3(){
   document.getElementById('r3s0').textContent=s0.toFixed(4);
   document.getElementById('r3shape').textContent=s0>0.5?'融合（跨项强）':(s0>0.05?'部分分离':'双峰分明');
   const W=680,h0=270,N=64;
-  // 两瓣高斯基（用窗口模近似份额）
+  // 两瓣高斯叠加，示意份额密度（局域相干亏空深度归一化；合箭头模是相干度，不是份额）
   const c1=32-D/2,c2=32+D/2;
   function weight(x){return Math.exp(-(x-c1)*(x-c1)/(2*sig*sig))+Math.exp(-(x-c2)*(x-c2)/(2*sig*sig));}
   const vals=[];for(let i=0;i<N;i++)vals.push(weight(i));
@@ -261,7 +261,7 @@ function draw3(){
     const fill=s0>0.5?'#6b3fa0':(i<32?'#1a5fb4':'#c2570f');
     svg.appendChild(el('rect',{x:x+1,y:h0-h,width:Math.max(2,W/N-2),height:h,fill:fill,opacity:0.85}));
   }
-  txt(svg,30,26,'份额图：每根竖线 = 一个位置窗口合箭头的模',{'font-size':13,fill:'#1f2328','font-weight':600});
+  txt(svg,30,26,'份额图：每根竖线 = 该位置的份额密度（示意）',{'font-size':13,fill:'#1f2328','font-weight':600});
   txt(svg,30,48,`瓣间距 D=${D}，波包宽 σ=${sig} → 重叠 s₀=${s0.toFixed(3)}`,{'font-size':12,fill:'#6b7280'});
   txt(svg,x0+W/2,h0+22,'格点位置 n（横轴跨多个格胞）',{'text-anchor':'middle','font-size':12,fill:'#6b7280'});
   txt(svg,30,300,'摊开尺度由两瓣重叠定，远大于核；「全空间」是求和域约定，几倍瓣宽外指数尾巴无可测差别。',{'font-size':11.5,fill:'#8a94a0'});
