@@ -10,6 +10,8 @@
   1. 住户计数：每个格点住/坐/含有……元相子（应写「每个格胞」）。
   2. 地址—事件混用：格点与碰撞点在同一分句共现（否定句与分工句豁免）。
   3. 体积义：格点体积、格点边长、格点的边长。
+  4. 容器义：格点内、格点里、格点中（「格点内差锁定」文件名与「格点中心」坐标义豁免；
+     应写「格胞内」；历史目录内部草稿、验证脚本、冲突诊断等不追溯）。
 
 豁免（整行含任一即跳过）：应写、应改、改法、错在、机检、禁用句式、旧判、旧口径、
 不成立、作废、不得、禁止、不是格点、非格点、区别于、与格点分。
@@ -29,11 +31,15 @@ import subprocess
 import sys
 import tempfile
 
-EXCLUDED_PARTS = {'归档', 'images', 'tools', '_tools', '外部理论参考', '修订记录'}
+EXCLUDED_PARTS = {'归档', 'images', 'tools', '_tools', '外部理论参考', '修订记录',
+                  '评审报告', '科普润色报告'}
+HISTORICAL_PARTS = {'内部草稿', '验证脚本', '冲突诊断', '理论攻坚', '理论辩论', '评审报告',
+                    '会话交接'}
 EXEMPT_WORDS = (
     '应写', '应改', '改法', '错在', '机检', '禁用句式', '旧判', '旧口径',
     '不成立', '作废', '不得', '禁止', '不是格点', '非格点', '区别于', '与格点分',
     '不是碰撞点', '碰撞点独立', '格点／格胞／碰撞点', '格点、格胞、碰撞点',
+    '正确的计数句', '残留形态', '硬伤清理',
 )
 SEPARATORS = '。；;'
 
@@ -45,7 +51,12 @@ def is_excluded(path):
     return any(p.startswith('.') for p in parts if p)
 
 
-def find_hits(line):
+def is_historical(path):
+    parts = path.replace('\\', '/').split('/')
+    return any(p in HISTORICAL_PARTS for p in parts)
+
+
+def find_hits(line, container=True):
     """返回 [(规则名, 片段)]。"""
     if any(w in line for w in EXEMPT_WORDS):
         return []
@@ -62,6 +73,12 @@ def find_hits(line):
     m = re.search(r'格点[^。；;]{0,6}碰撞点|碰撞点[^。；;]{0,6}格点', line)
     if m:
         hits.append(('地址事件混用', m.group(0)))
+
+    if container:
+        stripped = re.sub(r'\[\[[^\]\n]*\]\]', '', line)
+        m = re.search(r'格点内(?!差锁定)|格点里|格点中(?!心)', stripped)
+        if m:
+            hits.append(('容器义', m.group(0)))
 
     return hits
 
@@ -122,7 +139,7 @@ def scan(paths, whole=False):
         for lineno, text in rows:
             if not whole and text.startswith('+'):
                 text = text[1:]
-            for rule, frag in find_hits(text):
+            for rule, frag in find_hits(text, container=not is_historical(path)):
                 bad += 1
                 print(f'[格点词形] {path}:{lineno} {rule}：{frag}')
     return bad
@@ -134,6 +151,11 @@ def selftest():
         ('每个格胞住三个元相子', False),
         ('新格点在碰撞点落位', True),
         ('碰撞点不是格点，格点在格胞中心', False),
+        ('锚核锁格点内三摆的差', True),
+        ('锚核锁格胞内三摆的差', False),
+        ('详见 [[注记-某篇：格点内差锁定与梯度]]', False),
+        ('判据读格点中心值', False),
+        ('格点里住了三个元相子', True),
     ]
     ok = True
     for text, expect in cases:
@@ -142,6 +164,12 @@ def selftest():
         if got != expect:
             ok = False
         print(f'  [{mark}] {text}  期望命中={expect} 实际={got}')
+    if not is_historical('验证脚本/注记/x.md'):
+        ok = False
+        print('  [FAIL] 历史目录判定')
+    if is_historical('wiki/质量.md'):
+        ok = False
+        print('  [FAIL] 现行目录误判为历史')
     return 0 if ok else 1
 
 
