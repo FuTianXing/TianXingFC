@@ -236,7 +236,7 @@ $$\rho = \sum_a \frac{N_a}{N}\,|\psi_a\rangle\langle\psi_a|.$$
 
 $$n(x) = |\psi(x)|^2,$$
 
-这是每格点体积 $l_P$ 的份额密度。连续极限下
+这是每格点长度 $l_P$ 的份额密度。连续极限下
 
 $$\int |\psi|^2\,dx = 1,$$
 
