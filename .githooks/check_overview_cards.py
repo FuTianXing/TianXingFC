@@ -24,6 +24,11 @@
       明细区。实测存量最长 4429 字符（P4-45）。
    七、档案页任一正文行内含 3 个以上日期块即拒绝，防止续写型巨行换个形态回来。
 
+   八、单条目动态行超过 1 条即拒绝（2026-12-07 增）。总览卡的「至多一行动态」
+      此前只是规范、无机械防线：P1-21 曾长期挂四条并列动态，因体量 789 字符在
+      800 线内而逃过检测。本判据只在本次提交写入动态行时触发（即新增行中含
+      「- 动态」），存量卡不被追溯——改状态行、改要点都不会误伤。
+
 档案页的存量巨行不追溯（同 README 编号撞号的存量原则），本钩子只拦本次新增或
 改动的行。已在本目录留 split_giant_lines.py 做一次性拆分。
 
@@ -61,6 +66,7 @@ CLOSED = re.compile(r"^### ((?:P\d+)-\S+)")
 SEC = re.compile(r"^## (P\d)")
 DATE_BLOCK = re.compile(r"\*\*20\d\d-\d\d-\d\d")
 STATUS = re.compile(r"^\s+- 状态")
+DYNAMIC = re.compile(r"^\s+- 动态")
 
 
 def staged_text(path):
@@ -139,6 +145,7 @@ def check(path, card_limit, errors, warns):
         return
     old = head_text(path) or ""
     old_codes = {e[0] for e in entries(old)}
+    added = added_prefixes(path)
     for code, i, j, body in entries(new):
         n = sum(len(x) for x in body)
         if card_limit and n > LIMIT_CARD:
@@ -154,6 +161,11 @@ def check(path, card_limit, errors, warns):
             errors.append("%s 条目 %s 含 %d 个加粗日期块（阈值 %d）——卡片里在写历史段落。"
                           "日期叙事只允许存在于档案页；状态行只写当前状态"
                           % (path, code, k, LIMIT_DATE_BLOCKS))
+        # 八：单条目至多一行动态。只在本次写入动态行时触发，存量不追溯。
+        dyn = [x for x in body if DYNAMIC.match(x)]
+        if len(dyn) > 1 and any(x[:50] in added for x in dyn):
+            errors.append("%s 条目 %s 有 %d 行动态（上限 1 行）。处置：只留最新一条，"
+                          "历史动态移入档案页" % (path, code, len(dyn)))
         if code not in old_codes and not any(STATUS.match(x) for x in body[1:]):
             warns.append("%s 新增条目 %s 缺状态行（首句之后的「   - 状态：…」行）"
                          % (path, code))
