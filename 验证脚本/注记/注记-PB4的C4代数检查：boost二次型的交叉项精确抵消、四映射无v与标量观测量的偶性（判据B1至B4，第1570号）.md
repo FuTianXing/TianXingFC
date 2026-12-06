@@ -30,8 +30,8 @@
 | 映射 | 表达式 | 含 $v$ |
 |---|---|---|
 | 模到能量密度 | $\rho=\vert\psi\vert^2$ | 否 |
-| 能量密度到记录场 | $\nabla^2\theta_{\rm bare}=-4\pi(m_0/m_P)\delta$；$\theta=\theta_{\rm bare}/s(\theta)$ | 否 |
-| 记录场到能隙 | $\omega_0=\sqrt{3\omega_P\kappa_\phi(\theta)}$ | 否 |
+| 能量密度到法线方向场 | $\nabla^2\theta_{\rm bare}=-4\pi(m_0/m_P)\delta$；$\theta=\theta_{\rm bare}/s(\theta)$ | 否 |
+| 法线方向场到能隙 | $\omega_0=\sqrt{3\omega_P\kappa_\phi(\theta)}$ | 否 |
 | 能隙到阱到模 | $V=\hbar[\omega_0(x)-\omega_0(\infty)]$；基态本征问题 | 否 |
 
 四步皆不引用 $v$，故 $F$ 对 $v$ 的偏导恒为零。
