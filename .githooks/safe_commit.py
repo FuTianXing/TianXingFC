@@ -449,6 +449,12 @@ def main():
         if rc != 0:
             die('待提交 .md 含场角色禁用写法（把曲率/扭转载体写成实轴方向场的引号外裸形态），'
                 '拒绝提交；按上面的行号修复后重新 check，引号内规则引用已被豁免')
+        # 第八道：格点词形（住户计数句、地址—事件混用、体积义误用），与 pre-commit 同一扫描器
+        rc = subprocess.run([sys.executable, os.path.join('.githooks', 'check_gedian_usage.py'),
+                             '--files'] + md).returncode
+        if rc != 0:
+            die('待提交 .md 含格点词形混用（住户计数写格胞、地址与碰撞点分开写，见辨析 §十），'
+                '拒绝提交；按上面的行号修复后重新 check')
     if git_with_lock_retry(['commit', '-m', msg, '--'] + files).returncode != 0:
         die('git commit 失败（pre-commit 钩子拒绝或其他），pending 保留，排查后重新 commit')
     rc, shown, _ = run(['-c', 'core.quotepath=false', 'show', '--numstat', '--format=%h %s', 'HEAD'])
