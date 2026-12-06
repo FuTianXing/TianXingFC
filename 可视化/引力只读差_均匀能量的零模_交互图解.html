@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>引力只读差：均匀能量的零模（交互图解）</title>
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#fff; --line:#e3e6ea; --text:#1f2328; --muted:#6b7280;
+  --wave:#1a5fb4; --accent:#c2570f; --ok:#0f766e; --soft:#eef1f5; --red:#c0392b;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  font-size:15px;line-height:1.75;}
+.wrap{max-width:1080px;margin:0 auto;padding:32px 20px 64px;}
+header h1{font-size:24px;font-weight:600;margin:0 0 10px;letter-spacing:.01em;}
+header p{margin:0 0 4px;color:var(--muted);font-size:14.5px;}
+.punch{background:var(--soft);border-left:3px solid var(--wave);border-radius:0 8px 8px 0;
+  padding:10px 16px;margin:16px 0 0;font-size:14.5px;}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:20px 22px;margin-top:22px;}
+h2{font-size:17px;font-weight:600;margin:0 0 6px;}
+h2 .no{color:var(--muted);font-weight:400;margin-right:6px;}
+.lead{margin:0 0 12px;color:var(--muted);font-size:14px;}
+p{margin:8px 0;}
+svg{display:block;width:100%;height:auto;border-radius:8px;background:#fbfcfd;}
+svg text{paint-order:stroke;}
+.controls{display:flex;flex-wrap:wrap;gap:22px;margin:14px 0 4px;align-items:flex-end;}
+.ctrl{flex:1 1 260px;}
+.ctrl label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px;}
+.ctrl output{font-variant-numeric:tabular-nums;color:var(--text);font-weight:600;}
+input[type=range]{width:100%;accent-color:var(--wave);}
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:14px;}
+.ro{background:var(--soft);border-radius:8px;padding:9px 12px;}
+.ro b{display:block;font-size:12px;font-weight:400;color:var(--muted);}
+.ro span{font-size:16px;font-variant-numeric:tabular-nums;font-weight:600;}
+.ro span.zero{color:var(--ok);}
+.ro span.warn{color:var(--accent);}
+.note{font-size:13.5px;color:var(--muted);margin-top:12px;}
+.switch{display:flex;align-items:center;gap:10px;font-size:14px;margin:6px 0 2px;}
+.switch input{width:18px;height:18px;accent-color:var(--accent);}
+footer{margin-top:26px;color:var(--muted);font-size:13px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>引力只读差：均匀能量的零模</h1>
+  <p>拖动滑块。整片大地均匀垫高，写入读数纹丝不动；放一个缺陷，读数立刻出现。</p>
+  <p>机制与判据见论文《均匀能量不可观测的零模机制：链接写入、SO(3)姿态场与判据》，第 2043、2045、2049、2052 号判据共 16 条全过；通俗版见科普《满格的真空为什么不压垮你：引力只读差，不读多》。</p>
+  <div class="punch">引力写入每两格记一笔「取向差」。均匀态处处一样，每笔都是零；差为零，引力就完全看不见——无论整体垫多高。这就是「零模」。</div>
+</header>
+
+<section>
+  <h2><span class="no">一</span>把整片地形均匀垫高</h2>
+  <p class="lead">曲线是各格点的取向读数。滑块改变整体高度，整条曲线一起平移。看右侧读数。</p>
+  <svg id="s1" viewBox="0 0 900 280"></svg>
+  <div class="controls">
+    <div class="ctrl">
+      <label>整体垫高（格点取向基准）<output id="o1">5.00</output></label>
+      <input type="range" id="t1" min="0" max="10" step="0.01" value="5">
+    </div>
+  </div>
+  <div class="readouts">
+    <div class="ro"><b>相邻格点最大差 max|Δθ|</b><span id="r1a" class="zero">0.000</span></div>
+    <div class="ro"><b>差的总和 Σ|Δθ|</b><span id="r1b" class="zero">0.000</span></div>
+    <div class="ro"><b>引力写入量 W = κΣ|Δθ|</b><span id="r1c" class="zero">0.000</span></div>
+  </div>
+  <p class="note">整条曲线抬到哪一层都一样：三个读数恒为零。均匀不是「数值很小」，是严格为零。</p>
+</section>
+
+<section>
+  <h2><span class="no">二</span>中间放一个缺陷</h2>
+  <p class="lead">滑块给中间格点加一个局部的取向高差。曲线的坡度出现了，写入读数随之出现——而且与缺陷高度成正比。</p>
+  <svg id="s2" viewBox="0 0 900 280"></svg>
+  <div class="controls">
+    <div class="ctrl">
+      <label>整体垫高<output id="o2a">5.00</output></label>
+      <input type="range" id="t2a" min="0" max="10" step="0.01" value="5">
+    </div>
+    <div class="ctrl">
+      <label>缺陷高度 h<output id="o2b">2.00</output></label>
+      <input type="range" id="t2b" min="0" max="6" step="0.01" value="2">
+    </div>
+  </div>
+  <div class="readouts">
+    <div class="ro"><b>引力写入量 W</b><span id="r2a" class="warn">0.000</span></div>
+    <div class="ro"><b>W / h（线性比值）</b><span id="r2b">0.000</span></div>
+    <div class="ro"><b>整体垫高对读数的贡献</b><span id="r2c" class="zero">0.000</span></div>
+  </div>
+  <p class="note">拖动整体垫高，W 不变；拖动缺陷高度，W 按比例变。前者落在零模里，后者不在。</p>
+</section>
+
+<section>
+  <h2><span class="no">三</span>反向检验：把规则改成「也读绝对值」</h2>
+  <p class="lead">均匀态之所以零写入，是因为写入规则只认差。把规则改成也读绝对取向，同一片均匀地形立刻读出巨大的非零值。</p>
+  <div class="switch">
+    <input type="checkbox" id="abs">
+    <label for="abs">切换为「吃绝对值」模式（原规则：吃差）</label>
+  </div>
+  <svg id="s3" viewBox="0 0 900 280"></svg>
+  <div class="controls">
+    <div class="ctrl">
+      <label>整体垫高<output id="o3">5.00</output></label>
+      <input type="range" id="t3" min="0" max="10" step="0.01" value="5">
+    </div>
+  </div>
+  <div class="readouts">
+    <div class="ro"><b>当前规则</b><span id="r3a">吃差</span></div>
+    <div class="ro"><b>写入量读数</b><span id="r3b" class="zero">0.000</span></div>
+    <div class="ro"><b>判读</b><span id="r3c">均匀 → 零写入</span></div>
+  </div>
+  <p class="note">规则一改，结论就变。这说明零写入是「只吃差」这一语法算出来的，不是把答案偷偷塞进了前提（第 2043 号 W4 恒真检验）。</p>
+</section>
+
+<section>
+  <h2><span class="no">四</span>这张图对应什么</h2>
+  <p>体系里引力的写入不住在单个格点上，住在相邻格点之间的连接上：每笔记录相对取向，差为零则这笔为零。真空的基态能量处处均匀，每格点三份能量各就各位，任意两格之间没有任何差，于是对写入算符完全不可见。基态能量住在零模里，这就是「均匀能量不可观测」的机制，不是一条声明。</p>
+  <p>换个读法就明白了：早期宇宙的热与基态能量同量级，热却驱动膨胀、塑造结构。区别不在能量多少，在整不整齐——热有涨落，处处是差，落在写入里；均匀的基态落在零模里。</p>
+  <p class="note">边界：本页是体系机制的交互演示，属条件性结论（四档判据支撑），不是实验已确认的事实；暗能量数值在体系里仍是输入。</p>
+</section>
+
+<footer>天行新学 · 元相子理论 · 交互图解 · 2026-12-07</footer>
+</div>
+
+<script>
+const NS='http://www.w3.org/2000/svg';
+const W=900,H=280,L=13,KAPPA=1;
+function el(tag,attrs){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e;}
+function txt(svg,x,y,s,attrs){const t=el('text',Object.assign({x,y,'font-size':12,fill:'#4b5563','font-family':'system-ui,sans-serif'},attrs||{}));t.textContent=s;svg.appendChild(t);return t;}
+function clear(svg){while(svg.firstChild)svg.removeChild(svg.firstChild);}
+function baseGrid(svg,ymap,label){
+  // 参考网格
+  for(let g=0;g<=10;g+=2){
+    const y=ymap(g);
+    svg.appendChild(el('line',{x1:60,y1:y,x2:W-30,y2:y,stroke:'#e5e9ee','stroke-width':1,'stroke-dasharray':g===0?'0':'4 5'}));
+    txt(svg,20,y+4,String(g),{'font-size':10.5,fill:'#9aa3ad'});
+  }
+  txt(svg,20,ymap(10)-14,'θ',{'font-size':12,fill:'#9aa3ad'});
+  txt(svg,W-30,ymap(0)-8,label||'地形：各格点的取向读数',{'text-anchor':'end','font-size':11,fill:'#9aa3ad'});
+}
+function curve(svg,theta,ymap,color,fill){
+  const xs=i=>80+i*(W-130)/(L-1);
+  let d='';
+  theta.forEach((t,i)=>{d+=(i?'L':'M')+xs(i).toFixed(1)+' '+ymap(t).toFixed(1)+' ';});
+  if(fill){svg.appendChild(el('path',{d:d+'L'+xs(L-1)+' '+ymap(0)+' L'+xs(0)+' '+ymap(0)+' Z',fill:fill,opacity:.5}));}
+  svg.appendChild(el('path',{d:d,fill:'none',stroke:color,'stroke-width':3,'stroke-linejoin':'round'}));
+  theta.forEach((t,i)=>{
+    svg.appendChild(el('circle',{cx:xs(i),cy:ymap(t),r:4.5,fill:'#fff',stroke:color,'stroke-width':2}));
+  });
+  // 格间差标签
+  for(let i=1;i<L;i++){
+    const d0=theta[i]-theta[i-1];
+    if(Math.abs(d0)>0.01){
+      const x=(xs(i)+xs(i-1))/2, y=(ymap(theta[i])+ymap(theta[i-1]))/2;
+      txt(svg,x,y-8,(d0>0?'+':'')+d0.toFixed(2),{'text-anchor':'middle','font-size':10.5,fill:'#c2570f'});
+    }
+  }
+}
+function thetaGauss(t0,h){const a=[];for(let i=0;i<L;i++)a.push(t0+h*Math.exp(-Math.pow((i-6)/1.35,2)));return a;}
+function stats(theta){
+  let mx=0,sum=0,abs=0;
+  for(let i=1;i<L;i++){const d=Math.abs(theta[i]-theta[i-1]);if(d>mx)mx=d;sum+=d;}
+  for(let i=0;i<L;i++)abs+=Math.abs(theta[i]);
+  return {max:mx,sum:sum,abs:abs};
+}
+const ymap=t=>250-t*19;
+
+// 第一节
+const s1=document.getElementById('s1');
+function draw1(){
+  const t0=parseFloat(document.getElementById('t1').value);
+  document.getElementById('o1').textContent=t0.toFixed(2);
+  clear(s1);baseGrid(s1,ymap,'均匀地形：处处一样高');
+  curve(s1,thetaGauss(t0,0),ymap,'#1a5fb4','#dbe6f4');
+  const st=stats(thetaGauss(t0,0));
+  document.getElementById('r1a').textContent=st.max.toFixed(3);
+  document.getElementById('r1b').textContent=st.sum.toFixed(3);
+  document.getElementById('r1c').textContent=(KAPPA*st.sum).toFixed(3);
+}
+document.getElementById('t1').addEventListener('input',draw1);
+
+// 第二节
+const s2=document.getElementById('s2');
+function draw2(){
+  const t0=parseFloat(document.getElementById('t2a').value);
+  const h=parseFloat(document.getElementById('t2b').value);
+  document.getElementById('o2a').textContent=t0.toFixed(2);
+  document.getElementById('o2b').textContent=h.toFixed(2);
+  const th=thetaGauss(t0,h);
+  clear(s2);baseGrid(s2,ymap,'整体垫高 + 一个局部缺陷');
+  curve(s2,th,ymap,'#c2570f','#f6e3d2');
+  const st=stats(th);
+  const wi=stats(thetaGauss(0,h));
+  document.getElementById('r2a').textContent=(KAPPA*st.sum).toFixed(3);
+  document.getElementById('r2b').textContent=h>0.01?(KAPPA*st.sum/h).toFixed(3):'—';
+  const contrib=KAPPA*st.sum-KAPPA*wi.sum;
+  document.getElementById('r2c').textContent=Math.abs(contrib)<5e-4?'0.000':contrib.toFixed(3);
+}
+document.getElementById('t2a').addEventListener('input',draw2);
+document.getElementById('t2b').addEventListener('input',draw2);
+
+// 第三节
+const s3=document.getElementById('s3');
+function draw3(){
+  const t0=parseFloat(document.getElementById('t3').value);
+  const useAbs=document.getElementById('abs').checked;
+  document.getElementById('o3').textContent=t0.toFixed(2);
+  const th=thetaGauss(t0,0);
+  clear(s3);baseGrid(s3,ymap,useAbs?'规则已改：读绝对取向':'原规则：只读差');
+  curve(s3,th,ymap,useAbs?'#c0392b':'#1a5fb4',useAbs?'#f3d6d3':'#dbe6f4');
+  const st=stats(th);
+  const w=useAbs?KAPPA*st.abs:KAPPA*st.sum;
+  document.getElementById('r3a').textContent=useAbs?'吃绝对值':'吃差';
+  const r3b=document.getElementById('r3b');
+  r3b.textContent=w.toFixed(3);
+  r3b.className=useAbs?'warn':'zero';
+  document.getElementById('r3c').textContent=useAbs?'均匀 → 读出非零':'均匀 → 零写入';
+}
+document.getElementById('t3').addEventListener('input',draw3);
+document.getElementById('abs').addEventListener('change',draw3);
+
+draw1();draw2();draw3();
+</script>
+</body>
+</html>
