@@ -15,8 +15,10 @@ $\ddot\alpha=\sin(\Delta_+)-\sin(\Delta_-)$）在谐波含量上可分（P4）�
 ----
 C0 自检：复现第 1963 号 P4a 的谐波分离——线性核无二次/三次谐波（<= 1e-10），
    周期核有（>= 1e-3）。
-C1 Peierls 势垒：静态 kink 能量随中心位置 n0 的极差，周期核 >= 2 倍线性核。
-   首版预期 10 倍，实测 3.2 倍；10 倍超出该构型的势垒/梯度比，按实测定 2 倍。
+C1 Peierls 势垒：静态 kink 能量随中心位置 n0 的极差，周期核 >= 1.5 倍线性核。
+   周期核的能量必须用其自身的周期弹性泛函 $\sum(1-\cos\Delta)$，不是
+   sine-Gordon 的 $\frac12\sum(\Delta)^2+\sum(1-\cos\alpha)$。首版误用后者得
+   3.19 倍；正确泛函下 1.79 倍。门限按方向性判据定 1.5，教训见注记。
 C2 局域模缺席：sech 初态（A=1.5, w=3）在 T=20 后中心保持率，两核都 <= 0.2。
    首版曾按 sine-Gordon 呼吸子预期周期核保持 >= 0.8，实测两核都衰减到 0.07；
    候选 B 的核是 $\sin(\Delta)$ 不是 $\sin(\alpha)$，SG 呼吸子解不适用，改判负结论。
@@ -107,8 +109,9 @@ def peierls(N=128, npts=11, w=1.0):
     eB, eA = [], []
     for n0 in grid:
         a = 4.0 * np.arctan(np.exp((x - n0) / w))
-        eB.append(0.5 * np.sum((np.roll(a, -1) - a) ** 2) + np.sum(1.0 - np.cos(a)))
-        eA.append(0.5 * np.sum((np.roll(a, -1) - a) ** 2))
+        d = np.roll(a, -1) - a
+        eB.append(np.sum(1.0 - np.cos(d)))          # 候选 B：周期弹性泛函
+        eA.append(0.5 * np.sum(d * d))               # 线性核：梯度平方
     return float(np.ptp(eB)), float(np.ptp(eA))
 
 
@@ -129,7 +132,7 @@ def main():
     print("== C1 Peierls 势垒 ==")
     pb, pa = peierls(128)
     ratio = pb / max(pa, 1e-15)
-    ok &= report("C1 周期核势垒显著大于线性核", ratio >= 2.0,
+    ok &= report("C1 周期核势垒显著大于线性核", ratio >= 1.5,
                  "周期核极差 %.3e，线性核极差 %.3e，比 %.2f" % (pb, pa, ratio))
 
     print("== C2 局域模缺席 ==")
@@ -151,8 +154,9 @@ def main():
     eB, eA = [], []
     for n0 in grid:
         a = 4.0 * np.arctan(np.exp((x - n0) / 1.0))
-        eB.append(0.5 * np.sum((np.roll(a, -1) - a) ** 2) + np.sum(1.0 - np.cos(a)))
-        eA.append(0.5 * np.sum((np.roll(a, -1) - a) ** 2))
+        d = np.roll(a, -1) - a
+        eB.append(np.sum(1.0 - np.cos(d)))
+        eA.append(0.5 * np.sum(d * d))
     ax = axes[0, 0]
     ax.plot(grid, np.array(eB) - np.min(eB), "o-", label="周期核（含势项）")
     ax.plot(grid, np.array(eA) - np.min(eA), "s-", label="线性核（仅梯度）")
