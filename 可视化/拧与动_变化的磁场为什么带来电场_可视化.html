@@ -344,7 +344,7 @@
 
   // 状态
   let t = 0;
-  let playing = true;
+  let playing = !reduce;
   let mode = 'both';
   let probe = null;          // {x, y} 局部坐标
   let probeMesh = null, arrowE = null, arrowB = null;
@@ -354,6 +354,7 @@
   const slider = document.getElementById('timeRange');
   const tval = document.getElementById('tval');
   const playBtn = document.getElementById('play');
+  playBtn.textContent = playing ? '暂停' : '播放';
   const modeBtns = Array.prototype.slice.call(document.querySelectorAll('[data-mode]'));
   const modeNote = document.getElementById('modeNote');
   const probeVals = document.getElementById('probeVals');
@@ -454,7 +455,7 @@
   }
 
   function frame(){
-    if(playing && !reduce){
+    if(playing){
       t += 0.012;
       if(t > 60){ t -= 60; }
       slider.value = String(t);
