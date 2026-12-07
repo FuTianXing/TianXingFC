@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>同一张曲率的两副面孔 · 体系几何版</title>
+<style>
+  :root{
+    --bg:#0a111d;
+    --bg2:#0f1a2b;
+    --panel:rgba(17,29,46,.78);
+    --panel2:rgba(22,37,58,.62);
+    --ink:#e7eef4;
+    --muted:#9db0c4;
+    --faint:#63788d;
+    --line:rgba(127,215,232,.16);
+    --line2:rgba(127,215,232,.3);
+    --cyan:#7fd7e8;
+    --amber:#e0a84a;
+    --violet:#a98bff;
+    --red:#e06b5a;
+    --sans:-apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC","Segoe UI",sans-serif;
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:
+      radial-gradient(900px 620px at 72% 4%, rgba(127,215,232,.09), transparent 62%),
+      radial-gradient(720px 520px at 12% 86%, rgba(224,168,74,.055), transparent 62%),
+      var(--bg);
+    color:var(--ink);font-family:var(--sans);line-height:1.7;overflow-x:hidden;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:
+      linear-gradient(rgba(127,215,232,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(127,215,232,.035) 1px, transparent 1px);
+    background-size:36px 36px;
+    mask-image:radial-gradient(85% 75% at 50% 35%, #000 35%, transparent 100%);
+  }
+  ::selection{background:rgba(127,215,232,.3);}
+
+  .hero{
+    position:relative;z-index:1;max-width:1220px;margin:0 auto;
+    padding:40px 26px 18px;display:grid;grid-template-columns:392px minmax(0,1fr);
+    gap:32px;align-items:start;
+  }
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;
+    letter-spacing:.16em;color:var(--cyan);border:1px solid var(--line2);
+    border-radius:999px;padding:6px 12px;background:rgba(12,22,36,.6);
+  }
+  .eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 10px var(--amber);}
+  h1{font-size:clamp(40px,4.6vw,58px);line-height:1.08;font-weight:900;letter-spacing:.01em;margin:18px 0 14px;}
+  h1 .a{color:var(--cyan);}
+  h1 .b{color:var(--amber);}
+  .lede{font-size:17.5px;color:var(--muted);line-height:1.8;}
+  .formula-row{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0;}
+  .fchip{
+    font-family:var(--mono);font-size:12.5px;border:1px solid var(--line);
+    border-radius:9px;padding:6px 9px;background:rgba(10,18,30,.6);color:var(--muted);
+  }
+  .fchip.e{color:var(--violet);border-color:rgba(169,139,255,.35);}
+  .fchip.b{color:var(--amber);border-color:rgba(224,168,74,.35);}
+  .fchip.d{color:var(--cyan);border-color:var(--line2);}
+  .hint{
+    margin-top:20px;padding:12px 14px;border-left:3px solid var(--cyan);
+    background:rgba(12,22,36,.55);border-radius:0 10px 10px 0;
+    font-size:14px;color:var(--muted);
+  }
+  .hint b{color:var(--ink);}
+
+  .controls{display:grid;gap:11px;margin-top:20px;}
+  .ctl{display:grid;grid-template-columns:78px 1fr 52px;gap:10px;align-items:center;font-size:13px;color:var(--muted);}
+  .ctl input{width:100%;accent-color:var(--cyan);}
+  .ctl output{font-family:var(--mono);font-size:12.5px;text-align:right;color:var(--ink);}
+  .btn-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:4px;}
+  .btn{
+    font:inherit;font-size:13px;font-weight:700;color:var(--ink);
+    background:rgba(15,26,43,.8);border:1px solid var(--line2);border-radius:999px;
+    padding:8px 14px;cursor:pointer;transition:background .15s,border-color .15s,transform .1s;
+  }
+  .btn:hover{border-color:var(--cyan);}
+  .btn:active{transform:translateY(1px);}
+  .btn.on{background:var(--cyan);color:#071019;border-color:var(--cyan);}
+
+  .stage{
+    border:1px solid var(--line2);border-radius:18px;background:var(--panel);
+    padding:12px 14px 14px;min-width:0;
+    box-shadow:0 0 70px rgba(127,215,232,.07), inset 0 0 50px rgba(127,215,232,.02);
+  }
+  .stage-bar{display:flex;flex-wrap:wrap;gap:8px;padding:2px 2px 10px;}
+  .chip{
+    display:flex;align-items:center;gap:7px;border:1px solid var(--line);
+    border-radius:999px;padding:5px 10px;font-size:12px;color:var(--muted);
+    background:rgba(9,16,27,.55);white-space:nowrap;
+  }
+  .chip b{font-family:var(--mono);font-size:12.5px;color:var(--ink);}
+  .chip .bar{width:62px;height:7px;border-radius:99px;background:rgba(127,215,232,.12);overflow:hidden;}
+  .chip .bar i{display:block;height:100%;width:0%;transition:width .1s linear;}
+  .chip .bar.b i{background:linear-gradient(90deg,#8a6428,var(--amber));}
+  .chip .bar.e i{background:linear-gradient(90deg,#5d4b96,var(--violet));}
+  #curv{
+    display:block;width:100%;aspect-ratio:1100/640;border-radius:12px;
+    background:
+      radial-gradient(70% 70% at 50% 45%, #0e1a2b 0%, #0a1422 62%, #08111d 100%);
+    border:1px solid rgba(127,215,232,.12);
+    touch-action:none;cursor:crosshair;
+  }
+  #curv:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;}
+  .caption{
+    margin-top:10px;padding:9px 12px;border-left:3px solid var(--cyan);
+    background:rgba(9,16,27,.6);border-radius:0 9px 9px 0;
+    font-size:14px;color:var(--muted);min-height:40px;
+  }
+  .caption b{color:var(--ink);}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:9px;font-size:11.5px;color:var(--faint);}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .legend i{width:10px;height:10px;border-radius:3px;display:inline-block;}
+
+  main{position:relative;z-index:1;max-width:1060px;margin:0 auto;padding:26px 26px 40px;}
+  section{padding:62px 0 10px;border-top:1px solid var(--line);margin-top:42px;}
+  section:first-of-type{border-top:0;margin-top:12px;}
+  .sec-head{display:flex;align-items:center;gap:13px;margin-bottom:14px;}
+  .sec-num{
+    flex:none;width:42px;height:42px;border-radius:50%;border:1px solid var(--line2);
+    display:grid;place-items:center;font-family:var(--mono);font-size:16px;color:var(--cyan);
+  }
+  h2{font-size:clamp(26px,3vw,34px);line-height:1.25;font-weight:900;}
+  .prose{font-size:16.5px;line-height:1.85;max-width:790px;color:#cfdae5;}
+  .prose p{margin:10px 0;}
+  .prose b{color:var(--cyan);font-weight:700;}
+  .prose em{font-style:normal;color:var(--amber);}
+  .small{font-size:12.5px;color:var(--faint);line-height:1.7;}
+
+  .faces-tools{display:flex;flex-wrap:wrap;gap:9px;align-items:center;justify-content:space-between;margin:22px 0 12px;}
+  .pills{display:flex;gap:7px;}
+  .pills .btn{padding:6px 12px;font-size:12.5px;}
+  .faces{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;transition:opacity .2s;}
+  .face{
+    display:flex;align-items:center;gap:12px;border:1px solid var(--line);
+    background:var(--panel2);border-radius:12px;padding:13px 14px;transition:opacity .2s,border-color .2s;
+  }
+  .face.e{border-color:rgba(169,139,255,.32);}
+  .face.b{border-color:rgba(224,168,74,.32);}
+  .face.dim{opacity:.16;}
+  .face b{display:block;font-family:var(--mono);font-size:16px;color:var(--ink);}
+  .face small{display:block;font-size:11px;color:var(--faint);font-family:var(--mono);margin-top:2px;}
+  .plaq{
+    position:relative;flex:none;width:34px;height:34px;border:2px solid var(--faint);
+    border-radius:4px;color:var(--faint);
+  }
+  .face.e .plaq{border-color:var(--violet);border-left-color:rgba(169,139,255,.15);border-right-color:rgba(169,139,255,.15);color:var(--violet);}
+  .face.b .plaq{border-color:var(--amber);color:var(--amber);}
+  .plaq::after{content:"";position:absolute;inset:11px;border-radius:50%;background:currentColor;}
+
+  .plaquette-card{
+    display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;align-items:center;
+    border:1px solid var(--line);border-radius:16px;background:var(--panel2);
+    padding:18px;margin-top:20px;
+  }
+  .plaquette-card svg{width:100%;height:auto;display:block;}
+  .plaquette-card h3{font-size:18px;margin-bottom:6px;}
+  .plaquette-card p{font-size:14px;color:var(--muted);}
+
+  .balance{
+    display:grid;grid-template-columns:1fr 108px 1fr;gap:0;align-items:center;
+    margin:24px 0 8px;
+  }
+  .pan{
+    border:1px solid var(--line);border-radius:14px;background:var(--panel2);
+    padding:16px;min-height:132px;
+  }
+  .pan .tag{font-size:11.5px;letter-spacing:.12em;color:var(--faint);font-weight:700;}
+  .pan h3{font-size:17px;margin:6px 0 10px;}
+  .pan .bar{height:9px;border-radius:99px;background:rgba(127,215,232,.12);overflow:hidden;}
+  .pan .bar i{display:block;height:100%;width:0%;transition:width .15s linear;}
+  .pan.b .bar i{background:linear-gradient(90deg,#8a6428,var(--amber));}
+  .pan.e .bar i{background:linear-gradient(90deg,#5d4b96,var(--violet));}
+  .pan .val{font-family:var(--mono);font-size:22px;margin-top:9px;}
+  .pan.b .val{color:var(--amber);}
+  .pan.e .val{color:var(--violet);}
+  .fulcrum{position:relative;display:grid;place-items:center;height:100%;}
+  .fulcrum::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--line2);}
+  .fulcrum span{
+    position:relative;background:var(--bg2);border:1px solid var(--line2);
+    border-radius:999px;padding:7px 9px;font-family:var(--mono);font-size:12px;color:var(--cyan);
+  }
+  .balance-ctl{display:flex;align-items:center;gap:12px;margin:16px 0 4px;font-size:13px;color:var(--muted);}
+  .balance-ctl input{flex:1;accent-color:var(--amber);max-width:420px;}
+
+  .spacetime{
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;
+    align-items:center;margin-top:24px;border:1px solid var(--line);
+    border-radius:16px;background:var(--panel2);padding:18px;
+  }
+  .spacetime svg{width:100%;height:auto;display:block;}
+  .spacetime h3{font-size:18px;margin-bottom:6px;}
+  .spacetime p{font-size:14px;color:var(--muted);}
+
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px;}
+  .cmp{border:1px solid var(--line);border-radius:14px;background:var(--panel2);padding:15px 16px;}
+  .cmp .k{font-size:11.5px;letter-spacing:.13em;font-weight:800;color:var(--faint);}
+  .cmp h3{font-size:16px;margin:5px 0 4px;}
+  .cmp p{font-size:13.5px;color:var(--muted);}
+  .cmp.bad{border-color:rgba(224,107,90,.35);}
+  .cmp.bad h3{color:var(--red);text-decoration:line-through;text-decoration-thickness:2px;}
+  .cmp.good{border-color:rgba(127,215,232,.32);}
+  .cmp.good h3{color:var(--cyan);}
+
+  .carriers{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:24px;}
+  .carrier{border:1px solid var(--line);border-radius:16px;background:var(--panel2);padding:16px;}
+  .carrier svg{width:100%;height:auto;display:block;margin-bottom:10px;}
+  .carrier h3{font-size:16.5px;margin-bottom:4px;}
+  .carrier p{font-size:13.5px;color:var(--muted);}
+  .carrier .tag{display:inline-block;font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-radius:6px;padding:2px 6px;margin-bottom:8px;color:var(--cyan);}
+  .redline{
+    margin-top:16px;border:1px solid rgba(224,107,90,.35);border-radius:12px;
+    background:rgba(224,107,90,.06);padding:13px 15px;font-size:14px;color:#e7c9c3;
+  }
+  .redline b{color:var(--red);}
+
+  .grades{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px;}
+  .grade{border:1px solid var(--line);border-radius:13px;background:var(--panel2);padding:14px;}
+  .grade .tag{font-size:11px;letter-spacing:.12em;font-weight:800;color:var(--faint);}
+  .grade h3{font-size:15.5px;margin:5px 0 5px;}
+  .grade p{font-size:12.5px;color:var(--muted);line-height:1.65;}
+
+  details.note{
+    margin-top:22px;border:1px solid var(--line);border-radius:13px;
+    background:rgba(9,16,27,.55);padding:13px 15px;
+  }
+  details.note summary{cursor:pointer;font-size:13.5px;font-weight:700;color:var(--muted);}
+  details.note p{font-size:12.5px;color:var(--faint);line-height:1.75;margin-top:9px;}
+
+  footer{
+    position:relative;z-index:1;max-width:1060px;margin:0 auto;padding:24px 26px 46px;
+    border-top:1px solid var(--line);font-size:12px;color:var(--faint);
+  }
+  footer b{color:var(--muted);}
+  footer .nav{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;}
+  footer .nav a{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--line2);}
+  footer .nav a:hover{color:var(--cyan);}
+
+  @media (max-width:1000px){
+    .hero{grid-template-columns:1fr;gap:22px;padding-top:28px;}
+    .stage{order:2;}
+    .faces{grid-template-columns:1fr 1fr;}
+    .plaquette-card{grid-template-columns:1fr;}
+    .balance{grid-template-columns:1fr;gap:10px;}
+    .fulcrum{height:38px;}
+    .spacetime,.compare,.carriers,.grades{grid-template-columns:1fr;}
+  }
+  @media (max-width:560px){
+    .faces{grid-template-columns:1fr;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto;}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div>
+    <div class="eyebrow"><i></i>天行新学 · 几何实验室 · 体系几何版</div>
+    <h1>同一张曲率，<br><span class="a">两</span>副<span class="b">面孔</span></h1>
+    <p class="lede">磁场与电场不是两种东西。它们是同一个曲率张量 F 的两个投影：一个带时间，一个纯空间。</p>
+
+    <div class="formula-row">
+      <span class="fchip e">E<sub>a</sub> = F<sub>a0</sub></span>
+      <span class="fchip b">B<sub>a</sub> = ½ ε<sub>abc</sub>F<sup>bc</sup></span>
+      <span class="fchip d">dF = 0</span>
+    </div>
+
+    <div class="hint"><b>先看这里：</b>拖“扭转强度”，圈内的 B 通量会变；同一刻，圈上出现一圈 E。不是谁生了谁，是同一个 F 的两笔读数被 dF = 0 锁在一起。</div>
+
+    <div class="controls">
+      <div class="ctl"><label for="bRange">扭转强度 B</label><input id="bRange" type="range" min="0" max="1" step="0.01" value="0.55"><output id="bOut">0.55</output></div>
+      <div class="ctl"><label for="rRange">回路半径</label><input id="rRange" type="range" min="110" max="280" step="1" value="160"><output id="rOut">160</output></div>
+      <div class="btn-row">
+        <button class="btn" id="autoBtn" type="button">让扭转来回变化</button>
+        <button class="btn" id="resetBtn" type="button">重置</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="stage">
+    <div class="stage-bar">
+      <div class="chip">圈内 B 通量 <span class="bar b"><i id="fluxBar"></i></span> <b id="fluxVal">35</b></div>
+      <div class="chip">dB/dt <b id="dbVal">+0</b></div>
+      <div class="chip">圈上 E 环量 <span class="bar e"><i id="eBar"></i></span> <b id="eVal">0</b></div>
+      <div class="chip">相位差 Δθ <b id="holoVal">89°</b></div>
+    </div>
+    <canvas id="curv" width="2200" height="1280" tabindex="0" aria-label="基准方向场上的回路：扭转强度改变时，圈内磁通量与圈上电场环量同步变化"></canvas>
+    <div class="caption" id="caption"><b>B 不变：</b>圈上 E 环量为零；圈内通量随回路大小变，圈住整根管后不再增加。</div>
+    <div class="legend">
+      <span><i style="background:var(--cyan)"></i>基准方向场指针</span>
+      <span><i style="background:var(--amber)"></i>B 通量 / 绕圈相位差</span>
+      <span><i style="background:var(--violet)"></i>E 环量</span>
+      <span><i style="background:var(--muted)"></i>回路与搬运标记</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section>
+  <div class="sec-head"><div class="sec-num">1</div><h2>一张 F，六个分量</h2></div>
+  <div class="prose">
+    <p>把电磁场写成一个反对称的 2-形式 F。它有六个独立分量：<b>三个带时间方向</b>，叫电场；<b>三个纯空间</b>，叫磁场。</p>
+    <p>换一个平面去切同一个 F，读出的名字就不同。名字不是对象，切法才是。</p>
+  </div>
+
+  <div class="faces-tools">
+    <div class="pills">
+      <button class="btn on" data-filter="all" type="button">全部</button>
+      <button class="btn" data-filter="E" type="button">只看 E</button>
+      <button class="btn" data-filter="B" type="button">只看 B</button>
+    </div>
+    <span class="small">六个分量，一张 F</span>
+  </div>
+
+  <div class="faces" id="faces">
+    <div class="face e"><div class="plaq"></div><div><b>E<sub>x</sub></b><small>F<sub>x0</sub> · 时间-空间</small></div></div>
+    <div class="face e"><div class="plaq"></div><div><b>E<sub>y</sub></b><small>F<sub>y0</sub> · 时间-空间</small></div></div>
+    <div class="face e"><div class="plaq"></div><div><b>E<sub>z</sub></b><small>F<sub>z0</sub> · 时间-空间</small></div></div>
+    <div class="face b"><div class="plaq"></div><div><b>B<sub>x</sub></b><small>F<sub>yz</sub> · 空间-空间</small></div></div>
+    <div class="face b"><div class="plaq"></div><div><b>B<sub>y</sub></b><small>F<sub>zx</sub> · 空间-空间</small></div></div>
+    <div class="face b"><div class="plaq"></div><div><b>B<sub>z</sub></b><small>F<sub>xy</sub> · 空间-空间</small></div></div>
+  </div>
+
+  <div class="plaquette-card">
+    <svg viewBox="0 0 250 160" role="img" aria-label="联络沿小方框搬运一圈，净扭转等于穿过方框的曲率">
+      <rect x="55" y="35" width="140" height="90" fill="none" stroke="rgba(127,215,232,.5)" stroke-width="2"/>
+      <g stroke="var(--cyan)" stroke-width="2.5" fill="none" marker-end="url(#pa)">
+        <line x1="60" y1="35" x2="110" y2="35"/>
+        <line x1="195" y1="40" x2="195" y2="80"/>
+        <line x1="190" y1="125" x2="140" y2="125"/>
+        <line x1="55" y1="120" x2="55" y2="80"/>
+      </g>
+      <defs><marker id="pa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--cyan)"/></marker></defs>
+      <circle cx="125" cy="80" r="17" fill="none" stroke="var(--amber)" stroke-width="2"/>
+      <text x="125" y="86" text-anchor="middle" font-size="17" font-family="var(--mono)" fill="var(--amber)">F</text>
+      <text x="125" y="24" text-anchor="middle" font-size="11" fill="rgba(157,176,196,.8)">A 沿四条边搬一圈</text>
+      <text x="125" y="148" text-anchor="middle" font-size="11" fill="rgba(157,176,196,.8)">回到起点，方向差 = 穿过的 F</text>
+    </svg>
+    <div>
+      <h3>曲率 = 绕小方框一圈的净扭转</h3>
+      <p>把联络 A 沿小方框的四条边搬一圈，回到起点时方向对不上；这个差角就是穿过方框的曲率 F。F = dA 是这件事的数学写法，d² = 0 则保证“边界的边界为空”。</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">2</div><h2>比安基恒等式：两笔账必须相等</h2></div>
+  <div class="prose">
+    <p>无源组不是实验归纳出来的独立定律，而是 <b>dF = 0</b> 的分量形式。它说：曲率在一个闭合曲面上的总通量为零，等价地，边界的边界为空。</p>
+    <p>把这条恒等式按“一个时间方向 + 一个空间方向”展开，就是法拉第定律：圈内 B 的变化率，与圈边 E 的环量，是同一张 F 的两笔读数。差一个负号，没有先后。</p>
+  </div>
+
+  <div class="balance">
+    <div class="pan b">
+      <div class="tag">左边 · 圈内</div>
+      <h3>B 通量的变化率</h3>
+      <div class="bar"><i id="balB"></i></div>
+      <div class="val" id="balBv">0</div>
+    </div>
+    <div class="fulcrum"><span>dF = 0</span></div>
+    <div class="pan e">
+      <div class="tag">右边 · 圈边</div>
+      <h3>E 的环量</h3>
+      <div class="bar"><i id="balE"></i></div>
+      <div class="val" id="balEv">0</div>
+    </div>
+  </div>
+  <div class="balance-ctl">变化快慢 <input id="balRange" type="range" min="0" max="100" step="1" value="55"> <span class="small">两边读数始终相等</span></div>
+
+  <div class="spacetime">
+    <svg viewBox="0 0 430 250" role="img" aria-label="时空小矩形：空间边与时间边上的曲率分量相加为零">
+      <line x1="55" y1="205" x2="390" y2="205" stroke="rgba(127,215,232,.35)" stroke-width="1.5"/>
+      <line x1="55" y1="205" x2="55" y2="30" stroke="rgba(127,215,232,.35)" stroke-width="1.5"/>
+      <text x="395" y="209" font-size="11" fill="var(--muted)">空间 x</text>
+      <text x="28" y="30" font-size="11" fill="var(--muted)">时间 t</text>
+      <rect x="110" y="65" width="230" height="105" fill="rgba(224,168,74,.06)" stroke="var(--amber)" stroke-width="1.5"/>
+      <g stroke="var(--amber)" stroke-width="1.6" fill="none">
+        <circle cx="150" cy="100" r="6"/><circle cx="200" cy="100" r="6"/>
+        <circle cx="250" cy="100" r="6"/><circle cx="300" cy="100" r="6"/>
+      </g>
+      <g fill="var(--amber)">
+        <circle cx="150" cy="100" r="1.6"/><circle cx="200" cy="100" r="1.6"/>
+        <circle cx="250" cy="100" r="1.6"/><circle cx="300" cy="100" r="1.6"/>
+      </g>
+      <g stroke="var(--violet)" stroke-width="2.5" fill="none" marker-end="url(#st)">
+        <line x1="110" y1="160" x2="110" y2="105"/>
+        <line x1="340" y1="80" x2="340" y2="135"/>
+      </g>
+      <defs><marker id="st" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--violet)"/></marker></defs>
+      <text x="225" y="188" text-anchor="middle" font-size="11" fill="var(--amber)">B 穿过这个面</text>
+      <text x="88" y="132" font-size="11" fill="var(--violet)">E</text>
+      <text x="352" y="122" font-size="11" fill="var(--violet)">E</text>
+      <text x="225" y="232" text-anchor="middle" font-size="11" fill="rgba(157,176,196,.8)">沿这个时空小矩形走一圈，四条边的 F 相加为零</text>
+    </svg>
+    <div>
+      <h3>边界再取边界，什么也没有</h3>
+      <p>这是 d² = 0 的几何内容。把它摊在“一个时间 + 一个空间”的矩形上，就得到法拉第定律；摊在“两个空间”的面上，就得到 ∇·B = 0。</p>
+    </div>
+  </div>
+
+  <div class="compare">
+    <div class="cmp bad">
+      <div class="k">误读 · 因果故事</div>
+      <h3>磁场变化 → 电场产生</h3>
+      <p>好像磁场先动，电场后生，中间隔着一个过程。</p>
+    </div>
+    <div class="cmp good">
+      <div class="k">现行读法 · 恒等式</div>
+      <h3>同一张 F 的两个分量，被 dF = 0 同时锁住</h3>
+      <p>没有先后。圈内 B 在变，圈边 E 就必须在那里；这是相容条件，不是过程描述。</p>
+    </div>
+  </div>
+
+  <p class="small" style="margin-top:12px">比安基恒等式是同一时刻必须满足的关系；它不含因果方向，也不解释“谁推动了谁”。</p>
+</section>
+
+<section>
+  <div class="sec-head"><div class="sec-num">3</div><h2>曲率住在哪张场上</h2></div>
+  <div class="prose">
+    <p>体系把电磁场放在<b>基准方向场</b>的联络曲率里。实轴方向场承载波矢与光的传播读数，不承载曲率。</p>
+    <p>这不是措辞偏好。若把联络写成实轴方向差，沿任意闭合回路求和会首尾相消，曲率恒为零，电磁场无从产生。</p>
+  </div>
+
+  <div class="carriers">
+    <div class="carrier">
+      <svg viewBox="0 0 300 150" role="img" aria-label="基准方向场：指针网格与回路">
+        <g stroke="rgba(127,215,232,.45)" stroke-width="1.2">
+          <line x1="40" y1="40" x2="48" y2="36"/><line x1="75" y1="40" x2="83" y2="36"/><line x1="110" y1="40" x2="118" y2="36"/><line x1="145" y1="40" x2="153" y2="36"/><line x1="180" y1="40" x2="188" y2="36"/><line x1="215" y1="40" x2="223" y2="36"/><line x1="250" y1="40" x2="258" y2="36"/>
+          <line x1="40" y1="75" x2="50" y2="68"/><line x1="75" y1="75" x2="85" y2="68"/><line x1="110" y1="75" x2="120" y2="68"/><line x1="145" y1="75" x2="155" y2="68"/><line x1="180" y1="75" x2="190" y2="68"/><line x1="215" y1="75" x2="225" y2="68"/><line x1="250" y1="75" x2="260" y2="68"/>
+          <line x1="40" y1="110" x2="48" y2="118"/><line x1="75" y1="110" x2="83" y2="118"/><line x1="110" y1="110" x2="118" y2="118"/><line x1="145" y1="110" x2="153" y2="118"/><line x1="180" y1="110" x2="188" y2="118"/><line x1="215" y1="110" x2="223" y2="118"/><line x1="250" y1="110" x2="258" y2="118"/>
+        </g>
+        <ellipse cx="150" cy="75" rx="48" ry="38" fill="none" stroke="var(--cyan)" stroke-width="2.5"/>
+        <circle cx="150" cy="75" r="5" fill="var(--amber)"/>
+        <text x="150" y="142" text-anchor="middle" font-size="11" fill="var(--muted)">联络与曲率 · E、B 都是它的分量</text>
+      </svg>
+      <span class="tag">基准方向场</span>
+      <h3>曲率住在这里</h3>
+      <p>跨格点比较相位要付的搬运代价是联络；绕闭合回路的净扭转是曲率。电磁场是这张曲率。</p>
+    </div>
+
+    <div class="carrier">
+      <svg viewBox="0 0 300 150" role="img" aria-label="实轴方向场：相位圆与波矢">
+        <circle cx="90" cy="75" r="42" fill="none" stroke="rgba(127,215,232,.28)" stroke-width="1.5"/>
+        <line x1="90" y1="75" x2="122" y2="48" stroke="var(--violet)" stroke-width="2.5" marker-end="url(#ca)"/>
+        <defs><marker id="ca" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--violet)"/></marker></defs>
+        <path d="M160 75 Q178 45 196 75 T232 75 T268 75" fill="none" stroke="var(--cyan)" stroke-width="2.2"/>
+        <text x="90" y="134" text-anchor="middle" font-size="11" fill="var(--muted)">相位 · 波矢 · 光的传播</text>
+      </svg>
+      <span class="tag">实轴方向场</span>
+      <h3>波矢住在这里</h3>
+      <p>它承载相位朝向与光的传播读数；场强（含静电场）不在它身上，曲率也不在它身上。</p>
+    </div>
+  </div>
+
+  <div class="redline"><b>红线：</b>“电磁场 = 实轴方向场曲率”是错的写法。联络若由实轴方向差派生，沿闭合回路首尾相消，曲率恒为零；唯一非零出口只剩离散绕数，给不出连续可调的场强。曲率必须住基准方向场。</div>
+
+  <div class="grades">
+    <div class="grade">
+      <div class="tag">严格定理</div>
+      <h3>F = dA，d² = 0</h3>
+      <p>无源组是几何恒等式。法拉第定律在这里不含因果方向，只是曲率的一致性条件。</p>
+    </div>
+    <div class="grade">
+      <div class="tag">条件性命题</div>
+      <h3>势 = 联络，曲率 = 电磁场</h3>
+      <p>把物理势识别为基准方向场的联络、把场强识别为它的曲率，是识别式，不是纯数学定理。</p>
+    </div>
+    <div class="grade">
+      <div class="tag">判据级</div>
+      <h3>有源组 = 作用量变分</h3>
+      <p>含源的两行由规范块作用量变分给出，环量恒等式残差 2.9×10⁻¹⁴；与无源组分层，不混写。</p>
+    </div>
+  </div>
+
+  <details class="note">
+    <summary>边界与严格程度（一句话版）</summary>
+    <p>本页的指针网格、回路、相位差与 E 箭头都是示意，用来把“同一个 F 的两个分量”画出来，不是数值求解。严格表述是法拉第定律与比安基恒等式；载体归属按基准口径：联络与曲率住基准方向场，实轴方向场只承载波矢与光的传播读数。判据、射程与开放问题以论文和验证注记为准。</p>
+  </details>
+</section>
+
+</main>
+
+<footer>
+  <div class="nav">
+    <b>同题三页：</b>
+    <a href="拧与动_变化的磁场为什么带来电场_可视化.html">经典实验版（磁铁—线圈）</a>
+    <a href="拧与动_曲面导数版_交互可视化.html">曲面导数版（纸墨铜）</a>
+    <a href="同一张曲率的两副面孔_体系几何版_可视化.html">体系几何版（本页）</a>
+  </div>
+  <b>天行新学 · 几何实验室</b> · 2026-12-07 · 配套：变化的磁场与变化电场的相互产生；电磁场的元相子几何；电磁场总纲 §5.1。页面为示意，判据与严格程度以论文与注记为准。
+</footer>
+
+<script>
+(function(){
+  const canvas = document.getElementById('curv');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = 1100, H = 640;
+  const SCALE = canvas.width / W;
+  ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
+
+  const C = {x:560, y:320};
+  const R0 = 200;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let B = 0.55, R = 160, prevB = B, dB = 0;
+  let phase = 0, auto = false, sPhase = 0;
+  let last = performance.now(), lastInputT = performance.now();
+
+  const bRange = document.getElementById('bRange');
+  const rRange = document.getElementById('rRange');
+  const bOut = document.getElementById('bOut');
+  const rOut = document.getElementById('rOut');
+  const autoBtn = document.getElementById('autoBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const fluxBar = document.getElementById('fluxBar');
+  const fluxVal = document.getElementById('fluxVal');
+  const dbVal = document.getElementById('dbVal');
+  const eBar = document.getElementById('eBar');
+  const eVal = document.getElementById('eVal');
+  const holoVal = document.getElementById('holoVal');
+  const caption = document.getElementById('caption');
+
+  function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+  function fluxAt(r, b){ return b * (r < R0 ? (r / R0) * (r / R0) : 1); }
+  function holoAt(r, b){ return fluxAt(r, b) * Math.PI * 1.4; }
+
+  function arrow(x1, y1, x2, y2, color, width, head, dashed){
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    if(dashed) ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    const a = Math.atan2(y2 - y1, x2 - x1);
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - Math.cos(a - 0.42) * head, y2 - Math.sin(a - 0.42) * head);
+    ctx.lineTo(x2 - Math.cos(a + 0.42) * head, y2 - Math.sin(a + 0.42) * head);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawPolarGrid(){
+    ctx.save();
+    ctx.strokeStyle = 'rgba(127,215,232,.06)';
+    ctx.lineWidth = 1;
+    for(let r = 70; r <= 340; r += 70){
+      ctx.beginPath();
+      ctx.arc(C.x, C.y, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    for(let i = 0; i < 12; i++){
+      const a = i * Math.PI / 6;
+      ctx.beginPath();
+      ctx.moveTo(C.x + Math.cos(a) * 40, C.y + Math.sin(a) * 40);
+      ctx.lineTo(C.x + Math.cos(a) * 340, C.y + Math.sin(a) * 340);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawNeedles(){
+    const step = 32;
+    for(let x = 70; x <= 1030; x += step){
+      for(let y = 70; y <= 570; y += step){
+        const dx = x - C.x, dy = y - C.y;
+        const r = Math.hypot(dx, dy);
+        if(r < 16 || r > 330) continue;
+        const phi = Math.atan2(dy, dx);
+        const twist = B * 1.8 * (r < R0 ? (1 - (r / R0) * (r / R0)) : 0);
+        const a = phi + Math.PI / 2 + twist;
+        const L = 10;
+        ctx.beginPath();
+        ctx.moveTo(x - Math.cos(a) * L, y - Math.sin(a) * L);
+        ctx.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L);
+        ctx.strokeStyle = r < R0
+          ? 'rgba(224,168,74,' + (0.22 + 0.5 * B) + ')'
+          : 'rgba(127,215,232,.20)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+    }
+    ctx.beginPath();
+    ctx.arc(C.x, C.y, 4, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(224,168,74,.8)';
+    ctx.fill();
+  }
+
+  function draw(){
+    ctx.clearRect(0, 0, W, H);
+    drawPolarGrid();
+
+    const glow = ctx.createRadialGradient(C.x, C.y, 8, C.x, C.y, R0);
+    glow.addColorStop(0, 'rgba(224,168,74,' + (0.06 + 0.15 * B) + ')');
+    glow.addColorStop(0.65, 'rgba(224,168,74,' + (0.03 + 0.07 * B) + ')');
+    glow.addColorStop(1, 'rgba(224,168,74,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(C.x, C.y, R0, 0, Math.PI * 2);
+    ctx.fill();
+
+    drawNeedles();
+
+    ctx.save();
+    ctx.setLineDash([5, 8]);
+    ctx.strokeStyle = 'rgba(224,168,74,.32)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(C.x, C.y, R0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.shadowBlur = 16;
+    ctx.shadowColor = 'rgba(127,215,232,.5)';
+    ctx.beginPath();
+    ctx.arc(C.x, C.y, R, 0, Math.PI * 2);
+    ctx.strokeStyle = '#7fd7e8';
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+    ctx.restore();
+
+    const dFlux = dB * (R < R0 ? (R / R0) * (R / R0) : 1);
+    const strength = Math.min(1, Math.abs(dFlux) * 4);
+    if(strength > 0.02){
+      const dir = dFlux > 0 ? -1 : 1;
+      for(let i = 0; i < 12; i++){
+        const s = i * Math.PI / 6;
+        const px = C.x + R * Math.sin(s);
+        const py = C.y - R * Math.cos(s);
+        const tx = Math.cos(s) * dir;
+        const ty = Math.sin(s) * dir;
+        const L = 10 + 30 * strength;
+        arrow(px - tx * L / 2, py - ty * L / 2, px + tx * L / 2, py + ty * L / 2,
+          'rgba(169,139,255,' + (0.4 + 0.55 * strength) + ')', 2.4, 7, false);
+      }
+    }
+
+    const top = {x: C.x, y: C.y - R};
+    const a0 = -Math.PI / 2;
+    const holo = holoAt(R, B);
+    arrow(top.x, top.y, top.x + Math.cos(a0) * 30, top.y + Math.sin(a0) * 30,
+      'rgba(127,215,232,.65)', 1.6, 5, true);
+    arrow(top.x, top.y, top.x + Math.cos(a0 + holo) * 30, top.y + Math.sin(a0 + holo) * 30,
+      '#e0a84a', 2.2, 7, false);
+
+    if(Math.abs(holo) > 0.03){
+      ctx.beginPath();
+      ctx.arc(top.x, top.y, 38, a0, a0 + holo, holo < 0);
+      ctx.strokeStyle = 'rgba(224,168,74,.7)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
+    ctx.font = '12px "SFMono-Regular",Consolas,monospace';
+    ctx.fillStyle = 'rgba(224,168,74,.85)';
+    ctx.textAlign = 'center';
+    ctx.fillText('Δθ = ' + Math.round(holo * 180 / Math.PI) + '°', top.x, Math.max(18, top.y - 50));
+
+    const s = sPhase % (Math.PI * 2);
+    const mx = C.x + R * Math.sin(s);
+    const my = C.y - R * Math.cos(s);
+    ctx.beginPath();
+    ctx.arc(mx, my, 4.2, 0, Math.PI * 2);
+    ctx.fillStyle = '#e7eef4';
+    ctx.fill();
+    const ma = a0 + holo * (s / (Math.PI * 2));
+    arrow(mx, my, mx + Math.cos(ma) * 24, my + Math.sin(ma) * 24, '#e0a84a', 2.2, 7, false);
+
+    ctx.font = '12px "SFMono-Regular",Consolas,monospace';
+    ctx.fillStyle = 'rgba(224,168,74,.55)';
+    ctx.textAlign = 'center';
+    ctx.fillText('B 通量管', C.x, C.y + R0 + 22);
+    ctx.fillStyle = 'rgba(127,215,232,.8)';
+    ctx.fillText('回路', C.x + R + 34, C.y + 3);
+  }
+
+  function updateUI(){
+    const flux = fluxAt(R, B);
+    const dFlux = dB * (R < R0 ? (R / R0) * (R / R0) : 1);
+    const holo = holoAt(R, B);
+
+    fluxBar.style.width = (clamp(flux, 0, 1) * 100).toFixed(0) + '%';
+    fluxVal.textContent = Math.round(flux * 100);
+    dbVal.textContent = (dFlux >= 0 ? '+' : '') + Math.round(dFlux * 100);
+    eBar.style.width = (Math.min(1, Math.abs(dFlux)) * 100).toFixed(0) + '%';
+    eVal.textContent = Math.round(Math.abs(dFlux) * 100);
+    holoVal.textContent = Math.round(holo * 180 / Math.PI) + '°';
+
+    let text;
+    if(Math.abs(dFlux) < 0.004){
+      text = '<b>B 不变：</b>圈上 E 环量为零；圈内通量随回路大小变，圈住整根管后不再增加。';
+    }else if(dFlux > 0){
+      text = '<b>扭转在增强：</b>圈内 B 通量变大，圈上出现一圈 E（紫色），增强与减弱时方向相反；相位差正在变大。';
+    }else{
+      text = '<b>扭转在减弱：</b>圈内 B 通量变小，圈上 E 反向；相位差正在变小。';
+    }
+    caption.innerHTML = text;
+  }
+
+  function frame(now){
+    let dtReal = (now - last) / 1000;
+    last = now;
+    if(dtReal <= 0) dtReal = 0.016;
+    const dt = Math.min(0.05, dtReal);
+
+    if(auto){
+      phase += Math.min(0.2, dtReal) * 0.9;
+      B = 0.5 + 0.45 * Math.sin(phase);
+      bRange.value = B.toFixed(2);
+      bOut.textContent = B.toFixed(2);
+    }
+
+    const raw = (B - prevB) / Math.max(0.001, dtReal);
+    dB += (raw - dB) * 0.22;
+    prevB = B;
+
+    if(!reduce || auto) sPhase += dt * 0.55;
+
+    draw();
+    updateUI();
+    requestAnimationFrame(frame);
+  }
+
+  bRange.addEventListener('input', function(){
+    const now = performance.now();
+    const dtp = Math.max(0.016, (now - lastInputT) / 1000);
+    lastInputT = now;
+    const oldB = B;
+    B = parseFloat(bRange.value);
+    dB = clamp((B - oldB) / dtp, -2.5, 2.5);
+    prevB = B;
+    auto = false;
+    syncAuto();
+    bOut.textContent = B.toFixed(2);
+    updateUI();
+  });
+  rRange.addEventListener('input', function(){
+    R = parseFloat(rRange.value);
+    rOut.textContent = R;
+    updateUI();
+  });
+  function syncAuto(){
+    autoBtn.textContent = auto ? '停止变化' : '让扭转来回变化';
+    autoBtn.classList.toggle('on', auto);
+  }
+  autoBtn.addEventListener('click', function(){
+    auto = !auto;
+    if(auto){
+      const s = clamp((B - 0.5) / 0.45, -1, 1);
+      phase = Math.asin(s);
+    }
+    syncAuto();
+  });
+  resetBtn.addEventListener('click', function(){
+    auto = false;
+    B = 0.55;
+    R = 160;
+    dB = 0;
+    prevB = B;
+    sPhase = 0;
+    bRange.value = '0.55';
+    rRange.value = '160';
+    bOut.textContent = '0.55';
+    rOut.textContent = '160';
+    syncAuto();
+    updateUI();
+  });
+
+  updateUI();
+  requestAnimationFrame(frame);
+})();
+
+(function(){
+  const faces = document.getElementById('faces');
+  if(!faces) return;
+  const buttons = Array.prototype.slice.call(document.querySelectorAll('[data-filter]'));
+  buttons.forEach(function(b){
+    b.addEventListener('click', function(){
+      const f = b.dataset.filter;
+      faces.className = 'faces' + (f === 'E' ? ' only-e' : f === 'B' ? ' only-b' : '');
+      buttons.forEach(function(x){ x.classList.toggle('on', x === b); });
+      Array.prototype.forEach.call(faces.children, function(card){
+        card.classList.toggle('dim', (f === 'E' && card.classList.contains('b')) || (f === 'B' && card.classList.contains('e')));
+      });
+    });
+  });
+})();
+
+(function(){
+  const range = document.getElementById('balRange');
+  if(!range) return;
+  const b = document.getElementById('balB');
+  const e = document.getElementById('balE');
+  const bv = document.getElementById('balBv');
+  const ev = document.getElementById('balEv');
+  function update(){
+    const v = parseInt(range.value, 10);
+    b.style.width = v + '%';
+    e.style.width = v + '%';
+    bv.textContent = v;
+    ev.textContent = v;
+  }
+  range.addEventListener('input', update);
+  update();
+})();
+</script>
+</body>
+</html>
