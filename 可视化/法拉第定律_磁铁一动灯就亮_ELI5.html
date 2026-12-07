@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>磁铁一动，灯就亮 · 法拉第定律 ELI5</title>
+<style>
+  :root{
+    --paper:#f7f1e1;
+    --card:#fffdf6;
+    --ink:#201b15;
+    --ink-soft:#5c5347;
+    --line:#d8ccb5;
+    --blue:#2f6f9f;
+    --orange:#d9822b;
+    --red:#c94f3d;
+    --green:#3f8f6b;
+    --yellow:#f2c14e;
+    --sans:"PingFang SC","Microsoft YaHei","Noto Sans SC","Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.75;
+    background-image:radial-gradient(rgba(32,27,21,.075) 1px, transparent 1px);
+    background-size:26px 26px;overflow-x:hidden;
+  }
+  .panel{min-height:88vh;padding:8vh 6vw;border-bottom:2px dashed var(--line);display:flex;align-items:center;}
+  .hero{min-height:100vh;padding-top:6vh;}
+  .wrap{width:100%;max-width:1120px;margin:0 auto;}
+  .hero-grid{display:grid;grid-template-columns:420px minmax(0,1fr);gap:34px;align-items:center;}
+  .eyebrow{
+    display:inline-block;font-size:13px;font-weight:800;letter-spacing:.14em;color:var(--blue);
+    border:2px solid var(--blue);border-radius:999px;padding:5px 12px;background:var(--card);
+  }
+  h1{font-size:clamp(40px,4.8vw,62px);line-height:1.06;font-weight:900;margin:18px 0 14px;letter-spacing:.01em;}
+  h1 .hot{color:var(--red);}
+  .lede{font-size:19px;color:var(--ink-soft);line-height:1.85;max-width:430px;}
+  .lede b{color:var(--ink);background:linear-gradient(transparent 62%, rgba(242,193,78,.55) 62%);padding:0 2px;white-space:nowrap;}
+  .scroll{margin-top:24px;font-size:13px;font-weight:800;color:var(--ink-soft);letter-spacing:.12em;}
+
+  .stage{
+    border:3px solid var(--ink);border-radius:22px;background:var(--card);
+    box-shadow:8px 8px 0 rgba(32,27,21,.12);padding:12px;min-width:0;
+  }
+  .stage-bar{display:flex;flex-wrap:wrap;gap:8px;padding:2px 2px 10px;}
+  .chip{
+    display:flex;align-items:center;gap:7px;border:2px solid var(--line);border-radius:999px;
+    background:#fffdf6;padding:4px 10px;font-size:12.5px;color:var(--ink-soft);white-space:nowrap;
+  }
+  .chip b{color:var(--ink);font-size:13px;}
+  .chip .bar{width:66px;height:8px;border-radius:99px;background:#eee4cc;overflow:hidden;}
+  .chip .bar i{display:block;height:100%;width:20%;background:linear-gradient(90deg,var(--orange),var(--yellow));transition:width .1s linear;}
+  #lamp.on{color:#9a6512;}
+  #lamp.on::before{content:"●";margin-right:4px;color:var(--orange);}
+  #trend.t-up{color:var(--red);}
+  #trend.t-down{color:var(--blue);}
+  #lab{display:block;width:100%;aspect-ratio:900/520;border-radius:14px;background:
+    radial-gradient(80% 80% at 55% 45%, #fffdf6 0%, #fbf5e6 70%, #f6ecd6 100%);
+    border:1.5px solid rgba(32,27,21,.14);}
+  .stage-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px;}
+  .stage-controls label{font-size:13px;font-weight:800;color:var(--ink-soft);}
+  .stage-controls input[type=range]{flex:1;min-width:150px;accent-color:var(--orange);}
+  button{
+    font:inherit;font-size:14px;font-weight:900;color:var(--ink);background:var(--card);
+    border:2.5px solid var(--ink);border-radius:999px;padding:8px 15px;cursor:pointer;
+    box-shadow:3px 3px 0 rgba(32,27,21,.12);transition:transform .1s, box-shadow .1s;
+  }
+  button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(32,27,21,.12);}
+  button.on{background:var(--ink);color:var(--card);}
+  .caption{
+    margin-top:9px;padding:8px 11px;border-left:4px solid var(--orange);
+    background:#fffdf6;border-radius:0 9px 9px 0;font-size:14.5px;font-weight:700;min-height:40px;
+  }
+  .legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:11.5px;color:var(--ink-soft);}
+  .legend span{display:inline-flex;align-items:center;gap:5px;}
+  .legend i{width:10px;height:10px;border-radius:3px;display:inline-block;}
+
+  .sec-head{display:flex;align-items:center;gap:14px;margin-bottom:24px;}
+  .num{flex:none;width:46px;height:46px;border-radius:50%;background:var(--ink);color:var(--card);display:grid;place-items:center;font-size:19px;font-weight:900;}
+  h2{font-size:clamp(28px,3.8vw,44px);line-height:1.15;font-weight:900;}
+
+  .two-cards{display:grid;grid-template-columns:1fr 1fr;gap:22px;}
+  .card{
+    border:3px solid var(--ink);border-radius:22px;background:var(--card);padding:16px;
+    box-shadow:6px 6px 0 rgba(32,27,21,.11);
+  }
+  .card svg{width:100%;height:auto;display:block;}
+  .card h3{font-size:20px;font-weight:900;margin:6px 0 2px;}
+  .card p{font-size:14px;color:var(--ink-soft);}
+  .big-count{font-size:34px;font-weight:900;color:var(--orange);}
+  .big-count small{font-size:15px;color:var(--ink-soft);font-weight:700;}
+
+  .push-grid{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center;}
+  .push-copy p{font-size:18px;color:var(--ink-soft);margin:8px 0;max-width:460px;}
+  .push-copy b{color:var(--ink);}
+  .lenz{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px;}
+  .lenz .mini{border:2px solid var(--line);border-radius:14px;background:var(--card);padding:12px;text-align:center;}
+  .lenz svg{width:100%;height:auto;display:block;}
+  .lenz b{display:block;font-size:15px;margin-top:4px;}
+  .lenz span{font-size:12.5px;color:var(--ink-soft);}
+
+  .formula-card{
+    border:3px solid var(--ink);border-radius:22px;background:var(--card);
+    box-shadow:7px 7px 0 rgba(32,27,21,.12);padding:24px;margin-bottom:20px;
+  }
+  .formula-line{font-size:clamp(20px,2.5vw,28px);font-weight:900;text-align:center;line-height:1.7;}
+  .formula-line em{font-style:normal;color:var(--red);}
+  .formula-note{font-size:14px;color:var(--ink-soft);text-align:center;margin-top:8px;}
+  .example{
+    margin-top:14px;padding-top:14px;border-top:2px dashed var(--line);
+    font-size:14px;color:var(--ink-soft);text-align:center;
+  }
+  .example b{color:var(--ink);}
+  .three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px;}
+  .three .card{padding:14px;}
+  .three h3{font-size:16px;margin:4px 0 2px;}
+  .three p{font-size:13px;}
+  .three .ico{width:30px;height:30px;display:block;margin-bottom:6px;}
+
+  .system-note{
+    border:2px dashed var(--line);border-radius:16px;background:rgba(255,253,246,.7);
+    padding:14px 16px;font-size:14px;color:var(--ink-soft);
+  }
+  .system-note b{color:var(--ink);}
+
+  footer{max-width:1120px;margin:0 auto;padding:26px 6vw 44px;font-size:12.5px;color:var(--ink-soft);}
+  footer b{color:var(--ink);}
+
+  @media (max-width:980px){
+    .hero-grid,.two-cards,.push-grid{grid-template-columns:1fr;gap:22px;}
+    .hero{min-height:auto;padding-top:7vh;}
+    .three{grid-template-columns:1fr 1fr;}
+    .panel{min-height:auto;padding:7vh 6vw;}
+  }
+  @media (max-width:560px){
+    .three{grid-template-columns:1fr;}
+    .lenz{grid-template-columns:1fr;}
+    h1{font-size:clamp(36px,10vw,52px);}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto;}
+  }
+</style>
+</head>
+<body>
+
+<header class="panel hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">ELI5 · 一分钟看懂</span>
+      <h1>磁铁一动，<br><span class="hot">灯就亮</span></h1>
+      <p class="lede">法拉第定律只有一句话：<b>穿过线圈的磁力线条数变得越快，灯越亮。</b></p>
+      <p class="scroll">拖一拖滑块，看灯什么时候亮 ↓</p>
+    </div>
+
+    <div class="stage">
+      <div class="stage-bar">
+        <div class="chip">圈里的磁力线 <span class="bar"><i id="fluxBar"></i></span> <b id="fluxCount">2</b></div>
+        <div class="chip">灯 <b id="lamp">不亮</b></div>
+        <div class="chip">正在 <b id="trend">不变 —</b></div>
+      </div>
+      <svg id="lab" viewBox="0 0 900 520" role="img" aria-label="磁铁、线圈和灯泡：拖动磁铁，灯随磁力线条数的变化而亮">
+        <defs>
+          <radialGradient id="glowGrad">
+            <stop offset="0" stop-color="rgba(242,193,78,.85)"/>
+            <stop offset="1" stop-color="rgba(242,193,78,0)"/>
+          </radialGradient>
+          <marker id="eHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+            <path d="M0 0 L10 5 L0 10 z" fill="#d9822b"/>
+          </marker>
+        </defs>
+
+        <line x1="70" y1="330" x2="640" y2="330" stroke="rgba(32,27,21,.22)" stroke-width="2" stroke-dasharray="6 8"/>
+
+        <path d="M680 230 L760 208 L805 200" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M805 260 L760 300 L680 430" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <g id="coil">
+          <ellipse cx="680" cy="330" rx="64" ry="100" fill="none" stroke="#a8742f" stroke-width="7"/>
+          <ellipse cx="674" cy="330" rx="64" ry="100" fill="none" stroke="#c08a33" stroke-width="4"/>
+          <ellipse cx="668" cy="330" rx="64" ry="100" fill="none" stroke="#d8a34b" stroke-width="4"/>
+        </g>
+        <text x="680" y="470" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink-soft)">线圈</text>
+
+        <circle id="glow" cx="805" cy="230" r="82" fill="url(#glowGrad)" opacity="0"/>
+        <circle cx="805" cy="230" r="30" fill="#fffbe8" stroke="var(--ink)" stroke-width="3"/>
+        <path d="M795 222 L801 232 L807 224 L813 234" fill="none" stroke="var(--orange)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="791" y="258" width="28" height="16" rx="3" fill="#c9c2b2" stroke="var(--ink)" stroke-width="2"/>
+        <text x="805" y="300" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink-soft)">小灯泡</text>
+
+        <g id="eArrows" opacity="0"></g>
+
+        <g id="magnet" transform="translate(300,330)">
+          <rect x="-75" y="-35" width="75" height="70" rx="9" fill="var(--blue)" stroke="var(--ink)" stroke-width="3"/>
+          <rect x="0" y="-35" width="75" height="70" rx="9" fill="var(--red)" stroke="var(--ink)" stroke-width="3"/>
+          <line x1="0" y1="-31" x2="0" y2="31" stroke="rgba(255,250,240,.8)" stroke-width="2"/>
+          <text x="-37" y="8" text-anchor="middle" font-size="25" font-weight="900" fill="#fff">S</text>
+          <text x="37" y="8" text-anchor="middle" font-size="25" font-weight="900" fill="#fff">N</text>
+          <text x="0" y="-48" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink-soft)">磁铁</text>
+        </g>
+      </svg>
+
+      <div class="stage-controls">
+        <label for="magRange">拖动滑块</label>
+        <input id="magRange" type="range" min="150" max="520" step="1" value="300">
+        <button id="autoBtn" type="button">自动来回</button>
+      </div>
+      <div class="caption" id="caption">停：条数不变，灯不亮。</div>
+      <div class="legend">
+        <span><i style="background:var(--blue)"></i>S 极</span>
+        <span><i style="background:var(--red)"></i>N 极</span>
+        <span><i style="background:#a8742f"></i>线圈</span>
+        <span><i style="background:var(--orange)"></i>电流 / 电场推力</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="panel">
+  <div class="wrap">
+    <div class="sec-head"><div class="num">1</div><h2>线圈只数一个东西</h2></div>
+    <div class="two-cards">
+      <div class="card">
+        <svg viewBox="0 0 460 260" role="img" aria-label="磁铁在远处，只有三条磁力线穿过线圈">
+          <ellipse cx="350" cy="130" rx="46" ry="76" fill="none" stroke="#a8742f" stroke-width="6"/>
+          <g stroke="var(--orange)" stroke-width="2.4" fill="none" opacity=".85">
+            <path d="M150 100 Q240 82 322 100"/>
+            <path d="M150 130 Q238 130 326 130"/>
+            <path d="M150 160 Q240 178 322 160"/>
+          </g>
+          <g>
+            <rect x="60" y="106" width="90" height="48" rx="7" fill="var(--blue)" stroke="var(--ink)" stroke-width="2.5"/>
+            <rect x="105" y="106" width="45" height="48" rx="0" fill="var(--red)" stroke="none"/>
+            <rect x="105" y="106" width="45" height="48" rx="7" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
+            <text x="82" y="138" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">S</text>
+            <text x="128" y="138" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">N</text>
+          </g>
+          <text x="230" y="248" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink-soft)">远：穿过 3 条</text>
+        </svg>
+        <h3>远处：<span class="big-count">3</span> <small>条</small></h3>
+        <p>磁力线稀，穿进线圈的少。</p>
+      </div>
+
+      <div class="card">
+        <svg viewBox="0 0 460 260" role="img" aria-label="磁铁在近处，九条磁力线穿过线圈">
+          <ellipse cx="350" cy="130" rx="46" ry="76" fill="none" stroke="#a8742f" stroke-width="6"/>
+          <g stroke="var(--orange)" stroke-width="2.2" fill="none" opacity=".9">
+            <path d="M220 58 Q290 50 328 58"/>
+            <path d="M220 72 Q288 65 331 73"/>
+            <path d="M220 86 Q286 80 334 87"/>
+            <path d="M220 100 Q284 95 337 101"/>
+            <path d="M220 114 Q284 110 339 115"/>
+            <path d="M220 128 Q284 125 340 129"/>
+            <path d="M220 142 Q284 147 339 143"/>
+            <path d="M220 156 Q286 162 337 157"/>
+            <path d="M220 170 Q288 178 334 173"/>
+          </g>
+          <g>
+            <rect x="130" y="106" width="90" height="48" rx="7" fill="var(--blue)" stroke="var(--ink)" stroke-width="2.5"/>
+            <rect x="175" y="106" width="45" height="48" rx="0" fill="var(--red)" stroke="none"/>
+            <rect x="175" y="106" width="45" height="48" rx="7" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
+            <text x="152" y="138" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">S</text>
+            <text x="198" y="138" text-anchor="middle" font-size="18" font-weight="900" fill="#fff">N</text>
+          </g>
+          <text x="230" y="248" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink-soft)">近：穿过 9 条</text>
+        </svg>
+        <h3>近处：<span class="big-count">9</span> <small>条</small></h3>
+        <p>磁力线密，穿进线圈的多。</p>
+      </div>
+    </div>
+    <p style="margin-top:20px;font-size:17px;color:var(--ink-soft);max-width:900px">线圈真正在意的，不是“现在有几条”，而是<b>“每秒变几条”</b>。条数不变，它一点反应也没有。</p>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="wrap">
+    <div class="sec-head"><div class="num">2</div><h2>条数一变，线圈上就有一圈推力</h2></div>
+    <div class="push-grid">
+      <div>
+        <svg viewBox="0 0 480 420" role="img" aria-label="线圈上的一圈切向推力箭头">
+          <ellipse cx="240" cy="210" rx="118" ry="150" fill="#fffdf6" stroke="#a8742f" stroke-width="7"/>
+          <g stroke="var(--orange)" stroke-width="4" fill="none" stroke-linecap="round" marker-end="url(#pushHead)">
+            <line x1="358" y1="200" x2="358" y2="220"/>
+            <line x1="323" y1="315" x2="323" y2="335"/>
+            <line x1="250" y1="360" x2="230" y2="360"/>
+            <line x1="157" y1="335" x2="157" y2="315"/>
+            <line x1="122" y1="220" x2="122" y2="200"/>
+            <line x1="157" y1="105" x2="157" y2="85"/>
+            <line x1="230" y1="60" x2="250" y2="60"/>
+            <line x1="323" y1="85" x2="323" y2="105"/>
+          </g>
+          <defs><marker id="pushHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#d9822b"/></marker></defs>
+          <circle cx="157" cy="315" r="9" fill="var(--yellow)" stroke="var(--ink)" stroke-width="2"/>
+          <text x="240" y="410" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink-soft)">这一圈推力，就是电场</text>
+        </svg>
+      </div>
+      <div class="push-copy">
+        <p>磁力线条数一变，线圈上就出现<b>一圈推力</b>。这圈推力叫<b>电场</b>。</p>
+        <p>它沿着线圈推电荷，电荷绕圈跑，电流就来了；条数变得越快，推力越大。</p>
+        <div class="lenz">
+          <div class="mini">
+            <svg viewBox="0 0 160 100" role="img" aria-label="磁铁靠近，线圈往外顶">
+              <ellipse cx="126" cy="50" rx="16" ry="34" fill="none" stroke="#a8742f" stroke-width="5"/>
+              <rect x="14" y="34" width="44" height="32" rx="5" fill="var(--blue)" stroke="var(--ink)" stroke-width="2"/>
+              <rect x="36" y="34" width="22" height="32" fill="var(--red)"/>
+              <rect x="36" y="34" width="22" height="32" rx="5" fill="none" stroke="var(--ink)" stroke-width="2"/>
+              <line x1="62" y1="50" x2="82" y2="50" stroke="var(--red)" stroke-width="4" marker-end="url(#miniHead)"/>
+              <line x1="118" y1="20" x2="92" y2="20" stroke="var(--orange)" stroke-width="4" marker-end="url(#miniHead)"/>
+              <defs><marker id="miniHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/></marker></defs>
+            </svg>
+            <b>靠近：往外顶</b>
+            <span>线圈的磁场想拦住条数变多。</span>
+          </div>
+          <div class="mini">
+            <svg viewBox="0 0 160 100" role="img" aria-label="磁铁远离，线圈往里拉">
+              <ellipse cx="126" cy="50" rx="16" ry="34" fill="none" stroke="#a8742f" stroke-width="5"/>
+              <rect x="14" y="34" width="44" height="32" rx="5" fill="var(--blue)" stroke="var(--ink)" stroke-width="2"/>
+              <rect x="36" y="34" width="22" height="32" fill="var(--red)"/>
+              <rect x="36" y="34" width="22" height="32" rx="5" fill="none" stroke="var(--ink)" stroke-width="2"/>
+              <line x1="62" y1="50" x2="42" y2="50" stroke="var(--red)" stroke-width="4" marker-end="url(#miniHead2)"/>
+              <line x1="118" y1="20" x2="146" y2="20" stroke="var(--orange)" stroke-width="4" marker-end="url(#miniHead2)"/>
+              <defs><marker id="miniHead2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="context-stroke"/></marker></defs>
+            </svg>
+            <b>远离：往里拉</b>
+            <span>线圈换了个方向，想拦住条数变少。</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="wrap">
+    <div class="sec-head"><div class="num">3</div><h2>一句话，两个符号</h2></div>
+
+    <div class="formula-card">
+      <div class="formula-line">电动势 ＝ <em>−</em>（磁力线条数变化 ÷ 用的时间）</div>
+      <div class="formula-note">线圈有 N 圈，就把每圈的推劲叠加：电动势 ＝ −N ×（条数变化 ÷ 时间）</div>
+      <div class="example">例：100 圈线圈，0.1 秒里磁通量变了 0.02 韦伯 → 电动势 <b>20 伏</b>。</div>
+    </div>
+
+    <div class="three">
+      <div class="card"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="12" width="14" height="24" rx="3" fill="#2f6f9f" stroke="#201b15" stroke-width="2"/><rect x="22" y="12" width="14" height="24" rx="3" fill="#c94f3d" stroke="#201b15" stroke-width="2"/><line x1="22" y1="14" x2="22" y2="34" stroke="#fff" stroke-width="1.5" opacity=".8"/></svg><h3>磁铁更强</h3><p>穿过线圈的条数更多，变化也更大。</p></div>
+      <div class="card"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><line x1="4" y1="16" x2="12" y2="16" stroke="#d9822b" stroke-width="2.5" stroke-linecap="round"/><line x1="4" y1="24" x2="12" y2="24" stroke="#d9822b" stroke-width="2.5" stroke-linecap="round"/><line x1="4" y1="32" x2="12" y2="32" stroke="#d9822b" stroke-width="2.5" stroke-linecap="round"/><path d="M16 24 H38 M30 16 L38 24 L30 32" fill="none" stroke="#2f6f9f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>动得更快</h3><p>同样一段路，条数变化得更快，灯更亮。</p></div>
+      <div class="card"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="24" rx="17" ry="11" fill="none" stroke="#a8742f" stroke-width="2.5"/><ellipse cx="24" cy="24" rx="12" ry="8" fill="none" stroke="#d8a34b" stroke-width="2.5"/><ellipse cx="24" cy="24" rx="7" ry="5" fill="none" stroke="#e0b05a" stroke-width="2.5"/></svg><h3>圈数更多</h3><p>每一圈的推劲叠起来，电压更高。</p></div>
+    </div>
+
+    <p style="font-size:17px;color:var(--ink-soft);margin-bottom:16px;max-width:900px"><b>负号</b>就是楞次定律：感应出来的电流，总想用自己的磁场拦住原来的变化。靠近时往外顶，远离时往里拉。不是大自然爱唱反调，是能量账。</p>
+
+    <div class="system-note"><b>体系里的一句话：</b>这不是“磁场生出电场”的因果故事。电场和磁场是同一张曲率 F 的两副面孔；法拉第定律是 dF = 0 的时间-空间投影，圈内 B 的变化与圈边 E 的环量是同一笔账的两侧，没有谁先谁后。</div>
+  </div>
+</section>
+
+<footer>
+  <b>天行新学 · ELI5 图解</b> · 2026-12-08 · 磁力线条数为示意，真实磁场连续；严格口径以磁单极词条、电磁场总纲与相关论文为准。
+</footer>
+
+<script>
+(function(){
+  const svg = document.getElementById('lab');
+  if(!svg) return;
+  const magnet = document.getElementById('magnet');
+  const range = document.getElementById('magRange');
+  const autoBtn = document.getElementById('autoBtn');
+  const fluxBar = document.getElementById('fluxBar');
+  const fluxCount = document.getElementById('fluxCount');
+  const lampEl = document.getElementById('lamp');
+  const trendEl = document.getElementById('trend');
+  const caption = document.getElementById('caption');
+  const glow = document.getElementById('glow');
+  const eArrows = document.getElementById('eArrows');
+
+  const coil = {x:680, y:330, rx:64, ry:100};
+  let mx = 300, v = 0, auto = false, phase = 0, last = performance.now(), lastInput = performance.now();
+
+  // 线圈上的切向箭头：8 个，绕椭圆一圈
+  for(let i = 0; i < 8; i++){
+    const a = i * Math.PI / 4;
+    const px = coil.x + coil.rx * Math.cos(a);
+    const py = coil.y + coil.ry * Math.sin(a);
+    let tx = -coil.rx * Math.sin(a);
+    let ty = coil.ry * Math.cos(a);
+    const len = Math.hypot(tx, ty) || 1;
+    tx = tx / len; ty = ty / len;
+    const L = 26;
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', (px - tx * L / 2).toFixed(1));
+    line.setAttribute('y1', (py - ty * L / 2).toFixed(1));
+    line.setAttribute('x2', (px + tx * L / 2).toFixed(1));
+    line.setAttribute('y2', (py + ty * L / 2).toFixed(1));
+    line.setAttribute('stroke', '#d9822b');
+    line.setAttribute('stroke-width', '3.5');
+    line.setAttribute('stroke-linecap', 'round');
+    line.setAttribute('marker-end', 'url(#eHead)');
+    eArrows.appendChild(line);
+  }
+
+  function fluxAt(x){
+    const g = Math.max(20, coil.x - (x + 75));
+    return 100 / Math.pow(1 + Math.pow(g / 160, 2), 1.2);
+  }
+
+  function setMagnet(x){
+    mx = x;
+    magnet.setAttribute('transform', 'translate(' + x + ',330)');
+  }
+
+  function update(speed){
+    const flux = fluxAt(mx);
+    const lamp = Math.min(1, Math.abs(speed) / 190) * (0.35 + 0.65 * flux / 100);
+    fluxBar.style.width = flux.toFixed(0) + '%';
+    fluxCount.textContent = Math.max(0, Math.round(flux / 8));
+    glow.setAttribute('opacity', (lamp * 0.9).toFixed(2));
+    eArrows.setAttribute('opacity', lamp.toFixed(2));
+    eArrows.setAttribute('transform', speed < 0 ? 'translate(1360,0) scale(-1,1)' : '');
+    const lit = lamp > 0.08;
+    lampEl.textContent = lit ? '亮' : '不亮';
+    lampEl.classList.toggle('on', lit);
+
+    let trend = '不变 —';
+    let cls = '';
+    if(Math.abs(speed) > 8){
+      if(speed > 0){ trend = '变多 ↑'; cls = 't-up'; }
+      else { trend = '变少 ↓'; cls = 't-down'; }
+    }
+    trendEl.textContent = trend;
+    trendEl.className = cls;
+
+    if(!lit){
+      caption.textContent = '停：条数不变，灯不亮。';
+    }else if(speed > 8){
+      caption.textContent = '靠近：条数变多，灯亮；线圈想把磁铁顶回去。';
+    }else if(speed < -8){
+      caption.textContent = '远离：条数变少，灯亮；线圈想把磁铁拉回来。';
+    }else{
+      caption.textContent = '动得太慢：条数变化太小，灯不亮。';
+    }
+  }
+
+  function frame(now){
+    let dt = (now - last) / 1000;
+    last = now;
+    if(dt <= 0 || dt > 0.2) dt = 0.016;
+
+    if(auto){
+      phase += dt * 1.15;
+      const newX = 335 + 185 * Math.sin(phase);
+      v = 185 * 1.15 * Math.cos(phase);
+      setMagnet(newX);
+      range.value = String(Math.round(newX));
+    }else{
+      v *= Math.pow(0.015, dt);
+      setMagnet(mx);
+    }
+
+    update(v);
+    requestAnimationFrame(frame);
+  }
+
+  range.addEventListener('input', function(){
+    const now = performance.now();
+    const dt = Math.max(0.016, (now - lastInput) / 1000);
+    lastInput = now;
+    const newX = parseFloat(range.value);
+    v = (newX - mx) / dt;
+    auto = false;
+    autoBtn.classList.remove('on');
+    autoBtn.textContent = '自动来回';
+    setMagnet(newX);
+    update(v);
+  });
+
+  autoBtn.addEventListener('click', function(){
+    auto = !auto;
+    if(auto){
+      const s = Math.max(-1, Math.min(1, (mx - 335) / 185));
+      phase = Math.asin(s);
+    }
+    autoBtn.classList.toggle('on', auto);
+    autoBtn.textContent = auto ? '停一下' : '自动来回';
+  });
+
+  update(0);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
