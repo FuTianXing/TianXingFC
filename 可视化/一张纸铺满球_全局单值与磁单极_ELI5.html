@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>一张纸铺满球 · 全局单值与磁单极 · ELI5</title>
+<style>
+  :root{
+    --paper:#f7f1e1;
+    --card:#fffdf6;
+    --ink:#201b15;
+    --ink-soft:#5c5347;
+    --line:#d8ccb5;
+    --blue:#2f6f9f;
+    --blue-soft:#dceaf3;
+    --orange:#d9822b;
+    --orange-soft:#fae8d2;
+    --red:#c94f3d;
+    --green:#3f8f6b;
+    --yellow:#f2c14e;
+    --sans:"PingFang SC","Microsoft YaHei","Noto Sans SC","Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.75;
+    background-image:radial-gradient(rgba(32,27,21,.075) 1px, transparent 1px);
+    background-size:26px 26px;
+    overflow-x:hidden;
+  }
+  .panel{
+    min-height:88vh;padding:8vh 6vw;border-bottom:2px dashed var(--line);
+    display:flex;align-items:center;
+  }
+  .hero{min-height:100vh;padding-top:7vh;}
+  .wrap{width:100%;max-width:1100px;margin:0 auto;}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:42px;align-items:center;}
+  .eyebrow{
+    display:inline-block;font-size:13px;font-weight:800;letter-spacing:.14em;
+    color:var(--blue);border:2px solid var(--blue);border-radius:999px;padding:5px 12px;
+    background:var(--card);
+  }
+  h1{font-size:clamp(40px,5.2vw,64px);line-height:1.06;font-weight:900;margin:20px 0 16px;letter-spacing:.01em;}
+  h1 .q{color:var(--red);}
+  .lede{font-size:20px;color:var(--ink-soft);line-height:1.85;max-width:620px;}
+  .lede b{color:var(--ink);background:linear-gradient(transparent 62%, rgba(242,193,78,.55) 62%);padding:0 2px;white-space:nowrap;}
+  .scroll{margin-top:30px;font-size:14px;font-weight:800;color:var(--ink-soft);letter-spacing:.12em;}
+  .art svg{width:100%;height:auto;display:block;}
+
+  .sec-head{display:flex;align-items:center;gap:14px;margin-bottom:26px;}
+  .num{
+    flex:none;width:48px;height:48px;border-radius:50%;background:var(--ink);color:var(--card);
+    display:grid;place-items:center;font-size:20px;font-weight:900;
+  }
+  h2{font-size:clamp(30px,4vw,48px);line-height:1.15;font-weight:900;letter-spacing:.01em;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;}
+  .copy p{font-size:19px;color:var(--ink-soft);line-height:1.85;margin:10px 0;max-width:460px;}
+  .copy b{color:var(--ink);background:linear-gradient(transparent 62%, rgba(242,193,78,.55) 62%);padding:0 2px;}
+
+  .two-cards{display:grid;grid-template-columns:1fr 1fr;gap:22px;}
+  .card{
+    position:relative;border:3px solid var(--ink);border-radius:22px;background:var(--card);
+    padding:18px 18px 20px;box-shadow:7px 7px 0 rgba(32,27,21,.12);
+  }
+  .card.good{background:linear-gradient(180deg,#fffdf6,#f3fbf6);}
+  .card.bad{background:linear-gradient(180deg,#fffdf6,#fdf1ec);}
+  .card svg{width:100%;height:auto;display:block;margin-bottom:10px;}
+  .card h3{font-size:21px;font-weight:900;margin-bottom:2px;}
+  .card p{font-size:15px;color:var(--ink-soft);}
+  .stamp{
+    position:absolute;right:16px;bottom:14px;transform:rotate(-7deg);
+    font-size:13px;font-weight:900;letter-spacing:.08em;padding:5px 10px;border-radius:8px;border:2px solid currentColor;
+  }
+  .card.good .stamp{color:var(--green);}
+  .card.bad .stamp{color:var(--red);}
+  .note{margin-top:22px;font-size:16px;color:var(--ink-soft);max-width:900px;}
+
+  .interactive{display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center;}
+  .controls p{font-size:18px;color:var(--ink-soft);margin:8px 0;max-width:440px;}
+  .buttons{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 14px;}
+  button{
+    font:inherit;font-size:16px;font-weight:900;color:var(--ink);background:var(--card);
+    border:3px solid var(--ink);border-radius:999px;padding:10px 20px;cursor:pointer;
+    box-shadow:4px 4px 0 rgba(32,27,21,.12);transition:transform .1s, box-shadow .1s;
+  }
+  button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(32,27,21,.12);}
+  button.on{background:var(--ink);color:var(--card);}
+  .readout{display:flex;align-items:baseline;gap:10px;margin:8px 0;font-size:15px;color:var(--ink-soft);}
+  .readout b{font-size:28px;color:var(--ink);}
+  .caption{font-size:18px;font-weight:800;margin-top:8px;min-height:58px;}
+  .small{font-size:13.5px;color:var(--ink-soft);margin-top:10px;}
+
+  .mono{opacity:0;transition:opacity .25s;}
+  .mono.on{opacity:1;}
+
+  .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:26px;}
+  .step{
+    border:2px solid var(--ink);border-radius:16px;background:var(--card);padding:15px;
+    box-shadow:4px 4px 0 rgba(32,27,21,.1);min-height:150px;
+  }
+  .step .k{font-size:12px;font-weight:900;letter-spacing:.12em;color:var(--blue);}
+  .step h3{font-size:17px;line-height:1.4;margin:6px 0 6px;}
+  .step p{font-size:13px;color:var(--ink-soft);line-height:1.65;}
+  .step .icon{font-size:26px;line-height:1;margin-bottom:6px;}
+
+  .nots{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:30px;}
+  .not{border:2px dashed var(--line);border-radius:16px;background:rgba(255,253,246,.7);padding:14px;}
+  .not h3{font-size:15.5px;margin-bottom:4px;}
+  .not p{font-size:13px;color:var(--ink-soft);line-height:1.65;}
+  .not .x{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;font-weight:900;font-size:14px;margin-right:6px;}
+
+  .banner{
+    border:4px solid var(--ink);border-radius:24px;background:var(--yellow);
+    padding:26px 28px;text-align:center;font-size:clamp(20px,2.6vw,28px);font-weight:900;line-height:1.6;
+    box-shadow:8px 8px 0 rgba(32,27,21,.14);
+  }
+  .banner small{display:block;font-size:14px;font-weight:700;color:rgba(32,27,21,.7);margin-top:8px;}
+
+  footer{max-width:1100px;margin:0 auto;padding:28px 6vw 46px;font-size:12.5px;color:var(--ink-soft);}
+  footer b{color:var(--ink);}
+
+  @media (max-width:900px){
+    .hero-grid,.grid2,.two-cards,.interactive{grid-template-columns:1fr;gap:22px;}
+    .hero{min-height:auto;padding-top:8vh;}
+    .flow{grid-template-columns:1fr 1fr;}
+    .nots{grid-template-columns:1fr;}
+    .panel{min-height:auto;padding:7vh 6vw;}
+  }
+  @media (max-width:560px){
+    .flow{grid-template-columns:1fr;}
+    h1{font-size:clamp(38px,11vw,56px);}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto;}
+  }
+</style>
+</head>
+<body>
+
+<header class="panel hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">ELI5 · 一张图看懂</span>
+      <h1>一张纸，<br>能铺满一个<span class="q">球</span>吗？</h1>
+      <p class="lede">基准方向场“全局单值”，说的就是：整张空间能不能用<b>一张纸铺满</b>，不剪、不补。</p>
+      <p class="scroll">往下看 ↓</p>
+    </div>
+    <div class="art">
+      <svg viewBox="0 0 560 480" role="img" aria-label="一个球，上面盖着一张纸，纸的边缘有一道接缝">
+        <circle cx="280" cy="250" r="150" fill="#fff8e8" stroke="var(--ink)" stroke-width="4"/>
+        <path d="M92 178 Q180 132 280 170 T468 168 L468 250 Q380 214 280 250 T92 250 Z"
+              fill="rgba(47,111,159,.16)" stroke="var(--blue)" stroke-width="3"/>
+        <g stroke="rgba(47,111,159,.45)" stroke-width="1.4" fill="none">
+          <path d="M120 186 L120 244"/><path d="M170 170 L170 240"/><path d="M220 162 L220 238"/>
+          <path d="M270 168 L270 246"/><path d="M320 174 L320 246"/><path d="M370 170 L370 242"/>
+          <path d="M420 172 L420 240"/>
+          <path d="M100 205 Q200 176 300 208 T460 200"/>
+        </g>
+        <line x1="118" y1="250" x2="442" y2="250" stroke="var(--red)" stroke-width="4" stroke-dasharray="11 9"/>
+        <text x="280" y="230" text-anchor="middle" font-size="54" font-weight="900" fill="var(--red)">?</text>
+        <text x="280" y="438" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink-soft)">球面：总得有一道缝</text>
+        <g transform="translate(112,160) rotate(-8)">
+          <rect x="0" y="0" width="96" height="34" rx="6" fill="rgba(255,253,246,.9)" stroke="var(--ink)" stroke-width="2"/>
+          <text x="48" y="23" text-anchor="middle" font-size="15" font-weight="800" fill="var(--blue)">纸</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<section class="panel">
+  <div class="wrap">
+    <div class="sec-head"><div class="num">1</div><h2>每个点，一把量角器</h2></div>
+    <div class="grid2">
+      <div class="art">
+        <svg viewBox="0 0 560 420" role="img" aria-label="网格上的小量角器，每个有一条 0 度线">
+          <g>
+            <g transform="translate(90,100)"><circle r="27" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/><line class="dial-line" x1="0" y1="0" x2="0" y2="-21" stroke="var(--blue)" stroke-width="4" stroke-linecap="round" transform="rotate(-18)"/><circle r="3" fill="var(--ink)"/></g>
+            <g transform="translate(210,100)"><circle r="27" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/><line class="dial-line" x1="0" y1="0" x2="0" y2="-21" stroke="var(--blue)" stroke-width="4" stroke-linecap="round" transform="rotate(8)"/><circle r="3" fill="var(--ink)"/></g>
+            <g transform="translate(330,100)"><circle r="27" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/><line class="dial-line" x1="0" y1="0" x2="0" y2="-21" stroke="var(--blue)" stroke-width="4" stroke-linecap="round" transform="rotate(30)"/><circle r="3" fill="var(--ink)"/></g>
+            <g transform="translate(450,100)"><circle r="27" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/><line class="dial-line" x1="0" y1="0" x2="0" y2="-21" stroke="var(--blue)" stroke-width="4" stroke-linecap="round" transform="rotate(-6)"/><circle r="3" fill="var(--ink)"/></g>
+
+            <g transform="translate(90,210)"><circle r="27" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/><line class="dial-line" x1="0" y1="0" x2="0" y2="-21" stroke="var(--blue)" stroke-width="4" stroke-linecap="round" transform="rotate(16)"/><circle r="3" fill="var(--ink)"/></g>
+            <g transform="translate(210,210)"><circle r="27" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/><line class="dial-line" x1="0" y1="0" x2="0" y2="-21" stroke="var(--blue)" stroke-width="4" stroke-linecap="round" transform="rotate(42)"/><circle r="3" fill="var(--ink)"/></g>
+            <g transform="translate(330,210)"><circle r="27" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/><line class="dial-line" x1="0" y1="0" x2="0" y2="-21" stroke="var(--blue)" stroke-width="4" stroke-linecap="round" transform="rotate(-2)"/><circle r="3" fill="var(--ink)"/></g>
+            <g transform="translate(450,210)"><circle r="27" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/><line class="dial-line" x1="0" y1="0" x2="0" y2="-21" stroke="var(--blue)" stroke-width="4" stroke-linecap="round" transform="rotate(24)"/><circle r="3" fill="var(--ink)"/></g>
+
+            <g transform="translate(90,320)"><circle r="27" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/><line class="dial-line" x1="0" y1="0" x2="0" y2="-21" stroke="var(--blue)" stroke-width="4" stroke-linecap="round" transform="rotate(-12)"/><circle r="3" fill="var(--ink)"/></g>
+            <g transform="translate(210,320)"><circle r="27" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/><line class="dial-line" x1="0" y1="0" x2="0" y2="-21" stroke="var(--blue)" stroke-width="4" stroke-linecap="round" transform="rotate(28)"/><circle r="3" fill="var(--ink)"/></g>
+            <g transform="translate(330,320)"><circle r="27" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/><line class="dial-line" x1="0" y1="0" x2="0" y2="-21" stroke="var(--blue)" stroke-width="4" stroke-linecap="round" transform="rotate(4)"/><circle r="3" fill="var(--ink)"/></g>
+            <g transform="translate(450,320)"><circle r="27" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/><line class="dial-line" x1="0" y1="0" x2="0" y2="-21" stroke="var(--blue)" stroke-width="4" stroke-linecap="round" transform="rotate(-24)"/><circle r="3" fill="var(--ink)"/></g>
+          </g>
+          <path d="M385 70 Q420 45 455 62" fill="none" stroke="var(--orange)" stroke-width="3" stroke-linecap="round"/>
+          <text x="458" y="66" font-size="17" font-weight="900" fill="var(--orange)">0° 线</text>
+          <text x="280" y="392" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink-soft)">0° 线可以慢慢转；转出来的弯，就是场</text>
+        </svg>
+      </div>
+      <div class="copy">
+        <p>每个格点有一把量角器，<b>0° 线</b>就是基准方向。所有 0° 线的排布，叫<b>基准方向场</b>。</p>
+        <p>它不是“所有线都一样”。线可以慢慢转，像风慢慢转弯；转出来的弯，就是场。</p>
+        <p>“全局单值”只问一件事：这些 0° 线能不能在整张空间上连成一片，没有接缝。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="wrap">
+    <div class="sec-head"><div class="num">2</div><h2>一张纸，铺得满吗？</h2></div>
+    <div class="two-cards">
+      <div class="card good">
+        <svg viewBox="0 0 520 330" role="img" aria-label="一张平整的纸铺满平面，上面有方向不同的箭头">
+          <rect x="30" y="26" width="460" height="250" rx="14" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/>
+          <g stroke="rgba(47,111,159,.18)" stroke-width="1.2" fill="none">
+            <path d="M90 26 V276"/><path d="M150 26 V276"/><path d="M210 26 V276"/><path d="M270 26 V276"/><path d="M330 26 V276"/><path d="M390 26 V276"/><path d="M450 26 V276"/>
+            <path d="M30 76 H490"/><path d="M30 126 H490"/><path d="M30 176 H490"/><path d="M30 226 H490"/>
+          </g>
+          <g stroke="var(--blue)" stroke-width="3" stroke-linecap="round">
+            <line x1="80" y1="80" x2="108" y2="70"/><line x1="160" y1="120" x2="186" y2="136"/>
+            <line x1="250" y1="80" x2="272" y2="58"/><line x1="340" y1="130" x2="332" y2="160"/>
+            <line x1="420" y1="80" x2="446" y2="94"/><line x1="100" y1="210" x2="128" y2="202"/>
+            <line x1="220" y1="210" x2="244" y2="232"/><line x1="350" y1="210" x2="378" y2="198"/>
+          </g>
+          <g fill="var(--blue)">
+            <circle cx="80" cy="80" r="4"/><circle cx="160" cy="120" r="4"/><circle cx="250" cy="80" r="4"/>
+            <circle cx="340" cy="130" r="4"/><circle cx="420" cy="80" r="4"/><circle cx="100" cy="210" r="4"/>
+            <circle cx="220" cy="210" r="4"/><circle cx="350" cy="210" r="4"/>
+          </g>
+          <g transform="translate(340,230) rotate(-7)">
+            <rect x="0" y="0" width="118" height="34" rx="7" fill="#eaf7ef" stroke="var(--green)" stroke-width="3"/>
+            <text x="59" y="24" text-anchor="middle" font-size="16" font-weight="900" fill="var(--green)">不剪 / 不补</text>
+          </g>
+        </svg>
+        <h3>平面：一张纸铺满</h3>
+        <p>整张空间一个片，0° 线连成一片。</p>
+        <span class="stamp">全局单值</span>
+      </div>
+
+      <div class="card bad">
+        <svg viewBox="0 0 520 330" role="img" aria-label="球面被接缝分成上下两片">
+          <defs>
+            <clipPath id="ballClip"><circle cx="260" cy="160" r="112"/></clipPath>
+          </defs>
+          <circle cx="260" cy="160" r="112" fill="#fff8e8" stroke="var(--ink)" stroke-width="3"/>
+          <g clip-path="url(#ballClip)">
+            <rect x="140" y="40" width="240" height="120" fill="rgba(47,111,159,.16)"/>
+            <rect x="140" y="160" width="240" height="120" fill="rgba(217,130,43,.16)"/>
+            <line x1="140" y1="160" x2="380" y2="160" stroke="var(--red)" stroke-width="4" stroke-dasharray="10 8"/>
+          </g>
+          <path d="M148 160 A112 112 0 0 1 372 160" fill="none" stroke="var(--blue)" stroke-width="4"/>
+          <path d="M148 160 A112 112 0 0 0 372 160" fill="none" stroke="var(--orange)" stroke-width="4"/>
+          <text x="260" y="88" text-anchor="middle" font-size="15" font-weight="900" fill="var(--blue)">北片</text>
+          <text x="260" y="238" text-anchor="middle" font-size="15" font-weight="900" fill="var(--orange)">南片</text>
+          <g stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round">
+            <line x1="200" y1="120" x2="214" y2="108"/><line x1="310" y1="120" x2="296" y2="108"/>
+            <line x1="200" y1="200" x2="214" y2="212"/><line x1="310" y1="200" x2="296" y2="212"/>
+          </g>
+          <path d="M372 160 Q430 150 440 110" fill="none" stroke="var(--red)" stroke-width="2.5" stroke-linecap="round"/>
+          <text x="442" y="103" font-size="16" font-weight="900" fill="var(--red)">接缝</text>
+          <text x="260" y="310" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink-soft)">再光滑的纸，也包不满一个球</text>
+        </svg>
+        <h3>球面：总得有一道缝</h3>
+        <p>只能分成两片，在接缝上对 0° 标签。</p>
+        <span class="stamp">必须分片</span>
+      </div>
+    </div>
+    <p class="note"><b>全局单值</b>就是左边这样：整张空间一张纸，不剪、不补。球面像右边：做不到，只能分片；分片后接缝上对不对得齐，就是下一节要看的。</p>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="wrap">
+    <div class="sec-head"><div class="num">3</div><h2>接缝绕几圈？</h2></div>
+    <div class="interactive">
+      <div class="art">
+        <svg viewBox="0 0 560 500" role="img" aria-label="接缝上的 0 度标签，绕 0 圈时对齐，绕 1 圈时拧一圈，中心出现磁单极">
+          <path d="M105 250 A175 175 0 0 1 455 250" fill="none" stroke="var(--blue)" stroke-width="4"/>
+          <path d="M105 250 A175 175 0 0 0 455 250" fill="none" stroke="var(--orange)" stroke-width="4"/>
+          <text x="280" y="52" text-anchor="middle" font-size="15" font-weight="900" fill="var(--blue)">北片</text>
+          <text x="280" y="462" text-anchor="middle" font-size="15" font-weight="900" fill="var(--orange)">南片</text>
+          <circle cx="280" cy="250" r="150" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="8 8"/>
+
+          <g id="monopole" class="mono">
+            <g stroke="var(--red)" stroke-width="2.2" stroke-linecap="round" opacity=".75">
+              <line x1="280" y1="250" x2="430" y2="250"/><line x1="280" y1="250" x2="355" y2="120"/>
+              <line x1="280" y1="250" x2="205" y2="120"/><line x1="280" y1="250" x2="130" y2="250"/>
+              <line x1="280" y1="250" x2="205" y2="380"/><line x1="280" y1="250" x2="355" y2="380"/>
+            </g>
+            <circle cx="280" cy="250" r="15" fill="var(--red)" stroke="var(--ink)" stroke-width="2.5"/>
+            <text x="280" y="296" text-anchor="middle" font-size="17" font-weight="900" fill="var(--red)">磁单极</text>
+          </g>
+
+          <g id="seamDials">
+            <g transform="translate(430,250)"><circle r="18" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/><line class="needle" data-base="0" x1="0" y1="0" x2="0" y2="-15" stroke="var(--blue)" stroke-width="3.5" stroke-linecap="round"/><circle r="2.4" fill="var(--ink)"/></g>
+            <g transform="translate(410,325)"><circle r="18" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/><line class="needle" data-base="30" x1="0" y1="0" x2="0" y2="-15" stroke="var(--blue)" stroke-width="3.5" stroke-linecap="round"/><circle r="2.4" fill="var(--ink)"/></g>
+            <g transform="translate(355,380)"><circle r="18" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/><line class="needle" data-base="60" x1="0" y1="0" x2="0" y2="-15" stroke="var(--blue)" stroke-width="3.5" stroke-linecap="round"/><circle r="2.4" fill="var(--ink)"/></g>
+            <g transform="translate(280,400)"><circle r="18" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/><line class="needle" data-base="90" x1="0" y1="0" x2="0" y2="-15" stroke="var(--blue)" stroke-width="3.5" stroke-linecap="round"/><circle r="2.4" fill="var(--ink)"/></g>
+            <g transform="translate(205,380)"><circle r="18" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/><line class="needle" data-base="120" x1="0" y1="0" x2="0" y2="-15" stroke="var(--blue)" stroke-width="3.5" stroke-linecap="round"/><circle r="2.4" fill="var(--ink)"/></g>
+            <g transform="translate(150,325)"><circle r="18" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/><line class="needle" data-base="150" x1="0" y1="0" x2="0" y2="-15" stroke="var(--blue)" stroke-width="3.5" stroke-linecap="round"/><circle r="2.4" fill="var(--ink)"/></g>
+            <g transform="translate(130,250)"><circle r="18" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/><line class="needle" data-base="180" x1="0" y1="0" x2="0" y2="-15" stroke="var(--blue)" stroke-width="3.5" stroke-linecap="round"/><circle r="2.4" fill="var(--ink)"/></g>
+            <g transform="translate(150,175)"><circle r="18" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/><line class="needle" data-base="210" x1="0" y1="0" x2="0" y2="-15" stroke="var(--blue)" stroke-width="3.5" stroke-linecap="round"/><circle r="2.4" fill="var(--ink)"/></g>
+            <g transform="translate(205,120)"><circle r="18" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/><line class="needle" data-base="240" x1="0" y1="0" x2="0" y2="-15" stroke="var(--blue)" stroke-width="3.5" stroke-linecap="round"/><circle r="2.4" fill="var(--ink)"/></g>
+            <g transform="translate(280,100)"><circle r="18" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/><line class="needle" data-base="270" x1="0" y1="0" x2="0" y2="-15" stroke="var(--blue)" stroke-width="3.5" stroke-linecap="round"/><circle r="2.4" fill="var(--ink)"/></g>
+            <g transform="translate(355,120)"><circle r="18" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/><line class="needle" data-base="300" x1="0" y1="0" x2="0" y2="-15" stroke="var(--blue)" stroke-width="3.5" stroke-linecap="round"/><circle r="2.4" fill="var(--ink)"/></g>
+            <g transform="translate(410,175)"><circle r="18" fill="var(--card)" stroke="var(--ink)" stroke-width="2.5"/><line class="needle" data-base="330" x1="0" y1="0" x2="0" y2="-15" stroke="var(--blue)" stroke-width="3.5" stroke-linecap="round"/><circle r="2.4" fill="var(--ink)"/></g>
+          </g>
+        </svg>
+      </div>
+      <div class="controls">
+        <p>把球面分成两片，在接缝上对 0° 标签。沿着接缝走一圈，标签可能绕 0 圈，也可能绕 1 圈。</p>
+        <div class="buttons">
+          <button data-n="0" class="on" type="button">绕 0 圈</button>
+          <button data-n="1" type="button">绕 1 圈</button>
+        </div>
+        <div class="readout">接缝绕数 <b id="winding">0 圈</b></div>
+        <p class="caption" id="seamCaption">绕 0 圈：两片能对齐，铺得平 → 没有磁单极。</p>
+        <p class="small">接缝本身可以挪（叫狄拉克弦）；挪不掉的绕数，才是磁单极。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="wrap">
+    <div class="sec-head"><div class="num">4</div><h2>所以，它是假设</h2></div>
+    <div class="flow">
+      <div class="step">
+        <div class="icon">◎</div>
+        <div class="k">局部</div>
+        <h3>附近没有磁荷</h3>
+        <p>局部方程只说：你身边这一小圈，磁力线没有端点。</p>
+      </div>
+      <div class="step">
+        <div class="icon">?</div>
+        <div class="k">全局</div>
+        <h3>整张空间能一片铺满吗？</h3>
+        <p>从“附近没有”推到“整个空间都没有”，还要问这一句。</p>
+      </div>
+      <div class="step">
+        <div class="icon">▣</div>
+        <div class="k">当前理论</div>
+        <h3>假设：能</h3>
+        <p>所以叫“平凡丛物理学”：默认整张空间一张纸铺满。</p>
+      </div>
+      <div class="step">
+        <div class="icon">⚖</div>
+        <div class="k">实验</div>
+        <h3>找不到单极 → 升为公理</h3>
+        <p>找到单极 → 假设不成立，改用分片、打补丁。</p>
+      </div>
+    </div>
+
+    <div class="nots">
+      <div class="not">
+        <h3><span class="x">×</span>不是“所有 0° 线都一样”</h3>
+        <p>线可以弯，弯就是场；全局单值只问能不能一片铺满。</p>
+      </div>
+      <div class="not">
+        <h3><span class="x">×</span>不是“场为零”</h3>
+        <p>一片铺满的空间里，场照样可以非零；曲率是线怎么弯。</p>
+      </div>
+      <div class="not">
+        <h3><span class="x">×</span>不是“换个规范就能消掉”</h3>
+        <p>规范只是转标签；接缝的绕数转不掉。它是拓扑，不是标签。</p>
+      </div>
+    </div>
+
+    <div class="banner">
+      全局单值 = 一张纸铺满，不剪不补。<br>
+      接缝绕数为零，仍能铺平；绕数不为零，就是磁单极。
+      <small>这就是为什么“基准方向场全局单值”是一条假设，而不是局部方程自动给出的结论。</small>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <b>天行新学 · ELI5 图解</b> · 2026-12-08 · 只做直观解释；严格口径与判据以磁单极词条、电磁场总纲与相关论文为准。
+</footer>
+
+<script>
+(function(){
+  const needles = Array.prototype.slice.call(document.querySelectorAll('#seamDials .needle'));
+  const buttons = Array.prototype.slice.call(document.querySelectorAll('[data-n]'));
+  const winding = document.getElementById('winding');
+  const caption = document.getElementById('seamCaption');
+  const monopole = document.getElementById('monopole');
+
+  function setN(n){
+    needles.forEach(function(line){
+      const base = parseFloat(line.dataset.base) || 0;
+      line.setAttribute('transform', 'rotate(' + (n * base) + ')');
+    });
+    monopole.classList.toggle('on', n === 1);
+    winding.textContent = n + ' 圈';
+    caption.textContent = n === 0
+      ? '绕 0 圈：两片能对齐，铺得平 → 没有磁单极。'
+      : '绕 1 圈：接缝拧了一圈，铺不平 → 磁单极。';
+    buttons.forEach(function(b){
+      b.classList.toggle('on', parseInt(b.dataset.n, 10) === n);
+    });
+  }
+
+  buttons.forEach(function(b){
+    b.addEventListener('click', function(){ setN(parseInt(b.dataset.n, 10)); });
+  });
+  setN(0);
+})();
+</script>
+</body>
+</html>
