@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>拧与动 · 变化的磁场为什么必然带来电场</title>
+<style>
+  :root{
+    --paper:#f4f1e8;
+    --ink:#191714;
+    --ink-soft:#4a443c;
+    --copper:#a8742f;
+    --copper-soft:#c79a5a;
+    --indigo:#2e4a6b;
+    --red:#a93a2c;
+    --rule:#d8d1c1;
+    --serif:Georgia,"Songti SC","Noto Serif SC","SimSun",serif;
+    --sans:-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);color:var(--ink);
+    font-family:var(--sans);line-height:1.75;overflow-x:hidden;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0.55 0 0 0 0 0.5 0 0 0 0 0.4 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .hero{
+    position:relative;min-height:100vh;z-index:1;
+    display:flex;flex-direction:column;justify-content:center;
+    padding:9vh 7vw 16vh;overflow:hidden;
+  }
+  #scene{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;}
+  .hero-copy{
+    position:relative;z-index:2;max-width:700px;pointer-events:none;
+    background:radial-gradient(125% 115% at 16% 50%, rgba(244,241,232,.95) 0%, rgba(244,241,232,.82) 42%, rgba(244,241,232,0) 74%);
+    padding:2.8rem 3.2rem 2.8rem .4rem;margin-left:-.4rem;
+  }
+  .hero::after{
+    content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:linear-gradient(180deg, rgba(244,241,232,.55) 0%, rgba(244,241,232,.10) 42%, rgba(244,241,232,0) 64%);
+  }
+  .eyebrow{
+    font-size:.78rem;letter-spacing:.42em;color:var(--copper);
+    margin-bottom:2.2rem;display:flex;align-items:center;gap:1rem;
+  }
+  .eyebrow::before{content:"";display:block;width:3.2rem;height:1px;background:var(--copper);opacity:.7;}
+  h1{
+    font-family:var(--serif);font-size:clamp(3.6rem,10vw,8rem);
+    line-height:.98;font-weight:400;
+  }
+  h1 em{font-style:normal;color:var(--copper);}
+  .lede{
+    font-family:var(--serif);font-size:clamp(1.1rem,2vw,1.45rem);
+    color:var(--ink-soft);margin-top:1.8rem;max-width:30em;line-height:1.6;
+  }
+  .lede strong{color:var(--ink);font-weight:600;}
+  .sub{margin-top:1rem;color:var(--ink-soft);font-size:.98rem;max-width:32em;}
+  .sub b{color:var(--copper);font-weight:600;}
+
+  /* 控制面板 */
+  .panel{
+    position:absolute;right:5vw;bottom:5vh;z-index:3;
+    width:min(360px,84vw);padding:1.1rem 1.2rem 1rem;
+    background:rgba(244,241,232,.92);border:1px solid var(--rule);
+    backdrop-filter:blur(6px);
+    box-shadow:0 18px 40px -30px rgba(25,23,20,.4);
+  }
+  .panel-title{
+    font-size:.7rem;letter-spacing:.32em;color:var(--copper);
+    margin-bottom:.9rem;display:flex;justify-content:space-between;align-items:center;
+  }
+  .panel-title span:last-child{letter-spacing:.08em;color:var(--ink-soft);font-size:.72rem;}
+  .panel-row{display:flex;align-items:center;gap:.7rem;margin-bottom:.85rem;}
+  .panel-row label{font-size:.78rem;color:var(--ink-soft);white-space:nowrap;letter-spacing:.06em;}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;flex:1;height:2px;background:var(--rule);outline:none;cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:14px;height:14px;border-radius:50%;
+    background:var(--copper);border:2px solid var(--paper);box-shadow:0 0 0 1px var(--copper);
+  }
+  .modes{flex-wrap:wrap;}
+  .modes button, #play{
+    border:1px solid var(--rule);background:transparent;color:var(--ink-soft);
+    padding:.32rem .7rem;font-size:.78rem;cursor:pointer;letter-spacing:.04em;
+    font-family:var(--sans);transition:all .2s ease;
+  }
+  .modes button:hover, #play:hover{border-color:var(--copper);color:var(--copper);}
+  .modes button.on{background:var(--copper);border-color:var(--copper);color:#f8eedd;}
+  .panel-note{
+    font-size:.74rem;color:var(--ink-soft);line-height:1.6;
+    border-top:1px solid var(--rule);padding-top:.7rem;
+  }
+  .panel-note b{color:var(--copper);font-weight:600;}
+
+  /* 测点卡 */
+  .probe-card{
+    position:absolute;left:7vw;bottom:5vh;z-index:3;
+    width:min(300px,84vw);padding:.9rem 1.1rem;
+    background:rgba(244,241,232,.92);border:1px solid var(--rule);
+    backdrop-filter:blur(6px);
+    box-shadow:0 18px 40px -30px rgba(25,23,20,.4);
+  }
+  .pc-title{font-size:.7rem;letter-spacing:.3em;color:var(--indigo);margin-bottom:.45rem;}
+  .pc-vals{font-size:.8rem;color:var(--ink-soft);line-height:1.75;}
+  .pc-vals b{color:var(--ink);font-weight:600;}
+  .pc-vals .e{color:var(--indigo);font-weight:600;}
+  .pc-vals .b{color:var(--copper);font-weight:600;}
+  .pc-hint{font-size:.72rem;color:var(--copper);margin-top:.35rem;display:none;}
+
+  /* 章节 */
+  main{position:relative;z-index:1;}
+  .chapter{
+    max-width:1120px;margin:0 auto;padding:13vh 7vw;
+    display:grid;grid-template-columns:120px 1fr;gap:3rem;
+    border-top:1px solid var(--rule);
+    opacity:0;transform:translateY(30px);
+    transition:opacity 1s ease,transform 1s ease;
+  }
+  .chapter.in{opacity:1;transform:none;}
+  .num{font-family:var(--serif);font-size:2.6rem;color:var(--copper);font-style:italic;line-height:1;padding-top:.35rem;}
+  .chapter h2{font-family:var(--serif);font-size:clamp(1.7rem,3.4vw,2.6rem);font-weight:400;line-height:1.25;margin-bottom:1.6rem;}
+  .chapter p{max-width:40em;color:var(--ink-soft);margin-bottom:1.1rem;font-size:1.02rem;}
+  .chapter p b{color:var(--ink);font-weight:600;}
+  .chapter p .cu{color:var(--copper);font-weight:600;}
+  .chapter p .in{color:var(--indigo);font-weight:600;}
+  .formula{
+    font-family:var(--serif);font-size:clamp(1.2rem,2.4vw,1.6rem);color:var(--ink);
+    margin:2rem 0 2.2rem;letter-spacing:.02em;border-left:2px solid var(--copper);padding-left:1.4rem;
+  }
+  .formula small{display:block;font-family:var(--sans);font-size:.82rem;color:var(--ink-soft);margin-top:.5rem;letter-spacing:.04em;}
+  .diagram{width:100%;height:auto;display:block;margin:2.4rem 0 .6rem;}
+  .cap{font-size:.82rem;color:var(--ink-soft);letter-spacing:.03em;border-top:1px solid var(--rule);padding-top:.7rem;max-width:46em;}
+  .cap b{color:var(--copper);}
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;margin:2.2rem 0 1rem;}
+  .card{border:1px solid var(--rule);padding:1.5rem 1.4rem;background:rgba(255,255,255,.28);}
+  .card .tag{font-size:.72rem;letter-spacing:.28em;color:var(--ink-soft);margin-bottom:.8rem;}
+  .card.bad .tag{color:var(--red);}
+  .card.good .tag{color:var(--copper);}
+  .card p{font-size:.95rem;margin:0;max-width:none;}
+  .strike{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:1.5px;}
+  .grades{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem;margin-top:1.6rem;}
+  .grade{border-top:1px solid var(--rule);padding-top:1rem;}
+  .grade b{display:block;font-family:var(--serif);font-size:1.05rem;margin-bottom:.35rem;}
+  .grade span{font-size:.85rem;color:var(--ink-soft);line-height:1.65;display:block;}
+  footer{
+    position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:8vh 7vw 10vh;
+    border-top:1px solid var(--rule);color:var(--ink-soft);font-size:.85rem;line-height:2;
+  }
+  footer b{color:var(--copper);font-weight:600;letter-spacing:.12em;}
+
+  @media (max-width:820px){
+    .chapter{grid-template-columns:1fr;gap:1rem;padding:9vh 6vw;}
+    .num{font-size:1.8rem;}
+    .compare,.grades{grid-template-columns:1fr;}
+    .hero{padding:8vh 6vw 30vh;}
+    .panel{right:6vw;bottom:3vh;width:88vw;}
+    .probe-card{left:6vw;bottom:22vh;width:88vw;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .chapter{opacity:1;transform:none;transition:none;}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="hero-copy">
+    <div class="eyebrow">电磁 · 几何笔记 · 可交互</div>
+    <h1>拧<em>与</em>动</h1>
+    <p class="lede">变化的磁场为什么<strong>必然</strong>带来电场——<br>不是磁生电，是同一张曲面的两个导数必须配套。</p>
+    <p class="sub"><b>拖时间、点布面、切模式。</b>让「拧」变起来，看「动」怎样自动跟上。</p>
+  </div>
+
+  <div class="probe-card">
+    <div class="pc-title">测点读数</div>
+    <div class="pc-vals" id="probeVals">在布面上点一下，放下测点</div>
+    <div class="pc-hint" id="probeHint">B 在变 → E 非零</div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title"><span>控制台</span><span id="tval">t = 0.0</span></div>
+    <div class="panel-row">
+      <label>时间相位</label>
+      <input id="timeRange" type="range" min="0" max="60" step="0.05" value="0">
+    </div>
+    <div class="panel-row modes">
+      <button data-mode="both" class="on">同一张面</button>
+      <button data-mode="B">拧 B</button>
+      <button data-mode="E">动 E</button>
+      <button id="play">暂停</button>
+    </div>
+    <div class="panel-note" id="modeNote">颜色 = 铜 → 靛，按曲面<strong>高度</strong>映射：这是「拧」的存量。</div>
+  </div>
+</header>
+
+<main>
+
+  <section class="chapter">
+    <div class="num">一</div>
+    <div>
+      <h2>磁场是「拧」，电场是「动」</h2>
+      <p>体系里的电磁场不是两种东西，而是<b>同一张曲率</b>的两个投影。基准方向场承载着比较相邻相位的搬运规则，绕最小面元一圈回不到原处的那一点差额，就是曲率。</p>
+      <p>取这张曲率的时间-空间分量，得到<span class="in">电场</span>；取纯空间分量，得到<span class="cu">磁场</span>。一个是沿时间方向的「动」，一个是空间里的「拧」。它们不是两个场，是同一张曲面的两组导数。</p>
+      <p>回到上面的布：铜色的线是布的经纬，高低起伏是它的形变。你点下的测点会读出两个量——<span class="cu">高度</span>（拧的存量，B 的代理）与<span class="in">高度的时间导数</span>（动的速率，E 的代理）。拖动时间相位，前者变化，后者立刻响应。</p>
+      <svg class="diagram" viewBox="0 0 760 330" role="img" aria-label="曲面上的两条切线：沿时间的动与沿空间的拧">
+        <defs>
+          <linearGradient id="cloth" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#a8742f" stop-opacity=".55"/>
+            <stop offset="1" stop-color="#a8742f" stop-opacity=".18"/>
+          </linearGradient>
+        </defs>
+        <g fill="none" stroke="url(#cloth)" stroke-width="1">
+          <path d="M60 210 C170 150 300 250 420 180 C520 125 640 205 710 160"/>
+          <path d="M60 240 C175 180 300 275 425 210 C525 155 645 235 715 190"/>
+          <path d="M60 270 C180 210 300 300 430 240 C530 185 650 265 720 220"/>
+          <path d="M60 300 C185 240 300 325 435 270 C535 215 655 295 725 250"/>
+        </g>
+        <g fill="none" stroke="#a8742f" stroke-width="1">
+          <path d="M130 196 C150 230 160 270 165 305"/>
+          <path d="M230 176 C255 215 270 260 280 310"/>
+          <path d="M330 206 C350 245 365 285 375 322"/>
+          <path d="M430 182 C450 220 465 260 475 305"/>
+          <path d="M530 160 C555 200 570 240 580 296"/>
+          <path d="M630 190 C650 225 665 260 675 300"/>
+        </g>
+        <circle cx="430" cy="200" r="4.5" fill="#191714"/>
+        <path d="M430 200 L540 152" stroke="#2e4a6b" stroke-width="2" stroke-linecap="round"/>
+        <path d="M430 200 L360 258" stroke="#a8742f" stroke-width="2" stroke-linecap="round"/>
+        <text x="548" y="148" fill="#2e4a6b" font-size="15" font-family="Georgia,serif" font-style="italic">∂ₜA　动 → E</text>
+        <text x="252" y="276" fill="#a8742f" font-size="15" font-family="Georgia,serif" font-style="italic">∂ₓA　拧 → B</text>
+        <text x="60" y="60" fill="#4a443c" font-size="13" letter-spacing="2">同一张曲率 F</text>
+        <text x="60" y="82" fill="#4a443c" font-size="13" letter-spacing="2">E 与 B 是它的两个导数</text>
+      </svg>
+      <p class="cap"><b>图一</b>&nbsp; 曲面上的一个点，沿两个方向各取一条切线：沿时间的切线读作电场，沿空间的切线读作磁场。曲面是同一张，导数不同。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <div class="num">二</div>
+    <div>
+      <h2>两个导数，必须配套</h2>
+      <p>曲率来自一个势：<b>F = dA</b>。势 A 就是那条搬运规则（联络），曲率是规则绕一圈后的净扭转。数学上有一件几乎免费的事：外微分的平方恒为零，<b>d² = 0</b>。于是曲率自动满足 dF = 0。</p>
+      <p>把它按时间-空间分量展开，写出来就是法拉第定律。换句话说，<b>磁场在「拧」的分布随时间变化时，电场的「动」必须与之配套</b>——因为两者是同一个势的偏导数，混合偏导可以交换顺序。这不是磁先变、电后生，而是同一张曲面在每一时刻都必须合拢。</p>
+      <div class="formula">
+        ∇ × E = − ∂B / ∂t
+        <small>法拉第定律 = 比安基恒等式 dF = 0 的一个分量投影；它不含因果方向，只表达相容。</small>
+      </div>
+      <svg class="diagram" viewBox="0 0 760 300" role="img" aria-label="绕闭合回路的环量与面内曲率">
+        <ellipse cx="380" cy="150" rx="180" ry="74" fill="none" stroke="#d8d1c1" stroke-width="1.5"/>
+        <ellipse cx="380" cy="150" rx="180" ry="74" fill="none" stroke="#2e4a6b" stroke-width="2" stroke-dasharray="7 7"/>
+        <path d="M552 128 L568 121 L560 140 Z" fill="#2e4a6b"/>
+        <text x="380" y="70" text-anchor="middle" fill="#4a443c" font-size="13" letter-spacing="2">绕一圈：读数的净变化 = 面内曲率之和</text>
+        <text x="380" y="250" text-anchor="middle" fill="#a8742f" font-size="15" font-family="Georgia,serif" font-style="italic">∮ E · dl = − d/dt ∫ B · dS</text>
+        <circle cx="300" cy="130" r="2.5" fill="#a8742f"/>
+        <circle cx="360" cy="170" r="2.5" fill="#a8742f"/>
+        <circle cx="430" cy="140" r="2.5" fill="#a8742f"/>
+        <circle cx="470" cy="180" r="2.5" fill="#a8742f"/>
+        <text x="380" y="286" text-anchor="middle" fill="#4a443c" font-size="12" letter-spacing="1">曲率的面密度就是磁场；沿回路的环量就是电动势</text>
+      </svg>
+      <p class="cap"><b>图二</b>&nbsp; 沿闭合回路走一圈，累加沿途的「动」，等于回路围住的面积里「拧」的总量随时间的变化率。两边是同一个恒等式的两种写法。</p>
+    </div>
+  </section>
+
+  <section class="chapter">
+    <div class="num">三</div>
+    <div>
+      <h2>为什么不能说「磁生电」</h2>
+      <p>把法拉第定律读成「磁场变化是原因、电场是结果」，是把恒等式读成了动力学。恒等式不含因果方向：它说的是同一时刻两个分量必须相容，而不是一个先发生、另一个后传递。真正需要时间传递的是<b>传播</b>——那是电磁波那一层的事，由校准波与色散关系承担。</p>
+      <div class="compare">
+        <div class="card bad">
+          <div class="tag">误读</div>
+          <p><span class="strike">磁场变化 → 电场产生</span><br>把曲率的一致性条件读成一条传递机制，方向也被读反了。</p>
+        </div>
+        <div class="card good">
+          <div class="tag">现行读法</div>
+          <p>同一张曲率 F 的两个分量，在每一时刻被同一个势锁在一起。变化不是原因，是约束在动。</p>
+        </div>
+      </div>
+      <p>还有一半常被混进来：<b>变化电场产生磁场</b>来自有源组，来自规范块作用量的变分，是有动力学的、判据级的那一半。它和法拉第定律来源不同，严格程度也不同。把两条当成对称的一对「互相产生」，会掩盖这个分层。</p>
+      <p>标准物理里，这条定律先是实验归纳，后来被相对论统一成比安基恒等式，但「为什么存在这个几何结构」停在洛伦兹不变性公设上。体系往下再走一步：曲率的载体是实体，联络是比较相位的代价，恒等式是这套几何的自然产物。</p>
+      <div class="grades">
+        <div class="grade"><b>严格定理</b><span>F = dA 与 d² = 0 推出无源组；法拉第定律的分量展开是数学恒等。</span></div>
+        <div class="grade"><b>条件性命题</b><span>把规范势识别为联络、把曲率识别为电磁场的物理识别式。</span></div>
+        <div class="grade"><b>判据级</b><span>有源组（变化电场产生磁场）由作用量变分给出，残差 2.9×10⁻¹⁴。</span></div>
+      </div>
+      <p class="cap" style="margin-top:2rem"><b>边界</b>&nbsp; 曲率的载体是基准方向场，不是实轴方向场——后者若承担曲率，绕闭合回路必首尾相消，曲率恒为零。这条红线在页面之外，也不在这张图里。</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <b>来源</b><br>
+  变化磁场与变化电场的相互产生：从几何必然到实体根源（论文正稿）<br>
+  电磁场的元相子几何：麦克斯韦方程组的双重几何来源（论文正稿）<br>
+  电磁场总纲 §5.1：无源组是几何恒等式（基准综述）<br><br>
+  本页只做几何直观呈现，判据与严格程度以论文与注记为准。三维布面为示意，不代表真实场强分布；测点读数为高度与其时间导数的代理量。
+</footer>
+
+<script src="lib/three.min.js"></script>
+<script>
+(function(){
+  const canvas = document.getElementById('scene');
+  if(!window.THREE){ return; }
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const renderer = new THREE.WebGLRenderer({canvas, alpha:true, antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
+  camera.position.set(0, 8.2, 17);
+  camera.lookAt(0, 0.2, 0);
+
+  const W = 34, H = 22, SEGX = 78, SEGY = 50;
+  const geo = new THREE.PlaneGeometry(W, H, SEGX, SEGY);
+  const count = geo.attributes.position.count;
+  const colors = new Float32Array(count * 3);
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+  const mat = new THREE.MeshBasicMaterial({
+    vertexColors:true, wireframe:true, transparent:true, opacity:0.44
+  });
+  const cloth = new THREE.Mesh(geo, mat);
+  cloth.rotation.x = -1.12;
+  cloth.position.y = 0.2;
+  scene.add(cloth);
+
+  const cCopper = new THREE.Color('#a8742f');
+  const cIndigo = new THREE.Color('#2e4a6b');
+  const cLight  = new THREE.Color('#cfae78');
+  const cDeep   = new THREE.Color('#1d3350');
+  const cCyan   = new THREE.Color('#1f7a74');
+  const tmp = new THREE.Color();
+
+  const pos = geo.attributes.position;
+  const col = geo.attributes.color;
+
+  // 状态
+  let t = 0;
+  let playing = !reduce;
+  let mode = 'both';
+  let probe = null;          // {x, y} 局部坐标
+  let probeMesh = null, arrowE = null, arrowB = null;
+  let mx = 0, my = 0, tx = 0, ty = 0;
+
+  // UI
+  const slider = document.getElementById('timeRange');
+  const tval = document.getElementById('tval');
+  const playBtn = document.getElementById('play');
+  playBtn.textContent = playing ? '暂停' : '播放';
+  const modeBtns = Array.prototype.slice.call(document.querySelectorAll('[data-mode]'));
+  const modeNote = document.getElementById('modeNote');
+  const probeVals = document.getElementById('probeVals');
+  const probeHint = document.getElementById('probeHint');
+
+  const notes = {
+    both: '颜色 = 铜 → 靛，按曲面<strong>高度</strong>映射：这是「拧」的存量。',
+    B: '只看「拧」：颜色按<strong>高度</strong>从浅铜到深铜，越深拧得越多。',
+    E: '只看「动」：颜色按<strong>高度的时间导数</strong>从靛到青，变化越快越亮。'
+  };
+
+  function height(x, y, tt){
+    return 0.62 * Math.sin(0.52*x + 0.85*tt) * Math.cos(0.42*y - 0.62*tt)
+         + 0.30 * Math.sin(1.25*x - 0.55*y + 1.15*tt)
+         + 0.16 * Math.cos(0.95*y + 0.48*tt);
+  }
+  function dheight(x, y, tt){
+    return 0.62*0.85 * Math.cos(0.52*x + 0.85*tt) * Math.cos(0.42*y - 0.62*tt)
+         + 0.62*0.62 * Math.sin(0.52*x + 0.85*tt) * Math.sin(0.42*y - 0.62*tt)
+         + 0.30*1.15 * Math.cos(1.25*x - 0.55*y + 1.15*tt)
+         - 0.16*0.48 * Math.sin(0.95*y + 0.48*tt);
+  }
+
+  function setMode(m){
+    mode = m;
+    modeBtns.forEach(function(b){ b.classList.toggle('on', b.dataset.mode === m); });
+    modeNote.innerHTML = notes[m];
+  }
+
+  slider.addEventListener('input', function(){
+    t = parseFloat(slider.value);
+    playing = false;
+    playBtn.textContent = '播放';
+  });
+  playBtn.addEventListener('click', function(){
+    playing = !playing;
+    playBtn.textContent = playing ? '暂停' : '播放';
+  });
+  modeBtns.forEach(function(b){
+    b.addEventListener('click', function(){ setMode(b.dataset.mode); });
+  });
+
+  window.addEventListener('mousemove', function(e){
+    tx = (e.clientX / window.innerWidth - 0.5) * 0.9;
+    ty = (e.clientY / window.innerHeight - 0.5) * 0.5;
+  }, {passive:true});
+
+  function resize(){
+    const w = canvas.clientWidth || window.innerWidth;
+    const h = canvas.clientHeight || window.innerHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // 点击布面放测点
+  const raycaster = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  canvas.addEventListener('pointerdown', function(e){
+    const r = canvas.getBoundingClientRect();
+    ndc.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+    ndc.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+    raycaster.setFromCamera(ndc, camera);
+    const hits = raycaster.intersectObject(cloth, false);
+    if(hits.length){
+      const local = cloth.worldToLocal(hits[0].point.clone());
+      probe = {x: local.x, y: local.y};
+      ensureProbe();
+    }
+  });
+
+  function ensureProbe(){
+    if(probeMesh){ return; }
+    probeMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.17, 16, 12),
+      new THREE.MeshBasicMaterial({color:'#191714'})
+    );
+    scene.add(probeMesh);
+    arrowE = new THREE.ArrowHelper(new THREE.Vector3(0,1,0), new THREE.Vector3(), 1, 0x1d3350, 0.34, 0.2);
+    arrowB = new THREE.ArrowHelper(new THREE.Vector3(1,0,0), new THREE.Vector3(), 1, 0x7a4f1d, 0.34, 0.2);
+    scene.add(arrowE);
+    scene.add(arrowB);
+  }
+
+  function colorFor(h, dh){
+    if(mode === 'B'){
+      const k = Math.min(1, Math.max(0, (h + 1.0) / 2.0));
+      return tmp.copy(cLight).lerp(cDeep, k);
+    }
+    if(mode === 'E'){
+      const k = Math.min(1, Math.max(0, (dh + 1.3) / 2.6));
+      return tmp.copy(cIndigo).lerp(cCyan, k);
+    }
+    const k = Math.min(1, Math.max(0, (h + 0.9) / 1.8));
+    return tmp.copy(cCopper).lerp(cIndigo, k * 0.85);
+  }
+
+  function frame(){
+    if(playing){
+      t += 0.012;
+      if(t > 60){ t -= 60; }
+      slider.value = String(t);
+    }
+    tval.textContent = 't = ' + t.toFixed(1);
+
+    for(let i = 0; i < count; i++){
+      const x = pos.getX(i), y = pos.getY(i);
+      const h = height(x, y, t);
+      pos.setZ(i, h);
+      const c = colorFor(h, dheight(x, y, t));
+      col.setXYZ(i, c.r, c.g, c.b);
+    }
+    pos.needsUpdate = true;
+    col.needsUpdate = true;
+
+    if(probe){
+      const h = height(probe.x, probe.y, t);
+      const dh = dheight(probe.x, probe.y, t);
+      const world = cloth.localToWorld(new THREE.Vector3(probe.x, probe.y, h));
+      probeMesh.position.copy(world);
+
+      const eLen = 0.85 + Math.min(2.4, Math.abs(dh) * 1.8);
+      arrowE.position.copy(world);
+      arrowE.setDirection(new THREE.Vector3(0, dh >= 0 ? 1 : -1, 0));
+      arrowE.setLength(eLen, 0.3, 0.17);
+
+      const bDir = new THREE.Vector3(1, 0, 0).applyQuaternion(cloth.quaternion).normalize();
+      const bLen = 0.85 + Math.min(2.4, Math.abs(h) * 1.8);
+      arrowB.position.copy(world);
+      arrowB.setDirection(bDir.clone().multiplyScalar(h >= 0 ? 1 : -1));
+      arrowB.setLength(bLen, 0.3, 0.17);
+
+      probeVals.innerHTML =
+        '位置 x=' + probe.x.toFixed(1) + '，y=' + probe.y.toFixed(1) +
+        '<br><span class="b">B ∝ 高度</span> = ' + h.toFixed(2) +
+        '<br><span class="e">E ∝ ∂ₜ高度</span> = ' + dh.toFixed(2);
+      probeHint.style.display = Math.abs(dh) > 0.25 ? 'block' : 'none';
+    }
+
+    if(!reduce){
+      mx += (tx - mx) * 0.035;
+      my += (ty - my) * 0.035;
+      camera.position.x = mx * 5.2;
+      camera.position.y = 8.2 - my * 3.4;
+      camera.lookAt(0, 0.2, 0);
+    }
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+
+// 章节出场
+(function(){
+  const items = document.querySelectorAll('.chapter');
+  if(!('IntersectionObserver' in window)){
+    items.forEach(function(el){ el.classList.add('in'); });
+    return;
+  }
+  const io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if(e.isIntersecting) e.target.classList.add('in'); });
+  }, {threshold:0.18});
+  items.forEach(function(el){ io.observe(el); });
+})();
+</script>
+</body>
+</html>
