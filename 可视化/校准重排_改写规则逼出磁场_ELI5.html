@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>校准重排 · 改写规则，逼出磁场 · ELI5</title>
+<style>
+  :root{
+    --paper:#f7f1e1;
+    --card:#fffdf6;
+    --ink:#201b15;
+    --ink-soft:#5c5347;
+    --line:#d8ccb5;
+    --blue:#2f6f9f;
+    --orange:#d9822b;
+    --red:#c94f3d;
+    --green:#3f8f6b;
+    --yellow:#f2c14e;
+    --sans:"PingFang SC","Microsoft YaHei","Noto Sans SC","Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.75;
+    background-image:radial-gradient(rgba(32,27,21,.075) 1px, transparent 1px);
+    background-size:26px 26px;overflow-x:hidden;
+  }
+  .panel{min-height:88vh;padding:8vh 6vw;border-bottom:2px dashed var(--line);display:flex;align-items:center;}
+  .hero{min-height:100vh;padding-top:6vh;}
+  .wrap{width:100%;max-width:1120px;margin:0 auto;}
+  .hero-grid{display:grid;grid-template-columns:400px minmax(0,1fr);gap:32px;align-items:center;}
+  .eyebrow{
+    display:inline-block;font-size:13px;font-weight:800;letter-spacing:.14em;color:var(--green);
+    border:2px solid var(--green);border-radius:999px;padding:5px 12px;background:var(--card);
+  }
+  h1{font-size:clamp(40px,4.8vw,62px);line-height:1.06;font-weight:900;margin:18px 0 14px;letter-spacing:.01em;}
+  h1 .hot{color:var(--red);}
+  .lede{font-size:19px;color:var(--ink-soft);line-height:1.85;max-width:410px;}
+  .lede b{color:var(--ink);background:linear-gradient(transparent 62%, rgba(242,193,78,.55) 62%);padding:0 2px;}
+  .scroll{margin-top:24px;font-size:13px;font-weight:800;color:var(--ink-soft);letter-spacing:.12em;}
+
+  .stage{
+    border:3px solid var(--ink);border-radius:22px;background:var(--card);
+    box-shadow:8px 8px 0 rgba(32,27,21,.12);padding:12px;min-width:0;
+  }
+  .stage-bar{display:flex;flex-wrap:wrap;gap:8px;padding:2px 2px 10px;}
+  .chip{
+    display:flex;align-items:center;gap:7px;border:2px solid var(--line);border-radius:999px;
+    background:#fffdf6;padding:4px 10px;font-size:12.5px;color:var(--ink-soft);white-space:nowrap;
+  }
+  .chip b{color:var(--ink);font-size:13px;}
+  .chip .dot{width:8px;height:8px;border-radius:50%;background:var(--line);}
+  .chip .dot.on{background:var(--orange);box-shadow:0 0 8px rgba(217,130,43,.7);}
+  #cal{display:block;width:100%;aspect-ratio:1000/420;border-radius:14px;background:
+    radial-gradient(80% 80% at 50% 45%, #fffdf6 0%, #fbf5e6 70%, #f6ecd6 100%);
+    border:1.5px solid rgba(32,27,21,.14);}
+  .stage-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px;}
+  .stage-controls label{font-size:13px;font-weight:800;color:var(--ink-soft);}
+  .stage-controls input[type=range]{flex:1;min-width:140px;accent-color:var(--green);}
+  .stage-controls output{font-size:12.5px;font-weight:800;color:var(--green);min-width:38px;text-align:right;}
+  button{
+    font:inherit;font-size:14px;font-weight:900;color:var(--ink);background:var(--card);
+    border:2.5px solid var(--ink);border-radius:999px;padding:8px 15px;cursor:pointer;
+    box-shadow:3px 3px 0 rgba(32,27,21,.12);transition:transform .1s, box-shadow .1s;
+  }
+  button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(32,27,21,.12);}
+  button.on{background:var(--ink);color:var(--card);}
+  .caption{
+    margin-top:9px;padding:8px 11px;border-left:4px solid var(--green);
+    background:#fffdf6;border-radius:0 9px 9px 0;font-size:14.5px;font-weight:700;min-height:40px;
+  }
+  .legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:11.5px;color:var(--ink-soft);}
+  .legend span{display:inline-flex;align-items:center;gap:5px;}
+  .legend i{width:10px;height:10px;border-radius:3px;display:inline-block;}
+
+  .sec-head{display:flex;align-items:center;gap:14px;margin-bottom:24px;}
+  .num{flex:none;width:46px;height:46px;border-radius:50%;background:var(--ink);color:var(--card);display:grid;place-items:center;font-size:19px;font-weight:900;}
+  h2{font-size:clamp(28px,3.8vw,44px);line-height:1.15;font-weight:900;}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center;}
+  .copy p{font-size:18px;color:var(--ink-soft);margin:8px 0;max-width:460px;}
+  .copy b{color:var(--ink);background:linear-gradient(transparent 62%, rgba(242,193,78,.55) 62%);padding:0 2px;}
+  .art svg{width:100%;height:auto;display:block;}
+
+  .compare-row{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+  .card{
+    border:3px solid var(--ink);border-radius:22px;background:var(--card);padding:16px;
+    box-shadow:6px 6px 0 rgba(32,27,21,.11);
+  }
+  .card svg{width:100%;height:auto;display:block;}
+  .card h3{font-size:19px;font-weight:900;margin:6px 0 2px;}
+  .card p{font-size:14px;color:var(--ink-soft);}
+  .card .tag{font-size:11.5px;font-weight:900;letter-spacing:.12em;color:var(--green);}
+
+  .three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px;}
+  .mini{border:2px dashed var(--line);border-radius:14px;background:rgba(255,253,246,.7);padding:14px;}
+  .mini h3{font-size:15.5px;margin-bottom:4px;}
+  .mini p{font-size:13px;color:var(--ink-soft);line-height:1.65;}
+  .mini .x{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;font-weight:900;font-size:14px;margin-right:5px;}
+
+  .contrast{
+    display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px;
+  }
+  .contrast .c{border:2px solid var(--line);border-radius:14px;background:var(--card);padding:14px 16px;}
+  .contrast .c .k{font-size:11.5px;font-weight:900;letter-spacing:.12em;color:var(--faint,#63788d);}
+  .contrast .c h3{font-size:16px;margin:5px 0 4px;}
+  .contrast .c p{font-size:13px;color:var(--ink-soft);}
+  .contrast .c.a{border-color:rgba(47,111,159,.35);}
+  .contrast .c.b{border-color:rgba(63,143,107,.35);}
+
+  .banner{
+    margin-top:26px;border:4px solid var(--ink);border-radius:24px;background:var(--yellow);
+    padding:24px 26px;text-align:center;font-size:clamp(19px,2.4vw,26px);font-weight:900;line-height:1.65;
+    box-shadow:8px 8px 0 rgba(32,27,21,.14);
+  }
+  .banner small{display:block;font-size:13px;font-weight:700;color:rgba(32,27,21,.7);margin-top:7px;}
+
+  footer{max-width:1120px;margin:0 auto;padding:26px 6vw 44px;font-size:12.5px;color:var(--ink-soft);}
+  footer b{color:var(--ink);}
+
+  @media (max-width:980px){
+    .hero-grid,.grid2,.compare-row,.contrast{grid-template-columns:1fr;gap:22px;}
+    .hero{min-height:auto;padding-top:7vh;}
+    .three{grid-template-columns:1fr;}
+    .panel{min-height:auto;padding:7vh 6vw;}
+  }
+  @media (max-width:560px){
+    h1{font-size:clamp(36px,10vw,52px);}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto;}
+  }
+</style>
+</head>
+<body>
+
+<header class="panel hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">ELI5 · 一分钟看懂</span>
+      <h1>校准重排：<br><span class="hot">改写规则</span>，<br>逼出磁场</h1>
+      <p class="lede">一排指南针的 0° 线本来对齐；现在整排的对齐规则在改写。改写时，空间被逼出一道扭转——那就是 <b>B</b>。</p>
+      <p class="scroll">拖一拖“改写进度”，看 B 什么时候出现 ↓</p>
+    </div>
+
+    <div class="stage">
+      <div class="stage-bar">
+        <div class="chip">改写进度 <b id="pNow">0%</b></div>
+        <div class="chip">空间扭转 B <span class="dot" id="bDot"></span> <b id="bState">无</b></div>
+        <div class="chip">正在 <b id="rateState">停</b></div>
+      </div>
+      <svg id="cal" viewBox="0 0 1000 420" role="img" aria-label="一排指南针的 0 度线随改写进度排成扇形；改写时出现空间扭转 B">
+        <line x1="80" y1="190" x2="920" y2="190" stroke="rgba(32,27,21,.18)" stroke-width="2" stroke-dasharray="6 8"/>
+        <text x="500" y="72" text-anchor="middle" font-size="15" font-weight="900" fill="var(--ink-soft)">整排的 0° 线：对齐规则</text>
+        <g id="row"></g>
+
+        <text x="500" y="300" text-anchor="middle" font-size="14" font-weight="900" fill="var(--green)">改写速度 → 空间扭转 B</text>
+        <rect x="330" y="318" width="340" height="24" rx="12" fill="#eee4cc" stroke="var(--ink)" stroke-width="2"/>
+        <rect id="bFill" x="332" y="320" width="0" height="20" rx="10" fill="var(--orange)"/>
+        <text x="500" y="370" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink-soft)">停住：B 消失；一直改：B 一直在</text>
+      </svg>
+
+      <div class="stage-controls">
+        <label for="pRange">拖一拖</label>
+        <input id="pRange" type="range" min="0" max="100" step="1" value="0">
+        <output id="pOut">0%</output>
+        <button id="autoBtn" type="button">自动改写</button>
+        <button id="resetBtn" type="button">重置</button>
+      </div>
+      <div class="caption" id="caption">停：规则不变，B 消失。</div>
+      <div class="legend">
+        <span><i style="background:var(--blue)"></i>0° 线 / 指南针</span>
+        <span><i style="background:var(--green)"></i>对齐规则</span>
+        <span><i style="background:var(--orange)"></i>空间扭转 B</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="panel">
+  <div class="wrap">
+    <div class="sec-head"><div class="num">1</div><h2>校准 = 把 0° 线对齐</h2></div>
+    <div class="grid2">
+      <div class="art">
+        <svg viewBox="0 0 520 330" role="img" aria-label="两把指南针的 0 度线对齐，每步要转多少就是联络 A">
+          <g transform="translate(140,165)">
+            <circle r="62" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/>
+            <line x1="0" y1="0" x2="0" y2="-46" stroke="var(--blue)" stroke-width="6" stroke-linecap="round"/>
+            <circle r="4" fill="var(--ink)"/>
+            <text x="0" y="92" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink-soft)">A 点的 0° 线</text>
+          </g>
+          <g transform="translate(380,165)">
+            <circle r="62" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/>
+            <line x1="0" y1="0" x2="31" y2="-34" stroke="var(--blue)" stroke-width="6" stroke-linecap="round"/>
+            <circle r="4" fill="var(--ink)"/>
+            <text x="0" y="92" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink-soft)">B 点的 0° 线</text>
+          </g>
+          <path d="M200 105 Q260 45 330 84" fill="none" stroke="var(--green)" stroke-width="3" stroke-linecap="round" marker-end="url(#curvedHead)"/>
+          <defs><marker id="curvedHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--green)"/></marker></defs>
+          <text x="260" y="38" text-anchor="middle" font-size="14" font-weight="900" fill="var(--green)">每步转多少 = 联络 A</text>
+        </svg>
+      </div>
+      <div class="copy">
+        <p>每个格点有一把指南针，0° 线就是基准方向。要和邻居比较相位，先把两把指南针的 0° 线<b>对齐</b>。</p>
+        <p>对齐要转一个角度；这个“每走一步转多少”的规则，就是<b>联络 A</b>。它不是有人在旁边拿仪器校准，是系统比较相位必须先付的代价。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="wrap">
+    <div class="sec-head"><div class="num">2</div><h2>重排 = 整排规则在时间上改写</h2></div>
+    <div class="compare-row">
+      <div class="card">
+        <div class="tag">改写前</div>
+        <svg viewBox="0 0 460 190" role="img" aria-label="改写前，五把指南针的 0 度线都朝上">
+          <g stroke="var(--blue)" stroke-width="5" stroke-linecap="round">
+            <line x1="70" y1="115" x2="70" y2="75"/><line x1="150" y1="115" x2="150" y2="75"/><line x1="230" y1="115" x2="230" y2="75"/><line x1="310" y1="115" x2="310" y2="75"/><line x1="390" y1="115" x2="390" y2="75"/>
+          </g>
+          <g fill="none" stroke="var(--ink)" stroke-width="2.5">
+            <circle cx="70" cy="115" r="24"/><circle cx="150" cy="115" r="24"/><circle cx="230" cy="115" r="24"/><circle cx="310" cy="115" r="24"/><circle cx="390" cy="115" r="24"/>
+          </g>
+          <g fill="var(--ink)">
+            <circle cx="70" cy="115" r="3"/><circle cx="150" cy="115" r="3"/><circle cx="230" cy="115" r="3"/><circle cx="310" cy="115" r="3"/><circle cx="390" cy="115" r="3"/>
+          </g>
+          <text x="230" y="170" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink-soft)">所有 0° 线对齐</text>
+        </svg>
+        <h3>规则还没改</h3>
+        <p>整排比较规则一致，没有额外的空间扭转。</p>
+      </div>
+
+      <div class="card">
+        <div class="tag">改写后</div>
+        <svg viewBox="0 0 460 190" role="img" aria-label="改写后，五把指南针的 0 度线排成扇形">
+          <g stroke="var(--blue)" stroke-width="5" stroke-linecap="round">
+            <line x1="70" y1="115" x2="44" y2="89"/><line x1="150" y1="115" x2="137" y2="82"/><line x1="230" y1="115" x2="230" y2="75"/><line x1="310" y1="115" x2="323" y2="82"/><line x1="390" y1="115" x2="416" y2="89"/>
+          </g>
+          <g fill="none" stroke="var(--ink)" stroke-width="2.5">
+            <circle cx="70" cy="115" r="24"/><circle cx="150" cy="115" r="24"/><circle cx="230" cy="115" r="24"/><circle cx="310" cy="115" r="24"/><circle cx="390" cy="115" r="24"/>
+          </g>
+          <g fill="var(--ink)">
+            <circle cx="70" cy="115" r="3"/><circle cx="150" cy="115" r="3"/><circle cx="230" cy="115" r="3"/><circle cx="310" cy="115" r="3"/><circle cx="390" cy="115" r="3"/>
+          </g>
+          <text x="230" y="170" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink-soft)">整排规则被改写</text>
+        </svg>
+        <h3>整排的“每步转多少”变了</h3>
+        <p>不是某一个人转了一下，是整排的对齐规则在时间上被重新安排。</p>
+      </div>
+    </div>
+    <p style="margin-top:20px;font-size:17px;color:var(--ink-soft);max-width:900px">这个“规则在时间上被改写”的过程，就是<b>校准重排</b>。它对应联络的时间分量在变；改写的速度，就是<b>位移电流</b>。</p>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="wrap">
+    <div class="sec-head"><div class="num">3</div><h2>为什么改写会逼出 B</h2></div>
+    <div class="grid2">
+      <div class="art">
+        <svg viewBox="0 0 520 380" role="img" aria-label="四个指南针围成小方框，绕方框一圈的净扭转就是 B">
+          <rect x="120" y="90" width="280" height="190" fill="rgba(63,143,107,.08)" stroke="var(--green)" stroke-width="3"/>
+          <g stroke="var(--blue)" stroke-width="5" stroke-linecap="round">
+            <line x1="160" y1="130" x2="160" y2="92"/><line x1="360" y1="130" x2="392" y2="112"/><line x1="360" y1="240" x2="396" y2="258"/><line x1="160" y1="240" x2="128" y2="258"/>
+          </g>
+          <g fill="none" stroke="var(--ink)" stroke-width="2.5">
+            <circle cx="160" cy="130" r="24"/><circle cx="360" cy="130" r="24"/><circle cx="360" cy="240" r="24"/><circle cx="160" cy="240" r="24"/>
+          </g>
+          <g fill="var(--ink)">
+            <circle cx="160" cy="130" r="3"/><circle cx="360" cy="130" r="3"/><circle cx="360" cy="240" r="3"/><circle cx="160" cy="240" r="3"/>
+          </g>
+          <circle cx="260" cy="185" r="22" fill="var(--orange)" stroke="var(--ink)" stroke-width="2.5"/>
+          <text x="260" y="192" text-anchor="middle" font-size="19" font-weight="900" fill="#fff">B</text>
+          <text x="260" y="330" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink-soft)">绕小方框一圈的净扭转 = B</text>
+        </svg>
+      </div>
+      <div class="copy">
+        <p>体系和普通物理一样，把“对齐代价”写成作用量：对齐得越别扭，代价越高；系统要让总代价最小。</p>
+        <p>时间分量一改，空间分量必须跟着调整；调整的结果，就是新的<b>空间扭转 B</b>。改写速度越快，B 越强；这就是位移电流（改写速度）作为磁场源的通俗图像。</p>
+        <p>另一路源是电流：电荷是绕数，电流是绕数迁移；运动电荷也会逼出 B。所以磁场源有两路：<b>电流</b> + <b>校准重排</b>。</p>
+      </div>
+    </div>
+
+    <div class="three">
+      <div class="mini"><h3><span class="x">×</span>不是“有人在校准”</h3><p>校准是系统比较相位的物理规则，不是观察者拿仪器去测。</p></div>
+      <div class="mini"><h3><span class="x">×</span>不是“规范变换”</h3><p>规范变换只是换 0° 标签，不改变物理；校准重排是物理图案在变，能产生 B。</p></div>
+      <div class="mini"><h3><span class="x">×</span>不是“电流”</h3><p>电流是绕数结构在迁移；校准重排是联络时间分量在重排。两路都出现在磁场源里。</p></div>
+    </div>
+
+    <div class="contrast">
+      <div class="c a">
+        <div class="k">法拉第那边</div>
+        <h3>恒等式：两笔账必须相等</h3>
+        <p>变化磁场 → 电场是比安基恒等式，是同一张曲率的两笔读数，不含因果先后。</p>
+      </div>
+      <div class="c b">
+        <div class="k">校准重排这边</div>
+        <h3>动力学：改写规则逼出 B</h3>
+        <p>变化电场 → 磁场是校准代价最小化逼出来的动力学响应，有源、有时间方向。</p>
+      </div>
+    </div>
+
+    <div class="banner">
+      校准 = 把相邻 0° 线对齐；重排 = 改写这套对齐规则。<br>
+      改写速度 = 位移电流；改写逼出空间扭转 B。
+      <small>两路磁场源：电流 + 校准重排。它不是“电场直接生出磁场”的因果故事，是校准动力学的响应。</small>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <b>天行新学 · ELI5 图解</b> · 2026-12-08 · 指南针与方框为示意；严格口径以电磁场总纲、位移电流注记与相关论文为准。
+</footer>
+
+<script>
+(function(){
+  const row = document.getElementById('row');
+  const pRange = document.getElementById('pRange');
+  const pOut = document.getElementById('pOut');
+  const pNow = document.getElementById('pNow');
+  const bFill = document.getElementById('bFill');
+  const bDot = document.getElementById('bDot');
+  const bState = document.getElementById('bState');
+  const rateState = document.getElementById('rateState');
+  const caption = document.getElementById('caption');
+  const autoBtn = document.getElementById('autoBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  if(!row) return;
+
+  const needles = [];
+  for(let i = 0; i < 9; i++){
+    const x = 120 + i * 95;
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    g.setAttribute('transform', 'translate(' + x + ',190)');
+    const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c.setAttribute('r', '34');
+    c.setAttribute('fill', 'var(--card)');
+    c.setAttribute('stroke', 'var(--ink)');
+    c.setAttribute('stroke-width', '2.5');
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', '0');
+    line.setAttribute('y1', '0');
+    line.setAttribute('x2', '0');
+    line.setAttribute('y2', '-26');
+    line.setAttribute('stroke', 'var(--blue)');
+    line.setAttribute('stroke-width', '5');
+    line.setAttribute('stroke-linecap', 'round');
+    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    dot.setAttribute('r', '3');
+    dot.setAttribute('fill', 'var(--ink)');
+    g.appendChild(c);
+    g.appendChild(line);
+    g.appendChild(dot);
+    row.appendChild(g);
+    needles.push(line);
+  }
+
+  let p = 0, rate = 0, auto = false, dir = 1;
+  let last = performance.now(), lastInput = performance.now();
+
+  function applyP(){
+    needles.forEach(function(line, i){
+      line.setAttribute('transform', 'rotate(' + (p * 20 * (i - 4)).toFixed(2) + ')');
+    });
+  }
+
+  function setP(np, dt){
+    const dp = np - p;
+    p = Math.max(0, Math.min(1, np));
+    const inst = Math.abs(dp) / Math.max(0.016, dt);
+    rate += (inst - rate) * 0.5;
+    pRange.value = String(Math.round(p * 100));
+    pOut.textContent = Math.round(p * 100) + '%';
+    pNow.textContent = Math.round(p * 100) + '%';
+  }
+
+  function updateB(){
+    const b = Math.min(1, rate / 0.6);
+    bFill.setAttribute('width', (340 * b).toFixed(1));
+    const active = b > 0.04;
+    bDot.classList.toggle('on', active);
+    bState.textContent = active ? '有' : '无';
+    rateState.textContent = active ? '改写中' : '停';
+    caption.textContent = active
+      ? '正在改写：整排规则在变，空间被逼出扭转 B。'
+      : '停：规则不变，B 消失。';
+  }
+
+  function frame(now){
+    let dt = (now - last) / 1000;
+    last = now;
+    if(dt <= 0 || dt > 0.2) dt = 0.016;
+
+    if(auto){
+      let np = p + dir * dt * 0.35;
+      if(np >= 1){ np = 1; dir = -1; }
+      if(np <= 0){ np = 0; dir = 1; }
+      setP(np, dt);
+    }else{
+      rate *= Math.exp(-dt * 12);
+    }
+
+    applyP();
+    updateB();
+    requestAnimationFrame(frame);
+  }
+
+  pRange.addEventListener('input', function(){
+    const now = performance.now();
+    const dt = Math.max(0.016, (now - lastInput) / 1000);
+    lastInput = now;
+    auto = false;
+    autoBtn.classList.remove('on');
+    autoBtn.textContent = '自动改写';
+    setP(parseFloat(pRange.value) / 100, dt);
+    applyP();
+    updateB();
+  });
+
+  autoBtn.addEventListener('click', function(){
+    auto = !auto;
+    autoBtn.classList.toggle('on', auto);
+    autoBtn.textContent = auto ? '停一下' : '自动改写';
+  });
+
+  resetBtn.addEventListener('click', function(){
+    auto = false;
+    autoBtn.classList.remove('on');
+    autoBtn.textContent = '自动改写';
+    p = 0;
+    rate = 0;
+    pRange.value = '0';
+    pOut.textContent = '0%';
+    pNow.textContent = '0%';
+    applyP();
+    updateB();
+  });
+
+  applyP();
+  updateB();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
