@@ -225,10 +225,21 @@
     {name:'电子',  m:1,      wl:'2.4 皮米',note:'电子很轻 → 尺子很长。'},
     {name:'质子',  m:1836,   wl:'约 1.3 飞米',note:'质子重约 1836 倍 → 尺子短约 1836 倍。'}
   ];
-  function toLog(v){ return Math.pow(10, (v/100)*6 - 2); } // 0.01 .. 1e4
-  function draw(m,name,wl,note){
+  function toLog(v){ return Math.pow(10, (v/100)*6 - 2); } // 滑块 0..100 → 质量 0.01..1e4（电子质量为单位）
+  // 电子全周康普顿波长 h/(m_e c) = 2.426 pm；以电子质量为单位，λ = 2.426 pm / m
+  var PM = 2.426;
+  function fmt(pm){
+    if (pm >= 1e6) return (pm/1e6).toFixed(2)+' 微米';   // 1 微米 = 1e6 皮米
+    if (pm >= 1e3) return (pm/1e3).toFixed(2)+' 纳米';   // 1 纳米 = 1e3 皮米
+    if (pm >= 1) return pm.toFixed(2)+' 皮米';
+    if (pm >= 1e-3) return (pm*1e3).toFixed(2)+' 飞米';  // 1 皮米 = 1e3 飞米
+    if (pm >= 1e-6) return (pm*1e6).toFixed(2)+' 阿米';  // 1 飞米 = 1e3 阿米
+    return pm.toExponential(1)+' 皮米';
+  }
+  function draw(m,name,note){
+    var wl = PM / m;                       // 真实数值：全周康普顿波长（皮米）
     // 波长映射到正弦波的空间周期：质量越大周期越短
-    var cycles = Math.max(0.6, Math.min(14, 6/Math.pow(m,0.28)));
+    var cycles = Math.max(0.5, Math.min(16, 6/Math.pow(m,0.28)));
     var L=560, amp=26, step=4, d='';
     for(var x=0;x<=L;x+=step){
       var y=amp*Math.sin(2*Math.PI*cycles*x/L);
@@ -238,11 +249,11 @@
     var r=Math.max(14,Math.min(40,20+6*Math.log10(m+1)));
     dot.setAttribute('r',r);
     mlabel.textContent=name;
-    cap.innerHTML=note+' 约 <b class="sc">'+wl+'</b>（全周康普顿波长）。';
+    cap.innerHTML=note+' 全周康普顿波长约 <b class="sc">'+fmt(wl)+'</b>。';
   }
   slider.addEventListener('input',function(){
     var m=toLog(parseFloat(slider.value));
-    draw(m,'可变质量','随质量反比变化','质量越大，尺子越短');
+    draw(m,'×'+m.toPrecision(2)+' 电子质量','质量越大，尺子越短');
     buttons.forEach(function(b){b.classList.remove('on')});
   });
   buttons.forEach(function(b){
@@ -252,10 +263,10 @@
       var p=presets[parseInt(b.getAttribute('data-m'),10)];
       var v=Math.round((Math.log10(p.m)+2)/6*100);
       slider.value=Math.max(0,Math.min(100,v));
-      draw(p.m,p.name,p.wl,p.note);
+      draw(p.m,p.name,p.note);
     });
   });
-  draw(1,'电子','2.4 皮米','电子很轻 → 尺子很长');
+  draw(1,'电子','电子很轻 → 尺子很长');
 })();
 </script>
 </body>
