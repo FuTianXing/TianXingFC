@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>光碰到电子 · 看图就懂</title>
+<style>
+  :root{
+    --bg:#0b0f17; --card:#141b26; --card2:#1b2431;
+    --ink:#e8eef7; --dim:#9fb0c6; --line:#2a3646;
+    --amber:#ffb454; --mint:#5fe0b0; --blue:#79b8ff; --rose:#ff8a8a; --violet:#c3a0ff;
+    --shadow:0 10px 40px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 700px at 80% -10%,#1b2740 0%,transparent 60%),var(--bg);
+    color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;
+    line-height:1.6;-webkit-font-smoothing:antialiased;padding-bottom:60px;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:0 20px}
+  header{padding:64px 0 30px;text-align:center}
+  .kicker{color:var(--amber);letter-spacing:.28em;font-size:13px;font-weight:700}
+  h1{font-size:clamp(38px,7vw,72px);line-height:1.1;margin:14px 0 16px;font-weight:800}
+  h1 span{background:linear-gradient(90deg,var(--amber),var(--rose));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{font-size:clamp(16px,2.5vw,22px);color:var(--dim);max-width:660px;margin:0 auto}
+  .lede b{color:var(--ink)}
+  .card{
+    background:linear-gradient(180deg,var(--card) 0%,var(--card2) 100%);
+    border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);
+    padding:32px 28px;margin:22px 0;
+  }
+  .tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.1em;padding:5px 12px;border-radius:999px;margin-bottom:12px}
+  .t1{background:#1a2a20;color:var(--mint);border:1px solid var(--mint)}
+  .t2{background:#2a2313;color:var(--amber);border:1px solid var(--amber)}
+  .t3{background:#1b2340;color:var(--blue);border:1px solid var(--blue)}
+  h2{font-size:clamp(21px,3.2vw,30px);font-weight:800;margin-bottom:4px}
+  .sub{color:var(--dim);font-size:14px;margin-bottom:18px}
+  svg{display:block;width:100%;height:auto}
+  .cap{color:var(--dim);font-size:14px;margin-top:14px;text-align:center}
+  .cap b{color:var(--ink)}
+  .big{font-size:clamp(17px,2.6vw,22px);font-weight:700;color:var(--ink);margin:12px 0 2px}
+  .mini{color:var(--dim);font-size:14px}
+  .vs{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:14px 0}
+  .chip{border:1px solid var(--line);background:#0e1520;border-radius:14px;padding:12px 16px;font-size:14px;color:var(--dim);max-width:250px}
+  .chip b{color:var(--ink);display:block;margin-bottom:3px;font-size:15px}
+  .foot{text-align:center;color:#63758c;font-size:12px;margin-top:32px;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">看图就懂 · 三件容易混的事</div>
+  <h1>光碰到<span>电子</span></h1>
+  <p class="lede">日常一句话"光被弹回来了"，其实盖着三件完全不同的事。<br>看图分开，就不乱了。</p>
+</header>
+
+<!-- 总览 -->
+<section class="card">
+  <div class="big">先看三件事并排长什么样</div>
+  <div class="vs">
+    <div class="chip"><b>① 镜面反射</b>光原样弹回，颜色不变，角度很规矩</div>
+    <div class="chip"><b>② 康普顿散射</b>光撞一个电子，被撞飞，颜色变红</div>
+    <div class="chip"><b>③ 量电子大小</b>拿极短的波去照，看电荷有多宽</div>
+  </div>
+  <p class="cap">都叫"光碰到东西"，<b>机制却毫无关系</b>。</p>
+</section>
+
+<!-- 一：反射 -->
+<section class="card">
+  <div class="tag t1">① 镜面反射 / 折射</div>
+  <h2>光撞的是一整面墙</h2>
+  <p class="sub">对手是无数原子组成的集体界面。</p>
+  <svg viewBox="0 0 900 300" role="img" aria-label="镜面反射：光撞集体界面原样弹回">
+    <!-- 墙 -->
+    <rect x="600" y="30" width="30" height="240" rx="6" fill="#2a3646" stroke="#5fe0b0" stroke-width="2"/>
+    <g fill="#5fe0b0" opacity=".7">
+      <circle cx="615" cy="55" r="5"/><circle cx="615" cy="95" r="5"/><circle cx="615" cy="135" r="5"/>
+      <circle cx="615" cy="175" r="5"/><circle cx="615" cy="215" r="5"/><circle cx="615" cy="255" r="5"/>
+    </g>
+    <text x="615" y="292" text-anchor="middle" fill="#5fe0b0" font-size="14">无数原子·整齐排列</text>
+    <!-- 入射波 -->
+    <path d="M120 210 L600 110" stroke="#79b8ff" stroke-width="3" fill="none"/>
+    <path d="M100 215 l30 -8" stroke="#79b8ff" stroke-width="3"/>
+    <text x="230" y="170" fill="#79b8ff" font-size="15">入射光</text>
+    <!-- 反射波 -->
+    <path d="M600 110 L120 10" stroke="#5fe0b0" stroke-width="3" fill="none"/>
+    <text x="250" y="55" fill="#5fe0b0" font-size="15">反射光 · 颜色不变</text>
+    <!-- 角度注记 -->
+    <text x="700" y="150" fill="#9fb0c6" font-size="14">入射角 = 反射角</text>
+  </svg>
+  <p class="cap"><b>反射要"界面"</b>：一整面墙、集体同步响应，光才原样弹回。</p>
+</section>
+
+<!-- 二：康普顿 -->
+<section class="card">
+  <div class="tag t2">② 康普顿散射</div>
+  <h2>光撞的是一个电子</h2>
+  <p class="sub">像台球撞台球，不是撞墙。</p>
+  <svg viewBox="0 0 900 320" role="img" aria-label="康普顿散射：光撞自由电子后被弹开且变红">
+    <!-- 入射光（短波=蓝） -->
+    <path d="M80 200 L420 200" stroke="#79b8ff" stroke-width="3" fill="none"/>
+    <path d="M90 190 l0 20 M120 190 l0 20 M150 190 l0 20 M180 190 l0 20 M210 190 l0 20 M240 190 l0 20 M270 190 l0 20 M300 190 l0 20 M330 190 l0 20 M360 190 l0 20 M390 190 l0 20" stroke="#79b8ff" stroke-width="2"/>
+    <text x="120" y="180" fill="#79b8ff" font-size="15">入射光 · 波长短</text>
+    <!-- 电子 -->
+    <circle cx="450" cy="200" r="26" fill="var(--amber)"/>
+    <text x="450" y="258" text-anchor="middle" fill="#ffb454" font-size="15">一个自由电子</text>
+    <!-- 散射光（长波=红） -->
+    <path d="M450 200 L820 90" stroke="#ff8a8a" stroke-width="3" fill="none"/>
+    <path d="M520 178 l0 22 M580 162 l0 22 M640 146 l0 22 M700 130 l0 22 M760 114 l0 22" stroke="#ff8a8a" stroke-width="2"/>
+    <text x="640" y="120" fill="#ff8a8a" font-size="15">散射光 · 波长变长（变红）</text>
+    <!-- 反冲电子 -->
+    <path d="M450 200 L520 290" stroke="#ffb454" stroke-width="2" stroke-dasharray="5 5" fill="none"/>
+    <text x="540" y="300" fill="#ffb454" font-size="14">电子被撞飞</text>
+  </svg>
+  <p class="cap">光把电子撞飞，自己<b>丢了能量</b>、波长变长。这是<b>碰撞</b>，不是反射。</p>
+</section>
+
+<!-- 三：量大小 -->
+<section class="card">
+  <div class="tag t3">③ 量电子"有多大"</div>
+  <h2>拿极短的波去照</h2>
+  <p class="sub">看电荷到底摊在多宽的地方。</p>
+  <svg viewBox="0 0 900 300" role="img" aria-label="探针照电子：电荷源点状，能量摊开">
+    <!-- 探针波 -->
+    <path d="M60 150 L340 150" stroke="#c3a0ff" stroke-width="2" fill="none"/>
+    <path d="M80 140 l0 20 M110 140 l0 20 M140 140 l0 20 M170 140 l0 20 M200 140 l0 20 M230 140 l0 20 M260 140 l0 20 M290 140 l0 20" stroke="#c3a0ff" stroke-width="2"/>
+    <text x="90" y="130" fill="#c3a0ff" font-size="14">极短波探针</text>
+    <!-- 摊开的能量云 -->
+    <circle cx="520" cy="150" r="90" fill="#79b8ff" opacity=".18"/>
+    <circle cx="520" cy="150" r="55" fill="#79b8ff" opacity=".25"/>
+    <text x="520" y="55" text-anchor="middle" fill="#79b8ff" font-size="14">能量摊开的范围</text>
+    <!-- 点状电荷核 -->
+    <circle cx="520" cy="150" r="9" fill="#ffb454"/>
+    <text x="520" y="185" text-anchor="middle" fill="#ffb454" font-size="14">电荷在这里（点状）</text>
+    <text x="730" y="145" fill="#e8eef7" font-size="16" font-weight="700">探针看到的是</text>
+    <text x="730" y="172" fill="#ffb454" font-size="16" font-weight="700">一个点</text>
+  </svg>
+  <p class="cap">能量摊在一片里，但电荷是点。<b>探针认电荷，所以读到点状。</b></p>
+</section>
+
+<!-- 收束 -->
+<section class="card">
+  <div class="big">最容易乱的一问：康普顿散射用到电子质量，质量不是摊在包层上吗？</div>
+  <svg viewBox="0 0 900 230" role="img" aria-label="台球比喻：撞整只球用总质量，不需撞到质量分布每处">
+    <circle cx="240" cy="115" r="62" fill="#79b8ff" opacity=".25"/>
+    <circle cx="240" cy="115" r="62" fill="none" stroke="#79b8ff" stroke-width="2"/>
+    <text x="240" y="45" text-anchor="middle" fill="#79b8ff" font-size="14">一只球 = 质量摊在整个球里</text>
+    <circle cx="240" cy="115" r="8" fill="#ffb454"/>
+    <path d="M60 115 L232 115" stroke="#ff8a8a" stroke-width="3"/>
+    <text x="370" y="105" fill="#e8eef7" font-size="16">撞它用的是整只球的质量，</text>
+    <text x="370" y="135" fill="#e8eef7" font-size="16">不用撞到"质量分布的每一处"。</text>
+    <text x="370" y="180" fill="#9fb0c6" font-size="14">电子的包层就像球的质量分布：康普顿碰撞用到整只球的质量，作用是点状的。</text>
+  </svg>
+</section>
+
+<div class="foot">
+  光碰到电子的三件事 · 天行新学研究院<br>
+  依据：wiki/康普顿波长 · 判据第 622 / 623 / 627 / 630 / 1964 号 · 介质折射第 573–583 号<br>
+  本页为通俗示意，非散射截面理论（截面侧在射程外）。
+</div>
+
+</div>
+</body>
+</html>
