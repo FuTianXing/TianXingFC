@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>康普顿波长 · 看图就懂</title>
+<style>
+  :root{
+    --bg:#0b0f17; --card:#141b26; --card2:#1b2431;
+    --ink:#e8eef7; --dim:#9fb0c6; --line:#2a3646;
+    --amber:#ffb454; --mint:#5fe0b0; --blue:#79b8ff; --rose:#ff8a8a;
+    --shadow:0 10px 40px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:radial-gradient(1200px 700px at 80% -10%,#1b2740 0%,transparent 60%),var(--bg);
+    color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;
+    line-height:1.6;-webkit-font-smoothing:antialiased;padding-bottom:80px;
+  }
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+  header{padding:70px 0 34px;text-align:center}
+  .kicker{color:var(--amber);letter-spacing:.28em;font-size:13px;font-weight:700}
+  h1{font-size:clamp(38px,7vw,74px);line-height:1.1;margin:14px 0 18px;font-weight:800;letter-spacing:-.02em}
+  h1 span{background:linear-gradient(90deg,var(--amber),var(--rose));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{font-size:clamp(17px,2.6vw,23px);color:var(--dim);max-width:640px;margin:0 auto}
+  .lede b{color:var(--ink)}
+  .card{
+    background:linear-gradient(180deg,var(--card) 0%,var(--card2) 100%);
+    border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);
+    padding:34px;margin:26px 0;overflow:hidden;
+  }
+  .num{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;
+    background:var(--amber);color:#1a1206;font-weight:800;font-size:16px;margin-bottom:14px}
+  h2{font-size:clamp(22px,3.4vw,32px);font-weight:800;margin-bottom:6px}
+  .sub{color:var(--dim);font-size:15px;margin-bottom:22px}
+  svg{display:block;width:100%;height:auto}
+  .cap{text-align:center;color:var(--dim);font-size:14px;margin-top:16px}
+  .cap b{color:var(--ink)}
+  .pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:6px 14px;margin:4px;
+    font-size:13px;color:var(--dim);background:#0e1520}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:18px 0 6px}
+  button{font-family:inherit;cursor:pointer;border:1px solid var(--line);background:#0e1520;color:var(--dim);
+    border-radius:12px;padding:9px 16px;font-size:14px;font-weight:600;transition:.2s}
+  button:hover{border-color:var(--amber);color:var(--ink)}
+  button.on{background:var(--amber);color:#1a1206;border-color:var(--amber)}
+  input[type=range]{width:min(420px,80vw);accent-color:var(--amber)}
+  .foot{text-align:center;color:#63758c;font-size:12px;margin-top:36px;line-height:1.9}
+  .eq{font-family:"Cambria Math","Times New Roman",serif;font-style:italic}
+  .sc{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">看图就懂 · 一个粒子的尺子</div>
+  <h1>康普顿<span>波长</span></h1>
+  <p class="lede">每个有质量的粒子，都拖着一根属于自己的尺子。<br><b>越重，这根尺子越短。</b></p>
+</header>
+
+<!-- 一：反比 -->
+<section class="card">
+  <div class="num">1</div>
+  <h2>越重，尺子越短</h2>
+  <p class="sub">拖动滑块，或点一个粒子。</p>
+  <svg viewBox="0 0 900 300" role="img" aria-label="质量与康普顿波长反比示意">
+    <defs>
+      <linearGradient id="wave" x1="0" x2="1">
+        <stop offset="0" stop-color="#5fe0b0"/><stop offset="1" stop-color="#79b8ff"/>
+      </linearGradient>
+      <filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    <!-- 质量点 -->
+    <circle id="dot" cx="140" cy="150" r="26" fill="var(--amber)" filter="url(#glow)"/>
+    <text x="140" y="215" text-anchor="middle" fill="#9fb0c6" font-size="15">质量 m</text>
+    <text id="mlabel" x="140" y="126" text-anchor="middle" fill="#ffb454" font-size="15" font-weight="700">电子</text>
+    <!-- 波浪线：波长随质量变 -->
+    <text x="300" y="80" fill="#9fb0c6" font-size="15">这根尺子的长度 λ</text>
+    <g id="wavegroup" transform="translate(300,150)">
+      <path id="wavepath" d="" fill="none" stroke="url(#wave)" stroke-width="3" filter="url(#glow)"/>
+      <line x1="0" y1="0" x2="560" y2="0" stroke="#2a3646" stroke-dasharray="4 6"/>
+    </g>
+    <!-- 公式 -->
+    <text x="450" y="262" text-anchor="middle" fill="#e8eef7" font-size="22" class="eq">λ = h ⁄ (m · c)</text>
+  </svg>
+  <div class="controls">
+    <button data-m="0">中微子</button>
+    <button data-m="1" class="on">电子</button>
+    <button data-m="2">质子</button>
+  </div>
+  <div class="controls">
+    <input id="slider" type="range" min="0" max="100" value="50">
+  </div>
+  <p class="cap" id="cap1">电子很轻 → 尺子很长，约 <b class="sc">2.4 皮米</b>（万亿分之一米）。</p>
+</section>
+
+<!-- 二：三把尺子 -->
+<section class="card">
+  <div class="num">2</div>
+  <h2>同一个电子，三把尺子量出三个样</h2>
+  <p class="sub">问题不在"它多大"，而在"你拿哪把尺子"。</p>
+  <svg viewBox="0 0 900 420" role="img" aria-label="三把尺子量同一个电子">
+    <defs>
+      <radialGradient id="cloud"><stop offset="0" stop-color="#79b8ff" stop-opacity=".9"/><stop offset="1" stop-color="#79b8ff" stop-opacity="0"/></radialGradient>
+      <radialGradient id="prob"><stop offset="0" stop-color="#ff8a8a" stop-opacity=".85"/><stop offset="1" stop-color="#ff8a8a" stop-opacity="0"/></radialGradient>
+      <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="11" cy="11" r="3" fill="#5fe0b0" opacity=".55"/></pattern>
+    </defs>
+    <!-- 左：电子本体 -->
+    <circle cx="120" cy="210" r="52" fill="url(#cloud)"/>
+    <circle cx="120" cy="210" r="8" fill="#ffb454"/>
+    <text x="120" y="300" text-anchor="middle" fill="#9fb0c6" font-size="15">一个电子</text>
+    <!-- 三把尺子 -->
+    <g font-size="15" font-weight="700">
+      <!-- 电荷尺 -->
+      <line x1="172" y1="210" x2="300" y2="90" stroke="#ffb454" stroke-width="2"/>
+      <rect x="300" y="55" width="230" height="60" rx="12" fill="#242b18" stroke="#ffb454"/>
+      <text x="415" y="80" text-anchor="middle" fill="#ffb454">① 电荷尺（电磁探针）</text>
+      <text x="415" y="101" text-anchor="middle" fill="#e8eef7" font-size="14" font-weight="400">看到一个点</text>
+      <circle cx="690" cy="85" r="9" fill="#ffb454" filter="url(#glow)"/>
+      <text x="690" y="120" text-anchor="middle" fill="#9fb0c6" font-size="13">比实验能看的还小</text>
+      <!-- 质量尺 -->
+      <line x1="172" y1="210" x2="300" y2="210" stroke="#79b8ff" stroke-width="2"/>
+      <rect x="300" y="180" width="230" height="60" rx="12" fill="#16263a" stroke="#79b8ff"/>
+      <text x="415" y="205" text-anchor="middle" fill="#79b8ff">② 质量尺（引力）</text>
+      <text x="415" y="226" text-anchor="middle" fill="#e8eef7" font-size="14" font-weight="400">看到一片摊开的云</text>
+      <circle cx="690" cy="210" r="42" fill="url(#cloud)"/>
+      <text x="690" y="270" text-anchor="middle" fill="#9fb0c6" font-size="13">约 0.39 皮米</text>
+      <!-- 位置尺 -->
+      <line x1="172" y1="210" x2="300" y2="330" stroke="#ff8a8a" stroke-width="2"/>
+      <rect x="300" y="300" width="230" height="60" rx="12" fill="#2a1a1e" stroke="#ff8a8a"/>
+      <text x="415" y="325" text-anchor="middle" fill="#ff8a8a">③ 位置尺（测量）</text>
+      <text x="415" y="346" text-anchor="middle" fill="#e8eef7" font-size="14" font-weight="400">看到一片概率图案</text>
+      <circle cx="690" cy="330" r="42" fill="url(#prob)"/>
+      <circle cx="690" cy="330" r="42" fill="url(#dots)"/>
+      <text x="690" y="392" text-anchor="middle" fill="#9fb0c6" font-size="13">可能在这里·那里</text>
+    </g>
+  </svg>
+  <p class="cap">三把尺子量的是<b>同一只电子</b>的三个侧面，谁也不推翻谁。</p>
+</section>
+
+<!-- 三：分界尺 -->
+<section class="card">
+  <div class="num">3</div>
+  <h2>它还是一条"分界尺"</h2>
+  <p class="sub">把探针波长调到不同长度，看到的景象完全不同。</p>
+  <svg viewBox="0 0 900 330" role="img" aria-label="康普顿波长作为分界尺度">
+    <defs>
+      <linearGradient id="axis" x1="0" x2="1">
+        <stop offset="0" stop-color="#5fe0b0"/><stop offset=".5" stop-color="#ffb454"/><stop offset="1" stop-color="#ff8a8a"/>
+      </linearGradient>
+    </defs>
+    <!-- 主轴 -->
+    <rect x="60" y="150" width="780" height="10" rx="5" fill="url(#axis)"/>
+    <text x="60" y="135" fill="#5fe0b0" font-size="15">探针波长大 · 能量低</text>
+    <text x="840" y="135" text-anchor="end" fill="#ff8a8a" font-size="15">探针波长短 · 能量高</text>
+    <!-- 康普顿线 -->
+    <line x1="450" y1="120" x2="450" y2="180" stroke="#e8eef7" stroke-width="3"/>
+    <circle cx="450" cy="155" r="8" fill="#e8eef7"/>
+    <text x="450" y="210" text-anchor="middle" fill="#e8eef7" font-size="14" font-weight="700">康普顿波长 λ</text>
+    <text x="450" y="232" text-anchor="middle" fill="#9fb0c6" font-size="13">电子静能对应的长度</text>
+    <!-- 三个区 -->
+    <g font-size="14">
+      <rect x="70" y="248" width="240" height="58" rx="12" fill="#14261f" stroke="#5fe0b0"/>
+      <text x="190" y="272" text-anchor="middle" fill="#5fe0b0" font-weight="700">远大于它 → 低能散射</text>
+      <text x="190" y="293" text-anchor="middle" fill="#9fb0c6" font-size="13">像撞上一个几乎不动的电子</text>
+
+      <rect x="330" y="248" width="240" height="58" rx="12" fill="#2a2313" stroke="#ffb454"/>
+      <text x="450" y="272" text-anchor="middle" fill="#ffb454" font-weight="700">与它相当 → 散射变波长</text>
+      <text x="450" y="293" text-anchor="middle" fill="#9fb0c6" font-size="13">康普顿散射，波长被改变</text>
+
+      <rect x="590" y="248" width="240" height="58" rx="12" fill="#2a1a1e" stroke="#ff8a8a"/>
+      <text x="710" y="272" text-anchor="middle" fill="#ff8a8a" font-weight="700">远小于它 → 打出电子对</text>
+      <text x="710" y="293" text-anchor="middle" fill="#9fb0c6" font-size="13">能量够从真空生出一对</text>
+    </g>
+  </svg>
+</section>
+
+<!-- 四：2π -->
+<section class="card">
+  <div class="num">4</div>
+  <h2>一根尺子，两种读法</h2>
+  <p class="sub">它们只差一个"绕一圈"。</p>
+  <svg viewBox="0 0 900 320" role="img" aria-label="全周康普顿波长与约化康普顿波长相差2π">
+    <!-- 圆 -->
+    <circle cx="220" cy="160" r="100" fill="none" stroke="var(--line)" stroke-width="2"/>
+    <circle cx="220" cy="160" r="100" fill="none" stroke="var(--amber)" stroke-width="6"
+      stroke-dasharray="628 628" stroke-linecap="round"/>
+    <circle cx="320" cy="160" r="7" fill="#ffb454"/>
+    <text x="220" y="150" text-anchor="middle" fill="#ffb454" font-size="15" font-weight="700">绕一圈</text>
+    <text x="220" y="174" text-anchor="middle" fill="#9fb0c6" font-size="13">一圈 = 2π 弧度</text>
+    <!-- 箭头说明 -->
+    <line x1="360" y1="160" x2="470" y2="160" stroke="var(--dim)" stroke-width="2" marker-end="url(#ar)"/>
+    <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L9,3 L0,6 Z" fill="#9fb0c6"/></marker></defs>
+    <text x="415" y="145" text-anchor="middle" fill="#9fb0c6" font-size="13">差 2π</text>
+    <!-- 两个结果 -->
+    <rect x="490" y="70" width="370" height="86" rx="14" fill="#242b18" stroke="var(--amber)"/>
+    <text x="510" y="100" fill="#ffb454" font-size="16" font-weight="700">绕一整圈 · 周期</text>
+    <text x="510" y="132" fill="#e8eef7" font-size="20" class="eq">h ⁄ (mc) ≈ 2.43 pm</text>
+    <rect x="490" y="176" width="370" height="86" rx="14" fill="#16263a" stroke="var(--blue)"/>
+    <text x="510" y="206" fill="#79b8ff" font-size="16" font-weight="700">一弧度 · 衰减长度</text>
+    <text x="510" y="238" fill="#e8eef7" font-size="20" class="eq">ℏ ⁄ (mc) ≈ 0.39 pm</text>
+  </svg>
+  <p class="cap">问"一个周期多长"取前者；问"摊开多大范围"取后者。<b>同一处圈约定，不是两套物理。</b></p>
+</section>
+
+<div class="foot">
+  康普顿波长 · 天行新学研究院<br>
+  依据：判据第 622 / 626 / 627 号 · wiki/康普顿波长 · wiki/螺距<br>
+  本页为通俗示意，比例非等距。
+</div>
+
+</div>
+<script>
+(function(){
+  var slider=document.getElementById('slider');
+  var buttons=Array.prototype.slice.call(document.querySelectorAll('button[data-m]'));
+  var wavepath=document.getElementById('wavepath');
+  var dot=document.getElementById('dot');
+  var mlabel=document.getElementById('mlabel');
+  var cap=document.getElementById('cap1');
+  // 预设：中微子极轻波长极长；电子；质子重1836倍波长短1836倍
+  var presets=[
+    {name:'中微子',m:0.0005, wl:'极长（比原子还大得多）',note:'中微子轻得离谱，尺子长得离谱。'},
+    {name:'电子',  m:1,      wl:'2.4 皮米',note:'电子很轻 → 尺子很长。'},
+    {name:'质子',  m:1836,   wl:'约 1.3 飞米',note:'质子重约 1836 倍 → 尺子短约 1836 倍。'}
+  ];
+  function toLog(v){ return Math.pow(10, (v/100)*6 - 2); } // 0.01 .. 1e4
+  function draw(m,name,wl,note){
+    // 波长映射到正弦波的空间周期：质量越大周期越短
+    var cycles = Math.max(0.6, Math.min(14, 6/Math.pow(m,0.28)));
+    var L=560, amp=26, step=4, d='';
+    for(var x=0;x<=L;x+=step){
+      var y=amp*Math.sin(2*Math.PI*cycles*x/L);
+      d+=(x===0?'M':'L')+x+' '+y+' ';
+    }
+    wavepath.setAttribute('d',d);
+    var r=Math.max(14,Math.min(40,20+6*Math.log10(m+1)));
+    dot.setAttribute('r',r);
+    mlabel.textContent=name;
+    cap.innerHTML=note+' 约 <b class="sc">'+wl+'</b>（全周康普顿波长）。';
+  }
+  slider.addEventListener('input',function(){
+    var m=toLog(parseFloat(slider.value));
+    draw(m,'可变质量','随质量反比变化','质量越大，尺子越短');
+    buttons.forEach(function(b){b.classList.remove('on')});
+  });
+  buttons.forEach(function(b){
+    b.addEventListener('click',function(){
+      buttons.forEach(function(x){x.classList.remove('on')});
+      b.classList.add('on');
+      var p=presets[parseInt(b.getAttribute('data-m'),10)];
+      var v=Math.round((Math.log10(p.m)+2)/6*100);
+      slider.value=Math.max(0,Math.min(100,v));
+      draw(p.m,p.name,p.wl,p.note);
+    });
+  });
+  draw(1,'电子','2.4 皮米','电子很轻 → 尺子很长');
+})();
+</script>
+</body>
+</html>
