@@ -238,8 +238,8 @@
   }
   function draw(m,name,note){
     var wl = PM / m;                       // 真实数值：全周康普顿波长（皮米）
-    // 波长映射到正弦波的空间周期：质量越大周期越短
-    var cycles = Math.max(0.5, Math.min(16, 6/Math.pow(m,0.28)));
+    // 固定 560px 里容纳的周期数 ∝ 1/λ ∝ m：质量越大，波长越短，波越密
+    var cycles = Math.max(1, Math.min(16, 6*m));
     var L=560, amp=26, step=4, d='';
     for(var x=0;x<=L;x+=step){
       var y=amp*Math.sin(2*Math.PI*cycles*x/L);
