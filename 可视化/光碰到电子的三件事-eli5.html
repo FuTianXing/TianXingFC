@@ -36,6 +36,8 @@
   h2{font-size:clamp(21px,3.2vw,30px);font-weight:800;margin-bottom:4px}
   .sub{color:var(--dim);font-size:14px;margin-bottom:18px}
   svg{display:block;width:100%;height:auto}
+  /* 给图上文字加深色衬垫，压到线上也清晰 */
+  svg text{paint-order:stroke fill;stroke:#141b26;stroke-width:5px;stroke-linejoin:round}
   .cap{color:var(--dim);font-size:14px;margin-top:14px;text-align:center}
   .cap b{color:var(--ink)}
   .big{font-size:clamp(17px,2.6vw,22px);font-weight:700;color:var(--ink);margin:12px 0 2px}
@@ -59,7 +61,7 @@
 <section class="card">
   <div class="big">先看三件事并排长什么样</div>
   <div class="vs">
-    <div class="chip"><b>① 镜面反射</b>光原样弹回，颜色不变，角度很规矩</div>
+    <div class="chip"><b>① 镜面反射</b>光原样弹回，颜色不变，角度规矩</div>
     <div class="chip"><b>② 康普顿散射</b>光撞一个电子，被撞飞，颜色变红</div>
     <div class="chip"><b>③ 量电子大小</b>拿极短的波去照，看电荷有多宽</div>
   </div>
@@ -85,7 +87,7 @@
     <text x="230" y="170" fill="#79b8ff" font-size="15">入射光</text>
     <!-- 反射波 -->
     <path d="M600 110 L120 10" stroke="#5fe0b0" stroke-width="3" fill="none"/>
-    <text x="250" y="55" fill="#5fe0b0" font-size="15">反射光 · 颜色不变</text>
+    <text x="180" y="45" fill="#5fe0b0" font-size="15">反射光 · 颜色不变</text>
     <!-- 角度注记 -->
     <text x="700" y="150" fill="#9fb0c6" font-size="14">入射角 = 反射角</text>
   </svg>
@@ -108,7 +110,7 @@
     <!-- 散射光（长波=红） -->
     <path d="M450 200 L820 90" stroke="#ff8a8a" stroke-width="3" fill="none"/>
     <path d="M520 178 l0 22 M580 162 l0 22 M640 146 l0 22 M700 130 l0 22 M760 114 l0 22" stroke="#ff8a8a" stroke-width="2"/>
-    <text x="640" y="120" fill="#ff8a8a" font-size="15">散射光 · 波长变长（变红）</text>
+    <text x="615" y="92" fill="#ff8a8a" font-size="15">散射光 · 波长变长（变红）</text>
     <!-- 反冲电子 -->
     <path d="M450 200 L520 290" stroke="#ffb454" stroke-width="2" stroke-dasharray="5 5" fill="none"/>
     <text x="540" y="300" fill="#ffb454" font-size="14">电子被撞飞</text>
@@ -132,7 +134,7 @@
     <text x="520" y="55" text-anchor="middle" fill="#79b8ff" font-size="14">能量摊开的范围</text>
     <!-- 点状电荷核 -->
     <circle cx="520" cy="150" r="9" fill="#ffb454"/>
-    <text x="520" y="185" text-anchor="middle" fill="#ffb454" font-size="14">电荷在这里（点状）</text>
+    <text x="520" y="262" text-anchor="middle" fill="#ffb454" font-size="14">电荷在这里（点状）</text>
     <text x="730" y="145" fill="#e8eef7" font-size="16" font-weight="700">探针看到的是</text>
     <text x="730" y="172" fill="#ffb454" font-size="16" font-weight="700">一个点</text>
   </svg>
@@ -141,7 +143,8 @@
 
 <!-- 收束 -->
 <section class="card">
-  <div class="big">最容易乱的一问：康普顿散射用到电子质量，质量不是摊在包层上吗？</div>
+  <div class="big">最容易乱的一问</div>
+  <p class="mini">康普顿散射用到电子质量——质量不是摊在包层上吗？</p>
   <svg viewBox="0 0 900 230" role="img" aria-label="台球比喻：撞整只球用总质量，不需撞到质量分布每处">
     <circle cx="240" cy="115" r="62" fill="#79b8ff" opacity=".25"/>
     <circle cx="240" cy="115" r="62" fill="none" stroke="#79b8ff" stroke-width="2"/>
