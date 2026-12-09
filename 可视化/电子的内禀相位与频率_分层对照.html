@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>电子的内禀相位与频率：一张分层对照</title>
+<link rel="stylesheet" href="lib/katex/katex.min.css">
+<script src="lib/katex/katex.min.js"></script>
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#fff; --line:#e3e6ea; --text:#1f2328; --muted:#6b7280;
+  --wave:#1a5fb4; --accent:#c2570f; --ok:#0f766e; --soft:#eef1f5; --gold:#b8860b;
+  --purple:#6b3fa0; --red:#c0392b; --grn:#2f7d5b;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  font-size:15px;line-height:1.8;}
+.wrap{max-width:1080px;margin:0 auto;padding:34px 20px 80px;}
+header h1{font-size:27px;font-weight:700;margin:0 0 10px;letter-spacing:.01em;}
+header .kicker{color:var(--accent);font-size:12.5px;font-weight:700;letter-spacing:.18em;margin-bottom:8px;}
+header p{margin:0 0 4px;color:var(--muted);font-size:14.5px;}
+.punch{background:var(--soft);border-left:3px solid var(--wave);border-radius:0 8px 8px 0;
+  padding:13px 17px;margin:18px 0 0;font-size:15px;}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:22px 24px;margin-top:24px;}
+h2{font-size:18px;font-weight:650;margin:0 0 8px;}
+h2 .no{color:var(--muted);font-weight:400;margin-right:8px;}
+.lead{margin:0 0 14px;color:var(--muted);font-size:14px;}
+p{margin:9px 0;}
+.svgbox{background:#fbfcfd;border:1px solid var(--line);border-radius:8px;padding:8px;}
+svg{display:block;width:100%;height:auto;}
+svg text{paint-order:stroke;}
+.controls{display:flex;flex-wrap:wrap;gap:22px;margin:16px 0 4px;align-items:flex-end;}
+.ctrl{flex:1 1 220px;}
+.ctrl label{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px;}
+.ctrl output{font-variant-numeric:tabular-nums;color:var(--text);font-weight:600;}
+input[type=range]{width:100%;accent-color:var(--wave);}
+.btn{border:1px solid var(--line);background:var(--soft);color:var(--text);border-radius:8px;
+  padding:7px 16px;font-size:14px;cursor:pointer;}
+.btn:hover{background:#e4e9ef;}
+.btn.on{background:var(--wave);color:#fff;border-color:var(--wave);}
+.readouts{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 0;}
+.ro{background:#f0f4f9;border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13.5px;
+  font-variant-numeric:tabular-nums;}
+.ro b{color:var(--wave);}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:8px;}
+.card3{border:1px solid var(--line);border-radius:10px;padding:16px 16px 14px;background:#fbfcfd;}
+.card3 .tag{font-size:12px;font-weight:700;letter-spacing:.05em;padding:2px 9px;border-radius:999px;display:inline-block;margin-bottom:8px;}
+.card3 h3{font-size:15px;margin:2px 0 8px;}
+.card3 p{margin:4px 0;color:#3f454d;font-size:13.6px;line-height:1.75;}
+.tag.a{background:#e6f0fb;color:var(--wave);}
+.tag.b{background:#faf0e2;color:var(--accent);}
+.tag.c{background:#e8f3ee;color:var(--ok);}
+.note{font-size:13px;color:var(--muted);border-top:1px dashed var(--line);margin-top:14px;padding-top:10px;}
+.foot{margin-top:34px;color:#63758c;font-size:12px;line-height:1.95;}
+.foot b{color:#4a5665;}
+.tex{white-space:nowrap;}
+.chem{font-variant-numeric:tabular-nums;}
+table.cmp{width:100%;border-collapse:collapse;margin:8px 0;font-size:14px;}
+table.cmp th,table.cmp td{border:1px solid var(--line);padding:8px 10px;text-align:left;}
+table.cmp th{background:#f0f4f9;font-weight:600;}
+table.cmp td.k{color:var(--muted);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">分层对照 · 一个电子的相位与尺子</div>
+  <h1>电子的内禀相位与频率</h1>
+  <p>它到底在不在转？转的是谁？和康普顿波长又是什么关系？下面这张图把体系里容易混的几层拆开。</p>
+  <div class="punch">
+    <b>一句话：</b>电子在自己那张圆上<b>真在转</b>（速率 <span class="tex">\omega_0=mc^2/\hbar</span>），但那是"整体相位"，孤立电子读不出它的绝对值；它<b>不是</b>元相子 <span class="tex">\omega_P</span> 的降速，也<b>不是</b>空间里的晃动；它与康普顿波长是"周期读数"与"衰减读数"两面，差一个 <span class="tex">2\pi</span>。
+  </div>
+</header>
+
+<!-- 1 -->
+<section>
+  <h2><span class="no">01</span>两个相位，不是"一个降速"</h2>
+  <p class="lead">体系里"相位"分两层（2026-10-14 作者裁决，乙方案）。若把它读成"元相子相位在缺陷里降速成 <span class="tex">\omega_0</span>"，时间基底就不再均匀。</p>
+  <div class="svgbox">
+  <svg viewBox="0 0 820 300" role="img" aria-label="两个相位速率对照">
+    <defs>
+      <marker id="arw" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto">
+        <path d="M0,0 L7,3 L0,6 Z" fill="#8a97a8"/>
+      </marker>
+    </defs>
+    <!-- 左：元相子相位 -->
+    <g transform="translate(210,150)">
+      <circle r="86" fill="none" stroke="#dfe4ea" stroke-width="2"/>
+      <circle r="4" fill="#8a97a8"/>
+      <g id="handA"><line x1="0" y1="0" x2="0" y2="-78" stroke="var(--wave)" stroke-width="4" stroke-linecap="round"/></g>
+      <text x="0" y="120" text-anchor="middle" font-size="14" fill="#1f2328" font-weight="600">元相子相位 θ</text>
+      <text x="0" y="140" text-anchor="middle" font-size="13" fill="#6b7280">速率 ω<tspan font-size="10">P</tspan>，全宇宙统一</text>
+      <text x="0" y="160" text-anchor="middle" font-size="12" fill="#9aa6b2">＝时间基底，绝对，不可观测</text>
+    </g>
+    <!-- 中间箭头 -->
+    <g transform="translate(410,150)">
+      <text x="0" y="-14" text-anchor="middle" font-size="13" fill="#6b7280">不是降速</text>
+      <line x1="-46" y1="0" x2="46" y2="0" stroke="#8a97a8" stroke-width="2" marker-end="url(#arw)"/>
+    </g>
+    <!-- 右：物质场相位 -->
+    <g transform="translate(610,150)">
+      <circle r="86" fill="none" stroke="#dfe4ea" stroke-width="2"/>
+      <circle r="4" fill="#8a97a8"/>
+      <g id="handB"><line x1="0" y1="0" x2="0" y2="-78" stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/></g>
+      <text x="0" y="120" text-anchor="middle" font-size="14" fill="#1f2328" font-weight="600">物质场相位</text>
+      <text x="0" y="140" text-anchor="middle" font-size="13" fill="#6b7280">速率 ω₀＝mc²/ħ，由质量定</text>
+      <text x="0" y="160" text-anchor="middle" font-size="12" fill="#9aa6b2">＝电子自身，整体，可慢</text>
+    </g>
+    <text x="410" y="262" text-anchor="middle" font-size="13" fill="#c2570f" font-weight="600">真实比值 ω<tspan font-size="10">P</tspan>/ω₀ ≈ 1.5×10²³（动画已压缩，仅示意"速率差"）</text>
+  </svg>
+  </div>
+  <p class="note">两个量相差 <span class="tex">\omega_P/\omega_0=m_P/m_e\approx1.5\times10^{23}</span> 倍，不可能同时是同一个数。早期的"一个相位、元相子相位降速"读法（甲方案）已否，因为它会破坏时间基底的均匀性。</p>
+</section>
+
+<!-- 2 -->
+<section>
+  <h2><span class="no">02</span>内禀频率是"能隙"，不是"马达"</h2>
+  <p class="lead">拖动质量，看色散曲线怎么动。<span class="tex">\omega_0</span> 只是 <span class="tex">k=0</span> 处的截距；它给静止能量与速度上限，不给位移。</p>
+  <div class="svgbox">
+  <svg id="disp" viewBox="0 0 560 340" role="img" aria-label="有质量粒子色散曲线">
+    <!-- 坐标轴 -->
+    <line x1="60" y1="290" x2="530" y2="290" stroke="#8a97a8" stroke-width="1.6"/>
+    <line x1="60" y1="290" x2="60" y2="30" stroke="#8a97a8" stroke-width="1.6"/>
+    <text x="520" y="312" font-size="13" fill="#6b7280">k（波矢）</text>
+    <text x="34" y="40" font-size="13" fill="#6b7280">ω</text>
+    <!-- 曲线与截距 -->
+    <path id="curve" fill="none" stroke="var(--wave)" stroke-width="3"/>
+    <circle id="icpt" r="5" fill="var(--accent)"/>
+    <text id="icptLabel" x="72" y="70" font-size="13.5" fill="var(--accent)" font-weight="600">截距 = ω₀</text>
+    <!-- 同坡度对照 -->
+    <circle id="mk" r="4" fill="var(--grn)"/>
+    <text id="mkLabel" font-size="12.5" fill="#2f7d5b">同坡度，越重越慢</text>
+  </svg>
+  </div>
+  <div class="controls">
+    <div class="ctrl">
+      <label><span>质量 m（以电子为单位）</span><output id="mOut">×1.0</output></label>
+      <input id="mass" type="range" min="1" max="10" step="0.1" value="1">
+    </div>
+  </div>
+  <div class="readouts">
+    <div class="ro">ω₀ = <b id="w0">7.763×10²⁰</b> rad/s</div>
+    <div class="ro">约化 λ = <b id="lam">3.862×10⁻¹³</b> m</div>
+    <div class="ro">全周 λ = <b id="lamF">2.426×10⁻¹²</b> m</div>
+    <div class="ro">ω₀ 身份：<b>能隙</b></div>
+  </div>
+  <p class="note">群速 <span class="tex">v=\dfrac{c^2k}{\sqrt{\omega_0^2+c^2k^2}}</span>，<span class="tex">\omega_0</span> 求导后不出现，故 <span class="tex">k\to0</span> 时 <span class="tex">v\to0</span> 与它无关。它越大，同一条曲线上每点的速度越低——这就是"重粒子同坡度走得更慢"。</p>
+</section>
+
+<!-- 3 -->
+<section>
+  <h2><span class="no">03</span>真在转，但整体不可观测</h2>
+  <p class="lead"><span class="tex">\psi=Ae^{i\theta}</span>，<span class="tex">\theta(t)=\theta(0)-\frac{E}{\hbar}t</span>。整体相位对孤立电子不可观测；能读出的是<b>相对相位差</b>。</p>
+  <div class="svgbox">
+  <svg viewBox="0 0 820 300" role="img" aria-label="相对相位差">
+    <g transform="translate(200,150)">
+      <circle r="80" fill="none" stroke="#dfe4ea" stroke-width="2"/>
+      <circle r="3" fill="#8a97a8"/>
+      <g id="ph1"><line x1="0" y1="0" x2="0" y2="-72" stroke="var(--wave)" stroke-width="3.5" stroke-linecap="round"/></g>
+      <text x="0" y="118" text-anchor="middle" font-size="13.5" fill="#1f2328" font-weight="600">质量本征态 1</text>
+      <text x="0" y="138" text-anchor="middle" font-size="12.5" fill="#6b7280">相位按 E₁/ħ 推进</text>
+    </g>
+    <g transform="translate(470,150)">
+      <circle r="80" fill="none" stroke="#dfe4ea" stroke-width="2"/>
+      <circle r="3" fill="#8a97a8"/>
+      <g id="ph2"><line x1="0" y1="0" x2="0" y2="-72" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round"/></g>
+      <text x="0" y="118" text-anchor="middle" font-size="13.5" fill="#1f2328" font-weight="600">质量本征态 2</text>
+      <text x="0" y="138" text-anchor="middle" font-size="12.5" fill="#6b7280">相位按 E₂/ħ 推进</text>
+    </g>
+    <!-- 相对差示意 -->
+    <g transform="translate(335,150)">
+      <text x="0" y="-6" text-anchor="middle" font-size="13" fill="#0f766e" font-weight="600">相对差</text>
+      <text x="0" y="14" text-anchor="middle" font-size="13" fill="#0f766e">Δ 可观测</text>
+    </g>
+    <text x="410" y="272" text-anchor="middle" font-size="13" fill="#6b7280">Δ 随时间漂移 → 中微子振荡；正负能两支差频 2ω₀ → Zitterbewegung</text>
+  </svg>
+  </div>
+  <p class="note">整体相位 <span class="tex">\psi\to e^{i\alpha}\psi</span> 不改 <span class="tex">|\psi|^2</span>，非相对论极限丢弃静能 <span class="tex">mc^2</span> 时消掉的正是这个康普顿相位。所以"电子在转"是真的，但读的是它相对别的东西的差。</p>
+</section>
+
+<!-- 4 -->
+<section>
+  <h2><span class="no">04</span>"几何相位"是另一件事</h2>
+  <p class="lead">体系里"几何相位"这个词有专门所指，和电子的内禀相位不是同一个东西，分三栏看。</p>
+  <div class="grid3">
+    <div class="card3">
+      <span class="tag a">电子内禀相位</span>
+      <h3>动力学相位</h3>
+      <p>按 <span class="tex">\omega_0 t=E t/\hbar</span> 推进，速率由能量（质量）定。它是<b>动力学相位</b>，体系称"物质场相位"，不叫几何相位。</p>
+    </div>
+    <div class="card3">
+      <span class="tag b">体系的"几何相位"</span>
+      <h3>Berry 型残留</h3>
+      <p>住在标架／刚体旋转写入线，是给<b>光与标架</b>的 <span class="tex">U(1)</span> 规范不变量 <span class="tex">F^{(2)}=-\theta^2/(Lr)</span>，被双重 dilute 压死（观测不可达，判据第 1372 号）。</p>
+    </div>
+    <div class="card3">
+      <span class="tag c">电子身上的"几何"</span>
+      <h3>π 扭转 + 绕数</h3>
+      <p>自旋 1/2 来自 <b>π 扭转</b>（<span class="tex">\psi(\theta+2\pi)=-\psi</span>，SU(2) 双覆盖 SO(3)）；电荷来自<b>绕数</b> <span class="tex">\tfrac{1}{2\pi}\oint d\alpha\in\mathbb{Z}</span>。两者是表示论／拓扑结构，不是 Berry 相位。</p>
+    </div>
+  </div>
+  <p class="note">若问"电子绕参数空间一圈积不积累 Berry 相"，体系现行构造没有把它当作电子的核心机制，用的是闭环绕数与 π 扭转。</p>
+</section>
+
+<!-- 5 -->
+<section>
+  <h2><span class="no">05</span>康普顿波长：两种读数，差 2π</h2>
+  <p class="lead">同一个 <span class="tex">\omega_0</span> 给出两根长度：<b>转一圈的螺距</b>与<b>衰减的长度</b>。拖动质量，两者一起缩，比值恒为 <span class="tex">2\pi</span>。</p>
+  <div class="svgbox">
+  <svg id="comp" viewBox="0 0 700 300" role="img" aria-label="螺旋螺距与衰减宽度">
+    <!-- 螺旋（全周读数） -->
+    <text x="30" y="26" font-size="13" fill="var(--wave)" font-weight="600">相位转一圈 = 全周康普顿波长 h/(mc)（螺距）</text>
+    <path id="helix" fill="none" stroke="var(--wave)" stroke-width="2.6"/>
+    <line id="pitchBar" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3"/>
+    <text id="pitchLbl" font-size="12" fill="var(--accent)">2πc/ω₀</text>
+    <!-- 衰减包络（约化读数） -->
+    <text x="30" y="176" font-size="13" fill="var(--ok)" font-weight="600">缺陷宽度 = 约化康普顿波长 ħ/(mc)（衰减长度）</text>
+    <path id="env" fill="none" stroke="var(--ok)" stroke-width="2.6"/>
+    <line id="xiBar" stroke="#0f766e" stroke-width="2" stroke-dasharray="4 3"/>
+    <text id="xiLbl" font-size="12" fill="#0f766e">c/ω₀ = ξ</text>
+  </svg>
+  </div>
+  <div class="controls">
+    <div class="ctrl">
+      <label><span>质量 m（以电子为单位）</span><output id="mOut2">×1.0</output></label>
+      <input id="mass2" type="range" min="1" max="10" step="0.1" value="1">
+    </div>
+  </div>
+  <div class="readouts">
+    <div class="ro">螺距（全周）= <b id="pitchV">2.426×10⁻¹²</b> m</div>
+    <div class="ro">宽度（约化）= <b id="xiV">3.862×10⁻¹³</b> m</div>
+    <div class="ro">恒等式 <span class="tex">\xi\,\omega_0=c</span>：<b id="idval">✓</b></div>
+  </div>
+  <p class="note">"相位转一圈 = 缺陷宽度"<b>不成立</b>（差 <span class="tex">2\pi</span>）；成立的只是"转一圈 = <b>全周</b>康普顿波长"。差 <span class="tex">2\pi</span> 来自"周期"与"衰减常数"两种读数，不是错误。核心恒等式 <span class="tex">\xi\,\omega_0=c</span>。</p>
+</section>
+
+<!-- 6 -->
+<section>
+  <h2><span class="no">06</span>ZBW 三条边（附边界）</h2>
+  <div class="svgbox">
+  <svg viewBox="0 0 700 190" role="img" aria-label="Zitterbewegung 三条边">
+    <path d="M40,95 C70,35 110,35 140,95 S210,155 240,95 S310,35 340,95 S410,155 440,95 S510,35 540,95 S610,155 660,95"
+          fill="none" stroke="var(--purple)" stroke-width="2.6"/>
+    <!-- 振幅 -->
+    <line x1="70" y1="60" x2="70" y2="130" stroke="#6b3fa0" stroke-width="2" stroke-dasharray="4 3"/>
+    <text x="78" y="55" font-size="12.5" fill="#6b3fa0" font-weight="600">振幅 = ξ/2</text>
+    <!-- 周期 -->
+    <line x1="140" y1="160" x2="310" y2="160" stroke="#6b3fa0" stroke-width="2" stroke-dasharray="4 3"/>
+    <text x="225" y="182" text-anchor="middle" font-size="12.5" fill="#6b3fa0">角频率 = 2ω₀（正负能两支拍频）</text>
+    <text x="410" y="182" text-anchor="middle" font-size="12.5" fill="#0f766e" font-weight="600">乘积 (ξ/2)(2ω₀) = ξω₀ = c</text>
+  </svg>
+  </div>
+  <table class="cmp">
+    <tr><th>面</th><th>读数</th><th>与康普顿的关系</th></tr>
+    <tr><td class="k">振幅</td><td><span class="tex">\hbar/(2mc)=\xi/2</span></td><td>恰为缺陷宽度一半</td></tr>
+    <tr><td class="k">角频率</td><td><span class="tex">2\omega_0</span></td><td>正负能两支的拍频</td></tr>
+    <tr><td class="k">乘积</td><td><span class="tex">(\xi/2)(2\omega_0)=c</span></td><td>位移峰值速度 = 光速</td></tr>
+  </table>
+  <p class="note"><b>边界三条：</b>① 乘积是运动学恒等式，凡"半宽度乘双频率"的构造都会通过，<b>不能</b>反推体系与 ZBW 同源；② <b>不能说"缺陷在颤动"</b>——ZBW 是场层两支的读数，投影到单能支为零；③ 体系与 ZBW 是否对应属<b>未裁决</b>项。</p>
+</section>
+
+<div class="foot">
+  <p><b>出处与分级：</b>两个相位分居与整体不可观测——2026-10-14 作者裁决（乙方案），已固化进《术语表》"相位分两层／物质场相位／内禀频率"；<span class="tex">\omega_0</span> 的能隙身份——判据级（色散推导＋第 562 条方案层）；宽度 = 约化康普顿波长——判据第 622 号；ZBW 三条边——严格层恒等式可复核，是否同源未裁决。</p>
+  <p><b>关联：</b>《注记-相位钟的归属审查》《注记-费米子运动的驱动源辨析》《注记-康普顿波长、狄拉克方程与ZBW的三条边》《注记-态矢量与波函数的几何对应》。本页为通俗对照图，读数以正稿／注记现行口径为准，不作新断言。</p>
+</div>
+
+</div>
+
+<script>
+/* ---- KaTeX 渲染 ---- */
+function renderMath(){
+  document.querySelectorAll('.tex').forEach(function(el){
+    try{ katex.render(el.textContent, el, {throwOnError:false}); }catch(e){}
+  });
+}
+renderMath();
+
+/* ---- 动画：两个相位（示意压缩） ---- */
+(function(){
+  var hA=document.getElementById('handA'), hB=document.getElementById('handB');
+  var a=0,b=0,last=performance.now();
+  function loop(t){
+    var dt=(t-last)/1000; last=t;
+    if(dt>0.2) dt=0.2;
+    a += 6.0*dt;      /* 快，示意元相子 */
+    b += 0.35*dt;     /* 慢，示意物质场 */
+    if(hA) hA.setAttribute('transform','rotate('+(a%360)+')');
+    if(hB) hB.setAttribute('transform','rotate('+(b%360)+')');
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+
+/* ---- 动画：相对相位 ---- */
+(function(){
+  var p1=document.getElementById('ph1'), p2=document.getElementById('ph2');
+  var a1=0,a2=0,last=performance.now();
+  function loop(t){
+    var dt=(t-last)/1000; last=t;
+    if(dt>0.2) dt=0.2;
+    a1 += 1.5*dt; a2 += 2.3*dt;
+    if(p1) p1.setAttribute('transform','rotate('+(a1%360)+')');
+    if(p2) p2.setAttribute('transform','rotate('+(a2%360)+')');
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+
+/* ---- 色散曲线 + 康普顿读数 ---- */
+var E0=7.7634407111e20, LAMBAR=3.8615926772e-13, LAMFULL=2.4263102389e-12;
+function sci(x){
+  if(Math.abs(x)>=1e-3 && Math.abs(x)<1e4) return x.toPrecision(4);
+  var e=Math.floor(Math.log10(Math.abs(x)));
+  var m=(x/Math.pow(10,e)).toFixed(3);
+  return m+"×10"+sup(e);
+}
+function sup(n){return String(n).replace(/-/g,'⁻').replace(/0/g,'⁰').replace(/1/g,'¹').replace(/2/g,'²').replace(/3/g,'³').replace(/4/g,'⁴').replace(/5/g,'⁵').replace(/6/g,'⁶').replace(/7/g,'⁷').replace(/8/g,'⁸').replace(/9/g,'⁹');}
+
+function drawDisp(mrel){
+  var a=1.0+0.12*(mrel-1);          /* 示意：截距随质量上升（压缩） */
+  var x0=60,x1=530,y0=290,y1=30;
+  var kWide=10, wMax=12;
+  function px(k){return x0 + (k/kWide)*(x1-x0);}
+  function py(w){return y0 - Math.min(w,wMax)/wMax*(y0-y1);}
+  var d="";
+  for(var k=0;k<=kWide;k+=0.2){
+    var w=Math.sqrt(a*a+k*k);
+    d += (k===0?"M":"L")+px(k).toFixed(1)+","+py(w).toFixed(1)+" ";
+  }
+  document.getElementById('curve').setAttribute('d',d);
+  var ic=document.getElementById('icpt');
+  ic.setAttribute('cx',px(0)); ic.setAttribute('cy',py(a));
+  var lb=document.getElementById('icptLabel');
+  lb.setAttribute('x',px(0)+12); lb.setAttribute('y',py(a)+4);
+  /* 同坡度点：取固定 k */
+  var kk=7, ww=Math.sqrt(a*a+kk*kk), slope=kk/ww;
+  var mk=document.getElementById('mk');
+  mk.setAttribute('cx',px(kk)); mk.setAttribute('cy',py(ww));
+  var mkl=document.getElementById('mkLabel');
+  mkl.setAttribute('x',px(kk)+8); mkl.setAttribute('y',py(ww)-8);
+  mkl.textContent="坡度 "+slope.toFixed(2)+"，越重越慢";
+}
+
+function drawCompton(mrel){
+  var x0=30,x1=660, cy1=90, cy2=240;
+  var pitch=Math.max(14, 210/mrel);   /* 螺距 ∝ 1/m，示意 */
+  var xi=Math.max(14, 210/mrel);      /* 宽度 ∝ 1/m，同比例 */
+  /* 螺旋 */
+  var d="";
+  for(var x=0;x<=x1-x0;x+=2){
+    var y=cy1 - 30*Math.sin(2*Math.PI*x/pitch);
+    d += (x===0?"M":"L")+(x0+x)+","+y.toFixed(1)+" ";
+  }
+  document.getElementById('helix').setAttribute('d',d);
+  /* 螺距标尺：画一个完整周期 */
+  var bar=document.getElementById('pitchBar');
+  bar.setAttribute('x1',x0); bar.setAttribute('x2',x0+pitch);
+  bar.setAttribute('y1',cy1-42); bar.setAttribute('y2',cy1-42);
+  var pl=document.getElementById('pitchLbl');
+  pl.setAttribute('x',x0+2); pl.setAttribute('y',cy1-48);
+  /* 衰减包络 */
+  var d2="";
+  for(var x=0;x<=x1-x0;x+=2){
+    var y=cy2 - 34*Math.exp(-x/xi);
+    d2 += (x===0?"M":"L")+(x0+x)+","+y.toFixed(1)+" ";
+  }
+  document.getElementById('env').setAttribute('d',d2);
+  var xb=document.getElementById('xiBar');
+  xb.setAttribute('x1',x0); xb.setAttribute('x2',x0+xi);
+  xb.setAttribute('y1',cy2+40); xb.setAttribute('y2',cy2+40);
+  var xl=document.getElementById('xiLbl');
+  xl.setAttribute('x',x0+2); xl.setAttribute('y',cy2+56);
+}
+
+function updateAll(mrel){
+  document.getElementById('mOut').textContent='×'+mrel.toFixed(1);
+  document.getElementById('mOut2').textContent='×'+mrel.toFixed(1);
+  document.getElementById('w0').textContent=sci(E0*mrel);
+  document.getElementById('lam').textContent=sci(LAMBAR/mrel);
+  document.getElementById('lamF').textContent=sci(LAMFULL/mrel);
+  document.getElementById('pitchV').textContent=sci(LAMFULL/mrel);
+  document.getElementById('xiV').textContent=sci(LAMBAR/mrel);
+  document.getElementById('idval').textContent='✓（ξ·ω₀=c）';
+  drawDisp(mrel);
+  drawCompton(mrel);
+}
+
+var mass=document.getElementById('mass');
+var mass2=document.getElementById('mass2');
+function syncFrom(v){
+  var m=parseFloat(v);
+  mass.value=m; mass2.value=m;
+  updateAll(m);
+}
+mass.addEventListener('input',function(){ syncFrom(this.value); });
+mass2.addEventListener('input',function(){ syncFrom(this.value); });
+
+updateAll(1);
+</script>
+
+</body>
+</html>
