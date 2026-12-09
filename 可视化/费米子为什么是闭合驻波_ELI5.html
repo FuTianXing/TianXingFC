@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>为什么电子是"闭合的驻波"？</title>
+<style>
+:root{
+  --bg:#fbfaf7; --ink:#22252b; --dim:#6b7280; --line:#e6e2da;
+  --card:#fff; --wave:#1a6fb4; --ring:#c2570f; --ok:#0f766e; --gold:#b8860b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  line-height:1.6;padding-bottom:70px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 22px}
+header{padding:64px 0 26px;text-align:center}
+.kicker{color:var(--ring);font-size:13px;font-weight:700;letter-spacing:.22em}
+h1{font-size:clamp(30px,5.4vw,52px);font-weight:800;line-height:1.15;margin:12px 0 14px}
+h1 span{color:var(--ring)}
+.lead{font-size:clamp(16px,2.3vw,21px);color:#4b515a;max-width:680px;margin:0 auto}
+.lead b{color:var(--ink)}
+section{background:var(--card);border:1px solid var(--line);border-radius:20px;
+  padding:30px 28px;margin:22px 0;box-shadow:0 8px 30px rgba(0,0,0,.04)}
+h2{font-size:clamp(21px,3vw,28px);font-weight:800;margin-bottom:4px}
+h2 .no{display:inline-block;background:var(--ring);color:#fff;border-radius:999px;
+  font-size:14px;padding:2px 12px;margin-right:10px;vertical-align:middle}
+.sub{color:var(--dim);font-size:16px;margin-bottom:18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:680px){.two{grid-template-columns:1fr}}
+.box{background:#f7f5f0;border:1px solid var(--line);border-radius:14px;padding:14px}
+.box.lab{text-align:center}
+.box .t{font-weight:700;font-size:17px;margin-bottom:6px}
+.box .t.a{color:var(--wave)} .box .t.b{color:var(--ring)}
+.box .d{color:var(--dim);font-size:14px}
+svg{display:block;width:100%;height:auto}
+.take{margin-top:16px;background:#fff7ee;border-left:4px solid var(--ring);
+  border-radius:0 10px 10px 0;padding:12px 16px;font-size:17px;font-weight:600;color:#5a3a12}
+.big{font-size:clamp(18px,2.6vw,22px);font-weight:700;color:#3a3f47;margin-top:14px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px}
+@media(max-width:680px){.cards{grid-template-columns:1fr}}
+.card2{border-radius:16px;padding:20px;border:2px solid}
+.card2.e{border-color:var(--ring);background:#fff8f0}
+.card2.p{border-color:var(--wave);background:#f2f8ff}
+.card2 .h{font-size:22px;font-weight:800;margin-bottom:8px}
+.card2.e .h{color:var(--ring)} .card2.p .h{color:var(--wave)}
+.card2 ul{list-style:none;font-size:16px;color:#3f454d}
+.card2 li{margin:6px 0;padding-left:22px;position:relative}
+.card2 li:before{content:"•";position:absolute;left:6px;font-weight:800}
+.foot{text-align:center;color:#9aa1ab;font-size:12.5px;margin-top:34px;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">看图就懂 · 电子的小秘密</div>
+  <h1>为什么电子是<span>"闭合的驻波"</span>？</h1>
+  <p class="lead">三件事串成一条链：<b>要带电</b> → 必须接成圈；<b>接成圈</b> → 波只能原地抖；<b>原地抖</b>最低也在抖 → 就有质量。</p>
+</header>
+
+<!-- 1 -->
+<section>
+  <h2><span class="no">1</span>松开的绳子 vs 接成圈</h2>
+  <p class="sub">同一根绳子，接不接成圈，波的样子完全不同。</p>
+  <div class="two">
+    <div class="box lab">
+      <div class="t a">松开的绳子（行波）</div>
+      <svg id="rope" viewBox="0 0 420 170" aria-label="行波：波形沿途前进"></svg>
+      <div class="d">到处跑，能完全停下来。</div>
+    </div>
+    <div class="box lab">
+      <div class="t b">接成圈的绳子（驻波）</div>
+      <svg id="ring" viewBox="0 0 420 170" aria-label="驻波：波形原地起伏，节点不动"></svg>
+      <div class="d">原地抖，节点不动。</div>
+    </div>
+  </div>
+  <div class="take">接成圈，波就跑不掉了，只能原地起伏——这就是"驻波"。</div>
+</section>
+
+<!-- 2 -->
+<section>
+  <h2><span class="no">2</span>为什么要接成圈？因为要带电</h2>
+  <p class="sub">电荷，就是"绕了整几圈"。</p>
+  <div class="two">
+    <div class="box lab">
+      <div class="t a">没接圈</div>
+      <svg viewBox="0 0 420 150" aria-label="开口的绳子数不出整圈">
+        <path d="M50,80 q30,-45 60,0 t60,0 t60,0 t60,0" fill="none" stroke="#1a6fb4" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 10"/>
+        <text x="210" y="128" text-anchor="middle" font-size="20" fill="#6b7280">数不出整圈 → 不带电</text>
+      </svg>
+      <div class="d">两端没接上，没有一整圈可数。</div>
+    </div>
+    <div class="box lab">
+      <div class="t b">接成圈</div>
+      <svg viewBox="0 0 420 150" aria-label="闭合的圈数出整圈">
+        <circle cx="210" cy="72" r="46" fill="none" stroke="#c2570f" stroke-width="4"/>
+        <path d="M210,26 A46,46 0 0 1 252,96" fill="none" stroke="#c2570f" stroke-width="2" stroke-dasharray="6 6"/>
+        <polygon points="252,96 244,86 256,84" fill="#c2570f"/>
+        <circle cx="210" cy="26" r="5" fill="#c2570f"/>
+        <text x="210" y="134" text-anchor="middle" font-size="20" fill="#c2570f" font-weight="700">1 整圈 → 带电</text>
+      </svg>
+      <div class="d">绕满一整圈，才数得出电荷。</div>
+    </div>
+  </div>
+  <div class="take">电子要带电，所以它的波必须"接成圈"——想不闭合都不行。</div>
+</section>
+
+<!-- 3 -->
+<section>
+  <h2><span class="no">3</span>为什么"原地抖"＝有质量？</h2>
+  <p class="sub">能停下来、还是必须一直抖，这就是有没有质量的差别。</p>
+  <div class="two">
+    <div class="box lab">
+      <div class="t b">闭合的圈：一直在抖</div>
+      <svg viewBox="0 0 420 150" aria-label="闭合圈的最低状态仍在抖">
+        <circle cx="210" cy="72" r="44" fill="none" stroke="#e6c9b0" stroke-width="2"/>
+        <path d="M210,28 C240,28 254,52 254,72 C254,92 240,116 210,116 C180,116 166,92 166,72 C166,52 180,28 210,28 Z" fill="none" stroke="#c2570f" stroke-width="4"/>
+        <text x="210" y="140" text-anchor="middle" font-size="19" fill="#c2570f" font-weight="700">最低也在抖 → 有质量</text>
+      </svg>
+      <div class="d">最低那一档也还在起伏，这份"抖"就是静能。</div>
+    </div>
+    <div class="box lab">
+      <div class="t a">自由的直线：能完全静止</div>
+      <svg viewBox="0 0 420 150" aria-label="自由行波可以完全静止">
+        <line x1="70" y1="72" x2="350" y2="72" stroke="#1a6fb4" stroke-width="4" stroke-linecap="round"/>
+        <text x="210" y="140" text-anchor="middle" font-size="19" fill="#1a6fb4" font-weight="700">能完全静止 → 没质量（光子）</text>
+      </svg>
+      <div class="d">自由的波可以彻底停下，没有那份"最低的抖"。</div>
+    </div>
+  </div>
+  <div class="take">闭合圈必须"抖"（有静能 → 有质量）；自由波能停（没静能 → 光子没质量）。</div>
+</section>
+
+<!-- 4 -->
+<section>
+  <h2><span class="no">4</span>一张图记住</h2>
+  <div class="cards">
+    <div class="card2 e">
+      <div class="h">电子</div>
+      <ul>
+        <li>闭合 → 带电</li>
+        <li>驻波 → 跑不掉、有地盘</li>
+        <li>最低也在抖 → 有质量</li>
+      </ul>
+    </div>
+    <div class="card2 p">
+      <div class="h">光子</div>
+      <ul>
+        <li>不闭合 → 不带电</li>
+        <li>自由行波 → 到处飞</li>
+        <li>能完全静止 → 没质量</li>
+      </ul>
+    </div>
+  </div>
+  <div class="big">一句话：电子＝闭合的驻波；光子＝自由的行波。</div>
+</section>
+
+<div class="foot">
+  ELI5 直观示意 · 依据"同一弦三频率档"（判据第 626 号）；图为示意，非精确比例。
+</div>
+
+</div>
+
+<script>
+/* 左：行波（波形向右跑） */
+(function(){
+  var svg=document.getElementById('rope');
+  var ns='http://www.w3.org/2000/svg';
+  var path=document.createElementNS(ns,'path');
+  path.setAttribute('fill','none');
+  path.setAttribute('stroke','#1a6fb4');
+  path.setAttribute('stroke-width','4');
+  path.setAttribute('stroke-linecap','round');
+  svg.appendChild(path);
+  var x0=20,x1=400,base=85,A=40,lam=140,k=2*Math.PI/lam;
+  function draw(t){
+    var d='';
+    for(var x=x0;x<=x1;x+=3){
+      var y=base - A*Math.sin(k*(x-x0) - 2.2*t);
+      d+=(x===x0?'M':'L')+x.toFixed(1)+','+y.toFixed(1)+' ';
+    }
+    path.setAttribute('d',d);
+  }
+  var last=performance.now();
+  function loop(now){
+    var dt=(now-last)/1000; last=now; if(dt>0.2)dt=0.2;
+    draw(now/1000);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+
+/* 右：驻波（环上花办原地起伏，节点不动） */
+(function(){
+  var svg=document.getElementById('ring');
+  var ns='http://www.w3.org/2000/svg';
+  var cx=210,cy=80,R=58,A=20,m=2;
+  var path=document.createElementNS(ns,'path');
+  path.setAttribute('fill','none');
+  path.setAttribute('stroke','#c2570f');
+  path.setAttribute('stroke-width','4');
+  path.setAttribute('stroke-linejoin','round');
+  svg.appendChild(path);
+  /* 节点（固定不动）：sin(mθ)=0 处 */
+  for(var n=0;n<m*2;n++){
+    var th=n*Math.PI/m;
+    var c=document.createElementNS(ns,'circle');
+    c.setAttribute('cx',(cx+R*Math.cos(th)).toFixed(1));
+    c.setAttribute('cy',(cy+R*Math.sin(th)).toFixed(1));
+    c.setAttribute('r','4.5');
+    c.setAttribute('fill','#6b7280');
+    svg.appendChild(c);
+  }
+  function draw(t){
+    var d='';
+    for(var i=0;i<=180;i++){
+      var th=i/180*2*Math.PI;
+      var r=R + A*Math.sin(m*th)*Math.cos(2.2*t);
+      var x=cx+r*Math.cos(th), y=cy+r*Math.sin(th);
+      d+=(i===0?'M':'L')+x.toFixed(1)+','+y.toFixed(1)+' ';
+    }
+    d+='Z';
+    path.setAttribute('d',d);
+  }
+  function loop(now){ draw(now/1000); requestAnimationFrame(loop); }
+  requestAnimationFrame(loop);
+})();
+</script>
+
+</body>
+</html>
