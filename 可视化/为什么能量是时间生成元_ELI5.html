@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>为什么能量是"时间生成元"？</title>
+<style>
+:root{
+  --bg:#fbfaf7; --ink:#22252b; --dim:#6b7280; --line:#e6e2da;
+  --card:#fff; --blue:#1a6fb4; --orange:#c2570f; --green:#0f766e;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  line-height:1.6;padding-bottom:70px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 22px}
+header{padding:60px 0 22px;text-align:center}
+.kicker{color:var(--orange);font-size:13px;font-weight:700;letter-spacing:.22em}
+h1{font-size:clamp(30px,5.4vw,52px);font-weight:800;line-height:1.15;margin:12px 0 14px}
+h1 span{color:var(--orange)}
+.lead{font-size:clamp(16px,2.3vw,21px);color:#4b515a;max-width:700px;margin:0 auto}
+.lead b{color:var(--ink)}
+section{background:var(--card);border:1px solid var(--line);border-radius:20px;
+  padding:30px 28px;margin:22px 0;box-shadow:0 8px 30px rgba(0,0,0,.04)}
+h2{font-size:clamp(21px,3vw,28px);font-weight:800;margin-bottom:4px}
+h2 .no{display:inline-block;background:var(--orange);color:#fff;border-radius:999px;
+  font-size:14px;padding:2px 12px;margin-right:10px;vertical-align:middle}
+.sub{color:var(--dim);font-size:16px;margin-bottom:18px}
+.center{text-align:center}
+svg{display:block;width:100%;height:auto}
+.two{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+@media(max-width:680px){.two{grid-template-columns:1fr;gap:6px}}
+.take{margin-top:16px;background:#fff7ee;border-left:4px solid var(--orange);
+  border-radius:0 10px 10px 0;padding:12px 16px;font-size:17px;font-weight:600;color:#5a3a12}
+.big{font-size:clamp(18px,2.6vw,22px);font-weight:700;color:#3a3f47;margin-top:14px}
+.note{margin-top:18px;background:#eef7f2;border-left:4px solid var(--green);
+  border-radius:0 10px 10px 0;padding:13px 17px;font-size:15px;color:#0b4f43}
+.note b{color:#0b4f43}
+.cap{color:var(--dim);font-size:14px;text-align:center;margin-top:10px}
+.eq{font-family:"Cambria Math","Times New Roman",serif;font-style:italic;font-size:18px}
+.foot{text-align:center;color:#9aa1ab;font-size:12.5px;margin-top:34px;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">看图就懂 · 时间与能量</div>
+  <h1>为什么能量是<span>"时间生成元"</span>？</h1>
+  <p class="lead">时间往前走，其实就是"指针在转"；<b>能量，就是指针转多快</b>。所以那个"让时间往前走"的旋钮，刻的正是能量。</p>
+</header>
+
+<!-- 1 -->
+<section>
+  <h2><span class="no">1</span>指针转，就是时间走</h2>
+  <p class="sub">先看一只钟。它没有别的本事，只会一直转。</p>
+  <svg viewBox="0 0 420 240" aria-label="一只指针在转的钟">
+    <circle cx="210" cy="120" r="86" fill="none" stroke="#dfe4ea" stroke-width="3"/>
+    <!-- 刻度 -->
+    <g stroke="#cfd6de" stroke-width="2">
+      <line x1="210" y1="34" x2="210" y2="46"/>
+      <line x1="210" y1="194" x2="210" y2="206"/>
+      <line x1="124" y1="120" x2="136" y2="120"/>
+      <line x1="284" y1="120" x2="296" y2="120"/>
+    </g>
+    <circle cx="210" cy="120" r="5" fill="#8a97a8"/>
+    <g id="hand1"><line x1="210" y1="120" x2="210" y2="48" stroke="#c2570f" stroke-width="4" stroke-linecap="round"/></g>
+    <text x="210" y="232" text-anchor="middle" font-size="16" fill="#6b7280">指针一圈一圈地转，时间就一点一点地走</text>
+  </svg>
+  <div class="take">"时间往前走"＝"指针在转"。没有指针转，就谈不上时间。</div>
+</section>
+
+<!-- 2 -->
+<section>
+  <h2><span class="no">2</span>把时间往前拨 δt ＝ 让指针多转 ωδt</h2>
+  <p class="sub">往前推一点时间，等于让指针多转一个小角度。</p>
+  <div class="two">
+    <div class="center">
+      <svg viewBox="0 0 200 200" aria-label="时间往前走一点">
+        <circle cx="100" cy="100" r="66" fill="none" stroke="#dfe4ea" stroke-width="3"/>
+        <g id="hand2a"><line x1="100" y1="100" x2="100" y2="42" stroke="#1a6fb4" stroke-width="4" stroke-linecap="round"/></g>
+        <circle cx="100" cy="100" r="4" fill="#8a97a8"/>
+      </svg>
+      <div class="cap">时间走 δt</div>
+    </div>
+    <div style="font-size:26px;color:#8a97a8;text-align:center">≡</div>
+    <div class="center">
+      <svg viewBox="0 0 200 200" aria-label="指针多转一个小角">
+        <circle cx="100" cy="100" r="66" fill="none" stroke="#dfe4ea" stroke-width="3"/>
+        <path d="M100,100 L100,42 A58,58 0 0 1 140,60" fill="none" stroke="#c2570f" stroke-width="3"/>
+        <g id="hand2b"><line x1="100" y1="100" x2="100" y2="42" stroke="#c2570f" stroke-width="4" stroke-linecap="round"/></g>
+        <circle cx="100" cy="100" r="4" fill="#8a97a8"/>
+      </svg>
+      <div class="cap">指针多转 ωδt（ω＝转多快）</div>
+    </div>
+  </div>
+  <div class="take">所以"把时间往前拨"和"让指针多转一点"，是同一件事。</div>
+</section>
+
+<!-- 3 -->
+<section>
+  <h2><span class="no">3</span>那个"旋钮"刻的，就是能量</h2>
+  <p class="sub">指针转多快（ω），乘一个固定数 ħ，就叫能量：</p>
+  <div class="center" style="margin:8px 0 4px"><span class="eq">E = ħ · ω</span></div>
+  <svg viewBox="0 0 420 220" aria-label="旋钮刻着能量，拨它就是让相位转">
+    <circle cx="210" cy="110" r="72" fill="#fff7ee" stroke="#c2570f" stroke-width="3"/>
+    <text x="170" y="118" text-anchor="middle" font-size="34" fill="#c2570f" font-weight="800">E</text>
+    <text x="252" y="118" text-anchor="middle" font-size="20" fill="#c2570f" font-weight="700">= ħω</text>
+    <g id="knob"><line x1="210" y1="110" x2="210" y2="52" stroke="#c2570f" stroke-width="5" stroke-linecap="round"/></g>
+    <circle cx="210" cy="110" r="5" fill="#8f3f0a"/>
+    <text x="210" y="210" text-anchor="middle" font-size="16" fill="#6b7280">拨这个旋钮 ＝ 让指针转 ＝ 让时间走</text>
+  </svg>
+  <div class="take">既然"让时间走"就是"让指针转"，而"指针转多快"就是能量——那么让时间往前走的那个量，只能是能量。</div>
+</section>
+
+<!-- 4 -->
+<section>
+  <h2><span class="no">4</span>一句话记住（还有一句老实话）</h2>
+  <div class="big">时间 ＝ 指针转；能量 ＝ 转多快；所以"让时间走"的旋钮 ＝ 能量。</div>
+  <div class="note">
+    <b>老实话（别被比喻带偏）：</b>不是"能量在推着时间走"。真正在转的是相位，能量只是"转多快"的读数；说能量是"生成元"，是指那个旋钮的刻度正好是能量，不是说能量是背后的推力。
+  </div>
+</section>
+
+<div class="foot">
+  ELI5 直观示意 · 依据 S = ħθ、E = ħω 与 U(t) = e<sup>−iEt/ħ</sup>；图为比喻，非精确图像。
+</div>
+
+</div>
+
+<script>
+(function(){
+  function spin(id, speed, cx, cy){
+    var g=document.getElementById(id);
+    if(!g) return;
+    var last=performance.now(), a=0;
+    function loop(now){
+      var dt=(now-last)/1000; last=now; if(dt>0.2)dt=0.2;
+      a += speed*dt;
+      g.setAttribute('transform','rotate('+(a%360)+','+cx+','+cy+')');
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  }
+  /* 三只指针：转速不同，但都只是"转" */
+  spin('hand1', 55, 210,120);
+  spin('knob',  35, 210,110);
+  /* 第2节两只小表：中心不同 */
+  (function(){
+    var a=document.getElementById('hand2a'), b=document.getElementById('hand2b');
+    var t=0, last=performance.now();
+    function loop(now){
+      var dt=(now-last)/1000; last=now; if(dt>0.2)dt=0.2; t+=dt;
+      if(a) a.setAttribute('transform','rotate('+((t*50)%360)+',100,100)');
+      if(b) b.setAttribute('transform','rotate('+((t*50)%360)+',100,100)');
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  })();
+})();
+</script>
+
+</body>
+</html>
