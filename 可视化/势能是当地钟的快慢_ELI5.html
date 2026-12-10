@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>势能，是当地的钟走得慢一点</title>
+<style>
+:root{
+  --bg:#fbfaf7; --ink:#22252b; --dim:#6b7280; --line:#e6e2da;
+  --card:#fff; --orange:#c2570f; --green:#0f766e; --blue:#1a6fb4;
+  --soft:#fff7ee;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  line-height:1.55;padding-bottom:56px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 22px}
+header{padding:56px 0 14px;text-align:center}
+.kicker{color:var(--orange);font-size:13px;font-weight:700;letter-spacing:.22em}
+h1{font-size:clamp(30px,5.2vw,50px);font-weight:800;line-height:1.15;margin:12px 0 14px}
+h1 span{color:var(--orange)}
+.lead{font-size:clamp(16px,2.2vw,20px);color:#4b515a;max-width:720px;margin:0 auto}
+.lead b{color:var(--ink)}
+section{background:var(--card);border:1px solid var(--line);border-radius:20px;
+  padding:28px;margin:20px 0;box-shadow:0 8px 30px rgba(0,0,0,.04)}
+h2{font-size:clamp(21px,3vw,27px);font-weight:800;margin-bottom:6px}
+h2 .no{display:inline-block;background:var(--orange);color:#fff;border-radius:999px;
+  font-size:13px;padding:2px 11px;margin-right:9px;vertical-align:middle}
+.sub{color:var(--dim);font-size:15px;margin-bottom:18px}
+.center{text-align:center}
+svg{display:block;width:100%;height:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center}
+@media(max-width:680px){.two{grid-template-columns:1fr;gap:10px}}
+.take{margin-top:18px;background:var(--soft);border-left:4px solid var(--orange);
+  border-radius:0 10px 10px 0;padding:12px 16px;font-size:17px;font-weight:600;color:#5a3a12}
+.big{font-size:clamp(17px,2.4vw,21px);font-weight:700;color:#3a3f47;margin-top:12px}
+.cap{color:var(--dim);font-size:14px;text-align:center;margin-top:8px}
+
+/* 钟 */
+.clock{width:118px;height:118px;border-radius:50%;background:#fff;border:4px solid var(--ink);
+  position:relative;margin:0 auto;box-shadow:0 6px 18px rgba(0,0,0,.06)}
+.clock::before{content:"";position:absolute;inset:9px;border-radius:50%;
+  border:1px dashed var(--line)}
+.clock::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:11px;
+  background:var(--ink);border-radius:50%;transform:translate(-50%,-50%)}
+.hand{position:absolute;left:50%;bottom:50%;width:4px;height:35%;background:var(--orange);
+  border-radius:4px;transform-origin:50% 100%;animation:spin var(--spin,2s) linear infinite}
+.clock.small{width:84px;height:84px;border-width:3px}
+.clock.big{width:164px;height:164px}
+.clock.steady .hand{background:var(--green)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* 第二节 */
+.eqbox{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;
+  background:#f7f4ee;border-radius:16px;padding:22px 14px;margin:6px 0 4px}
+.eqbox .cell{background:#fff;border:1px solid var(--line);border-radius:12px;
+  padding:12px 16px;font-size:clamp(17px,2.5vw,22px);font-weight:700}
+.eqbox .op{font-size:24px;color:var(--orange);font-weight:800}
+.eqbox .res{background:var(--soft);border-color:#f0c9a4;color:#8a3d08}
+
+/* 第三节：坡道互动 */
+.play{display:grid;grid-template-columns:1.45fr .55fr;gap:18px;align-items:center}
+@media(max-width:720px){.play{grid-template-columns:1fr}}
+.lbl{font-size:28px;font-weight:700;fill:#3a3f47}
+.panel{text-align:center}
+.barwrap{height:128px;width:34px;background:#f3efe7;border-radius:999px;margin:14px auto 6px;
+  display:flex;align-items:flex-end;overflow:hidden;border:1px solid var(--line)}
+.bar{width:100%;height:100%;background:linear-gradient(#e0a15f,#c2570f);
+  transition:height .15s ease;border-radius:999px}
+.controls{display:flex;align-items:center;gap:14px;margin-top:12px}
+input[type=range]{flex:1;accent-color:var(--orange);height:28px}
+button{background:var(--orange);color:#fff;border:0;border-radius:999px;
+  padding:10px 22px;font-size:16px;font-weight:700;cursor:pointer;
+  font-family:inherit;box-shadow:0 4px 12px rgba(194,87,15,.25)}
+button:hover{filter:brightness(1.06)}
+button.ghost{background:#fff;color:var(--orange);border:2px solid var(--orange);
+  box-shadow:none}
+
+/* 第四节 */
+.three{display:flex;justify-content:center;align-items:center;
+  gap:clamp(12px,4vw,42px);flex-wrap:wrap;margin:8px 0 4px}
+.arrow{text-align:center;font-size:clamp(16px,2.3vw,20px);font-weight:800;
+  color:var(--orange);margin:18px 0 8px;transition:opacity .25s}
+.arrow.off{opacity:.3}
+.toggle{display:block;margin:0 auto}
+.same-note{text-align:center}
+
+/* 第五节卡片 */
+.card{background:#f9f7f2;border:1px solid var(--line);border-radius:16px;
+  padding:20px;text-align:center}
+.card h3{font-size:20px;margin:12px 0 4px}
+.card p{color:var(--dim);font-size:15px}
+
+.foot{color:var(--dim);font-size:13px;text-align:center;margin:26px auto 0;max-width:760px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">给完全没学过的人</div>
+  <h1>势能，是当地的钟<span>走得慢一点</span></h1>
+  <p class="lead">不是位置里藏着一桶能量。是同一个东西，换到不同位置，<b>内部钟的走速变了</b>；势能是这份差换算出来的读数。</p>
+</header>
+
+<section>
+  <h2><span class="no">1</span>同一个东西，换个地方，走速变了</h2>
+  <p class="sub">每个粒子身上都带一块内部钟。位置会悄悄改写它的走速。</p>
+  <div class="two">
+    <div class="center">
+      <div class="clock" style="--spin:1.5s"><div class="hand"></div></div>
+      <p class="big">高处：钟快</p>
+    </div>
+    <div class="center">
+      <div class="clock" style="--spin:4.4s"><div class="hand"></div></div>
+      <p class="big">低处：钟慢</p>
+    </div>
+  </div>
+  <p class="take">势能量的是这份差别：同一个粒子，在这里比在那里快多少。</p>
+</section>
+
+<section>
+  <h2><span class="no">2</span>势能，就是这份快慢差的报价</h2>
+  <p class="sub">快慢差本身不是能量；乘上一个很小的常数，才读成能量。</p>
+  <div class="eqbox">
+    <div class="cell">快慢差</div>
+    <div class="op">×</div>
+    <div class="cell">很小的常数</div>
+    <div class="op">=</div>
+    <div class="cell res">势能</div>
+  </div>
+  <p class="take">只有差才算数。全宇宙的钟一样快，势能处处为零；水再多，水面全平，也推不动水车。</p>
+</section>
+
+<section>
+  <h2><span class="no">3</span>物体会往钟慢的地方滑</h2>
+  <p class="sub">拖动下面的滑块，看小球所在位置的钟怎么变；松手，它会自己往钟慢的一侧滑。</p>
+  <div class="play">
+    <svg viewBox="0 0 600 360" role="img" aria-label="小球在斜坡上，越往下当地钟越慢">
+      <defs>
+        <linearGradient id="hill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#e3efe8"/>
+          <stop offset="1" stop-color="#bcd8ca"/>
+        </linearGradient>
+        <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+          <path d="M0,0 L8,4 L0,8 Z" fill="#c2570f"/>
+        </marker>
+      </defs>
+      <path d="M40 80 L560 300 L600 300 L600 360 L0 360 L0 80 Z" fill="url(#hill)"/>
+      <line x1="40" y1="80" x2="560" y2="300" stroke="#7aa792" stroke-width="3" stroke-dasharray="9 9"/>
+      <text class="lbl" x="112" y="52">钟快 · 势能高</text>
+      <text class="lbl" x="402" y="344">钟慢 · 势能低</text>
+      <path d="M452 236 L520 286" stroke="#c2570f" stroke-width="4" marker-end="url(#arr)" opacity=".8"/>
+      <g id="ball" transform="translate(60,66)">
+        <circle r="20" fill="#c2570f"/>
+        <circle r="20" fill="none" stroke="#fff" stroke-width="3" opacity=".55"/>
+      </g>
+    </svg>
+    <div class="panel">
+      <div class="clock" id="localClock" style="--spin:1.2s"><div class="hand"></div></div>
+      <p class="cap">小球所在位置的钟</p>
+      <div class="barwrap"><div class="bar" id="potBar"></div></div>
+      <p class="cap">势能 <b id="potVal">100</b></p>
+    </div>
+  </div>
+  <div class="controls">
+    <input id="pos" type="range" min="0" max="100" value="0" aria-label="小球在坡上的位置">
+    <button id="release">放手</button>
+  </div>
+  <p class="take">不是有只看不见的手在推；是当地的节拍更慢，小球自然往那边偏。</p>
+</section>
+
+<section>
+  <h2><span class="no">4</span>把全宇宙的钟调成一样快</h2>
+  <p class="sub">试试这个开关：没有快慢差，还有势能吗？</p>
+  <div class="three" id="sameClocks">
+    <div class="clock" data-spin="1.4s" style="--spin:1.4s"><div class="hand"></div></div>
+    <div class="clock" data-spin="2.2s" style="--spin:2.2s"><div class="hand"></div></div>
+    <div class="clock" data-spin="3.4s" style="--spin:3.4s"><div class="hand"></div></div>
+  </div>
+  <p class="arrow" id="forceArrow">有快慢差 → 有势能，有滑动的方向</p>
+  <button class="toggle" id="sameBtn">把所有钟调成一样快</button>
+  <p class="take" id="sameTake">三个地方本来走速不同，所以有差、有势能。</p>
+</section>
+
+<section>
+  <h2><span class="no">5</span>质量是钟本身，势能是走速的差</h2>
+  <div class="two">
+    <div class="card">
+      <div class="clock small" style="--spin:1.8s"><div class="hand"></div></div>
+      <h3>质量</h3>
+      <p>看这块表本身走多快。</p>
+    </div>
+    <div class="card">
+      <div class="clock small" style="--spin:3.6s"><div class="hand"></div></div>
+      <h3>势能</h3>
+      <p>看它换个地方，走速差多少。</p>
+    </div>
+  </div>
+  <p class="take">势能 ÷ c² ＝ 当地的质量增量。同一个结构，在一处读作质量，在另一处读作势阱。</p>
+</section>
+
+<section>
+  <h2><span class="no">6</span>宇宙的大钟，没有变</h2>
+  <div class="center">
+    <div class="clock big steady" style="--spin:7s"><div class="hand"></div></div>
+  </div>
+  <p class="take">变的是物质自己的内部钟。宇宙的公共节拍处处一样，谁也调不快、调不慢。</p>
+</section>
+
+<p class="foot">这是体系的一种读法：势能是「当地钟的快慢差」的换算。势能具体由什么造成（局域缺陷、晶格形变、环境对能隙的调制），目前只有定性分类，定量判据还没给。</p>
+
+</div>
+
+<script>
+(function(){
+  var ball=document.getElementById('ball');
+  var slider=document.getElementById('pos');
+  var local=document.getElementById('localClock');
+  var bar=document.getElementById('potBar');
+  var val=document.getElementById('potVal');
+  var raf=null;
+
+  function update(){
+    var p=(+slider.value)/100;
+    var x=60+500*p;
+    var y=66+212*p;
+    ball.setAttribute('transform','translate('+x.toFixed(1)+','+y.toFixed(1)+')');
+    var dur=1.1+4.6*p;
+    local.querySelector('.hand').style.animationDuration=dur.toFixed(2)+'s';
+    var h=Math.round((1-p)*100);
+    bar.style.height=h+'%';
+    val.textContent=h;
+  }
+
+  slider.addEventListener('input',update);
+  update();
+
+  document.getElementById('release').addEventListener('click',function(){
+    if(raf){cancelAnimationFrame(raf);}
+    var from=+slider.value;
+    var start=performance.now();
+    var dur=1100;
+    function step(t){
+      var k=Math.min(1,(t-start)/dur);
+      var e=1-Math.pow(1-k,3);
+      slider.value=from+(100-from)*e;
+      update();
+      if(k<1){raf=requestAnimationFrame(step);}
+    }
+    raf=requestAnimationFrame(step);
+  });
+
+  var same=false;
+  var wrap=document.getElementById('sameClocks');
+  var btn=document.getElementById('sameBtn');
+  var arrow=document.getElementById('forceArrow');
+  var take=document.getElementById('sameTake');
+  var clocks=[].slice.call(wrap.querySelectorAll('.clock'));
+
+  btn.addEventListener('click',function(){
+    same=!same;
+    clocks.forEach(function(c){
+      var hand=c.querySelector('.hand');
+      hand.style.animationDuration=same?'2.4s':c.getAttribute('data-spin');
+    });
+    arrow.classList.toggle('off',same);
+    if(same){
+      arrow.textContent='没有差 → 没有势能，也没有力';
+      take.textContent='处处一样快：差没了，势能没了，滑动的方向也没了。';
+      btn.textContent='恢复快慢差';
+    }else{
+      arrow.textContent='有快慢差 → 有势能，有滑动的方向';
+      take.textContent='三个地方本来走速不同，所以有差、有势能。';
+      btn.textContent='把所有钟调成一样快';
+    }
+  });
+})();
+</script>
+</body>
+</html>
