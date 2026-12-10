@@ -79,6 +79,13 @@ button.ghost{background:#fff;color:var(--orange);border:2px solid var(--orange);
 /* 第四节 */
 .three{display:flex;justify-content:center;align-items:center;
   gap:clamp(12px,4vw,42px);flex-wrap:wrap;margin:8px 0 4px}
+@media(max-width:480px){
+  .three{gap:10px}
+  .three .clock{width:84px;height:84px;border-width:3px}
+  .eqbox{gap:6px;padding:16px 8px}
+  .eqbox .cell{padding:8px 10px;font-size:16px}
+  .eqbox .op{font-size:18px}
+}
 .arrow{text-align:center;font-size:clamp(16px,2.3vw,20px);font-weight:800;
   color:var(--orange);margin:18px 0 8px;transition:opacity .25s}
 .arrow.off{opacity:.3}
@@ -100,7 +107,7 @@ button.ghost{background:#fff;color:var(--orange);border:2px solid var(--orange);
 <header>
   <div class="kicker">给完全没学过的人</div>
   <h1>势能，是当地的钟<span>走得慢一点</span></h1>
-  <p class="lead">不是位置里藏着一桶能量。是同一个东西，换到不同位置，<b>内部钟的走速变了</b>；势能是这份差换算出来的读数。</p>
+  <p class="lead">不是位置里藏着一桶能量，而是同一个东西换到不同位置，<b>内部钟的走速变了</b>；势能是这份差换算出来的读数。</p>
 </header>
 
 <section>
@@ -116,7 +123,7 @@ button.ghost{background:#fff;color:var(--orange);border:2px solid var(--orange);
       <p class="big">低处：钟慢</p>
     </div>
   </div>
-  <p class="take">势能量的是这份差别：同一个粒子，在这里比在那里快多少。</p>
+  <p class="take">势能读的就是这份差别：同一个粒子，在这里比在那里快多少。</p>
 </section>
 
 <section>
@@ -125,11 +132,11 @@ button.ghost{background:#fff;color:var(--orange);border:2px solid var(--orange);
   <div class="eqbox">
     <div class="cell">快慢差</div>
     <div class="op">×</div>
-    <div class="cell">很小的常数</div>
+    <div class="cell">常数</div>
     <div class="op">=</div>
     <div class="cell res">势能</div>
   </div>
-  <p class="take">只有差才算数。全宇宙的钟一样快，势能处处为零；水再多，水面全平，也推不动水车。</p>
+  <p class="take">只有差才算数。全宇宙的钟一样快，势能处处为零。就像水面全平，水再多也推不动水车。</p>
 </section>
 
 <section>
@@ -208,7 +215,7 @@ button.ghost{background:#fff;color:var(--orange);border:2px solid var(--orange);
   <p class="take">变的是物质自己的内部钟。宇宙的公共节拍处处一样，谁也调不快、调不慢。</p>
 </section>
 
-<p class="foot">这是体系的一种读法：势能是「当地钟的快慢差」的换算。势能具体由什么造成（局域缺陷、晶格形变、环境对能隙的调制），目前只有定性分类，定量判据还没给。</p>
+<p class="foot">这是体系的一种读法：势能是「当地钟的快慢差」的换算。势能具体由什么造成（局域缺陷、晶格形变、环境对能隙的调制），目前只有定性分类，还没有定量的答案。</p>
 
 </div>
 
@@ -262,6 +269,9 @@ button.ghost{background:#fff;color:var(--orange);border:2px solid var(--orange);
     same=!same;
     clocks.forEach(function(c){
       var hand=c.querySelector('.hand');
+      hand.style.animation='none';
+      void hand.offsetWidth;
+      hand.style.animation='';
       hand.style.animationDuration=same?'2.4s':c.getAttribute('data-spin');
     });
     arrow.classList.toggle('off',same);
