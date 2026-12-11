@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>换个格子，表就变了</title>
+<style>
+  :root {
+    --ink: #1f2933;
+    --muted: #5b6770;
+    --paper: #f7f1e5;
+    --card: #fffdf8;
+    --line: #d9cdbb;
+    --accent: #c9653b;
+    --accent-soft: #f3d9ca;
+    --teal: #2f6f6a;
+    --teal-soft: #d7ebe8;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { margin: 0; }
+
+  body {
+    min-height: 100vh;
+    padding: 28px 18px 48px;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 12% 0%, #fffaf0 0, transparent 36%),
+      radial-gradient(circle at 92% 18%, #f0e4d2 0, transparent 30%),
+      var(--paper);
+    font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    line-height: 1.55;
+  }
+
+  main { max-width: 980px; margin: 0 auto; }
+
+  .kicker {
+    margin: 0 0 10px;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .14em;
+  }
+
+  h1 {
+    max-width: 820px;
+    margin: 0;
+    font-size: clamp(32px, 6.2vw, 58px);
+    line-height: 1.08;
+    letter-spacing: -.02em;
+  }
+
+  .lede {
+    max-width: 760px;
+    margin: 16px 0 0;
+    color: var(--muted);
+    font-size: clamp(16px, 2.2vw, 20px);
+  }
+
+  .stage {
+    margin-top: 28px;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 30px;
+    background: rgba(255, 253, 248, .88);
+    box-shadow: 0 24px 60px rgba(72, 51, 32, .10);
+  }
+
+  .cell-picker {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .cell-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 10px;
+    align-items: center;
+    width: 100%;
+    padding: 12px 12px 11px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    color: var(--ink);
+    background: #fffdf8;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: transform .2s ease, border-color .2s ease, background .2s ease;
+  }
+
+  .cell-card:hover { transform: translateY(-2px); border-color: #b9a88f; }
+
+  .cell-card.active {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: #fffdf8;
+  }
+
+  .mini-cell {
+    position: relative;
+    grid-row: 1 / 3;
+    width: 34px;
+    height: 34px;
+    border: 1.5px solid currentColor;
+    border-radius: 10px;
+    opacity: .85;
+  }
+
+  .mini-cell::before,
+  .mini-cell::after {
+    content: "";
+    position: absolute;
+    bottom: 7px;
+    width: 3px;
+    border-radius: 3px;
+    background: currentColor;
+  }
+
+  .mini-cell::before { left: 8px; height: 10px; }
+  .mini-cell::after { left: 14px; height: 16px; }
+
+  .mini-dot {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid #fffdf8;
+    opacity: 0;
+    transform: scale(.5);
+    transition: opacity .2s ease, transform .2s ease;
+  }
+
+  .cell-card.active .mini-dot { opacity: 1; transform: scale(1); }
+
+  .cell-card b { font-size: 15px; line-height: 1.2; }
+
+  .cell-card small {
+    color: currentColor;
+    font-size: 12px;
+    opacity: .68;
+  }
+
+  .scene {
+    --gap: .34;
+    --tight: .28;
+    display: grid;
+    grid-template-columns: 1.25fr .75fr;
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  .visual,
+  .readouts {
+    border-radius: 24px;
+    background: #fffaf2;
+    border: 1px solid #e7dccb;
+  }
+
+  .visual { padding: 8px 8px 4px; }
+
+  .visual svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .readouts {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .clock-wrap {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+  }
+
+  .clock {
+    width: min(150px, 42vw);
+    height: auto;
+  }
+
+  .clock-face { fill: #fffdf8; stroke: #cfc1ac; stroke-width: 2; }
+  .clock-tick { stroke: #b7a68e; stroke-width: 2; stroke-linecap: round; }
+  .clock-hand { stroke: var(--accent); stroke-width: 4; stroke-linecap: round; }
+  .clock-pin { fill: var(--ink); }
+
+  .readout-label {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-align: center;
+  }
+
+  .readout-value {
+    min-width: 2.2em;
+    font-size: clamp(26px, 4.4vw, 38px);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -.04em;
+    text-align: center;
+  }
+
+  .readout-value.speed { color: var(--accent); }
+  .readout-value.gap { color: var(--teal); }
+
+  .readout-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #e7dccb;
+    font-size: 14px;
+  }
+
+  .readout-row span { color: var(--muted); }
+  .readout-row b { font-size: 20px; }
+
+  .caption {
+    margin: 12px 4px 2px;
+    color: var(--ink);
+    font-size: clamp(16px, 2.4vw, 20px);
+    font-weight: 800;
+    text-align: center;
+  }
+
+  .caption em { color: var(--accent); font-style: normal; }
+
+  /* SVG stage elements */
+  .cellbox { fill: #fffdf8; stroke: #d9cdbb; stroke-width: 2; }
+  .gauge-label { fill: var(--muted); font-size: 11px; font-weight: 700; text-anchor: middle; }
+  .gauge-track { fill: #eadfce; }
+  .gauge-knob { fill: var(--accent); stroke: #fffdf8; stroke-width: 3; }
+
+  .gap-column {
+    fill: rgba(47, 111, 106, .10);
+    stroke: rgba(47, 111, 106, .22);
+    stroke-width: 1.5;
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    transform: scaleY(var(--gap));
+    transition: transform .55s cubic-bezier(.22, .61, .36, 1);
+  }
+
+  .bar {
+    fill: var(--teal);
+    opacity: .88;
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    transform: scaleY(var(--gap));
+    transition: transform .55s cubic-bezier(.22, .61, .36, 1);
+  }
+
+  .bar-top {
+    fill: #fffdf8;
+    stroke: var(--teal);
+    stroke-width: 2.5;
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: translateY(calc((1 - var(--gap)) * 170px));
+    transition: transform .55s cubic-bezier(.22, .61, .36, 1);
+  }
+
+  .particle-core { fill: var(--ink); }
+  .particle-ring { fill: none; stroke: var(--accent); stroke-width: 2; opacity: .65; }
+  .particle-label { fill: var(--muted); font-size: 11px; font-weight: 700; text-anchor: middle; }
+
+  .gauge-knob-group {
+    transform: translateY(calc(var(--tight) * -200px));
+    transition: transform .55s cubic-bezier(.22, .61, .36, 1);
+  }
+
+  .why {
+    margin-top: 38px;
+  }
+
+  h2 {
+    margin: 0 0 16px;
+    font-size: clamp(22px, 3.4vw, 30px);
+    letter-spacing: -.02em;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .card {
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: var(--card);
+  }
+
+  .num {
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 900;
+  }
+
+  .card h3 {
+    margin: 12px 0 6px;
+    font-size: 18px;
+    line-height: 1.25;
+  }
+
+  .card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  .caution {
+    margin-top: 28px;
+    padding: 20px 22px;
+    border-radius: 22px;
+    background: var(--teal-soft);
+    border: 1px solid #b9d8d3;
+  }
+
+  .caution h2 { margin: 0 0 6px; font-size: 20px; }
+
+  .caution p { margin: 0; color: #315a56; font-size: 15px; }
+
+  footer {
+    margin-top: 26px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 15px;
+    text-align: center;
+  }
+
+  footer b { color: var(--ink); }
+
+  @media (max-width: 760px) {
+    .scene { grid-template-columns: 1fr; }
+    .readouts { flex-direction: row; flex-wrap: wrap; justify-content: space-around; }
+    .clock-wrap { flex: 1 1 130px; }
+    .readout-row { flex: 1 1 160px; border-top: 0; padding-top: 0; }
+    .cards { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 520px) {
+    body { padding: 20px 12px 36px; }
+    .stage { padding: 10px; border-radius: 24px; }
+    .cell-card { grid-template-columns: 28px 1fr; padding: 10px 9px; }
+    .mini-cell { width: 28px; height: 28px; }
+    .mini-cell::before { left: 6px; }
+    .mini-cell::after { left: 12px; }
+    .cell-card b { font-size: 13px; }
+    .cell-card small { font-size: 11px; }
+    .readouts { padding: 12px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">一分钟看懂</p>
+  <h1>换个格子，表就变了</h1>
+  <p class="lede">同一个粒子，没有换表。是格子的锁扣松紧不同，把它内部的节奏别成了不同的快慢。</p>
+
+  <section class="stage" aria-label="互动演示">
+    <div class="cell-picker" role="group" aria-label="选择格胞">
+      <button class="cell-card active" data-cell="0" type="button">
+        <span class="mini-cell" aria-hidden="true"><span class="mini-dot"></span></span>
+        <b>格 A</b>
+        <small>锁扣松</small>
+      </button>
+      <button class="cell-card" data-cell="1" type="button">
+        <span class="mini-cell" aria-hidden="true"><span class="mini-dot"></span></span>
+        <b>格 B</b>
+        <small>锁扣中</small>
+      </button>
+      <button class="cell-card" data-cell="2" type="button">
+        <span class="mini-cell" aria-hidden="true"><span class="mini-dot"></span></span>
+        <b>格 C</b>
+        <small>锁扣紧</small>
+      </button>
+    </div>
+
+    <div class="scene" id="scene">
+      <div class="visual">
+        <svg viewBox="0 0 380 320" role="img" aria-label="粒子在格胞内部，锁扣松紧改变三根通道的高度和随身表速度">
+          <rect class="cellbox" x="6" y="6" width="368" height="308" rx="28"></rect>
+
+          <text class="gauge-label" x="38" y="48">锁扣</text>
+          <text class="gauge-label" x="64" y="66">紧</text>
+          <rect class="gauge-track" x="32" y="78" width="12" height="172" rx="6"></rect>
+          <g class="gauge-knob-group">
+            <circle class="gauge-knob" cx="38" cy="250" r="12"></circle>
+          </g>
+          <text class="gauge-label" x="64" y="270">松</text>
+
+          <rect class="gap-column" x="100" y="80" width="160" height="170" rx="24"></rect>
+
+          <rect class="bar" x="120" y="80" width="16" height="170" rx="8"></rect>
+          <rect class="bar" x="182" y="80" width="16" height="170" rx="8"></rect>
+          <rect class="bar" x="244" y="80" width="16" height="170" rx="8"></rect>
+
+          <circle class="bar-top" cx="128" cy="80" r="7"></circle>
+          <circle class="bar-top" cx="190" cy="80" r="7"></circle>
+          <circle class="bar-top" cx="252" cy="80" r="7"></circle>
+
+          <circle class="particle-core" cx="190" cy="250" r="24"></circle>
+          <circle class="particle-ring" cx="190" cy="250" r="31"></circle>
+          <text class="particle-label" x="190" y="300">粒子（格里的一个结）</text>
+        </svg>
+      </div>
+
+      <div class="readouts">
+        <div class="clock-wrap">
+          <div class="readout-label">随身表</div>
+          <svg class="clock" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="clock-face" cx="60" cy="60" r="54"></circle>
+            <line class="clock-tick" x1="60" y1="12" x2="60" y2="20"></line>
+            <line class="clock-tick" x1="60" y1="100" x2="60" y2="108"></line>
+            <line class="clock-tick" x1="12" y1="60" x2="20" y2="60"></line>
+            <line class="clock-tick" x1="100" y1="60" x2="108" y2="60"></line>
+            <line id="hand" class="clock-hand" x1="60" y1="60" x2="60" y2="19"></line>
+            <circle class="clock-pin" cx="60" cy="60" r="4"></circle>
+          </svg>
+          <div class="readout-value speed" id="speedText">慢</div>
+        </div>
+        <div class="readout-row">
+          <span>缺口</span>
+          <b class="gap" id="gapText">窄</b>
+        </div>
+        <div class="readout-row">
+          <span>格胞</span>
+          <b id="cellText">格 A</b>
+        </div>
+      </div>
+    </div>
+
+    <p class="caption" id="caption">锁扣松 → <em>缺口窄</em> → 表慢</p>
+  </section>
+
+  <section class="why">
+    <h2>为什么？</h2>
+    <div class="cards">
+      <article class="card">
+        <span class="num">1</span>
+        <h3>格子不是空盒子</h3>
+        <p>每个格子的锁扣松紧，由周围的形变、邻居和外场决定。</p>
+      </article>
+      <article class="card">
+        <span class="num">2</span>
+        <h3>粒子是格里的一个结</h3>
+        <p>它不是自带发条的小球；内部怎么转，由当地锁扣别住。</p>
+      </article>
+      <article class="card">
+        <span class="num">3</span>
+        <h3>锁得越紧，缺口越宽</h3>
+        <p>缺口就是内部节奏的基频；基频越高，表越快。</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="caution">
+    <h2>慢慢换，才算势能</h2>
+    <p>锁扣慢慢变，粒子内部跟得上，才能用一个「势能」概括。猛地跳过去，内部来不及跟，一个势能就说不清。</p>
+  </section>
+
+  <footer>
+    换格胞，换的是<strong>当地锁扣</strong>；锁扣改缺口，缺口改表速。势能就是这份快慢差的报价。
+  </footer>
+</main>
+
+<script>
+  const cells = [
+    { name: "格 A", tight: .28, gap: .34, speed: .55, gapWord: "窄", speedWord: "慢", caption: "锁扣松 → <em>缺口窄</em> → 表慢" },
+    { name: "格 B", tight: .58, gap: .62, speed: 1.15, gapWord: "中", speedWord: "中", caption: "锁扣中等 → <em>缺口中等</em> → 表不快不慢" },
+    { name: "格 C", tight: .90, gap: .92, speed: 2.05, gapWord: "宽", speedWord: "快", caption: "锁扣紧 → <em>缺口宽</em> → 表快" }
+  ];
+
+  const scene = document.getElementById("scene");
+  const caption = document.getElementById("caption");
+  const gapText = document.getElementById("gapText");
+  const speedText = document.getElementById("speedText");
+  const cellText = document.getElementById("cellText");
+  const hand = document.getElementById("hand");
+  const buttons = Array.from(document.querySelectorAll(".cell-card"));
+
+  let current = 0;
+  let angle = 0;
+  let speed = cells[0].speed;
+  let last = performance.now();
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function selectCell(index) {
+    current = index;
+    const cell = cells[index];
+    scene.style.setProperty("--tight", cell.tight);
+    scene.style.setProperty("--gap", cell.gap);
+    speed = cell.speed;
+
+    caption.innerHTML = cell.caption;
+    gapText.textContent = cell.gapWord;
+    speedText.textContent = cell.speedWord;
+    cellText.textContent = cell.name;
+
+    buttons.forEach((button, i) => {
+      button.classList.toggle("active", i === index);
+      button.setAttribute("aria-pressed", i === index ? "true" : "false");
+    });
+  }
+
+  buttons.forEach((button) => {
+    button.addEventListener("click", () => selectCell(Number(button.dataset.cell)));
+  });
+
+  function tick(now) {
+    const dt = Math.min((now - last) / 1000, .06);
+    last = now;
+    angle += speed * dt * Math.PI;
+    hand.setAttribute("transform", `rotate(${angle * 180 / Math.PI} 60 60)`);
+    requestAnimationFrame(tick);
+  }
+
+  selectCell(0);
+
+  if (reduced) {
+    hand.setAttribute("transform", "rotate(32 60 60)");
+  } else {
+    requestAnimationFrame(tick);
+  }
+</script>
+</body>
+</html>
