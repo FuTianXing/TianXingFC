@@ -214,16 +214,16 @@ $L^2(S^1)$ 是一个特定的 Hilbert 空间。但量子力学中的系统各有
 | 单位圆几何 | 对应公式 | 量子力学结构 | 对应严格程度 |
 |:----------|:---------|:------------|:-----------|
 | $S^1$ 流形 | $\theta \in [0, 2\pi)$ | 相位空间 | 概念对应 |
-| $S^1$ 上复值函数 | $\Psi: S^1 \to \mathbb{C}$ | 态矢量 $|\psi\rangle$ | 数学同构（经 $L^2$ 完备化） |
+| $S^1$ 上复值函数 | $\Psi: S^1 \to \mathbb{C}$ | 态矢量 $\lvert\psi\rangle$ | 数学同构（经 $L^2$ 完备化） |
 | 逐点加法 | $(a\Psi + b\Phi)(\theta)$ | 叠加原理 | 严格相等（函数空间定义） |
 | Haar 测度 | $d\theta/2\pi$ | 内积测度 | 数学等价（唯一旋转不变归一化测度） |
 | 内积 | $\frac{1}{2\pi}\int \Psi^*\Phi d\theta$ | $\langle \psi \mid \phi \rangle$ | 严格定义 |
-| 模长 $|\psi| = 1$ | $\|\Psi\| = 1$ | 态归一化 | **公设**（非推导） |
+| 模长 $\lvert\psi\rvert = 1$ | $\lVert\Psi\rVert = 1$ | 态归一化 | **公设**（非推导） |
 | 刚性旋转 | $\Psi_t(\theta) = \Psi_0(\theta - \omega t)$ | 幺正演化 $U(t)$ | 数学等价（Haar测度不变性） |
 | 无穷小生成元 | $H = -i\hbar\omega\partial_\theta$ | 哈密顿算符 | 自由粒子在 $S^1$ 上严格 |
 | 本征方程 | $H e^{in\theta} = \hbar\omega n e^{in\theta}$ | 量子化能级 | 自由粒子在 $S^1$ 上严格 |
 | 相位重叠度 | $\langle\Psi\mid\Phi\rangle$ | 概率幅 | 严格定义 |
-| 相干度平方 | $|\langle\Psi\mid\Phi\rangle|^2$ | Born 概率规则 | 由 Gleason 定理唯一确定 |
+| 相干度平方 | $\lvert\langle\Psi\mid\Phi\rangle\rvert^2$ | Born 概率规则 | 由 Gleason 定理唯一确定 |
 | Fourier 基 | $e^{in\theta}$ | 能量本征态 | 自由粒子在 $S^1$ 上严格 |
 | 内积守恒 | $S^1$ 平移不变性 | 幺正性（幺正演化的代数推论） | 数学等价 |
 | 自伴性 | $\partial_\theta$ 反自伴（$H=-i\hbar\omega\partial_\theta$ 自伴） | 可观测量自伴性 | 分部积分可证 |
