@@ -170,7 +170,7 @@ $k$ 空间里 $h(k)=-2J[\cos k\cos A+\sigma_i\sin k\sin A]$。对 $\sigma_i$ 的
 
 ### 7.3 Wilson loop 的相位敏感
 
-能谱看不见的东西，相位看得见。判据给
+能谱看不见的东西，相位规范不变地看得见。判据给
 
 $$\|W-W'\|_F=2\sqrt2\,\sin^2\theta,\qquad \theta=\frac{N}{2}a,$$
 
