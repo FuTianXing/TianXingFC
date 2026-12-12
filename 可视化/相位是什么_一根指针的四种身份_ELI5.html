@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>相位是什么：一根指针的四种身份</title>
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#fff; --line:#e3e6ea; --text:#1f2328; --muted:#6b7280;
+  --blue:#1a5fb4; --orange:#c2570f; --teal:#0f766e; --gold:#b8860b;
+  --purple:#6b3fa0; --soft:#eef1f5; --red:#b42318;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  font-size:15px; line-height:1.75;
+}
+.wrap{max-width:1060px;margin:0 auto;padding:36px 20px 72px;}
+header h1{font-size:clamp(26px,4vw,38px);line-height:1.25;margin:0 0 10px;letter-spacing:.01em;}
+header .sub{margin:0;color:var(--muted);font-size:15.5px;}
+.punch{
+  background:var(--soft);border-left:4px solid var(--orange);border-radius:0 10px 10px 0;
+  padding:14px 18px;margin:20px 0 0;font-size:16px;
+}
+.punch b{color:var(--orange);}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-top:24px;}
+h2{font-size:19px;font-weight:650;margin:0 0 6px;letter-spacing:.01em;}
+h2 .no{color:var(--muted);font-weight:400;margin-right:8px;}
+.lead{margin:0 0 14px;color:var(--muted);font-size:14px;}
+p{margin:8px 0;}
+.stage{background:#fbfcfd;border:1px solid var(--line);border-radius:10px;padding:8px;}
+svg{display:block;width:100%;height:auto;}
+svg text{paint-order:stroke;}
+.controls{display:flex;flex-wrap:wrap;gap:18px;margin:14px 0 0;align-items:flex-end;}
+.ctrl{flex:1 1 220px;}
+.ctrl label{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted);margin-bottom:6px;}
+.ctrl output{font-variant-numeric:tabular-nums;color:var(--text);font-weight:650;}
+input[type=range]{width:100%;accent-color:var(--orange);}
+.btn{border:1px solid var(--line);background:var(--soft);color:var(--text);border-radius:9px;padding:7px 15px;font-size:14px;cursor:pointer;}
+.btn:hover{background:#e4e9ef;}
+.btn.on{background:var(--orange);color:#fff;border-color:var(--orange);}
+.presets{display:flex;gap:8px;flex-wrap:wrap;}
+.note{font-size:13.5px;color:var(--muted);margin-top:12px;}
+.big-line{font-size:18px;line-height:1.6;margin:10px 0 0;}
+.big-line b{color:var(--orange);}
+.id-grid,.read-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px;}
+.read-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
+.id-card,.read-card{border:1px solid var(--line);border-radius:12px;background:#fcfdff;padding:14px 14px 12px;}
+.id-card h3,.read-card h3{font-size:15.5px;margin:8px 0 4px;}
+.id-card p,.read-card p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.65;}
+.mini{height:92px;display:flex;align-items:center;justify-content:center;background:#f7f9fc;border-radius:9px;border:1px solid #edf0f4;overflow:hidden;}
+.mini svg{width:190px;height:80px;}
+.tag{display:inline-block;font-size:11.5px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 8px;margin-bottom:2px;}
+.wrong{
+  margin-top:18px;border:1px dashed #d7b7a5;background:#fff8f3;color:#6b3b22;
+  border-radius:10px;padding:12px 14px;font-size:14px;
+}
+.footer{margin-top:26px;color:var(--muted);font-size:13px;}
+.footer a{color:var(--blue);text-decoration:none;}
+@media (max-width:760px){
+  section{padding:18px 16px;}
+  .id-grid,.read-grid{grid-template-columns:1fr;}
+  .controls{gap:12px;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>相位：一根指针，走到哪儿了？</h1>
+  <p class="sub">不用公式，先看一根会转的指针。看懂它，再说干涉、时间、方向、位置和电荷。</p>
+  <div class="punch">
+    相位不是一样“东西”，而是<b>指针在圆上的位置</b>。整圈绝对相位看不见；<b>差多少</b>才看得见。
+  </div>
+</header>
+
+<section>
+  <h2><span class="no">01</span>先看一根指针</h2>
+  <p class="lead">拖动圆里的橙色指针，或移动滑杆。右边的小球会跟着正弦波上下走。</p>
+  <div class="stage">
+    <svg id="phaseSvg" viewBox="0 0 760 340" role="img" aria-label="可拖动的相位指针和对应的正弦波">
+      <g id="dial" transform="translate(190 170)">
+        <circle r="118" fill="#fff" stroke="#e3e6ea" stroke-width="2"></circle>
+        <g id="ticks" stroke="#cfd6df" stroke-width="1.5"></g>
+        <text x="132" y="5" font-size="13" fill="#6b7280">0°</text>
+        <text x="0" y="-128" text-anchor="middle" font-size="13" fill="#6b7280">90°</text>
+        <text x="-132" y="5" text-anchor="end" font-size="13" fill="#6b7280">180°</text>
+        <text x="0" y="142" text-anchor="middle" font-size="13" fill="#6b7280">270°</text>
+        <circle r="4" fill="#1f2328"></circle>
+        <line id="pointer" x1="0" y1="0" x2="100" y2="0" stroke="#c2570f" stroke-width="4" stroke-linecap="round"></line>
+        <circle id="handle" cx="100" cy="0" r="11" fill="#c2570f" stroke="#fff" stroke-width="3"></circle>
+        <circle id="dialHit" r="118" fill="transparent" style="cursor:grab;touch-action:none;"></circle>
+        <text x="0" y="-142" text-anchor="middle" font-size="14" fill="#1f2328">转一圈 = 一个周期</text>
+      </g>
+      <g transform="translate(360 20)">
+        <rect x="0" y="0" width="380" height="300" rx="10" fill="#fff" stroke="#e3e6ea"></rect>
+        <text x="24" y="30" font-size="14" fill="#1f2328">波的高度 = sin θ</text>
+        <line x1="30" y1="140" x2="360" y2="140" stroke="#cfd6df"></line>
+        <path id="sinePath" fill="none" stroke="#1a5fb4" stroke-width="3"></path>
+        <line id="waveGuide" x1="30" y1="140" x2="30" y2="140" stroke="#c2570f" stroke-width="1.5" stroke-dasharray="5 5"></line>
+        <circle id="waveDot" cx="30" cy="140" r="7" fill="#c2570f" stroke="#fff" stroke-width="2"></circle>
+        <text x="30" y="178" font-size="12" fill="#6b7280">0</text>
+        <text x="342" y="178" font-size="12" fill="#6b7280">一圈</text>
+        <text x="350" y="70" text-anchor="middle" font-size="12" fill="#6b7280">高</text>
+        <text x="350" y="220" text-anchor="middle" font-size="12" fill="#6b7280">低</text>
+      </g>
+    </svg>
+  </div>
+  <div class="controls">
+    <div class="ctrl">
+      <label>指针角度 <output id="angleOut">45°</output></label>
+      <input id="angleRange" type="range" min="0" max="360" step="1" value="45">
+    </div>
+    <button id="autoBtn" class="btn" type="button">自动转</button>
+  </div>
+  <p class="note">指针的位置就是相位。转满一圈，回到起点；这不是“又变回原来的东西”，而是走完了一个周期。</p>
+</section>
+
+<section>
+  <h2><span class="no">02</span>两个人对表：只看差</h2>
+  <p class="lead">两个指针可以各自有角度。真正决定“亮还是暗”的，是它们的差。</p>
+  <div class="stage">
+    <svg id="interferenceSvg" viewBox="0 0 820 340" role="img" aria-label="两个相位指针与波的叠加">
+      <g transform="translate(120 168)">
+        <circle r="58" fill="#fff" stroke="#e3e6ea" stroke-width="2"></circle>
+        <line id="aPointer" x1="0" y1="0" x2="46" y2="0" stroke="#1a5fb4" stroke-width="4" stroke-linecap="round"></line>
+        <circle cx="0" cy="0" r="4" fill="#1f2328"></circle>
+        <text x="0" y="82" text-anchor="middle" font-size="14" fill="#1a5fb4">A</text>
+      </g>
+      <g transform="translate(300 168)">
+        <circle r="58" fill="#fff" stroke="#e3e6ea" stroke-width="2"></circle>
+        <line id="bPointer" x1="0" y1="0" x2="46" y2="0" stroke="#c2570f" stroke-width="4" stroke-linecap="round"></line>
+        <circle cx="0" cy="0" r="4" fill="#1f2328"></circle>
+        <text x="0" y="82" text-anchor="middle" font-size="14" fill="#c2570f">B</text>
+      </g>
+      <g transform="translate(410 20)">
+        <rect x="0" y="0" width="380" height="300" rx="10" fill="#fff" stroke="#e3e6ea"></rect>
+        <line x1="20" y1="150" x2="360" y2="150" stroke="#cfd6df"></line>
+        <path id="waveB" fill="none" stroke="#c2570f" stroke-width="2.5" opacity=".8"></path>
+        <path id="waveA" fill="none" stroke="#1a5fb4" stroke-width="2.5" stroke-dasharray="6 4" opacity=".85"></path>
+        <path id="waveSum" fill="none" stroke="#0f766e" stroke-width="4"></path>
+        <text x="24" y="30" font-size="13" fill="#1a5fb4">A 波</text>
+        <text x="76" y="30" font-size="13" fill="#c2570f">B 波</text>
+        <text x="132" y="30" font-size="13" fill="#0f766e">合起来</text>
+      </g>
+    </svg>
+  </div>
+  <div class="controls">
+    <div class="ctrl">
+      <label>两个指针的差 <output id="deltaOut">0°</output></label>
+      <input id="deltaRange" type="range" min="0" max="360" step="1" value="0">
+    </div>
+    <div class="presets">
+      <button class="btn" data-delta="0" type="button">同向</button>
+      <button class="btn" data-delta="90" type="button">差 90°</button>
+      <button class="btn" data-delta="180" type="button">反向</button>
+    </div>
+  </div>
+  <p class="note" id="sumState">同向：两个波叠得更亮。</p>
+  <p>把两个指针的差从 0° 拉到 180°：合波从“更亮”变成“抵消”。<b style="color:var(--orange)">绝对角度换一个起点就变，差不变，亮暗就不变。</b></p>
+</section>
+
+<section>
+  <h2><span class="no">03</span>同一根指针，四张身份证</h2>
+  <p class="lead">在元相子体系里，“相位”不是一个量。它像同一张圆在不同层的四种读法。把元相子想成每个格点上的小指针即可。</p>
+  <div class="id-grid">
+    <article class="id-card">
+      <div class="mini">
+        <svg viewBox="0 0 190 80" aria-hidden="true">
+          <circle cx="60" cy="40" r="28" fill="#fff" stroke="#e3e6ea" stroke-width="2"></circle>
+          <line x1="60" y1="40" x2="80" y2="22" stroke="#c2570f" stroke-width="3" stroke-linecap="round"></line>
+          <circle cx="60" cy="40" r="3" fill="#1f2328"></circle>
+          <path d="M112 40h54" stroke="#cfd6df"></path>
+          <path d="M112 28h54M112 52h54" stroke="#eef1f5"></path>
+          <circle cx="142" cy="40" r="5" fill="#1a5fb4"></circle>
+        </svg>
+      </div>
+      <span class="tag">时间</span>
+      <h3>时钟相位 θ</h3>
+      <p>全宇宙一起转，整圈绝对看不见；满一圈触发一次事件。</p>
+    </article>
+
+    <article class="id-card">
+      <div class="mini">
+        <svg viewBox="0 0 190 80" aria-hidden="true">
+          <defs><marker id="ar" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1a5fb4"/></marker></defs>
+          <g stroke="#1a5fb4" stroke-width="2.5" marker-end="url(#ar)">
+            <line x1="18" y1="60" x2="48" y2="54"></line>
+            <line x1="48" y1="60" x2="78" y2="44"></line>
+            <line x1="78" y1="60" x2="108" y2="30"></line>
+            <line x1="108" y1="60" x2="138" y2="16"></line>
+          </g>
+          <path d="M18 68h120" stroke="#e3e6ea"></path>
+          <text x="156" y="34" font-size="13" fill="#6b7280">Δα</text>
+        </svg>
+      </div>
+      <span class="tag">方向</span>
+      <h3>信息相位 α</h3>
+      <p>相邻朝向的差给出波矢：差越大，方向弯得越明显。</p>
+    </article>
+
+    <article class="id-card">
+      <div class="mini">
+        <svg viewBox="0 0 190 80" aria-hidden="true">
+          <path d="M18 44 C38 8,58 8,78 44 S118 80,138 44 S172 8,182 28" fill="none" stroke="#0f766e" stroke-width="3"></path>
+          <circle cx="78" cy="44" r="5" fill="#c2570f"></circle>
+          <path d="M78 44v-20" stroke="#c2570f" stroke-width="2"></path>
+          <text x="96" y="26" font-size="13" fill="#6b7280">ω₀</text>
+        </svg>
+      </div>
+      <span class="tag">质量</span>
+      <h3>物质场相位</h3>
+      <p>缺陷自己的那只小圆在转；速率由质量定，整体相位不可见。</p>
+    </article>
+
+    <article class="id-card">
+      <div class="mini">
+        <svg viewBox="0 0 190 80" aria-hidden="true">
+          <g stroke="#6b3fa0" stroke-width="2.5" stroke-linecap="round">
+            <line x1="20" y1="24" x2="44" y2="18"></line><line x1="20" y1="40" x2="44" y2="34"></line>
+            <line x1="20" y1="56" x2="44" y2="50"></line><line x1="62" y1="24" x2="86" y2="18"></line>
+            <line x1="62" y1="40" x2="86" y2="34"></line><line x1="62" y1="56" x2="86" y2="50"></line>
+            <line x1="104" y1="24" x2="128" y2="18"></line><line x1="104" y1="40" x2="128" y2="34"></line>
+            <line x1="104" y1="56" x2="128" y2="50"></line><line x1="146" y1="24" x2="170" y2="18"></line>
+            <line x1="146" y1="40" x2="170" y2="34"></line><line x1="146" y1="56" x2="170" y2="50"></line>
+          </g>
+          <path d="M58 66h74" stroke="#e3e6ea"></path>
+        </svg>
+      </div>
+      <span class="tag">秩序</span>
+      <h3>序参量相位</h3>
+      <p>很多小指针排成同一个方向，宏观上就出现相干。</p>
+    </article>
+  </div>
+  <p class="big-line">四张身份证，不是四样东西：它们是<b>同一张圆的四种读法</b>。</p>
+</section>
+
+<section>
+  <h2><span class="no">04</span>同一根指针，三种读法：波矢、位置、电荷</h2>
+  <p class="lead">同样看实轴朝向 α（小指针的朝向），换一种操作，读出的东西完全不同。</p>
+  <div class="read-grid">
+    <article class="read-card">
+      <h3>波矢：看“相邻差”</h3>
+      <svg viewBox="0 0 220 110" aria-label="一排箭头，角度逐渐变化">
+        <defs><marker id="a2" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#1a5fb4"/></marker></defs>
+        <g stroke="#1a5fb4" stroke-width="2.5" marker-end="url(#a2)">
+          <line x1="18" y1="76" x2="44" y2="70"></line>
+          <line x1="52" y1="76" x2="78" y2="60"></line>
+          <line x1="86" y1="76" x2="112" y2="50"></line>
+          <line x1="120" y1="76" x2="146" y2="40"></line>
+          <line x1="154" y1="76" x2="180" y2="30"></line>
+        </g>
+        <path d="M18 92h162" stroke="#e3e6ea"></path>
+        <text x="86" y="104" font-size="12" fill="#6b7280">Δα → k</text>
+      </svg>
+      <p>相邻朝向的差，回答“往哪走”。</p>
+    </article>
+
+    <article class="read-card">
+      <h3>位置：看“窗口平均”</h3>
+      <svg viewBox="0 0 220 110" aria-label="一群箭头平均成一个合箭头">
+        <defs><marker id="a3" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#0f766e"/></marker></defs>
+        <g stroke="#9bb7c9" stroke-width="2" stroke-linecap="round">
+          <line x1="50" y1="60" x2="68" y2="40"></line><line x1="60" y1="66" x2="82" y2="52"></line>
+          <line x1="72" y1="70" x2="96" y2="62"></line><line x1="84" y1="72" x2="108" y2="70"></line>
+          <line x1="96" y1="70" x2="118" y2="58"></line><line x1="70" y1="52" x2="90" y2="32"></line>
+        </g>
+        <line x1="60" y1="64" x2="132" y2="36" stroke="#0f766e" stroke-width="4" marker-end="url(#a3)"></line>
+        <circle cx="60" cy="64" r="4" fill="#1f2328"></circle>
+        <text x="118" y="92" font-size="12" fill="#6b7280">|z|² = 份额</text>
+      </svg>
+      <p>窗口内箭头平均后再取长度平方，回答“停在哪、多集中”。</p>
+    </article>
+
+    <article class="read-card">
+      <h3>电荷：看“闭合绕数”</h3>
+      <svg viewBox="0 0 220 110" aria-label="一圈箭头绕成一个闭合回路">
+        <ellipse cx="106" cy="56" rx="62" ry="34" fill="none" stroke="#6b3fa0" stroke-width="3"></ellipse>
+        <g stroke="#6b3fa0" stroke-width="2.5" stroke-linecap="round">
+          <line x1="106" y1="22" x2="126" y2="28"></line>
+          <line x1="156" y1="40" x2="162" y2="62"></line>
+          <line x1="156" y1="72" x2="136" y2="84"></line>
+          <line x1="106" y1="90" x2="86" y2="84"></line>
+          <line x1="56" y1="72" x2="50" y2="50"></line>
+          <line x1="56" y1="40" x2="76" y2="28"></line>
+        </g>
+        <text x="106" y="62" text-anchor="middle" font-size="14" fill="#6b3fa0">n = 1</text>
+      </svg>
+      <p>沿闭合回路绕了几圈，回答“带多少荷”；只能是整数。</p>
+    </article>
+  </div>
+  <p class="note">同一根指针：差一差得到方向，平均一下得到位置，闭合绕一圈得到电荷。三种操作不能互相替代。</p>
+</section>
+
+<section>
+  <h2><span class="no">05</span>最容易混的一句话</h2>
+  <div class="wrong">
+    <b>法线倾角不是相位。</b> 它不在这个圆上，不在复平面上；它是法线方向场在球面上的朝向读数。把倾角叫“广义相位”只有类比意义，术语上不建议。
+  </div>
+  <p class="big-line">带走三句话：<b>相位是指针的位置</b>；<b>绝对相位看不见，相位差看得见</b>；<b>同一根指针，可以读时间、方向、位置和电荷</b>。</p>
+</section>
+
+<div class="footer">
+  对应工作区词条：<a href="../wiki/相位.md">《相位》</a>。本页只做直观解释，严格定义、判据与开放项以词条和原论文为准。
+</div>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- 01 主指针 ---------- */
+  const svg = document.getElementById('phaseSvg');
+  const dialHit = document.getElementById('dialHit');
+  const pointer = document.getElementById('pointer');
+  const handle = document.getElementById('handle');
+  const waveDot = document.getElementById('waveDot');
+  const waveGuide = document.getElementById('waveGuide');
+  const angleRange = document.getElementById('angleRange');
+  const angleOut = document.getElementById('angleOut');
+  const autoBtn = document.getElementById('autoBtn');
+
+  const CX = 190, CY = 170, R = 100;
+  let angle = 45;
+  let auto = false;
+  let lastT = 0;
+  let dragging = false;
+
+  // 刻度
+  const ticks = document.getElementById('ticks');
+  for (let i = 0; i < 12; i++) {
+    const a = i * Math.PI / 6;
+    const long = (i % 3 === 0);
+    const r1 = long ? 96 : 101;
+    const r2 = 112;
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', Math.cos(a) * r1);
+    line.setAttribute('y1', -Math.sin(a) * r1);
+    line.setAttribute('x2', Math.cos(a) * r2);
+    line.setAttribute('y2', -Math.sin(a) * r2);
+    line.setAttribute('stroke', long ? '#9aa4b2' : '#cfd6df');
+    ticks.appendChild(line);
+  }
+
+  // 固定正弦曲线
+  (function drawSine(){
+    const path = document.getElementById('sinePath');
+    let d = '';
+    for (let i = 0; i <= 240; i++) {
+      const t = i / 240 * Math.PI * 2;
+      const x = 30 + 330 * i / 240;
+      const y = 140 - 60 * Math.sin(t);
+      d += (i === 0 ? 'M' : ' L') + x.toFixed(2) + ' ' + y.toFixed(2);
+    }
+    path.setAttribute('d', d);
+  })();
+
+  function setAngle(deg){
+    angle = ((deg % 360) + 360) % 360;
+    const rad = angle * Math.PI / 180;
+    const x = Math.cos(rad) * R;
+    const y = -Math.sin(rad) * R;
+    pointer.setAttribute('x2', x.toFixed(2));
+    pointer.setAttribute('y2', y.toFixed(2));
+    handle.setAttribute('cx', x.toFixed(2));
+    handle.setAttribute('cy', y.toFixed(2));
+    const wx = 30 + 330 * angle / 360;
+    const wy = 140 - 60 * Math.sin(rad);
+    waveDot.setAttribute('cx', wx.toFixed(2));
+    waveDot.setAttribute('cy', wy.toFixed(2));
+    waveGuide.setAttribute('x1', wx.toFixed(2));
+    waveGuide.setAttribute('x2', wx.toFixed(2));
+    waveGuide.setAttribute('y1', wy.toFixed(2));
+    waveGuide.setAttribute('y2', '140');
+    angleOut.textContent = Math.round(angle) + '°';
+    angleRange.value = Math.round(angle);
+  }
+
+  function svgPoint(evt){
+    const pt = svg.createSVGPoint();
+    pt.x = evt.clientX;
+    pt.y = evt.clientY;
+    return pt.matrixTransform(svg.getScreenCTM().inverse());
+  }
+
+  function angleFromEvent(evt){
+    const p = svgPoint(evt);
+    const dx = p.x - CX;
+    const dy = p.y - CY;
+    return (Math.atan2(-dy, dx) * 180 / Math.PI + 360) % 360;
+  }
+
+  dialHit.addEventListener('pointerdown', function(evt){
+    evt.preventDefault();
+    dragging = true;
+    auto = false;
+    autoBtn.textContent = '自动转';
+    autoBtn.classList.remove('on');
+    setAngle(angleFromEvent(evt));
+    try { dialHit.setPointerCapture(evt.pointerId); } catch (e) {}
+  });
+
+  dialHit.addEventListener('pointermove', function(evt){
+    if (dragging) setAngle(angleFromEvent(evt));
+  });
+
+  function stopDrag(){ dragging = false; }
+  dialHit.addEventListener('pointerup', stopDrag);
+  dialHit.addEventListener('pointercancel', stopDrag);
+
+  angleRange.addEventListener('input', function(){
+    auto = false;
+    autoBtn.textContent = '自动转';
+    autoBtn.classList.remove('on');
+    setAngle(parseFloat(angleRange.value));
+  });
+
+  autoBtn.addEventListener('click', function(){
+    auto = !auto;
+    autoBtn.textContent = auto ? '暂停' : '自动转';
+    autoBtn.classList.toggle('on', auto);
+    lastT = 0;
+  });
+
+  function loop(t){
+    if (auto) {
+      if (!lastT) lastT = t;
+      const dt = Math.min((t - lastT) / 1000, 0.05);
+      lastT = t;
+      setAngle(angle + dt * 60);
+    } else {
+      lastT = 0;
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  setAngle(45);
+
+  /* ---------- 02 干涉 ---------- */
+  const deltaRange = document.getElementById('deltaRange');
+  const deltaOut = document.getElementById('deltaOut');
+  const sumState = document.getElementById('sumState');
+  const aPointer = document.getElementById('aPointer');
+  const bPointer = document.getElementById('bPointer');
+  const waveA = document.getElementById('waveA');
+  const waveB = document.getElementById('waveB');
+  const waveSum = document.getElementById('waveSum');
+
+  function setDialPointer(el, deg, r){
+    const a = deg * Math.PI / 180;
+    el.setAttribute('x2', (Math.cos(a) * r).toFixed(2));
+    el.setAttribute('y2', (-Math.sin(a) * r).toFixed(2));
+  }
+
+  function wavePath(offset, amp, cycles){
+    let d = '';
+    const N = 200;
+    const width = 330;
+    for (let i = 0; i <= N; i++) {
+      const t = i / N * Math.PI * 2 * cycles;
+      const x = 20 + width * i / N;
+      const y = 150 - amp * Math.sin(t + offset);
+      d += (i === 0 ? 'M' : ' L') + x.toFixed(2) + ' ' + y.toFixed(2);
+    }
+    return d;
+  }
+
+  function updateInterference(deg){
+    const rad = deg * Math.PI / 180;
+    deltaOut.textContent = Math.round(deg) + '°';
+    deltaRange.value = Math.round(deg);
+    setDialPointer(aPointer, 0, 46);
+    setDialPointer(bPointer, deg, 46);
+
+    waveA.setAttribute('d', wavePath(0, 38, 2));
+    waveB.setAttribute('d', wavePath(rad, 38, 2));
+    const sumAmp = 76 * Math.cos(rad / 2);
+    waveSum.setAttribute('d', wavePath(rad / 2, sumAmp, 2));
+
+    const c = Math.cos(rad);
+    if (c > 0.7) {
+      sumState.textContent = '同向：两个波叠得更亮。';
+      sumState.style.color = '#0f766e';
+    } else if (c < -0.7) {
+      sumState.textContent = '反向：两个波互相抵消。';
+      sumState.style.color = '#b42318';
+    } else {
+      sumState.textContent = '差一个角度：合波部分叠加，亮度居中。';
+      sumState.style.color = '#6b7280';
+    }
+  }
+
+  deltaRange.addEventListener('input', function(){
+    updateInterference(parseFloat(deltaRange.value));
+  });
+
+  document.querySelectorAll('[data-delta]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      updateInterference(parseFloat(btn.getAttribute('data-delta')));
+    });
+  });
+
+  updateInterference(0);
+})();
+</script>
+</body>
+</html>
