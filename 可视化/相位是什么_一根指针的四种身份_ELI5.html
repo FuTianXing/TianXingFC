@@ -32,8 +32,8 @@ p{margin:8px 0;}
 .stage{background:#fbfcfd;border:1px solid var(--line);border-radius:10px;padding:8px;}
 svg{display:block;width:100%;height:auto;}
 svg text{paint-order:stroke;}
-.controls{display:flex;flex-wrap:wrap;gap:18px;margin:14px 0 0;align-items:flex-end;}
-.ctrl{flex:1 1 220px;}
+.controls{display:flex;flex-wrap:wrap;gap:18px 30px;margin:14px 0 0;align-items:flex-end;}
+.ctrl{flex:1 1 220px;min-width:180px;}
 .ctrl label{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted);margin-bottom:6px;}
 .ctrl output{font-variant-numeric:tabular-nums;color:var(--text);font-weight:650;}
 input[type=range]{width:100%;accent-color:var(--orange);}
@@ -41,6 +41,13 @@ input[type=range]{width:100%;accent-color:var(--orange);}
 .btn:hover{background:#e4e9ef;}
 .btn.on{background:var(--orange);color:#fff;border-color:var(--orange);}
 .presets{display:flex;gap:8px;flex-wrap:wrap;}
+.brightness{display:flex;align-items:center;gap:12px;margin-top:14px;font-size:13px;color:var(--muted);}
+.brightness .bar{flex:1;height:12px;border-radius:999px;background:#eef1f5;border:1px solid var(--line);overflow:hidden;}
+.brightness .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#0f766e,#1a5fb4);transition:width .12s ease;}
+.brightness output{min-width:46px;text-align:right;color:var(--text);font-weight:650;}
+details.advanced{margin-top:24px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;}
+details.advanced summary{cursor:pointer;font-weight:650;color:var(--text);}
+details.advanced p{margin:10px 0 0;color:var(--muted);font-size:14px;}
 .note{font-size:13.5px;color:var(--muted);margin-top:12px;}
 .big-line{font-size:18px;line-height:1.6;margin:10px 0 0;}
 .big-line b{color:var(--orange);}
@@ -152,14 +159,23 @@ input[type=range]{width:100%;accent-color:var(--orange);}
       <label>两个指针的差 <output id="deltaOut">0°</output></label>
       <input id="deltaRange" type="range" min="0" max="360" step="1" value="0">
     </div>
+    <div class="ctrl">
+      <label>整体起点 <output id="startOut">0°</output></label>
+      <input id="startRange" type="range" min="0" max="360" step="1" value="0">
+    </div>
     <div class="presets">
       <button class="btn" data-delta="0" type="button">同向</button>
       <button class="btn" data-delta="90" type="button">差 90°</button>
       <button class="btn" data-delta="180" type="button">反向</button>
     </div>
   </div>
+  <div class="brightness">
+    <span>亮度</span>
+    <div class="bar"><i id="brightBar"></i></div>
+    <output id="brightOut">100%</output>
+  </div>
   <p class="note" id="sumState">同向：两个波叠得更亮。</p>
-  <p>把两个指针的差从 0° 拉到 180°：合波从“更亮”变成“抵消”。<b style="color:var(--orange)">绝对角度换一个起点就变，差不变，亮暗就不变。</b></p>
+  <p>把两个指针的差从 0° 拉到 180°：合波从“更亮”变成“抵消”。<b style="color:var(--orange)">整体起点让两个波一起平移，但亮度条不动；亮度只看差。</b></p>
 </section>
 
 <section>
@@ -302,6 +318,11 @@ input[type=range]{width:100%;accent-color:var(--orange);}
   <p class="big-line">带走三句话：<b>相位是指针的位置</b>；<b>绝对相位看不见，相位差看得见</b>；<b>同一根指针，可以读时间、方向、位置和电荷</b>。</p>
 </section>
 
+<details class="advanced">
+  <summary>进阶：动量为什么也有两本账？</summary>
+  <p>相邻朝向的差先给“相位标签”，也就是<b>动能动量 k</b>。如果你把矢势再加回来，得到的是<b>正则动量 p = k + A</b>。磁场只改 k 这个标签，不做功；标量势才做功。惯性只认动能动量——所以“相位梯度给动量”要分两本账写，不能混成一本。</p>
+</details>
+
 <div class="footer">
   对应工作区词条：<a href="../wiki/相位.md">《相位》</a>。本页只做直观解释，严格定义、判据与开放项以词条和原论文为准。
 </div>
@@ -443,12 +464,17 @@ input[type=range]{width:100%;accent-color:var(--orange);}
   /* ---------- 02 干涉 ---------- */
   const deltaRange = document.getElementById('deltaRange');
   const deltaOut = document.getElementById('deltaOut');
+  const startRange = document.getElementById('startRange');
+  const startOut = document.getElementById('startOut');
   const sumState = document.getElementById('sumState');
+  const brightBar = document.getElementById('brightBar');
+  const brightOut = document.getElementById('brightOut');
   const aPointer = document.getElementById('aPointer');
   const bPointer = document.getElementById('bPointer');
   const waveA = document.getElementById('waveA');
   const waveB = document.getElementById('waveB');
   const waveSum = document.getElementById('waveSum');
+  let start = 0;
 
   function setDialPointer(el, deg, r){
     const a = deg * Math.PI / 180;
@@ -471,15 +497,23 @@ input[type=range]{width:100%;accent-color:var(--orange);}
 
   function updateInterference(deg){
     const rad = deg * Math.PI / 180;
+    const startRad = start * Math.PI / 180;
     deltaOut.textContent = Math.round(deg) + '°';
     deltaRange.value = Math.round(deg);
-    setDialPointer(aPointer, 0, 46);
-    setDialPointer(bPointer, deg, 46);
+    startOut.textContent = Math.round(start) + '°';
+    startRange.value = Math.round(start);
 
-    waveA.setAttribute('d', wavePath(0, 38, 2));
-    waveB.setAttribute('d', wavePath(rad, 38, 2));
+    setDialPointer(aPointer, start, 46);
+    setDialPointer(bPointer, start + deg, 46);
+
+    waveA.setAttribute('d', wavePath(startRad, 38, 2));
+    waveB.setAttribute('d', wavePath(startRad + rad, 38, 2));
     const sumAmp = 76 * Math.cos(rad / 2);
-    waveSum.setAttribute('d', wavePath(rad / 2, sumAmp, 2));
+    waveSum.setAttribute('d', wavePath(startRad + rad / 2, sumAmp, 2));
+
+    const bright = Math.max(0, Math.cos(rad / 2) ** 2);
+    brightBar.style.width = (bright * 100).toFixed(0) + '%';
+    brightOut.textContent = Math.round(bright * 100) + '%';
 
     const c = Math.cos(rad);
     if (c > 0.7) {
@@ -495,6 +529,11 @@ input[type=range]{width:100%;accent-color:var(--orange);}
   }
 
   deltaRange.addEventListener('input', function(){
+    updateInterference(parseFloat(deltaRange.value));
+  });
+
+  startRange.addEventListener('input', function(){
+    start = parseFloat(startRange.value);
     updateInterference(parseFloat(deltaRange.value));
   });
 
