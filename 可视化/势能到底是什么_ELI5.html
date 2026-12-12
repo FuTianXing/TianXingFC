@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>势能到底是什么？</title>
+<style>
+  :root {
+    --ink: #1f2933;
+    --muted: #5b6770;
+    --paper: #f7f1e5;
+    --card: #fffdf8;
+    --line: #d9cdbb;
+    --accent: #c9653b;
+    --accent-soft: #f7e2d7;
+    --teal: #2f6f6a;
+    --teal-soft: #e5f1ef;
+    --gold: #b8862f;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { margin: 0; }
+
+  body {
+    min-height: 100vh;
+    padding: 28px 18px 52px;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 10% 0%, #fffaf0 0, transparent 34%),
+      radial-gradient(circle at 92% 12%, #f0e4d2 0, transparent 30%),
+      var(--paper);
+    font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    line-height: 1.55;
+  }
+
+  main { max-width: 980px; margin: 0 auto; }
+
+  .kicker {
+    margin: 0 0 10px;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .14em;
+  }
+
+  h1 {
+    max-width: 860px;
+    margin: 0;
+    font-size: clamp(32px, 6.2vw, 58px);
+    line-height: 1.08;
+    letter-spacing: -.02em;
+  }
+
+  .lede {
+    max-width: 780px;
+    margin: 16px 0 0;
+    color: var(--muted);
+    font-size: clamp(16px, 2.2vw, 20px);
+  }
+
+  .hero {
+    display: grid;
+    grid-template-columns: 1.2fr .8fr;
+    gap: 16px;
+    align-items: center;
+    margin-top: 26px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 30px;
+    background: rgba(255, 253, 248, .9);
+    box-shadow: 0 24px 60px rgba(72, 51, 32, .10);
+  }
+
+  .hero svg { display: block; width: 100%; height: auto; }
+
+  .hero-copy { padding: 6px 10px; }
+
+  .hero-copy .big {
+    margin: 0 0 6px;
+    font-size: clamp(20px, 3vw, 28px);
+    font-weight: 900;
+    line-height: 1.2;
+  }
+
+  .hero-copy p { margin: 0 0 12px; color: var(--muted); font-size: 15px; }
+
+  .hero-copy p:last-child { margin-bottom: 0; }
+
+  h2 {
+    margin: 0 0 14px;
+    font-size: clamp(22px, 3.4vw, 30px);
+    letter-spacing: -.02em;
+  }
+
+  section.block { margin-top: 36px; }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .card {
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: var(--card);
+  }
+
+  .card h3 { margin: 12px 0 4px; font-size: 18px; line-height: 1.25; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .formula { margin-top: 10px; font-size: 18px; font-weight: 800; color: var(--ink); }
+
+  .icon { width: 100%; height: 88px; display: block; }
+
+  .panel {
+    margin-top: 16px;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: #fffaf2;
+  }
+
+  .panel > p {
+    margin: 0 0 14px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+
+  .zero-layout {
+    display: grid;
+    grid-template-columns: 1fr .9fr;
+    gap: 18px;
+    align-items: center;
+  }
+
+  .height-stage {
+    position: relative;
+    height: 270px;
+    border-radius: 18px;
+    background: linear-gradient(#fffdf8, #f4ece0);
+    border: 1px solid #e7dccb;
+    overflow: hidden;
+  }
+
+  .floor-line,
+  .table-line {
+    position: absolute;
+    left: 8%;
+    width: 84%;
+    border-radius: 999px;
+  }
+
+  .floor-line {
+    bottom: 24px;
+    height: 8px;
+    background: #b9a88f;
+  }
+
+  .table-line {
+    bottom: 104px;
+    height: 8px;
+    background: #8b6f52;
+  }
+
+  .ball {
+    position: absolute;
+    left: 50%;
+    bottom: 164px;
+    width: 56px;
+    height: 56px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: inset -8px -8px 0 rgba(0,0,0,.10);
+  }
+
+  .ball::after {
+    content: "球";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: #fffdf8;
+    font-size: 14px;
+    font-weight: 900;
+  }
+
+  .zero-badge {
+    position: absolute;
+    left: 8%;
+    bottom: 104px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fffdf8;
+    font-size: 12px;
+    font-weight: 800;
+    transition: bottom .35s ease, background .35s ease;
+  }
+
+  .zero-badge::after {
+    content: "";
+    position: absolute;
+    left: 14px;
+    top: 100%;
+    border: 6px solid transparent;
+    border-top-color: currentColor;
+  }
+
+  .readout {
+    display: grid;
+    gap: 10px;
+  }
+
+  .readout-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e7dccb;
+    font-size: 15px;
+    color: var(--muted);
+  }
+
+  .readout-row b { color: var(--ink); font-size: 24px; }
+
+  .readout-row.diff { border-bottom: 0; color: var(--accent); font-weight: 800; }
+  .readout-row.diff b { color: var(--accent); }
+
+  .segmented {
+    display: inline-flex;
+    gap: 4px;
+    margin-top: 14px;
+    padding: 4px;
+    border-radius: 999px;
+    background: #eadfce;
+  }
+
+  .segmented button {
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .segmented button.active {
+    background: var(--ink);
+    color: #fffdf8;
+  }
+
+  .panel-note {
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .step {
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--card);
+  }
+
+  .step b { display: block; margin-bottom: 4px; font-size: 16px; }
+  .step span { color: var(--muted); font-size: 14px; }
+
+  .clocks {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 14px;
+  }
+
+  .clock-card {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: var(--card);
+  }
+
+  .clock-card h3 { margin: 0; font-size: 17px; }
+  .clock-card p { margin: 0; color: var(--muted); font-size: 14px; }
+
+  .clock-face {
+    position: relative;
+    width: 118px;
+    height: 118px;
+    border: 2px solid #cfc1ac;
+    border-radius: 50%;
+    background: #fffdf8;
+  }
+
+  .clock-face::before,
+  .clock-face::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    background: #b7a68e;
+    transform: translate(-50%, -50%);
+  }
+
+  .clock-face::before { width: 2px; height: 100%; }
+  .clock-face::after { width: 100%; height: 2px; }
+
+  .hand {
+    position: absolute;
+    left: 50%;
+    bottom: 50%;
+    width: 4px;
+    height: 39px;
+    border-radius: 4px;
+    background: var(--accent);
+    transform-origin: 50% 100%;
+    transform: translateX(-50%) rotate(0deg);
+  }
+
+  .hand.fast {
+    transform: translateX(-50%) rotate(48deg);
+    animation: spin 1.8s linear infinite;
+  }
+
+  .hand.slow {
+    transform: translateX(-50%) rotate(-34deg);
+    animation: spin 4.8s linear infinite;
+  }
+
+  .pin {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--ink);
+    transform: translate(-50%, -50%);
+  }
+
+  @keyframes spin {
+    from { transform: translateX(-50%) rotate(0deg); }
+    to { transform: translateX(-50%) rotate(360deg); }
+  }
+
+  .same-ruler {
+    margin-top: 14px;
+    padding: 18px;
+    border-radius: 22px;
+    background: var(--teal-soft);
+    border: 1px solid #b9d8d3;
+  }
+
+  .same-ruler p { margin: 0; color: #315a56; font-size: 15px; }
+  .same-ruler .formula { color: var(--teal); margin-top: 6px; }
+
+  .mini-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .mini {
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--card);
+  }
+
+  .mini b { display: block; margin-bottom: 4px; }
+  .mini span { color: var(--muted); font-size: 14px; }
+
+  .myths {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .myth {
+    padding: 16px;
+    border-radius: 20px;
+    background: var(--accent-soft);
+    border: 1px solid #e7c8b7;
+  }
+
+  .myth b { display: block; margin-bottom: 4px; color: #6b4534; }
+  .myth span { color: #6b4534; font-size: 14px; }
+
+  .deep-links {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .deep-links.single { grid-template-columns: 1fr; }
+
+  .deep-link {
+    display: block;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    color: var(--ink);
+    background: var(--card);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 800;
+    transition: transform .2s ease, border-color .2s ease;
+  }
+
+  .deep-link:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .deep-link span { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; font-weight: 500; }
+
+  .boundary {
+    margin-top: 28px;
+    padding: 18px 20px;
+    border-left: 4px solid var(--gold);
+    border-radius: 16px;
+    background: #fbf3df;
+    color: #5e4b2a;
+    font-size: 14px;
+  }
+
+  footer {
+    margin-top: 28px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 15px;
+    text-align: center;
+  }
+
+  footer b { color: var(--ink); }
+
+  @media (max-width: 780px) {
+    .hero { grid-template-columns: 1fr; }
+    .cards, .steps, .mini-grid, .myths, .deep-links { grid-template-columns: 1fr; }
+    .zero-layout { grid-template-columns: 1fr; }
+    .clocks { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 520px) {
+    body { padding: 20px 12px 38px; }
+    .hero { padding: 10px; border-radius: 24px; }
+    .panel { padding: 12px; }
+    .height-stage { height: 240px; }
+    .clocks { gap: 8px; }
+    .clock-face { width: 96px; height: 96px; }
+    .hand { height: 32px; }
+    .segmented { width: 100%; }
+    .segmented button { flex: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">一分钟看懂 · 初中生版</p>
+  <h1>势能到底是什么？</h1>
+  <p class="lede">不是一桶能量。是位置或形状带来的“差”；体系把它读作粒子内部表的快慢差。</p>
+
+  <section class="hero" aria-label="高处势能高，低处势能低">
+    <svg viewBox="0 0 720 300" role="img" aria-label="一个球从高处沿山坡滚到低处">
+      <defs>
+        <marker id="heroArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#c9653b"></path>
+        </marker>
+      </defs>
+      <rect x="0" y="0" width="720" height="300" rx="24" fill="#fffaf2"></rect>
+      <path d="M 70 86 C 250 76, 470 196, 660 238" fill="none" stroke="#b9a88f" stroke-width="14" stroke-linecap="round"></path>
+      <circle cx="190" cy="106" r="28" fill="#c9653b"></circle>
+      <circle cx="190" cy="106" r="28" fill="none" stroke="#fffdf8" stroke-width="5"></circle>
+      <circle cx="520" cy="216" r="28" fill="#2f6f6a"></circle>
+      <circle cx="520" cy="216" r="28" fill="none" stroke="#fffdf8" stroke-width="5"></circle>
+      <text x="190" y="56" text-anchor="middle" fill="#1f2933" font-size="17" font-weight="900">高：势能高</text>
+      <text x="520" y="176" text-anchor="middle" fill="#1f2933" font-size="17" font-weight="900">低：势能低</text>
+      <line x1="260" y1="132" x2="408" y2="190" stroke="#c9653b" stroke-width="3" stroke-linecap="round" marker-end="url(#heroArrow)"></line>
+      <text x="330" y="150" text-anchor="middle" fill="#c9653b" font-size="13" font-weight="800">往低处走</text>
+    </svg>
+    <div class="hero-copy">
+      <p class="big">位置高，势能高；位置低，势能低。</p>
+      <p>但势能不是“藏在球里的东西”。它属于球和地球这一对，是位置或形状带来的差。</p>
+      <p>再往深一层：位置改了粒子内部表的快慢，势能读的就是这份快慢差。</p>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>课本先说三件事</h2>
+    <div class="cards">
+      <article class="card">
+        <svg class="icon" viewBox="0 0 120 88" aria-hidden="true">
+          <line x1="12" y1="70" x2="108" y2="70" stroke="#b9a88f" stroke-width="5" stroke-linecap="round"></line>
+          <circle cx="60" cy="36" r="16" fill="#c9653b"></circle>
+          <line x1="60" y1="54" x2="60" y2="66" stroke="#c9653b" stroke-width="3" stroke-dasharray="4 4"></line>
+        </svg>
+        <h3>重力势能</h3>
+        <p>书和地球这一对，因为高度多出一份能量。</p>
+        <div class="formula"><i>E</i><sub>p</sub> = mgh</div>
+      </article>
+      <article class="card">
+        <svg class="icon" viewBox="0 0 120 88" aria-hidden="true">
+          <path d="M 14 44 L 28 30 L 42 58 L 56 30 L 70 58 L 84 30 L 98 44" fill="none" stroke="#2f6f6a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
+          <line x1="14" y1="44" x2="6" y2="44" stroke="#2f6f6a" stroke-width="5" stroke-linecap="round"></line>
+          <line x1="98" y1="44" x2="106" y2="44" stroke="#2f6f6a" stroke-width="5" stroke-linecap="round"></line>
+        </svg>
+        <h3>弹性势能</h3>
+        <p>弹簧拉长或压短，形状变了，系统多出一份能量。</p>
+        <div class="formula"><i>E</i><sub>p</sub> = ½<i>k</i><i>x</i>²</div>
+      </article>
+      <article class="card">
+        <svg class="icon" viewBox="0 0 120 88" aria-hidden="true">
+          <circle cx="38" cy="44" r="18" fill="none" stroke="#c9653b" stroke-width="4"></circle>
+          <circle cx="82" cy="44" r="18" fill="none" stroke="#2f6f6a" stroke-width="4"></circle>
+          <path d="M38 34 V54 M28 44 H48" stroke="#c9653b" stroke-width="4" stroke-linecap="round"></path>
+          <path d="M72 44 H92" stroke="#2f6f6a" stroke-width="4" stroke-linecap="round"></path>
+        </svg>
+        <h3>电势能</h3>
+        <p>电荷和电场这一对，因为位置多出一份能量。</p>
+        <div class="formula"><i>E</i><sub>p</sub> = <i>qV</i></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>势能只算差，不算绝对值</h2>
+    <div class="panel">
+      <p>零点可以选。选桌面还是选地面，数字会变；但球和桌面的差不变。</p>
+      <div class="zero-layout">
+        <div class="height-stage" aria-label="球、桌面和地面的高度关系">
+          <div class="floor-line"></div>
+          <div class="table-line"></div>
+          <div class="ball"></div>
+          <div class="zero-badge" id="zeroBadge">零点：桌面</div>
+        </div>
+        <div class="readout">
+          <div class="readout-row"><span>球</span><b id="ballVal">30</b></div>
+          <div class="readout-row"><span>桌面</span><b id="tableVal">0</b></div>
+          <div class="readout-row diff"><span>球 − 桌面</span><b id="diffVal">30</b></div>
+          <div class="segmented" role="group" aria-label="选择势能零点">
+            <button type="button" class="active" data-zero="table">以桌面为零</button>
+            <button type="button" data-zero="floor">以地面为零</button>
+          </div>
+          <p class="panel-note">数字只是账；真正有用的是差。单位先写成“格”。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>为什么往低处走？</h2>
+    <div class="steps">
+      <div class="step"><b>1. 力指向低处</b><span>势能差给出一个“往低处”的力。</span></div>
+      <div class="step"><b>2. 但可以上坡</b><span>给球足够的初速度，它会先往高处走，减速、停住、再回来。</span></div>
+      <div class="step"><b>3. 摩擦把差抹平</b><span>日常有摩擦，来回的差被耗掉，最后停在低处。</span></div>
+    </div>
+    <div class="deep-links single">
+      <a class="deep-link" href="波前为什么拐向钟慢处_ELI5.html">波前为什么拐弯？<span>慢侧相位落后，波前自己斜了</span></a>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>体系再深一层：内部表</h2>
+    <p style="margin:0 0 8px;color:var(--muted);font-size:15px;">高处势能高，内部表快；低处势能低，内部表慢。公共钟不变，变的是粒子自己的内部表。</p>
+    <div class="clocks">
+      <div class="clock-card">
+        <div class="clock-face"><div class="hand fast"></div><div class="pin"></div></div>
+        <h3>高处：表快</h3>
+        <p>势能高</p>
+      </div>
+      <div class="clock-card">
+        <div class="clock-face"><div class="hand slow"></div><div class="pin"></div></div>
+        <h3>低处：表慢</h3>
+        <p>势能低</p>
+      </div>
+    </div>
+    <div class="same-ruler">
+      <p>势能读的是这份快慢差，乘 ħ 换算成能量：</p>
+      <div class="formula"><i>V</i>(x) = ħ · δω(x)</div>
+      <p style="margin-top:6px;">δω 是当地内部频率相对参考值的偏离。不是某个地方藏着一桶能量。</p>
+    </div>
+    <div class="deep-links">
+      <a class="deep-link" href="势能是当地钟的快慢_ELI5.html">完整看“内部表”<span>高处表快，低处表慢</span></a>
+      <a class="deep-link" href="换格胞为什么改表速_ELI5.html">换个格子，表为什么变？<span>锁扣松紧决定缺口和表速</span></a>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>质量也读同一把尺</h2>
+    <div class="same-ruler">
+      <p>势能还会改变质量，改变量是：</p>
+      <div class="formula">δ<i>m</i> = <i>V</i> / c²</div>
+      <p style="margin-top:6px;">因为 c² 很大，日常小到测不出。质量的身份另有来源，能隙只是内部面的标度；势能是这把尺上的一小段偏移。</p>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>电、磁、引力各记各的账</h2>
+    <div class="mini-grid">
+      <div class="mini"><b>电场</b><span>电势能 <i>qV</i>；电场能做功，改变能量。</span></div>
+      <div class="mini"><b>磁场</b><span>只让电荷拐弯，不做功；不改表速。</span></div>
+      <div class="mini"><b>引力</b><span>高处势能高，低处低；低处内部表慢。</span></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>三个常见误会</h2>
+    <div class="myths">
+      <div class="myth"><b>“势能装在物体里。”</b><span>不对。势能属于系统，属于位置或形状的配置。</span></div>
+      <div class="myth"><b>“零点是绝对的。”</b><span>不对。零点可以选，只有差有意义。</span></div>
+      <div class="myth"><b>“一定往低处走。”</b><span>不对。有初速度可以上坡；摩擦才让它最后停在低处。</span></div>
+    </div>
+  </section>
+
+  <div class="boundary">
+    <strong>边界：</strong>课本公式适合低速、弱引力、宏观物体；到了高速、强引力、极小尺度，要用相对论和量子力学。体系解释是把“为什么”讲得更深的一种读法，不替代考试公式，也不把科普当成实验结论。
+  </div>
+
+  <footer>
+    势能不是一桶能量，是<strong>位置或形状带来的差</strong>；体系把它读作<strong>内部表的快慢差</strong>。
+  </footer>
+</main>
+
+<script>
+  const values = {
+    table: { ball: 30, table: 0 },
+    floor: { ball: 80, table: 50 }
+  };
+
+  const ballVal = document.getElementById("ballVal");
+  const tableVal = document.getElementById("tableVal");
+  const diffVal = document.getElementById("diffVal");
+  const zeroBadge = document.getElementById("zeroBadge");
+  const buttons = Array.from(document.querySelectorAll("[data-zero]"));
+
+  function setZero(zero) {
+    const v = values[zero];
+    ballVal.textContent = String(v.ball);
+    tableVal.textContent = String(v.table);
+    diffVal.textContent = String(v.ball - v.table);
+    zeroBadge.textContent = zero === "table" ? "零点：桌面" : "零点：地面";
+    zeroBadge.style.bottom = zero === "table" ? "104px" : "24px";
+    buttons.forEach((button) => {
+      button.classList.toggle("active", button.dataset.zero === zero);
+    });
+  }
+
+  buttons.forEach((button) => {
+    button.addEventListener("click", () => setZero(button.dataset.zero));
+  });
+
+  setZero("table");
+</script>
+</body>
+</html>
