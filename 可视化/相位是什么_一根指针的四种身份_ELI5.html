@@ -53,6 +53,12 @@ details.advanced p{margin:10px 0 0;color:var(--muted);font-size:14px;}
 .magic-card .badge{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#fff1e6;color:var(--orange);font-weight:700;font-size:13px;margin-bottom:8px;}
 .magic-card h3{font-size:15.5px;margin:0 0 6px;}
 .magic-card p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.65;}
+.chasm{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px;}
+.chasm .side{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fcfdff;}
+.chasm .side h3{margin:0 0 6px;font-size:15.5px;}
+.chasm .side p{margin:6px 0 0;font-size:13.5px;color:var(--muted);line-height:1.65;}
+.chasm .side.a{border-top:3px solid var(--blue);}
+.chasm .side.b{border-top:3px solid var(--purple);}
 .note{font-size:13.5px;color:var(--muted);margin-top:12px;}
 .big-line{font-size:18px;line-height:1.6;margin:10px 0 0;}
 .big-line b{color:var(--orange);}
@@ -73,7 +79,7 @@ details.advanced p{margin:10px 0 0;color:var(--muted);font-size:14px;}
 @media (max-width:760px){
   section{padding:18px 16px;}
   .id-grid,.read-grid{grid-template-columns:1fr;}
-  .magic-grid{grid-template-columns:1fr;}
+  .magic-grid,.chasm{grid-template-columns:1fr;}
   .controls{gap:12px;}
 }
 </style>
@@ -351,10 +357,28 @@ details.advanced p{margin:10px 0 0;color:var(--muted);font-size:14px;}
       <p>能量、质量、规范、温度、非定域都能用相位差讲，但这不是把四种力并成一种。统一的是读数语言，不是对象本身。</p>
     </article>
   </div>
-  <div class="wrong">
-    <b>法线倾角不是相位。</b> 它不在这个圆上，不在复平面上；它是法线方向场在球面上的朝向读数。把倾角叫“广义相位”只有类比意义，术语上不建议。
-  </div>
   <p class="big-line">带走三句话：<b>相位是指针的位置</b>；<b>绝对相位看不见，相位差看得见</b>；<b>同一根指针，可以读时间、方向、位置和电荷</b>。</p>
+</section>
+
+<section>
+  <h2><span class="no">06</span>为什么引力写不进波函数</h2>
+  <p class="lead">这不是叫法之争，而是几何载体根本不同：概率幅长在复平面上，引力写不进这张平面。</p>
+  <div class="chasm">
+    <div class="side a">
+      <h3>波性侧：圆面上的相位</h3>
+      <p>量子态、概率幅、波函数都是复平面单位圆上的角变量。相位差、绕数、干涉都在这个圆上读，靠叠加与复数平均工作。</p>
+      <p><b>圆上的事才能进波函数。</b></p>
+    </div>
+    <div class="side b">
+      <h3>粒性侧：穿出圆面的法线</h3>
+      <p>法线倾角不在复平面上，而是内标架在球面上的朝向读数。质量沿法线写下倾角，邻居抄写扩散，读出的是度规——不是圆上的角。</p>
+      <p><b>法线轴垂直穿出圆面，不是圆上的角。</b></p>
+    </div>
+  </div>
+  <div class="wrong">
+    <b>这就是引力不能还原成量子态、概率幅、波函数的根本几何原因。</b> 一个住在圆面内（圆上的复相位），一个住在圆面外的法线方向（球面上的取向）；圆上的复数叠加装不下法线的倾斜。把倾角叫“广义相位”只会抹掉这条分界，术语上不成立。
+  </div>
+  <p class="note">分清两层就不矛盾：“引力本来是量子的”指时空量子（法线离散跃迁）这一层；“引力不能量子化”指不能还原成波函数这一层。引力是经典的，指它是经典时空的效应，而经典时空建立在离散的时空量子之上。</p>
 </section>
 
 <details class="advanced">
