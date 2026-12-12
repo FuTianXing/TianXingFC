@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>波前为什么拐向钟慢的一侧</title>
+<style>
+  :root {
+    --ink: #1f2933;
+    --muted: #5b6770;
+    --paper: #f7f1e5;
+    --card: #fffdf8;
+    --line: #d9cdbb;
+    --slow: #2f6f6a;
+    --slow-soft: #e5f1ef;
+    --fast: #c9653b;
+    --fast-soft: #f7e2d7;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { margin: 0; }
+
+  body {
+    min-height: 100vh;
+    padding: 28px 18px 48px;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 8% 0%, #fffaf0 0, transparent 34%),
+      radial-gradient(circle at 94% 14%, #f0e4d2 0, transparent 30%),
+      var(--paper);
+    font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    line-height: 1.55;
+  }
+
+  main { max-width: 980px; margin: 0 auto; }
+
+  .kicker {
+    margin: 0 0 10px;
+    color: var(--fast);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .14em;
+  }
+
+  h1 {
+    max-width: 860px;
+    margin: 0;
+    font-size: clamp(31px, 6vw, 56px);
+    line-height: 1.08;
+    letter-spacing: -.02em;
+  }
+
+  .lede {
+    max-width: 780px;
+    margin: 16px 0 0;
+    color: var(--muted);
+    font-size: clamp(16px, 2.2vw, 20px);
+  }
+
+  .stage {
+    margin-top: 28px;
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 30px;
+    background: rgba(255, 253, 248, .88);
+    box-shadow: 0 24px 60px rgba(72, 51, 32, .10);
+  }
+
+  .stage-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin: 2px 4px 12px;
+  }
+
+  .stage-bar strong { font-size: 16px; }
+
+  .tag {
+    display: inline-block;
+    margin-right: 8px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--fast-soft);
+    color: var(--fast);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .08em;
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  button {
+    padding: 9px 16px;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    color: #fffdf8;
+    background: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .2s ease, opacity .2s ease;
+  }
+
+  button:hover { transform: translateY(-1px); }
+  button:disabled { cursor: default; opacity: .55; transform: none; }
+
+  .slider-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  input[type="range"] {
+    width: clamp(100px, 18vw, 170px);
+    accent-color: var(--fast);
+  }
+
+  .scene-wrap {
+    overflow: hidden;
+    border-radius: 24px;
+    border: 1px solid #e7dccb;
+    background: #fffaf2;
+  }
+
+  .scene-wrap svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .side-label {
+    fill: var(--ink);
+    font-size: 20px;
+    font-weight: 900;
+    text-anchor: middle;
+  }
+
+  .side-sub {
+    fill: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    text-anchor: middle;
+  }
+
+  .front-line {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: .8;
+  }
+
+  .wave-dot {
+    stroke: #fffdf8;
+    stroke-width: 3;
+  }
+
+  .normal-arrow {
+    stroke: var(--fast);
+    stroke-width: 4;
+    stroke-linecap: round;
+  }
+
+  .normal-label {
+    fill: var(--fast);
+    font-size: 13px;
+    font-weight: 900;
+  }
+
+  .caption {
+    margin: 12px 6px 2px;
+    color: var(--ink);
+    font-size: clamp(16px, 2.4vw, 20px);
+    font-weight: 800;
+    text-align: center;
+  }
+
+  .caption em { color: var(--fast); font-style: normal; }
+
+  .why { margin-top: 38px; }
+
+  h2 {
+    margin: 0 0 16px;
+    font-size: clamp(22px, 3.4vw, 30px);
+    letter-spacing: -.02em;
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .card {
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    background: var(--card);
+  }
+
+  .num {
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--fast-soft);
+    color: var(--fast);
+    font-size: 14px;
+    font-weight: 900;
+  }
+
+  .card h3 {
+    margin: 12px 0 6px;
+    font-size: 18px;
+    line-height: 1.25;
+  }
+
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  .huygens {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    align-items: center;
+    margin-top: 24px;
+    padding: 18px;
+    border: 1px solid #cfe2df;
+    border-radius: 24px;
+    background: var(--slow-soft);
+  }
+
+  .huygens-text h3 { margin: 0 0 8px; font-size: 20px; }
+  .huygens-text p { margin: 0; color: #315a56; font-size: 15px; }
+
+  .huygens-art { min-width: 0; }
+
+  .huygens-art svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 18px;
+    background: #fffdf8;
+  }
+
+  .art-note {
+    margin: 8px 4px 0;
+    color: #315a56;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .caution {
+    margin-top: 28px;
+    padding: 20px 22px;
+    border-radius: 22px;
+    background: var(--fast-soft);
+    border: 1px solid #e7c8b7;
+  }
+
+  .caution h2 { margin: 0 0 6px; font-size: 20px; }
+  .caution p { margin: 0; color: #6b4534; font-size: 15px; }
+
+  footer {
+    margin-top: 26px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 15px;
+    text-align: center;
+  }
+
+  footer b { color: var(--ink); }
+
+  @media (max-width: 760px) {
+    .cards { grid-template-columns: 1fr; }
+    .huygens { grid-template-columns: 1fr; }
+    .stage-bar { align-items: flex-start; }
+    .controls { width: 100%; justify-content: space-between; }
+  }
+
+  @media (max-width: 520px) {
+    body { padding: 20px 12px 36px; }
+    .stage { padding: 10px; border-radius: 24px; }
+    .stage-bar { margin: 4px 2px 10px; }
+    .stage-bar strong { font-size: 14px; }
+    .slider-label { font-size: 12px; }
+    .cards { gap: 10px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">一分钟看懂</p>
+  <h1>波前为什么拐向钟慢的一侧</h1>
+  <p class="lede">不是有只手在拉。是慢的那一侧相位落后，等相位面自己斜了；波沿着垂直于波前的方向走，就拐过去了。</p>
+
+  <section class="stage" aria-label="互动演示">
+    <div class="stage-bar">
+      <div><span class="tag">互动</span><strong>左边钟慢，右边钟快</strong></div>
+      <div class="controls">
+        <button id="playBtn" type="button">再走一次</button>
+        <label class="slider-label" for="speedRange">速度差
+          <input id="speedRange" type="range" min="0" max="100" value="80" aria-label="左右两边钟速差">
+        </label>
+      </div>
+    </div>
+
+    <div class="scene-wrap">
+      <svg id="scene" viewBox="0 0 760 420" role="img" aria-label="左边钟慢、右边钟快的波前，随着时间倾斜，传播方向拐向左边">
+        <defs>
+          <marker id="arrowHead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#c9653b"></path>
+          </marker>
+        </defs>
+
+        <rect x="0" y="0" width="380" height="420" fill="#e5f1ef"></rect>
+        <rect x="380" y="0" width="380" height="420" fill="#f7e2d7"></rect>
+        <line x1="380" y1="0" x2="380" y2="420" stroke="#d5c7b5" stroke-width="1.5" stroke-dasharray="8 10"></line>
+
+        <text class="side-label" x="190" y="42">钟慢</text>
+        <text class="side-sub" x="190" y="64">步子小</text>
+        <text class="side-label" x="570" y="42">钟快</text>
+        <text class="side-sub" x="570" y="64">步子大</text>
+
+        <polyline id="frontLine" class="front-line" points=""></polyline>
+        <g id="dotGroup"></g>
+        <line id="normalArrow" class="normal-arrow" x1="380" y1="100" x2="380" y2="240" marker-end="url(#arrowHead)"></line>
+        <text id="normalLabel" class="normal-label" x="386" y="258">传播方向</text>
+      </svg>
+    </div>
+
+    <p class="caption" id="caption">左边每步小，相位落后；<em>波前斜了</em>，方向就向左边拐。</p>
+  </section>
+
+  <section class="why">
+    <h2>三句话就够了</h2>
+    <div class="cards">
+      <article class="card">
+        <span class="num">1</span>
+        <h3>波前是等相位面</h3>
+        <p>同一时刻，相位相同的点连成一条线。</p>
+      </article>
+      <article class="card">
+        <span class="num">2</span>
+        <h3>慢侧相位落后</h3>
+        <p>钟慢的一侧每秒钟积累的相位少，走同样的时间就落在后面。</p>
+      </article>
+      <article class="card">
+        <span class="num">3</span>
+        <h3>方向垂直于波前</h3>
+        <p>波前斜了，传播方向跟着斜，波包就向慢侧拐。</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="huygens">
+    <div class="huygens-text">
+      <h3>惠更斯作图：小波自己把线歪过来</h3>
+      <p>波前上每一点都发出一个小波。钟慢的一侧小波长得小，钟快的一侧长得大；下一时刻的公切线不再正对原来的方向，而是向慢侧歪。</p>
+    </div>
+    <div class="huygens-art">
+      <svg viewBox="0 0 520 250" role="img" aria-label="一排点发出大小不同的小波，公切线向慢侧倾斜">
+        <defs>
+          <marker id="hArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#c9653b"></path>
+          </marker>
+        </defs>
+        <rect x="0" y="0" width="520" height="250" fill="#fffdf8"></rect>
+        <g fill="none" stroke-width="2" opacity=".65">
+          <circle cx="70" cy="80" r="24" stroke="#2f6f6a"></circle>
+          <circle cx="146" cy="80" r="32" stroke="#2f6f6a"></circle>
+          <circle cx="222" cy="80" r="40" stroke="#2f6f6a"></circle>
+          <circle cx="298" cy="80" r="48" stroke="#2f6f6a"></circle>
+          <circle cx="374" cy="80" r="58" stroke="#c9653b"></circle>
+          <circle cx="450" cy="80" r="66" stroke="#c9653b"></circle>
+        </g>
+        <g fill="#1f2933">
+          <circle cx="70" cy="80" r="4"></circle>
+          <circle cx="146" cy="80" r="4"></circle>
+          <circle cx="222" cy="80" r="4"></circle>
+          <circle cx="298" cy="80" r="4"></circle>
+          <circle cx="374" cy="80" r="4"></circle>
+          <circle cx="450" cy="80" r="4"></circle>
+        </g>
+        <line x1="40" y1="104" x2="480" y2="146" stroke="#c9653b" stroke-width="3" stroke-linecap="round"></line>
+        <line x1="260" y1="124" x2="226" y2="210" stroke="#c9653b" stroke-width="3" stroke-linecap="round" marker-end="url(#hArrow)"></line>
+      </svg>
+      <p class="art-note">小圆是小波，橙线是公切线，箭头是传播方向。</p>
+    </div>
+  </section>
+
+  <section class="caution">
+    <h2>前提：钟速得慢慢变</h2>
+    <p>钟速变化慢于波长，波前才能平滑地斜过去，才有上面这条折射轨迹。如果钟速突然跳变，波前来不及斜，波会反射、散射，甚至拆成几支，不能再用一条平滑的轨迹概括。</p>
+  </section>
+
+  <footer>
+    不是有只手在拉。是<strong>慢侧相位落后</strong>，波前自己斜了；对物质波，低势能就是钟慢侧，所以波前拐向低势能。
+  </footer>
+</main>
+
+<script>
+  const N = 11;
+  const X0 = 140;
+  const DX = 48;
+  const Y0 = 90;
+  const DROP = 240;
+  const DURATION = 4200;
+
+  const dotGroup = document.getElementById("dotGroup");
+  const frontLine = document.getElementById("frontLine");
+  const normalArrow = document.getElementById("normalArrow");
+  const normalLabel = document.getElementById("normalLabel");
+  const caption = document.getElementById("caption");
+  const playBtn = document.getElementById("playBtn");
+  const speedRange = document.getElementById("speedRange");
+
+  const dots = [];
+  for (let i = 0; i < N; i++) {
+    const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    dot.setAttribute("class", "wave-dot");
+    dot.setAttribute("r", "9");
+    dot.setAttribute("fill", i < N / 2 ? "#2f6f6a" : "#c9653b");
+    dotGroup.appendChild(dot);
+    dots.push({ element: dot, x: X0 + i * DX });
+  }
+
+  let diff = Number(speedRange.value) / 100;
+  let raf = 0;
+  let startTime = 0;
+  let playing = false;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function localSpeed(x) {
+    const t = (x - X0) / (DX * (N - 1));
+    return 0.35 + diff * 0.65 * t;
+  }
+
+  function draw(progress) {
+    const positions = dots.map((dot) => {
+      const y = Y0 + localSpeed(dot.x) * DROP * progress;
+      dot.element.setAttribute("cx", dot.x);
+      dot.element.setAttribute("cy", y);
+      return { x: dot.x, y };
+    });
+
+    frontLine.setAttribute("points", positions.map((p) => `${p.x},${p.y}`).join(" "));
+
+    const a = positions[4];
+    const b = positions[6];
+    const center = positions[5];
+    let nx = -(b.y - a.y);
+    let ny = b.x - a.x;
+    const length = Math.hypot(nx, ny) || 1;
+    nx /= length;
+    ny /= length;
+
+    const arrowLength = 138;
+    const endX = center.x + nx * arrowLength;
+    const endY = center.y + ny * arrowLength;
+
+    normalArrow.setAttribute("x1", center.x);
+    normalArrow.setAttribute("y1", center.y);
+    normalArrow.setAttribute("x2", endX);
+    normalArrow.setAttribute("y2", endY);
+
+    const labelX = endX + (nx < 0 ? -10 : 10);
+    const labelY = Math.min(endY + 20, 404);
+    normalLabel.setAttribute("x", labelX);
+    normalLabel.setAttribute("y", labelY);
+    normalLabel.setAttribute("text-anchor", nx < 0 ? "end" : "start");
+
+    if (diff < .12) {
+      caption.innerHTML = "两边一样快，波前不斜，<em>方向笔直</em>。";
+    } else {
+      caption.innerHTML = "左边每步小，相位落后；<em>波前斜了</em>，方向就向左边拐。";
+    }
+  }
+
+  function stopAnimation() {
+    playing = false;
+    cancelAnimationFrame(raf);
+    playBtn.disabled = false;
+    playBtn.textContent = "再走一次";
+  }
+
+  function play() {
+    cancelAnimationFrame(raf);
+    diff = Number(speedRange.value) / 100;
+    draw(0);
+    playing = true;
+    playBtn.disabled = true;
+    playBtn.textContent = "播放中…";
+    startTime = performance.now();
+
+    const step = (now) => {
+      if (!playing) return;
+      const progress = Math.min((now - startTime) / DURATION, 1);
+      draw(progress);
+      if (progress < 1) {
+        raf = requestAnimationFrame(step);
+      } else {
+        stopAnimation();
+      }
+    };
+
+    raf = requestAnimationFrame(step);
+  }
+
+  playBtn.addEventListener("click", play);
+
+  speedRange.addEventListener("input", () => {
+    diff = Number(speedRange.value) / 100;
+    if (playing) {
+      cancelAnimationFrame(raf);
+      playing = false;
+      playBtn.disabled = false;
+      playBtn.textContent = "再走一次";
+    }
+    draw(1);
+  });
+
+  if (reduced) {
+    draw(1);
+    playBtn.textContent = "再走一次";
+  } else {
+    draw(0);
+    window.setTimeout(play, 450);
+  }
+</script>
+</body>
+</html>
