@@ -48,6 +48,11 @@ input[type=range]{width:100%;accent-color:var(--orange);}
 details.advanced{margin-top:24px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;}
 details.advanced summary{cursor:pointer;font-weight:650;color:var(--text);}
 details.advanced p{margin:10px 0 0;color:var(--muted);font-size:14px;}
+.magic-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px;}
+.magic-card{border:1px solid var(--line);border-radius:12px;background:#fcfdff;padding:14px 16px;}
+.magic-card .badge{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#fff1e6;color:var(--orange);font-weight:700;font-size:13px;margin-bottom:8px;}
+.magic-card h3{font-size:15.5px;margin:0 0 6px;}
+.magic-card p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.65;}
 .note{font-size:13.5px;color:var(--muted);margin-top:12px;}
 .big-line{font-size:18px;line-height:1.6;margin:10px 0 0;}
 .big-line b{color:var(--orange);}
@@ -68,6 +73,7 @@ details.advanced p{margin:10px 0 0;color:var(--muted);font-size:14px;}
 @media (max-width:760px){
   section{padding:18px 16px;}
   .id-grid,.read-grid{grid-template-columns:1fr;}
+  .magic-grid{grid-template-columns:1fr;}
   .controls{gap:12px;}
 }
 </style>
@@ -311,7 +317,40 @@ details.advanced p{margin:10px 0 0;color:var(--muted);font-size:14px;}
 </section>
 
 <section>
-  <h2><span class="no">05</span>最容易混的一句话</h2>
+  <h2><span class="no">05</span>为什么它这么重要</h2>
+  <p class="lead">神奇的地方不在“指针会转”，而在同一根指针同时撑起了时间、差异和结构。</p>
+  <div class="magic-grid">
+    <article class="magic-card">
+      <div class="badge">1</div>
+      <h3>它把“变化”变成可读的数</h3>
+      <p>旋转本身就是节拍。转一圈是一周期，于是“过了多久”不必另造一个量，指针的位置就能当钟用。</p>
+    </article>
+    <article class="magic-card">
+      <div class="badge">2</div>
+      <h3>它让“看不见”变成“看得见”</h3>
+      <p>绝对角度换起点就变，没法测；但两个指针的差稳定不变。亮暗、干涉都读这个差，差把冗余筛掉了。</p>
+    </article>
+    <article class="magic-card">
+      <div class="badge">3</div>
+      <h3>一根指针，四种读法</h3>
+      <p>相邻差读方向，窗口平均读位置，闭合绕圈读电荷，内部自转读质量。不是四个东西，是同一张圆的四种看法。</p>
+    </article>
+    <article class="magic-card">
+      <div class="badge">4</div>
+      <h3>它把“连续”和“整数”缝在一起</h3>
+      <p>角度连续变化，绕整圈却只能数 0、1、2…。电荷为什么精确相等？因为它是整数圈，不是调出来的参数。</p>
+    </article>
+    <article class="magic-card">
+      <div class="badge">5</div>
+      <h3>它让“远”有了新意思</h3>
+      <p>在圆盘上绕圈，没有“离得远”这回事；相位差只认圈上的角度。于是关联可以不受空间距离衰减——但传不了报文。</p>
+    </article>
+    <article class="magic-card">
+      <div class="badge">6</div>
+      <h3>它统一了语言，不是统一了力</h3>
+      <p>能量、质量、规范、温度、非定域都能用相位差讲，但这不是把四种力并成一种。统一的是读数语言，不是对象本身。</p>
+    </article>
+  </div>
   <div class="wrong">
     <b>法线倾角不是相位。</b> 它不在这个圆上，不在复平面上；它是法线方向场在球面上的朝向读数。把倾角叫“广义相位”只有类比意义，术语上不建议。
   </div>
