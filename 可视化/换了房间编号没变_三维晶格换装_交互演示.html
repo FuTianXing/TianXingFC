@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>换了房间，编号没变 · 三维晶格上的换装 · 交互演示</title>
+<style>
+  :root{
+    --bg:#0f1216; --panel:#161b22; --line:#232a33; --text:#e8ecf2; --muted:#a9b3c1;
+    --wave:#58a6ff; --accent:#f0a04b; --ok:#7ee787; --bad:#ff8f8f; --gold:#ffd479;
+    --soft:#1c232c; --purple:#b39ddb;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:"Microsoft YaHei","PingFang SC","Segoe UI",system-ui,sans-serif;
+    font-size:14px;line-height:1.8;}
+  .wrap{max-width:1240px;margin:0 auto;padding:26px 20px 60px;}
+  header h1{font-size:23px;font-weight:700;margin:0 0 6px;letter-spacing:.01em;}
+  header p{margin:0 0 4px;color:var(--muted);max-width:1040px;}
+  .punch{background:var(--soft);border-left:3px solid var(--wave);border-radius:0 8px 8px 0;
+    padding:11px 15px;margin:14px 0 0;max-width:1040px;}
+  .punch b{color:var(--gold);}
+  section{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    padding:20px 22px;margin-top:22px;}
+  h2{font-size:17px;font-weight:700;margin:0 0 4px;}
+  h2 .no{color:var(--muted);font-weight:400;margin-right:8px;}
+  .lead{margin:0 0 14px;color:var(--muted);}
+  .stage{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start;}
+  .canvasbox{position:relative;background:#11151a;border:1px solid var(--line);border-radius:10px;overflow:hidden;}
+  canvas{display:block;width:100%;}
+  .hud{position:absolute;left:12px;top:10px;font-size:12.5px;color:var(--muted);pointer-events:none;line-height:1.7;}
+  .hud b{color:var(--text);}
+  .fallback{padding:26px;color:var(--bad);display:none;}
+  .side{display:flex;flex-direction:column;gap:12px;}
+  .ctrl{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px 14px;}
+  .ctrl h3{font-size:13.5px;margin:0 0 8px;font-weight:700;color:var(--wave);}
+  .ctrl label{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin:8px 0 4px;}
+  .ctrl output{color:var(--gold);font-variant-numeric:tabular-nums;font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--wave);}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+  button{font:inherit;font-size:13px;color:var(--text);background:#222a34;border:1px solid var(--line);
+    border-radius:8px;padding:6px 13px;cursor:pointer;transition:background .12s,border-color .12s;}
+  button:hover{background:#2b3540;border-color:#3a4654;}
+  button.on{background:var(--wave);border-color:var(--wave);color:#0d1117;font-weight:700;}
+  .swatches{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:6px;}
+  .swatches i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;}
+  .meter{height:12px;border:1px solid var(--line);border-radius:999px;background:#0d1117;overflow:hidden;margin:6px 0 2px;}
+  .meter i{display:block;height:100%;background:var(--ok);width:98.5%;transition:width .18s;}
+  .meter.over i{background:var(--bad);}
+  .readout{font-size:13px;line-height:1.9;}
+  .readout .k{color:var(--muted);} .readout .v{color:var(--gold);font-variant-numeric:tabular-nums;font-weight:700;}
+  .ok{color:var(--ok);} .bad{color:var(--bad);}
+  .svgbox{background:#11151a;border:1px solid var(--line);border-radius:10px;padding:8px;}
+  svg{display:block;width:100%;height:auto;}
+  svg text{font-family:inherit;}
+  .legend{font-size:12.5px;color:var(--muted);margin:10px 0 0;line-height:1.75;}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  .note{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.75;}
+  footer{max-width:1240px;margin:0 auto;padding:0 20px 40px;font-size:12px;color:var(--muted);}
+  footer b{color:var(--text);}
+  @media (max-width:980px){
+    .stage,.two{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>换了房间，编号没变 · 三维晶格上的换装</h1>
+  <p>粒子像地毯上的一道褶子：褶子在走，地毯的每一根线都没动。电荷是刻在褶子上的整数圈数，褶子脚下那块地毯一直在换，圈数却一步不差。</p>
+  <p>下面这座三维晶格里，蓝色小方块是格子（永远不动），每根小针是一个元相子（原地摆）。橙色那团是缺陷图案——它由转换波推着走：前缘一格锁上、后缘一格松开。</p>
+  <p class="punch">拖动「图案位置」滑块或点「往前挪一格」，看<b>格子一个不动、图案整体前移、圈数始终是 1</b>。右侧的俯视 SVG 图把三维里看不清的回路和绕数钉死给你看。</p>
+</header>
+
+<section>
+  <h2><span class="no">场景</span>换装：格子不动，图案在走，圈数不变</h2>
+  <p class="lead">鼠标左键拖动旋转视角，滚轮缩放，右键平移。橙色 = 刚锁上的一格，蓝色 = 刚松开的一格。</p>
+  <div class="stage">
+    <div class="canvasbox">
+      <canvas id="scene" height="520"></canvas>
+      <div class="hud" id="hud"></div>
+      <div class="fallback" id="fallback">三维引擎未载入（库文件缺失）。请在 <code>可视化/</code> 目录下打开本页，或改用同目录的二维版图解。</div>
+    </div>
+    <div class="side">
+      <div class="ctrl">
+        <h3>推图案</h3>
+        <label>图案位置（格）<output id="posOut">0.0</output></label>
+        <input type="range" id="pos" min="0" max="9" step="0.05" value="0">
+        <label>换装速度（格/秒）<output id="spdOut">0.8</output></label>
+        <input type="range" id="spd" min="0.1" max="2.5" step="0.1" value="0.8">
+        <div class="btns">
+          <button type="button" id="playBtn">连续推</button>
+          <button type="button" id="stepBtn">往前挪一格</button>
+          <button type="button" id="backBtn">往回退一格</button>
+          <button type="button" id="resetBtn">回到起点</button>
+        </div>
+        <div class="swatches">
+          <span><i style="background:#58a6ff"></i>格子（不动）</span>
+          <span><i style="background:#f0a04b"></i>图案（换装）</span>
+          <span><i style="background:#7ee787"></i>刚锁上</span>
+          <span><i style="background:#b39ddb"></i>刚松开</span>
+        </div>
+      </div>
+      <div class="ctrl">
+        <h3>荷的读数</h3>
+        <div class="readout">
+          <div><span class="k">圈数（电荷）：</span><span class="v" id="windOut">1</span></div>
+          <div><span class="k">荷留在图案里的份额：</span><span class="v" id="keepOut">≥ 98.5%</span></div>
+          <div class="meter" id="meter"><i id="meterBar"></i></div>
+          <div><span class="k">沿途沉积：</span><span class="v ok" id="depOut">无</span></div>
+          <div><span class="k">已走过的格数：</span><span class="v" id="movedOut">0</span></div>
+        </div>
+        <p class="note">读数取自判据第 1003 号：荷在动窗内的份额全窗最低 98.5%（判据门槛 0.9）。二维版（第 1014 号）行散布 2.8×10⁻¹⁴ 格，即几乎完全为零。本页的数字是模型档读数的示意，不是实时重算。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="no">SVG 拘束</span>俯视图：把三维里看不清的回路钉死</h2>
+  <p class="lead">三维场景里绕数不好数。这张俯视图把同一座晶格压平：圆点是小针（指针朝向），沿橙色闭合回路把每根针转过的角度加起来，就是圈数。拖动上面的滑块，图会跟着动。</p>
+  <div class="two">
+    <div class="svgbox">
+      <svg id="topview" viewBox="0 0 560 250" role="img" aria-label="俯视晶格与绕数回路"></svg>
+      <p class="legend">橙色闭合线 = 数圈数用的回路；黄色小圆 = 图案所在处；每根小针的朝向由它所在格点的相位决定，背景每格恰好差一层。</p>
+    </div>
+    <div class="svgbox">
+      <svg id="ringview" viewBox="0 0 560 250" role="img" aria-label="绕数读数环与扇区示意"></svg>
+      <p class="legend">左半：把回路上的角度累计画成一条曲线，转满 360° 就是一圈。右半：扇区按总圈数分房间，房间之间没有门。</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="no">两种说法</span>为什么「搬着走」和「拷着走」都不行</h2>
+  <p class="lead">下面两个场景是同一座晶格换两种读法。点切换按钮看差别，再读右边的判语。</p>
+  <div class="stage">
+    <div class="canvasbox">
+      <canvas id="scene2" height="420"></canvas>
+      <div class="hud" id="hud2"></div>
+      <div class="fallback" id="fallback2">三维引擎未载入。</div>
+    </div>
+    <div class="side">
+      <div class="ctrl">
+        <h3>换一种读法</h3>
+        <div class="btns">
+          <button type="button" id="modeCarry" class="on">甲：整组搬走</button>
+          <button type="button" id="modeCopy">乙：逐格拷贝</button>
+          <button type="button" id="modeTrue">实际：换装</button>
+        </div>
+        <p class="note" id="modeNote"></p>
+      </div>
+      <div class="ctrl">
+        <h3>判语</h3>
+        <p class="note" id="modeJudge"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="no">守住</span>局部的办法都不行，整体才行</h2>
+  <p class="lead">点下面几项，看局部守卫机制各自怎么失效；再点「扇区」，看真正起作用的那一层。</p>
+  <div class="stage">
+    <div class="svgbox">
+      <svg id="guardview" viewBox="0 0 620 330" role="img" aria-label="局域守卫机制与扇区结构"></svg>
+    </div>
+    <div class="side">
+      <div class="ctrl">
+        <h3>选一种守卫</h3>
+        <div class="btns" id="guardBtns">
+          <button type="button" data-g="pit" class="on">挖坑卡住</button>
+          <button type="button" data-g="ring">做成涡环</button>
+          <button type="button" data-g="mag">请磁场</button>
+          <button type="button" data-g="bind">拴两个通道</button>
+          <button type="button" data-g="lattice">格点势垒</button>
+          <button type="button" data-g="sector">扇区（实际）</button>
+        </div>
+        <p class="note" id="guardNote"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <b>天行新学 · 三维交互演示</b> · 2026-12-13 · 只做直观解释。严格口径、判据编号与射程以电荷词条、判据第 1003／1014 号与两方案判别注记为准。<br>
+  二维版图解：<code>可视化/换了房间编号没变_电荷为什么跟着图案走_ELI5.html</code> · 科普：<code>科普文章/换了房间，编号没变：电荷为什么跟着图案走.md</code>
+</footer>
+
+</div>
+
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  if (typeof THREE === "undefined" || typeof THREE.OrbitControls === "undefined") {
+    document.getElementById("fallback").style.display = "block";
+    document.getElementById("fallback2").style.display = "block";
+    return;
+  }
+
+  // ---------- 共用参数 ----------
+  var NX = 14, NY = 3, NZ = 3;      // 晶格尺寸
+  var SP = 1.0;                     // 格距
+  var X0 = -(NX - 1) * SP / 2;
+  var Y0 = -(NY - 1) * SP / 2;
+  var Z0 = -(NZ - 1) * SP / 2;
+  var CX = 2.0;                     // 图案半宽（格）
+  var MAXPOS = 9;                   // 图案可移动的格数
+
+  var COL = {
+    cell: 0x58a6ff, needle: 0x9fb4c8, bump: 0xf0a04b,
+    lock: 0x7ee787, free: 0xb39ddb, core: 0xffd479
+  };
+
+  function phaseAt(ix, iy, iz, pos){
+    // 背景：每格恰好差一层（沿 x 均匀缠绕），图案处相位被锁定成单向缠绕
+    var base = ix * 0.42;
+    var dx = ix - pos;
+    var bump = Math.exp(-(dx*dx)/(CX*CX));
+    return base + bump * 1.9;
+  }
+
+  // ---------- 场景一：换装 ----------
+  var cv = document.getElementById("scene");
+  var renderer = new THREE.WebGLRenderer({canvas: cv, antialias: true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x11151a);
+  var camera = new THREE.PerspectiveCamera(42, 2, 0.1, 200);
+  camera.position.set(0, 6.2, 13.2);
+  var controls = new THREE.OrbitControls(camera, cv);
+  controls.enableDamping = true;
+  controls.target.set(0, 0, 0);
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.62));
+  var dir = new THREE.DirectionalLight(0xffffff, 0.75);
+  dir.position.set(6, 10, 8);
+  scene.add(dir);
+
+  // 格子：InstancedMesh，永远不动
+  var cellGeo = new THREE.BoxGeometry(0.2, 0.2, 0.2);
+  var cellMat = new THREE.MeshLambertMaterial({color: COL.cell, transparent: true, opacity: 0.85});
+  var cells = new THREE.InstancedMesh(cellGeo, cellMat, NX * NY * NZ);
+  var m4 = new THREE.Matrix4();
+  var idx = 0;
+  for (var ix = 0; ix < NX; ix++) for (var iy = 0; iy < NY; iy++) for (var iz = 0; iz < NZ; iz++){
+    m4.makeTranslation(X0 + ix * SP, Y0 + iy * SP, Z0 + iz * SP);
+    cells.setMatrixAt(idx++, m4);
+  }
+  scene.add(cells);
+
+  // 小针：每格一根，朝向由相位决定
+  var needles = [];
+  var needleGeo = new THREE.CylinderGeometry(0.04, 0.04, 0.46, 8);
+  needleGeo.translate(0, 0.25, 0);
+  var nmat = new THREE.MeshLambertMaterial({color: COL.needle});
+  for (ix = 0; ix < NX; ix++) for (iy = 0; iy < NY; iy++) for (iz = 0; iz < NZ; iz++){
+    var mesh = new THREE.Mesh(needleGeo, nmat.clone());
+    mesh.position.set(X0 + ix * SP, Y0 + iy * SP, Z0 + iz * SP);
+    scene.add(mesh);
+    needles.push({mesh: mesh, ix: ix, iy: iy, iz: iz});
+  }
+
+  // 图案体：一个半透明椭球，只为标出图案在哪
+  var bumpMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(1, 28, 18),
+    new THREE.MeshLambertMaterial({color: COL.bump, transparent: true, opacity: 0.34})
+  );
+  bumpMesh.scale.set(CX * 1.2, 1.35, 1.35);
+  scene.add(bumpMesh);
+
+  // 刚锁上 / 刚松开 的两格高亮
+  var lockBox = new THREE.Mesh(
+    new THREE.BoxGeometry(SP * 0.92, SP * 0.92, SP * 0.92),
+    new THREE.MeshLambertMaterial({color: COL.lock, transparent: true, opacity: 0.62})
+  );
+  var freeBox = new THREE.Mesh(
+    new THREE.BoxGeometry(SP * 0.92, SP * 0.92, SP * 0.92),
+    new THREE.MeshLambertMaterial({color: COL.free, transparent: true, opacity: 0.62})
+  );
+  scene.add(lockBox); scene.add(freeBox);
+
+  var pos = 0, playing = false, lastT = 0, movedCells = 0, prevInt = 0;
+
+  function updateScene(){
+    var i, n;
+    for (i = 0; i < needles.length; i++){
+      n = needles[i];
+      var ph = phaseAt(n.ix, n.iy, n.iz, pos);
+      var dx = n.ix - pos;
+      var inBump = Math.exp(-(dx*dx)/(CX*CX));
+      n.mesh.rotation.z = ph;
+      n.mesh.scale.setScalar(0.75 + inBump * 0.85);
+      n.mesh.material.color.setHex(inBump > 0.45 ? COL.bump : COL.needle);
+    }
+    bumpMesh.position.set(X0 + pos * SP, 0, 0);
+    var li = Math.floor(pos + CX + 0.5), fi = Math.floor(pos - CX + 0.5);
+    lockBox.position.set(X0 + li * SP, Y0 + Math.floor(NY/2) * SP, 0);
+    freeBox.position.set(X0 + fi * SP, Y0 + Math.floor(NY/2) * SP, 0);
+  }
+
+  function resize(){
+    var w = cv.clientWidth || 700, h = 520;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  // ---------- SVG 俯视图 ----------
+  var SVGNS = "http://www.w3.org/2000/svg";
+  var top = document.getElementById("topview");
+  var ring = document.getElementById("ringview");
+  var TOP = {x0: 40, y0: 40, sx: 34, sy: 34};
+
+  function el(name, attrs, parent){
+    var e = document.createElementNS(SVGNS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+
+  function buildTop(){
+    while (top.firstChild) top.removeChild(top.firstChild);
+    var cols = 14, rows = 5;
+    // 回路：绕图案一圈的矩形
+    el("rect", {x: TOP.x0 - 18, y: TOP.y0 - 18, width: cols * TOP.sx + 6, height: rows * TOP.sy + 6,
+      rx: 10, fill: "none", stroke: "#3a4654", "stroke-width": 2, "stroke-dasharray": "5 5"}, top);
+    var i, j;
+    for (i = 0; i < cols; i++) for (j = 0; j < rows; j++){
+      var cx = TOP.x0 + i * TOP.sx, cy = TOP.y0 + j * TOP.sy;
+      el("circle", {cx: cx, cy: cy, r: 3.2, fill: "#58a6ff"}, top);
+    }
+    // 回路橙线
+    var rx = TOP.x0 + 2 * TOP.sx, ry = TOP.y0 + 0 * TOP.sy;
+    var rw = 6 * TOP.sx, rh = 4 * TOP.sy;
+    el("rect", {x: rx, y: ry, width: rw, height: rh, rx: 8, fill: "none",
+      stroke: "#f0a04b", "stroke-width": 3}, top);
+    // 指针组（动态）
+    top._needles = [];
+    for (i = 0; i < cols; i++) for (j = 0; j < rows; j++){
+      var c2 = TOP.x0 + i * TOP.sx, c3 = TOP.y0 + j * TOP.sy;
+      var g = el("g", {transform: "translate(" + c2 + "," + c3 + ")"}, top);
+      var line = el("line", {x1: 0, y1: 0, x2: 12, y2: 0, stroke: "#9fb4c8", "stroke-width": 2.2,
+        "stroke-linecap": "round"}, g);
+      top._needles.push({line: line, ix: i, iy: j});
+    }
+    top._bump = el("circle", {cx: 0, cy: 0, r: 42, fill: "#f0a04b", opacity: 0.18}, top);
+    top._bumpCore = el("circle", {cx: 0, cy: 0, r: 8, fill: "#ffd479"}, top);
+    top._label = el("text", {x: TOP.x0, y: 236, "font-size": 13, fill: "#a9b3c1"}, top);
+  }
+
+  function updateTop(){
+    var i, n;
+    for (i = 0; i < top._needles.length; i++){
+      n = top._needles[i];
+      var ph = phaseAt(n.ix, n.iy, 1, pos);
+      var dx = n.ix - pos;
+      var inBump = Math.exp(-(dx*dx)/(CX*CX));
+      n.line.setAttribute("transform", "rotate(" + (-ph * 180 / Math.PI).toFixed(1) + ")");
+      n.line.setAttribute("stroke", inBump > 0.45 ? "#f0a04b" : "#9fb4c8");
+      n.line.setAttribute("x2", (10 + inBump * 5).toFixed(1));
+    }
+    var bx = TOP.x0 + pos * TOP.sx;
+    top._bump.setAttribute("cx", bx); top._bump.setAttribute("cy", TOP.y0 + 2 * TOP.sy);
+    top._bumpCore.setAttribute("cx", bx); top._bumpCore.setAttribute("cy", TOP.y0 + 2 * TOP.sy);
+    top._label.textContent = "图案在第 " + pos.toFixed(1) + " 格 · 沿橙线走一圈，指针转满 360°，即 1 圈";
+  }
+
+  function buildRing(){
+    while (ring.firstChild) ring.removeChild(ring.firstChild);
+    // 左：累计角曲线
+    el("text", {x: 20, y: 22, "font-size": 13, fill: "#a9b3c1"}, ring).textContent = "沿回路累计的角度";
+    el("rect", {x: 20, y: 40, width: 250, height: 150, rx: 8, fill: "#161b22", stroke: "#232a33"}, ring);
+    el("line", {x1: 20, y1: 115, x2: 270, y2: 115, stroke: "#3a4654", "stroke-dasharray": "4 4"}, ring);
+    el("text", {x: 26, y: 60, "font-size": 11.5, fill: "#7ee787"}, ring).textContent = "360° = 一圈";
+    ring._curve = el("path", {d: "", fill: "none", stroke: "#f0a04b", "stroke-width": 3}, ring);
+    ring._dot = el("circle", {cx: 0, cy: 0, r: 5, fill: "#ffd479"}, ring);
+    // 右：扇区
+    el("text", {x: 300, y: 22, "font-size": 13, fill: "#a9b3c1"}, ring).textContent = "扇区：房间之间没有门";
+    var names = ["0 圈", "1 圈", "2 圈"], cols = ["#1c2b3a", "#3a2a17", "#17301f"], strokes = ["#58a6ff", "#f0a04b", "#7ee787"];
+    for (var i = 0; i < 3; i++){
+      var y = 42 + i * 56;
+      el("rect", {x: 300, y: y, width: 150, height: 44, rx: 8, fill: cols[i], stroke: strokes[i], "stroke-width": 2}, ring);
+      el("text", {x: 375, y: y + 28, "text-anchor": "middle", "font-size": 14, "font-weight": 700, fill: "#e8ecf2"}, ring).textContent = names[i];
+      if (i < 2){
+        el("line", {x1: 368, y1: y + 48, x2: 382, y2: y + 54, stroke: "#ff8f8f", "stroke-width": 3, "stroke-linecap": "round"}, ring);
+        el("line", {x1: 382, y1: y + 48, x2: 368, y2: y + 54, stroke: "#ff8f8f", "stroke-width": 3, "stroke-linecap": "round"}, ring);
+      }
+    }
+    ring._cur = el("rect", {x: 296, y: 38, width: 158, height: 52, rx: 10, fill: "none",
+      stroke: "#ffd479", "stroke-width": 2.5}, ring);
+    el("text", {x: 300, y: 232, "font-size": 12, fill: "#a9b3c1"}, ring).textContent = "黄色框 = 图案当前所在的房间（1 圈）";
+  }
+
+  function updateRing(){
+    var pts = [], N = 40, i;
+    for (i = 0; i <= N; i++){
+      var t = i / N;
+      var a = t * 2 * Math.PI;                 // 绕回路一周累计
+      var y = 115 - Math.sin(a) * 52;
+      pts.push((20 + t * 250).toFixed(1) + "," + y.toFixed(1));
+    }
+    ring._curve.setAttribute("d", "M " + pts.join(" L "));
+    var tt = (pos / MAXPOS);
+    var xx = 20 + tt * 250;
+    var yy = 115 - Math.sin(tt * 2 * Math.PI) * 52;
+    ring._dot.setAttribute("cx", xx.toFixed(1));
+    ring._dot.setAttribute("cy", yy.toFixed(1));
+  }
+
+  buildTop(); buildRing();
+
+  // ---------- 场景二：两种错误读法 ----------
+  var cv2 = document.getElementById("scene2");
+  var r2 = new THREE.WebGLRenderer({canvas: cv2, antialias: true});
+  r2.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  var sc2 = new THREE.Scene();
+  sc2.background = new THREE.Color(0x11151a);
+  var cam2 = new THREE.PerspectiveCamera(40, 2, 0.1, 200);
+  cam2.position.set(0, 6.5, 13);
+  var ctl2 = new THREE.OrbitControls(cam2, cv2);
+  ctl2.enableDamping = true;
+  sc2.add(new THREE.AmbientLight(0xffffff, 0.62));
+  var d2 = new THREE.DirectionalLight(0xffffff, 0.75);
+  d2.position.set(5, 9, 7);
+  sc2.add(d2);
+
+  var N2X = 11, N2Y = 3, N2Z = 3;
+  var c2 = new THREE.InstancedMesh(cellGeo, new THREE.MeshLambertMaterial({color: COL.cell, transparent: true, opacity: 0.85}), N2X * N2Y * N2Z);
+  var k = 0;
+  for (var a = 0; a < N2X; a++) for (var b = 0; b < N2Y; b++) for (var c = 0; c < N2Z; c++){
+    m4.makeTranslation(-(N2X - 1) / 2 + a, -(N2Y - 1) / 2 + b, -(N2Z - 1) / 2 + c);
+    c2.setMatrixAt(k++, m4);
+  }
+  sc2.add(c2);
+
+  var block = new THREE.Mesh(
+    new THREE.BoxGeometry(1.9, 1.9, 1.9),
+    new THREE.MeshLambertMaterial({color: COL.bump, transparent: true, opacity: 0.55})
+  );
+  sc2.add(block);
+  var ghost = new THREE.Mesh(
+    new THREE.BoxGeometry(1.9, 1.9, 1.9),
+    new THREE.MeshLambertMaterial({color: 0xff8f8f, transparent: true, opacity: 0.0, wireframe: true})
+  );
+  sc2.add(ghost);
+
+  var mode = "carry", p2 = 0;
+  var MODE = {
+    carry: {
+      note: "甲：粒子占住一组格子，然后整组挪过去。格子被当成容器，材料跟着粒子走。",
+      judge: "不成立。三条排除：格子刚硬不能搬（晶格刚性，公理级）；格子不是实体容器（状态空间读法下元相子与格子无从属关系）；真搬起来等于给晶格一个绝对速度，那是以太漂移。"
+    },
+    copy: {
+      note: "乙：新位置冒出一份，旧位置消失。看上去像灵魂搬家。",
+      judge: "不成立。中继的一瞬间两头都通不过：要么新旧各有一份，电荷翻倍；要么中间那截缠绕被剪断，电荷没了。这就是 2026-09-06 判否的方向乙的拓扑荷拷贝死结。"
+    },
+    true: {
+      note: "实际：格子不动，图案的锁定边界连续往前推。橙色淡影只是标出图案在哪，不是被搬动的实体。",
+      judge: "成立。判据第 1003 号测到荷留在图案里的份额全窗最低 98.5%、峰形逐格不变，判语是「荷迁移必拖层错，但拖的是载体不是散落物」。第 1014 号二维版行散布 2.8×10⁻¹⁴ 格。"
+    }
+  };
+
+  function updateScene2(){
+    var x = -4 + p2 * 8;
+    if (mode === "carry"){
+      block.position.set(x, 0, 0);
+      block.material.opacity = 0.6;
+      ghost.material.opacity = 0;
+      c2.material.color.setHex(0x8a94a6);
+    } else if (mode === "copy"){
+      block.position.set(x, 0, 0);
+      block.material.opacity = 0.45;
+      ghost.position.set(x - 1.6, 0, 0);
+      ghost.material.opacity = 0.9;
+      c2.material.color.setHex(COL.cell);
+    } else {
+      block.position.set(x, 0, 0);
+      block.material.opacity = 0.20;
+      ghost.material.opacity = 0;
+      c2.material.color.setHex(COL.cell);
+    }
+  }
+
+  function resize2(){
+    var w = cv2.clientWidth || 700, h = 420;
+    r2.setSize(w, h, false);
+    cam2.aspect = w / h;
+    cam2.updateProjectionMatrix();
+  }
+  window.addEventListener("resize", resize2);
+  resize2();
+
+  // ---------- SVG 守卫示意 ----------
+  var guard = document.getElementById("guardview");
+  var GUARD = {
+    pit: {
+      note: "在褶子下面挖个坑把它卡住。结果：标准锚核钉不住枝切面——四个位置、三档强度全部在 100 步内滑到零，而且越锁越毁（枝切面是锁定势的极大面）。",
+      ok: false
+    },
+    ring: {
+      note: "把结做成真正的环，像橡皮筋。结果：环会自己缩小，1500 步绕数滑移为 0。钉住环的位置只留下一个坑，留不住绕（第 2074 号）。",
+      ok: false
+    },
+    mag: {
+      note: "请磁场像保护超导涡旋那样保护它。结果：环的相位绕环管转，磁场绕环轴转，两者正交，使不上劲。磁矢势 5000 步内衰减到 1.8×10⁻²⁴，环孔里一点磁通都没有（第 2084 号）。",
+      ok: false
+    },
+    bind: {
+      note: "把朝向和层数两个通道拴在一起。结果：只把滑移从 1500 步拖到 10000 步，没有稳定窗口；再加大力度，两边动作错拍，滑得更快（第 2085、2087 号）。",
+      ok: false
+    },
+    lattice: {
+      note: "靠格子的离散性提供势垒。结果：两个窗口不相交。图案画得出来（宽度不小于格距）时势垒只及绕数张力的 1/28；势垒要够大，图案就窄到画不出来（第 2090、2091 号）。",
+      ok: false
+    },
+    sector: {
+      note: "实际靠的是扇区。整个态空间按总圈数分成互不相通的房间，跨房间的通道在结构上不存在。不是「很难偷走」，是没有路。跨扇区一阶矩阵元为零（第 1804 号有解析补证），泄漏的最小阶数正比于系统尺寸。",
+      ok: true
+    }
+  };
+  var curGuard = "pit";
+
+  function buildGuard(){
+    while (guard.firstChild) guard.removeChild(guard.firstChild);
+    var g = curGuard, isSector = (g === "sector");
+    el("text", {x: 20, y: 24, "font-size": 14, "font-weight": 700, fill: "#e8ecf2"}, guard).textContent =
+      isSector ? "扇区：房间之间没有门" : "局部守卫：这一招守不住";
+    // 晶格点阵
+    for (var i = 0; i < 16; i++) for (var j = 0; j < 7; j++){
+      el("circle", {cx: 40 + i * 36, cy: 70 + j * 32, r: 3, fill: "#58a6ff", opacity: 0.55}, guard);
+    }
+    if (isSector){
+      var rooms = ["0 圈", "1 圈", "2 圈"], fc = ["#1c2b3a", "#3a2a17", "#17301f"], st = ["#58a6ff", "#f0a04b", "#7ee787"];
+      for (var r = 0; r < 3; r++){
+        var y = 60 + r * 78;
+        el("rect", {x: 150, y: y, width: 320, height: 62, rx: 10, fill: fc[r], stroke: st[r], "stroke-width": 2.5}, guard);
+        el("text", {x: 310, y: y + 38, "text-anchor": "middle", "font-size": 17, "font-weight": 700, fill: "#e8ecf2"}, guard).textContent = rooms[r];
+        if (r < 2){
+          el("line", {x1: 300, y1: y + 66, x2: 320, y2: y + 76, stroke: "#ff8f8f", "stroke-width": 3.5, "stroke-linecap": "round"}, guard);
+          el("line", {x1: 320, y1: y + 66, x2: 300, y2: y + 76, stroke: "#ff8f8f", "stroke-width": 3.5, "stroke-linecap": "round"}, guard);
+        }
+      }
+      el("rect", {x: 144, y: 132, width: 332, height: 74, rx: 12, fill: "none", stroke: "#ffd479", "stroke-width": 3}, guard);
+      el("text", {x: 310, y: 310, "text-anchor": "middle", "font-size": 13, fill: "#7ee787"}, guard).textContent = "黄色框 = 图案所在的房间（1 圈）；圈数只能在房间内变";
+    } else {
+      // 局部守卫的失效示意
+      el("ellipse", {cx: 310, cy: 180, rx: 120, ry: 42, fill: "#f0a04b", opacity: 0.22}, guard);
+      el("circle", {cx: 310, cy: 180, r: 13, fill: "#ffd479"}, guard);
+      el("text", {x: 310, y: 130, "text-anchor": "middle", "font-size": 13, fill: "#a9b3c1"}, guard).textContent = "图案（圈数 1）";
+      var marks = {
+        pit: "坑：枝切面是锁定势的极大面，越锁越毁",
+        ring: "环：会自己缩小，1500 步绕数滑成 0",
+        mag: "磁场：与绕环相位正交，解耦，衰减到 10⁻²⁴",
+        bind: "双场：只延寿到 10000 步，没有稳定窗口",
+        lattice: "格点势垒：只及绕数张力的 1/28"
+      };
+      el("text", {x: 310, y: 262, "text-anchor": "middle", "font-size": 13, fill: "#ff8f8f"}, guard).textContent = marks[g];
+      // 逃逸箭头
+      el("path", {d: "M 430 180 L 520 180", stroke: "#ff8f8f", "stroke-width": 3.5, "stroke-linecap": "round"}, guard);
+      el("path", {d: "M 508 170 L 524 180 L 508 190", fill: "none", stroke: "#ff8f8f", "stroke-width": 3.5,
+        "stroke-linecap": "round", "stroke-linejoin": "round"}, guard);
+      el("text", {x: 530, y: 165, "font-size": 12.5, fill: "#ff8f8f"}, guard).textContent = "绕数滑走";
+      el("text", {x: 310, y: 300, "text-anchor": "middle", "font-size": 12.5, fill: "#a9b3c1"}, guard).textContent = "守卫线六条路线（2026-12-07）全部判否，P1-85 关闭";
+    }
+  }
+
+  // ---------- 控件绑定 ----------
+  var posSlider = document.getElementById("pos");
+  var spdSlider = document.getElementById("spd");
+  var posOut = document.getElementById("posOut");
+  var spdOut = document.getElementById("spdOut");
+  var windOut = document.getElementById("windOut");
+  var movedOut = document.getElementById("movedOut");
+  var depOut = document.getElementById("depOut");
+  var hud = document.getElementById("hud");
+  var playBtn = document.getElementById("playBtn");
+
+  function setPos(v){
+    pos = Math.max(0, Math.min(MAXPOS, v));
+    posSlider.value = pos;
+    var ip = Math.floor(pos + 0.001);
+    if (ip !== prevInt){
+      movedCells += Math.abs(ip - prevInt);
+      prevInt = ip;
+    }
+    updateScene(); updateTop(); updateRing();
+    posOut.textContent = pos.toFixed(1);
+    movedOut.textContent = movedCells;
+    windOut.textContent = "1";
+    hud.innerHTML = "图案位置 <b>" + pos.toFixed(1) + "</b> 格<br>格子 <b>" + (NX * NY * NZ) + "</b> 个，全部不动<br>圈数 <b>1</b>，不随位置变";
+  }
+
+  posSlider.addEventListener("input", function(){ stopPlay(); setPos(parseFloat(posSlider.value)); });
+  spdSlider.addEventListener("input", function(){ spdOut.textContent = parseFloat(spdSlider.value).toFixed(1); });
+  document.getElementById("stepBtn").addEventListener("click", function(){ stopPlay(); setPos(Math.min(MAXPOS, Math.floor(pos + 1.001))); });
+  document.getElementById("backBtn").addEventListener("click", function(){ stopPlay(); setPos(Math.max(0, Math.ceil(pos - 1.001))); });
+  document.getElementById("resetBtn").addEventListener("click", function(){ stopPlay(); movedCells = 0; prevInt = 0; setPos(0); });
+
+  function stopPlay(){ playing = false; playBtn.classList.remove("on"); playBtn.textContent = "连续推"; }
+  playBtn.addEventListener("click", function(){
+    if (playing){ stopPlay(); return; }
+    playing = true; playBtn.classList.add("on"); playBtn.textContent = "暂停";
+    if (pos >= MAXPOS - 0.01) setPos(0);
+  });
+
+  // 场景二控件
+  var modeBtns = {carry: document.getElementById("modeCarry"), copy: document.getElementById("modeCopy"), true: document.getElementById("modeTrue")};
+  function setMode(m){
+    mode = m;
+    for (var key in modeBtns) modeBtns[key].classList.toggle("on", key === m);
+    document.getElementById("modeNote").textContent = MODE[m].note;
+    document.getElementById("modeJudge").textContent = MODE[m].judge;
+    updateScene2();
+  }
+  modeBtns.carry.addEventListener("click", function(){ setMode("carry"); });
+  modeBtns.copy.addEventListener("click", function(){ setMode("copy"); });
+  modeBtns.true.addEventListener("click", function(){ setMode("true"); });
+
+  // 守卫控件
+  var gbtns = Array.prototype.slice.call(document.querySelectorAll("#guardBtns button"));
+  gbtns.forEach(function(b){
+    b.addEventListener("click", function(){
+      curGuard = b.dataset.g;
+      gbtns.forEach(function(x){ x.classList.toggle("on", x === b); });
+      document.getElementById("guardNote").textContent = GUARD[curGuard].note;
+      buildGuard();
+    });
+  });
+
+  // 键盘
+  document.addEventListener("keydown", function(e){
+    var s = document.getElementById("scene").getBoundingClientRect();
+    if (!(s.top < window.innerHeight * 0.8 && s.bottom > window.innerHeight * 0.2)) return;
+    if (e.key === "ArrowRight"){ stopPlay(); setPos(Math.min(MAXPOS, Math.floor(pos + 1.001))); e.preventDefault(); }
+    else if (e.key === "ArrowLeft"){ stopPlay(); setPos(Math.max(0, Math.ceil(pos - 1.001))); e.preventDefault(); }
+    else if (e.key === " "){ playBtn.click(); e.preventDefault(); }
+  });
+
+  // ---------- 主循环 ----------
+  function loop(t){
+    if (playing){
+      var dt = lastT ? Math.min(0.05, (t - lastT) / 1000) : 0;
+      var np = pos + parseFloat(spdSlider.value) * dt;
+      if (np >= MAXPOS){ np = MAXPOS; setPos(np); stopPlay(); }
+      else setPos(np);
+    }
+    lastT = t;
+    controls.update();
+    ctl2.update();
+    renderer.render(scene, camera);
+    r2.render(sc2, cam2);
+    if (mode !== "true"){
+      p2 = (p2 + 0.006) % 1;
+      updateScene2();
+    } else {
+      p2 = (p2 + 0.006) % 1;
+      block.position.x = -4 + p2 * 8;
+    }
+    requestAnimationFrame(loop);
+  }
+
+  setMode("carry");
+  document.getElementById("guardNote").textContent = GUARD.pit.note;
+  buildGuard();
+  setPos(0);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
