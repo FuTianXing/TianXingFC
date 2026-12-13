@@ -14,7 +14,7 @@ SEP 弱场侧已判「自引力不引入新换算因子」（第 562、565 号�
 两个读数：
     裸质量（质量恒等式读数） M0    = Sigma / 3          （线性情形与远场重合）
     远场质量（引力读数）     M_inf = C = Sigma * ∫_0^1 g(theta) u^2 du
-    分家度 eta = M_inf / M0 = 3 C / Sigma，亏损 Delta = 1 - eta
+    分家度 zeta = M_inf / M0 = 3 C / Sigma，亏损 Delta = 1 - zeta
 
 三套求解器：
   甲（无穷域）：以亏损 eps = 1 - theta 为状态量，源区边缘精确匹配 theta(1) = Phi(1)，
@@ -30,14 +30,14 @@ SEP 弱场侧已判「自引力不引入新换算因子」（第 562、565 号�
        另复现第 965 号 W1 的中心亏损（Sigma=328.08 约 1.5e-11）
        容差：u_h 绝对 2e-3、theta(0) 绝对 2e-4、Sigma_crit 绝对 1e-3、中心亏损因子 1.3
        （登记值保留四至五位，容差取其舍入量级）
-  E1 两读数分家：eta < 1（Sigma >= 0.1 各档）且随 Sigma 单调不增
-       恒真检验：g ≡ 1 时须得 eta ≡ 1，E1 判 FAIL
+  E1 两读数分家：zeta < 1（Sigma >= 0.1 各档）且随 Sigma 单调不增
+       恒真检验：g ≡ 1 时须得 zeta ≡ 1，E1 判 FAIL
   E2 弱场首项：p=2 时 Delta/Sigma^2 -> 17/105；p=4 时 Delta/Sigma^4 -> 857/31185；
        p=1 时 Delta/Sigma -> 2/5。最小档相对偏差 < 1e-2，且偏差随 Sigma 减半而减小
   E3 远场封顶律：1 - C ≈ (p Sigma)^(-1/2)
        Sigma∈[100,350] 局部对数斜率落在 [-0.56, -0.44]；
        (1-C)(p Sigma)^(1/2) 单调趋近 1，末档偏差 < 5%
-  E4 标度律实现检查：物理坐标求解器乙，同 Sigma 三组 (s0, R) 的 eta 极差 < 1e-9，
+  E4 标度律实现检查：物理坐标求解器乙，同 Sigma 三组 (s0, R) 的 zeta 极差 < 1e-9，
        且与求解器甲之差 < 1e-9
   解析闭式核对：p = 1 时亏损方程线性，C = 1 - tanh(sqrt(Sigma))/sqrt(Sigma)、
        中心亏损 = 1/cosh(sqrt(Sigma)) 精确成立，数值须逐位复现（|C - 闭式| < 1e-10）
@@ -45,10 +45,10 @@ SEP 弱场侧已判「自引力不引入新换算因子」（第 562、565 号�
        首项阶数奇偶分界（p=1 一阶，p=2、4 分别二、四阶）
   E6 满量程锚的质量角色：
        (A) G_A = theta(u_h/2)，上确界复现 [0.98, 0.99]
-       (B) 几何半用裸质量要求 eta = 1：Sigma >= Sigma_crit 上 max eta < 1 - 1e-3，无解
+       (B) 几何半用裸质量要求 zeta = 1：Sigma >= Sigma_crit 上 max zeta < 1 - 1e-3，无解
        (C) 写入半用裸质量 G_C = theta(Sigma/3)（Sigma<=3）或 3C/Sigma（Sigma>3）：
            1 - sup G_C > 10 * (1 - sup G_A)
-  E7 地标分家度登记（报告级）：eta(Sigma_crit) ∈ (0.5, 0.95)；另报 eta(u_h=1)、eta(350)
+  E7 地标分家度登记（报告级）：zeta(Sigma_crit) ∈ (0.5, 0.95)；另报 zeta(u_h=1)、zeta(350)
   E8 锚缺口的解析渐近常数（判据轮中补立，先立期望后实现）：
        边缘层亏损剖面 eps ≈ sinh(k u)/(k u cosh k)，k = (p Sigma)^(1/2)；
        写入半探的是视界半径之半 u_h/2 = C，层内深度 k(1 - C) → 1，故
@@ -251,7 +251,7 @@ def horizon(d):
     return brentq(lambda x: float(np.interp(x, u, th)) - 0.5, u[k - 1], u[k], xtol=1e-13)
 
 
-def eta_of(d, Sigma):
+def zeta_of(d, Sigma):
     return 3.0 * d["C"] / Sigma
 
 
@@ -319,7 +319,7 @@ def get(Sigma, p=2):
 
 for S in SIG:
     get(S)
-ETA = np.array([eta_of(get(S), S) for S in SIG])
+ZETA = np.array([zeta_of(get(S), S) for S in SIG])
 CC = np.array([get(S)["C"] for S in SIG])
 T0 = np.array([get(S)["theta0"] for S in SIG])
 UH = np.array([horizon(get(S)) for S in SIG])
@@ -334,20 +334,20 @@ th_form = solve_ivp(lambda u, y: [-y[1] / u ** 2, 10.8 * (1.0 - y[0] ** 2) * u *
 results("实现层 theta 形式与 eps 形式一致", abs(th_form.y[1, -1] - sm["C"]) < 1e-9,
         "Σ=10.8 两形式 C 之差 %.2e" % abs(th_form.y[1, -1] - sm["C"]))
 
-print("Σ          θ(0)        C          η          1-η        u_h")
-for S, t0, c, e, h in zip(SIG, T0, CC, ETA, UH):
+print("Σ          θ(0)        C          ζ          1-ζ        u_h")
+for S, t0, c, e, h in zip(SIG, T0, CC, ZETA, UH):
     print("%.4e  %.7f  %.7f  %.6e  %.6e  %.5f" % (S, t0, c, e, 1 - e, h))
 
 # E1 分家
 print("\n== E1 两读数分家 ==")
 m1 = SIG >= 0.1
-mono = np.all(np.diff(ETA[m1]) <= 1e-12)
-results("E1 分家且单调", np.all(ETA[m1] < 1.0 - 1e-12) and mono,
-        "Σ≥0.1 各档 η 最大 %.6f（<1），单调不增 %s；Σ_crit 处 η=%.4f"
-        % (ETA[m1].max(), mono, eta_of(get(Sigma_crit), Sigma_crit)))
+mono = np.all(np.diff(ZETA[m1]) <= 1e-12)
+results("E1 分家且单调", np.all(ZETA[m1] < 1.0 - 1e-12) and mono,
+        "Σ≥0.1 各档 ζ 最大 %.6f（<1），单调不增 %s；Σ_crit 处 ζ=%.4f"
+        % (ZETA[m1].max(), mono, zeta_of(get(Sigma_crit), Sigma_crit)))
 null_dev = max(abs(3.0 * solve_linear(S)["C"] / S - 1.0) for S in (0.1, 1.0, 10.0))
 results("E1 恒真检验（去饱和须 FAIL）", null_dev < 1e-10,
-        "g≡1 时 |η-1| 最大 %.2e，去饱和后 E1 的「η<1」不成立" % null_dev)
+        "g≡1 时 |ζ-1| 最大 %.2e，去饱和后 E1 的「ζ<1」不成立" % null_dev)
 
 # E2 弱场首项
 print("\n== E2 弱场首项 ==")
@@ -359,7 +359,7 @@ e2_notes = []
 for p, (coef, order, Ss) in specs.items():
     devs = []
     for S in Ss:
-        devs.append((1.0 - eta_of(get(S, p), S)) / S ** order / coef - 1.0)
+        devs.append((1.0 - zeta_of(get(S, p), S)) / S ** order / coef - 1.0)
     ok = abs(devs[0]) < 1e-2 and abs(devs[0]) < abs(devs[1]) < abs(devs[2])
     e2_ok = e2_ok and ok
     e2_notes.append("p=%d 相对偏差 %s" % (p, "/".join("%.2e" % x for x in devs)))
@@ -387,9 +387,9 @@ results("E3 恒真检验（去饱和须 FAIL）", solve_linear(350.0)["C"] > 100
 print("\n== E4 标度律实现检查 ==")
 pairs = [(0.3, 6.0), (1.2, 3.0), (4.8, 1.5)]
 e4 = [solve_physical(s0, R) for s0, R in pairs]
-scaled = eta_of(get(10.8), 10.8)
+scaled = zeta_of(get(10.8), 10.8)
 results("E4 标度律", max(e4) - min(e4) < 1e-9 and max(abs(x - scaled) for x in e4) < 1e-9,
-        "物理坐标三组 η = %s，极差 %.2e；与缩放坐标 η=%.9f 之差 %.2e"
+        "物理坐标三组 ζ = %s，极差 %.2e；与缩放坐标 ζ=%.9f 之差 %.2e"
         % ("  ".join("%.9f" % x for x in e4), max(e4) - min(e4), scaled,
            max(abs(x - scaled) for x in e4)))
 
@@ -411,11 +411,11 @@ print("\n== E5 形式稳健性 ==")
 SIG5 = np.logspace(-1, np.log10(350.0), 30)
 e5_ok = True
 for p in (1, 2, 4):
-    e = np.array([eta_of(get(S, p), S) for S in SIG5])
+    e = np.array([zeta_of(get(S, p), S) for S in SIG5])
     c350 = get(350.0, p)["C"]
     ok = np.all(e < 1.0) and np.all(np.diff(e) <= 1e-12) and c350 > 0.9
     e5_ok = e5_ok and ok
-    print("p=%d：η(0.1)=%.6f η(350)=%.3e C(350)=%.4f 定性三条 %s" % (p, e[0], e[-1], c350, ok))
+    print("p=%d：ζ(0.1)=%.6f ζ(350)=%.3e C(350)=%.4f 定性三条 %s" % (p, e[0], e[-1], c350, ok))
 results("E5 定性三条跨形式保持", e5_ok,
         "p∈{1,2,4} 分家、单调、封顶全保持；首项阶数奇偶分界（p=1 一阶，p=2、4 为二、四阶）")
 
@@ -430,12 +430,12 @@ for S in S6:
     GC.append(float(np.interp(S / 3.0, d["u"], d["theta"])) if S <= 3.0 else 3.0 * d["C"] / S)
 GA, GC = np.array(GA), np.array(GC)
 supA, supC = GA.max(), GC.max()
-eta_max_sat = ETA[SIG >= Sigma_crit].max()
+eta_max_sat = ZETA[SIG >= Sigma_crit].max()
 results("E6(A) 原式上确界复现", 0.98 <= supA <= 0.99,
         "sup G_A = %.4f（Σ=%.1f 处），第 910 号盒口径 0.9875、第 965 号无穷域缺口约 0.0144"
         % (supA, S6[GA.argmax()]))
-results("E6(B) 几何半用裸质量无解", eta_max_sat < 1.0 - 1e-3 and eta_of(get(Sigma_crit), Sigma_crit) < 1.0 - 1e-3,
-        "Σ≥Σ_crit 上 η 的上确界在 Σ_crit 处，为 %.4f < 1" % eta_of(get(Sigma_crit), Sigma_crit))
+results("E6(B) 几何半用裸质量无解", eta_max_sat < 1.0 - 1e-3 and zeta_of(get(Sigma_crit), Sigma_crit) < 1.0 - 1e-3,
+        "Σ≥Σ_crit 上 ζ 的上确界在 Σ_crit 处，为 %.4f < 1" % zeta_of(get(Sigma_crit), Sigma_crit))
 results("E6(C) 写入半用裸质量缺口更大", (1.0 - supC) > 10.0 * (1.0 - supA),
         "sup G_C = %.4f（Σ=%.2f 处），缺口 %.4f；是 (A) 缺口 %.4f 的 %.0f 倍"
         % (supC, S6[GC.argmax()], 1 - supC, 1 - supA, (1 - supC) / (1 - supA)))
@@ -443,10 +443,10 @@ results("E6(C) 写入半用裸质量缺口更大", (1.0 - supC) > 10.0 * (1.0 - 
 # E7 地标分家度
 print("\n== E7 地标分家度 ==")
 S_uh1 = brentq(lambda S: horizon(get(S)) - 1.0, 1.3, 4.0, xtol=1e-10)
-e_c, e_1, e_350 = (eta_of(get(Sigma_crit), Sigma_crit), eta_of(get(S_uh1), S_uh1),
-                   eta_of(get(350.0), 350.0))
-results("E7 视界形成处 η 落在 (0.5, 0.95)", 0.5 < e_c < 0.95,
-        "η(Σ_crit=%.5f)=%.4f；η(u_h=1, Σ=%.4f)=%.4f；η(350)=%.6f；M0/M∞(350)=%.1f"
+e_c, e_1, e_350 = (zeta_of(get(Sigma_crit), Sigma_crit), zeta_of(get(S_uh1), S_uh1),
+                   zeta_of(get(350.0), 350.0))
+results("E7 视界形成处 ζ 落在 (0.5, 0.95)", 0.5 < e_c < 0.95,
+        "ζ(Σ_crit=%.5f)=%.4f；ζ(u_h=1, Σ=%.4f)=%.4f；ζ(350)=%.6f；M0/M∞(350)=%.1f"
         % (Sigma_crit, e_c, S_uh1, e_1, e_350, 1.0 / e_350))
 
 # E8 锚缺口的解析渐近常数
@@ -478,9 +478,9 @@ results("E8(B) 常数 e^(-1) 与收拢", end_ok and closer,
 fig, ax = plt.subplots(2, 2, figsize=(12.5, 9))
 a = ax[0, 0]
 for p in (1, 2, 4):
-    a.loglog(SIG5, [eta_of(get(S, p), S) for S in SIG5], label="p=%d" % p)
+    a.loglog(SIG5, [zeta_of(get(S, p), S) for S in SIG5], label="p=%d" % p)
 a.loglog(SIG5, 3.0 / SIG5, "k--", lw=1, label="渐近 3/Σ")
-a.set_xlabel("Σ = s0 R²"); a.set_ylabel("η = M∞ / M0")
+a.set_xlabel("Σ = s0 R²"); a.set_ylabel("ζ = M∞ / M0")
 a.set_title("(a) 分家度：远场质量对裸质量之比"); a.legend(); a.grid(True, which="both", alpha=0.3)
 b = ax[0, 1]
 S3p = np.logspace(1.0, np.log10(350.0), 26)
