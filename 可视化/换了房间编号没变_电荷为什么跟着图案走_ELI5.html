@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>换了房间，编号没变 · 电荷为什么跟着图案走 · ELI5</title>
+<style>
+  :root{
+    --paper:#f7f1e1;
+    --card:#fffdf6;
+    --ink:#201b15;
+    --ink-soft:#5c5347;
+    --line:#d8ccb5;
+    --blue:#2f6f9f;
+    --blue-soft:#dceaf3;
+    --orange:#d9822b;
+    --orange-soft:#fae8d2;
+    --red:#c94f3d;
+    --green:#3f8f6b;
+    --yellow:#f2c14e;
+    --sans:"PingFang SC","Microsoft YaHei","Noto Sans SC","Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.75;
+    background-image:radial-gradient(rgba(32,27,21,.075) 1px, transparent 1px);
+    background-size:26px 26px;
+    overflow-x:hidden;
+  }
+  .panel{
+    min-height:88vh;padding:8vh 6vw;border-bottom:2px dashed var(--line);
+    display:flex;align-items:center;
+  }
+  .hero{min-height:100vh;padding-top:7vh;}
+  .wrap{width:100%;max-width:1100px;margin:0 auto;}
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:42px;align-items:center;}
+  .eyebrow{
+    display:inline-block;font-size:13px;font-weight:800;letter-spacing:.14em;
+    color:var(--blue);border:2px solid var(--blue);border-radius:999px;padding:5px 12px;
+    background:var(--card);
+  }
+  h1{font-size:clamp(38px,5vw,62px);line-height:1.08;font-weight:900;margin:20px 0 16px;letter-spacing:.01em;}
+  h1 .q{color:var(--red);}
+  .lede{font-size:20px;color:var(--ink-soft);line-height:1.85;max-width:620px;}
+  .lede b{color:var(--ink);background:linear-gradient(transparent 62%, rgba(242,193,78,.55) 62%);padding:0 2px;}
+  .scroll{margin-top:30px;font-size:14px;font-weight:800;color:var(--ink-soft);letter-spacing:.12em;}
+  .art svg{width:100%;height:auto;display:block;}
+
+  .sec-head{display:flex;align-items:center;gap:14px;margin-bottom:26px;}
+  .num{
+    flex:none;width:48px;height:48px;border-radius:50%;background:var(--ink);color:var(--card);
+    display:grid;place-items:center;font-size:20px;font-weight:900;
+  }
+  h2{font-size:clamp(28px,3.8vw,46px);line-height:1.18;font-weight:900;letter-spacing:.01em;}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;}
+  .copy p{font-size:19px;color:var(--ink-soft);line-height:1.85;margin:10px 0;max-width:470px;}
+  .copy b{color:var(--ink);background:linear-gradient(transparent 62%, rgba(242,193,78,.55) 62%);padding:0 2px;}
+
+  .two-cards{display:grid;grid-template-columns:1fr 1fr;gap:22px;}
+  .card{
+    position:relative;border:3px solid var(--ink);border-radius:22px;background:var(--card);
+    padding:18px 18px 20px;box-shadow:7px 7px 0 rgba(32,27,21,.12);
+  }
+  .card.good{background:linear-gradient(180deg,#fffdf6,#f3fbf6);}
+  .card.bad{background:linear-gradient(180deg,#fffdf6,#fdf1ec);}
+  .card svg{width:100%;height:auto;display:block;margin-bottom:10px;}
+  .card h3{font-size:21px;font-weight:900;margin-bottom:4px;}
+  .card p{font-size:15px;color:var(--ink-soft);}
+  .stamp{
+    position:absolute;right:16px;bottom:14px;transform:rotate(-7deg);
+    font-size:13px;font-weight:900;letter-spacing:.08em;padding:5px 10px;border-radius:8px;border:2px solid currentColor;
+  }
+  .card.good .stamp{color:var(--green);}
+  .card.bad .stamp{color:var(--red);}
+  .note{margin-top:22px;font-size:16px;color:var(--ink-soft);max-width:900px;}
+
+  .interactive{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;}
+  .controls p{font-size:18px;color:var(--ink-soft);margin:8px 0;max-width:440px;}
+  .buttons{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 14px;}
+  button{
+    font:inherit;font-size:16px;font-weight:900;color:var(--ink);background:var(--card);
+    border:3px solid var(--ink);border-radius:999px;padding:10px 20px;cursor:pointer;
+    box-shadow:4px 4px 0 rgba(32,27,21,.12);transition:transform .1s, box-shadow .1s;
+  }
+  button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(32,27,21,.12);}
+  button.on{background:var(--ink);color:var(--card);}
+  .readout{display:flex;align-items:baseline;gap:10px;margin:8px 0;font-size:15px;color:var(--ink-soft);}
+  .readout b{font-size:28px;color:var(--ink);font-variant-numeric:tabular-nums;}
+  .caption{font-size:18px;font-weight:800;margin-top:8px;min-height:60px;}
+  .small{font-size:13.5px;color:var(--ink-soft);margin-top:10px;}
+
+  .layers{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:26px;}
+  .layer{
+    border:2px solid var(--ink);border-radius:16px;background:var(--card);padding:15px;
+    box-shadow:4px 4px 0 rgba(32,27,21,.1);min-height:186px;
+  }
+  .layer .k{font-size:12px;font-weight:900;letter-spacing:.12em;color:var(--blue);}
+  .layer h3{font-size:17px;line-height:1.4;margin:6px 0 6px;}
+  .layer p{font-size:13.5px;color:var(--ink-soft);line-height:1.65;}
+  .layer .tag{
+    display:inline-block;margin-top:8px;font-size:12.5px;font-weight:900;
+    padding:3px 9px;border-radius:999px;border:2px solid currentColor;
+  }
+  .layer.stay .tag{color:var(--green);}
+  .layer.swap .tag{color:var(--orange);}
+
+  .nots{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:30px;}
+  .not{border:2px dashed var(--line);border-radius:16px;background:rgba(255,253,246,.7);padding:14px;}
+  .not h3{font-size:15.5px;margin-bottom:4px;}
+  .not p{font-size:13px;color:var(--ink-soft);line-height:1.65;}
+  .not .x{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;font-weight:900;font-size:14px;margin-right:6px;}
+
+  .banner{
+    border:4px solid var(--ink);border-radius:24px;background:var(--yellow);
+    padding:26px 28px;text-align:center;font-size:clamp(20px,2.6vw,28px);font-weight:900;line-height:1.6;
+    box-shadow:8px 8px 0 rgba(32,27,21,.14);
+  }
+  .banner small{display:block;font-size:14px;font-weight:700;color:rgba(32,27,21,.7);margin-top:8px;}
+
+  .honest{border:3px dashed var(--line);border-radius:18px;background:rgba(255,253,246,.75);padding:20px 24px;margin-top:26px;}
+  .honest h3{font-size:18px;font-weight:900;margin-bottom:8px;}
+  .honest li{font-size:14.5px;color:var(--ink-soft);line-height:1.75;margin-left:20px;}
+
+  footer{max-width:1100px;margin:0 auto;padding:28px 6vw 46px;font-size:12.5px;color:var(--ink-soft);}
+  footer b{color:var(--ink);}
+
+  @media (max-width:900px){
+    .hero-grid,.grid2,.two-cards,.interactive{grid-template-columns:1fr;}
+    .layers{grid-template-columns:1fr 1fr;}
+    .nots{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<section class="panel hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">天行新学 · ELI5</span>
+      <h1>换了房间，<br>编号<span class="q">没变</span>。</h1>
+      <p class="lede">
+        电荷是刻在粒子上的<b>整数圈数</b>。粒子走动的时候，它住的那批格子一直在换——<b>前脚锁上、后脚松开</b>，像波一样往前挪。
+        房间一路换，编号却一步不差。这件事在体系里叫<b>荷随位错刚性迁移</b>。
+      </p>
+      <p class="scroll">↓ 往下看它为什么不会丢</p>
+    </div>
+    <div class="art">
+      <svg viewBox="0 0 420 380" role="img" aria-label="地毯上的一道褶子被推着走">
+        <rect x="20" y="60" width="380" height="260" rx="10" fill="#efe6cf" stroke="#201b15" stroke-width="3"/>
+        <g stroke="#d8ccb5" stroke-width="2">
+          <line x1="20" y1="125" x2="400" y2="125"/><line x1="20" y1="190" x2="400" y2="190"/><line x1="20" y1="255" x2="400" y2="255"/>
+          <line x1="96" y1="60" x2="96" y2="320"/><line x1="172" y1="60" x2="172" y2="320"/>
+          <line x1="248" y1="60" x2="248" y2="320"/><line x1="324" y1="60" x2="324" y2="320"/>
+        </g>
+        <path d="M 60 190 Q 120 120 180 190 Q 240 260 300 190" fill="none" stroke="#c94f3d" stroke-width="9" stroke-linecap="round"/>
+        <circle cx="180" cy="190" r="26" fill="#f2c14e" stroke="#201b15" stroke-width="3"/>
+        <text x="180" y="199" text-anchor="middle" font-size="22" font-weight="900" fill="#201b15">3</text>
+        <path d="M 240 100 L 300 100" stroke="#2f6f9f" stroke-width="5" stroke-linecap="round"/>
+        <path d="M 290 90 L 304 100 L 290 110" fill="none" stroke="#2f6f9f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="215" y="92" font-size="15" font-weight="800" fill="#2f6f9f">图案前进</text>
+        <text x="60" y="348" font-size="15" font-weight="800" fill="#5c5347">地毯格子不动</text>
+        <text x="180" y="348" font-size="15" font-weight="800" fill="#c94f3d">褶子 = 粒子</text>
+        <text x="300" y="348" font-size="15" font-weight="800" fill="#201b15">圈数 = 电荷</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="wrap">
+    <div class="sec-head"><div class="num">1</div><h2>电荷是「绕了几圈」</h2></div>
+    <div class="grid2">
+      <div class="copy">
+        <p>想象一排小指针，每个指针只能朝一个方向转。沿着一条闭合的路走一圈，把每根指针转过的角度加起来。</p>
+        <p>如果一路走回来，方向和出发时<b>一模一样</b>——那多半是绕了 0 圈。这时它不带电。</p>
+        <p>如果走回来发现<b>多拧了整整齐齐的一圈</b>，那就是带一个单位电荷。多拧两圈就是两个单位。</p>
+        <p>关键在于：<b>只能整圈</b>。没有「0.7 圈」这种走法——因为 0.7 圈回来时首尾对不上，那样的图案根本立不住，自己就散了。</p>
+      </div>
+      <div class="art">
+        <svg viewBox="0 0 400 330" role="img" aria-label="指针沿回路转一圈与零圈的对比">
+          <text x="100" y="26" text-anchor="middle" font-size="17" font-weight="900" fill="#3f8f6b">绕 0 圈 · 不带电</text>
+          <circle cx="100" cy="150" r="72" fill="#f3fbf6" stroke="#3f8f6b" stroke-width="3" stroke-dasharray="7 6"/>
+          <g stroke="#3f8f6b" stroke-width="5" stroke-linecap="round">
+            <line x1="100" y1="150" x2="100" y2="88"/><line x1="100" y1="150" x2="100" y2="212"/>
+            <line x1="100" y1="150" x2="38" y2="150"/><line x1="100" y1="150" x2="162" y2="150"/>
+          </g>
+          <text x="100" y="258" text-anchor="middle" font-size="15" font-weight="800" fill="#5c5347">首尾对得上</text>
+
+          <text x="300" y="26" text-anchor="middle" font-size="17" font-weight="900" fill="#c94f3d">绕 1 圈 · 带电</text>
+          <circle cx="300" cy="150" r="72" fill="#fdf1ec" stroke="#c94f3d" stroke-width="3" stroke-dasharray="7 6"/>
+          <g stroke="#c94f3d" stroke-width="5" stroke-linecap="round">
+            <line x1="300" y1="150" x2="300" y2="88"/>
+            <line x1="300" y1="150" x2="362" y2="150"/>
+            <line x1="300" y1="150" x2="300" y2="212"/>
+            <line x1="300" y1="150" x2="238" y2="150"/>
+          </g>
+          <path d="M 300 88 A 62 62 0 0 1 362 150" fill="none" stroke="#201b15" stroke-width="3" stroke-dasharray="4 4"/>
+          <text x="300" y="258" text-anchor="middle" font-size="15" font-weight="800" fill="#5c5347">回来时拧了 360°</text>
+          <text x="200" y="300" text-anchor="middle" font-size="16" font-weight="900" fill="#201b15">只有整圈能闭合，所以电荷只能是整数</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="wrap">
+    <div class="sec-head"><div class="num">2</div><h2>换的到底是哪一层</h2></div>
+    <p class="note" style="margin-bottom:22px;">
+      「身体换了没有」这个问题问得太笼统。体系里至少分四层，答案各不相同——<b>混着说就会得出「电荷应该会丢」或者「电荷根本不动」这两种都错的话。</b>
+    </p>
+    <div class="layers">
+      <div class="layer stay">
+        <div class="k">第 1 层</div>
+        <h3>格子（房间本身）</h3>
+        <p>格距是绝对的，房间不会变形、不会挪走。膨胀靠的是「多盖房间」，不是把房间拉长。</p>
+        <span class="tag">不换</span>
+      </div>
+      <div class="layer stay">
+        <div class="k">第 2 层</div>
+        <h3>元相子（住户）</h3>
+        <p>每个元相子留在自己那间房里来回摆，没有净位移。说它在「走」就等于给晶格一个绝对速度。</p>
+        <span class="tag">不换</span>
+      </div>
+      <div class="layer swap">
+        <div class="k">第 3 层</div>
+        <h3>缺陷图案（褶子）</h3>
+        <p>前缘一格锁定、后缘一格释放，褶子像波一样往前推进。体系管这个叫<b>换装</b>。</p>
+        <span class="tag">逐格换</span>
+      </div>
+      <div class="layer stay">
+        <div class="k">第 4 层</div>
+        <h3>电荷（圈数）</h3>
+        <p>它是整条图案的拓扑特征，不存在「哪一格持有它」。所以它压根没有房间可换。</p>
+        <span class="tag">不住在任何一格</span>
+      </div>
+    </div>
+    <p class="note">
+      所以准确的说法不是「身体不换」，而是：<b>住址在换，图案在滑，荷不在住址上。</b>
+    </p>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="wrap">
+    <div class="sec-head"><div class="num">3</div><h2>亲手推一下：换装时荷丢不丢</h2></div>
+    <div class="interactive">
+      <div>
+        <svg id="stage" viewBox="0 0 560 300" role="img" aria-label="位错图案沿一排格子移动，荷份额始终跟住">
+          <rect x="10" y="30" width="540" height="200" rx="10" fill="#efe6cf" stroke="#201b15" stroke-width="3"/>
+          <g id="cells" stroke="#d8ccb5" stroke-width="2"></g>
+          <path id="bump" d="" fill="none" stroke="#c94f3d" stroke-width="9" stroke-linecap="round"/>
+          <g id="locked"></g>
+          <text id="tag" x="280" y="262" text-anchor="middle" font-size="16" font-weight="900" fill="#201b15"></text>
+          <text x="14" y="22" font-size="14" font-weight="800" fill="#5c5347">格子（固定）</text>
+          <text x="420" y="22" font-size="14" font-weight="800" fill="#c94f3d">图案（换装前进）</text>
+        </svg>
+      </div>
+      <div class="controls">
+        <p>下面这排格子永远不动。红色那道褶子从左往右挪，每挪一格，<b>前面一格被锁住、后面一格被松开</b>。</p>
+        <div class="buttons">
+          <button type="button" id="stepBtn">往前挪一格</button>
+          <button type="button" id="resetBtn">回到起点</button>
+        </div>
+        <div class="readout">图案位置 <b id="posOut">0</b> 格</div>
+        <div class="readout">荷还留在图案里的份额 <b id="keepOut">100%</b></div>
+        <p class="caption" id="cap"></p>
+        <p class="small">
+          读数取自判据第 1003 号：荷在动窗内的份额全窗最低 98.5%，峰形逐格不变。
+          二维版（第 1014 号）行散布为 2.8×10⁻¹⁴ 格，即几乎完全为零。
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="wrap">
+    <div class="sec-head"><div class="num">4</div><h2>两种想当然的说法，为什么都不行</h2></div>
+    <div class="two-cards">
+      <div class="card bad">
+        <svg viewBox="0 0 360 170" role="img" aria-label="一整块结构被搬着走">
+          <rect x="16" y="24" width="328" height="112" rx="8" fill="#fdf1ec" stroke="#c94f3d" stroke-width="3"/>
+          <g stroke="#e0b9ae" stroke-width="2">
+            <line x1="98" y1="24" x2="98" y2="136"/><line x1="180" y1="24" x2="180" y2="136"/><line x1="262" y1="24" x2="262" y2="136"/>
+          </g>
+          <rect x="124" y="52" width="112" height="56" rx="6" fill="#c94f3d" opacity=".85"/>
+          <path d="M 124 80 L 236 80" stroke="#fff" stroke-width="4"/>
+          <path d="M 150 150 L 210 150" stroke="#c94f3d" stroke-width="5" stroke-linecap="round"/>
+          <path d="M 200 140 L 214 150 L 200 160" fill="none" stroke="#c94f3d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="180" y="18" text-anchor="middle" font-size="14" font-weight="900" fill="#c94f3d">整个搬走</text>
+        </svg>
+        <h3>说法甲：结构跟着格子走</h3>
+        <p>格子被当成容器，粒子占住一组格子，然后整组挪过去。体系里三条都不答应：格子刚硬不能搬；格子不是容器；真搬起来等于给晶格一个绝对速度，那是老式以太漂移。</p>
+        <span class="stamp">不成立</span>
+      </div>
+      <div class="card bad">
+        <svg viewBox="0 0 360 170" role="img" aria-label="一份电荷被复制到新位置">
+          <circle cx="96" cy="84" r="38" fill="#fdf1ec" stroke="#c94f3d" stroke-width="3"/>
+          <text x="96" y="93" text-anchor="middle" font-size="22" font-weight="900" fill="#c94f3d">1</text>
+          <path d="M 146 84 L 214 84" stroke="#5c5347" stroke-width="4" stroke-dasharray="6 5"/>
+          <path d="M 204 74 L 218 84 L 204 94" fill="none" stroke="#5c5347" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="266" cy="84" r="38" fill="#fdf1ec" stroke="#c94f3d" stroke-width="3"/>
+          <text x="266" y="93" text-anchor="middle" font-size="22" font-weight="900" fill="#c94f3d">1</text>
+          <text x="180" y="150" text-anchor="middle" font-size="14" font-weight="900" fill="#c94f3d">中继瞬间：两份？</text>
+          <text x="180" y="30" text-anchor="middle" font-size="14" font-weight="900" fill="#5c5347">拷一份到新位置</text>
+        </svg>
+        <h3>说法乙：荷像灵魂逐格拷贝</h3>
+        <p>新位置冒出一份，旧位置消失。麻烦在中继的一瞬间：要么新旧各有一份，电荷翻倍；要么中间那截缠绕被剪断，电荷没了。两种都讲不通。</p>
+        <span class="stamp">不成立</span>
+      </div>
+    </div>
+    <p class="note">
+      实际发生的是<b>连续滑动</b>：图案的边界连续往前推，任何时刻都不存在两份图案，也没有哪条线被剪断。圈数作为整体跟着图案走，不搬也不拷。
+    </p>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="wrap">
+    <div class="sec-head"><div class="num">5</div><h2>那它靠什么守住</h2></div>
+    <div class="grid2">
+      <div class="copy">
+        <p>局部的守卫办法都试过，而且都被判据排除了。给褶子加一个坑把它卡住、让相位场自己撑住它、用规范场像超导涡旋那样保护它——<b>六条路线，条条走不通。</b></p>
+        <p>纯标量涡环在 1500 步内绕数滑成零，钉扎只留下一个坑；双场耦合只是把滑移从 1500 步拖到 10000 步，没有稳定窗口；格点路线要求势垒够大，但那会让图案窄到画不出来。</p>
+        <p>真正守住它的是<b>整体</b>：整个态空间按总绕数分成互不相通的房间，跨房间的通道在结构上不存在。不是「很难偷走」，是<b>没有路</b>。</p>
+      </div>
+      <div class="art">
+        <svg viewBox="0 0 400 320" role="img" aria-label="扇区之间没有门">
+          <g font-size="15" font-weight="900" fill="#201b15">
+            <rect x="20" y="30" width="100" height="70" rx="8" fill="#dceaf3" stroke="#2f6f9f" stroke-width="3"/>
+            <text x="70" y="62" text-anchor="middle">0 圈</text>
+            <rect x="150" y="30" width="100" height="70" rx="8" fill="#fae8d2" stroke="#d9822b" stroke-width="3"/>
+            <text x="200" y="62" text-anchor="middle">1 圈</text>
+            <rect x="280" y="30" width="100" height="70" rx="8" fill="#f3fbf6" stroke="#3f8f6b" stroke-width="3"/>
+            <text x="330" y="62" text-anchor="middle">2 圈</text>
+          </g>
+          <g stroke="#c94f3d" stroke-width="5" stroke-linecap="round">
+            <line x1="128" y1="45" x2="142" y2="85"/><line x1="142" y1="45" x2="128" y2="85"/>
+            <line x1="258" y1="45" x2="272" y2="85"/><line x1="272" y1="45" x2="258" y2="85"/>
+          </g>
+          <text x="200" y="130" text-anchor="middle" font-size="15" font-weight="800" fill="#c94f3d">房间之间没有门</text>
+          <rect x="40" y="160" width="320" height="58" rx="10" fill="#fffdf6" stroke="#201b15" stroke-width="3"/>
+          <text x="200" y="186" text-anchor="middle" font-size="15" font-weight="900" fill="#201b15">局域的小动作只能在房间里打转</text>
+          <text x="200" y="206" text-anchor="middle" font-size="13.5" font-weight="700" fill="#5c5347">要把圈数改掉，得有一条横跨整个回路的长线</text>
+          <text x="200" y="256" text-anchor="middle" font-size="16" font-weight="900" fill="#201b15">所以电荷不是「很难破坏」</text>
+          <text x="200" y="282" text-anchor="middle" font-size="16" font-weight="900" fill="#c94f3d">而是「没有破坏的路」</text>
+        </svg>
+      </div>
+    </div>
+    <div class="honest">
+      <h3>这套讲法自己承认的边界</h3>
+      <ul>
+        <li>「房间之间没有门」这个结构，其载体在体系里还是<b>设定</b>加<b>假说</b>，只有保护机制本身（跨扇区矩阵元为零）到了判据级。</li>
+        <li>经典层里绕数确实会滑——自由边界下 200 到 400 步滑到零。经典与量子两层之间<b>还缺一条统一动力学</b>，两边是并列的，没有接上。</li>
+        <li>整体相干怎么变成格子上的具体结构，这一环<b>没有显式映射</b>，是体系里最深的缺口之一。</li>
+        <li>射程只覆盖相位圆上的整数荷；规范玻色子 W± 的电荷是另一类代数荷，不能这么读。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="wrap">
+    <div class="sec-head"><div class="num">6</div><h2>三句话带走</h2></div>
+    <div class="banner">
+      格子不换，住户不换，图案在换。<br>
+      荷不住在任何一格，所以换格子它不丢。
+      <small>守住它的不是哪一格有多结实，而是整个态空间里根本没有跨扇区的路。</small>
+    </div>
+    <div class="nots" style="margin-top:30px;">
+      <div class="not">
+        <h3><span class="x">×</span>不是「荷锁在某个格子里」</h3>
+        <p>居所每一步都在换，锁在单格里的东西早该丢了。</p>
+      </div>
+      <div class="not">
+        <h3><span class="x">×</span>不是「荷被复制到新格子」</h3>
+        <p>复制会翻倍或剪断；图案是连续滑动的，不搬也不拷。</p>
+      </div>
+      <div class="not">
+        <h3><span class="x">×</span>不是「守得牢」</h3>
+        <p>局域守卫六条路线全判否；靠的是没有路，不是路难走。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <b>天行新学 · ELI5 图解</b> · 2026-12-13 · 只做直观解释。严格口径、判据编号与射程以电荷词条、判据第 1003／1014 号与冲突诊断注记为准。
+</footer>
+
+<script>
+(function(){
+  var N = 11, W = 48, X0 = 20, Y0 = 30, H = 200;
+  var cells = document.getElementById('cells');
+  var locked = document.getElementById('locked');
+  var bump = document.getElementById('bump');
+  var tag = document.getElementById('tag');
+  var posOut = document.getElementById('posOut');
+  var keepOut = document.getElementById('keepOut');
+  var cap = document.getElementById('cap');
+  var pos = 0;
+
+  var i, line;
+  for (i = 0; i <= N; i++){
+    line = document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1', X0 + i * W);
+    line.setAttribute('y1', Y0);
+    line.setAttribute('x2', X0 + i * W);
+    line.setAttribute('y2', Y0 + H);
+    cells.appendChild(line);
+  }
+
+  function draw(){
+    while (locked.firstChild) locked.removeChild(locked.firstChild);
+    var cx = X0 + pos * W + W / 2;
+    var half = 2.2 * W;
+    var x = cx - half, d = 'M ' + x.toFixed(1) + ' ' + (Y0 + H/2);
+    for (var s = 0; s <= 40; s++){
+      x = cx - half + (2 * half) * s / 40;
+      var t = (x - cx) / half;
+      var y = Y0 + H/2 - Math.exp(-t*t*2.2) * 62;
+      d += ' L ' + x.toFixed(1) + ' ' + y.toFixed(1);
+    }
+    bump.setAttribute('d', d);
+
+    for (var k = -1; k <= 1; k++){
+      var r = document.createElementNS('http://www.w3.org/2000/svg','rect');
+      r.setAttribute('x', cx - W/2 + k * W - W/2);
+      r.setAttribute('y', Y0 + H - 26);
+      r.setAttribute('width', W);
+      r.setAttribute('height', 20);
+      r.setAttribute('rx', 4);
+      r.setAttribute('fill', k === 1 ? '#d9822b' : (k === -1 ? '#2f6f9f' : '#c94f3d'));
+      r.setAttribute('opacity', k === 0 ? '.55' : '.85');
+      locked.appendChild(r);
+    }
+    tag.textContent = '橙色 = 刚锁上的一格　蓝色 = 刚松开的一格';
+    posOut.textContent = pos;
+    keepOut.textContent = '≥ 98.5%';
+    cap.textContent = pos === 0
+      ? '起点：图案压在第 0 格，荷全在图案里。'
+      : '挪到第 ' + pos + ' 格：格子一动没动，荷仍全部留在图案里。';
+  }
+
+  document.getElementById('stepBtn').addEventListener('click', function(){
+    pos = (pos + 1) % N;
+    draw();
+  });
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    pos = 0;
+    draw();
+  });
+  draw();
+})();
+</script>
+</body>
+</html>
