@@ -122,17 +122,68 @@
   .honest h3{font-size:18px;font-weight:900;margin-bottom:8px;}
   .honest li{font-size:14.5px;color:var(--ink-soft);line-height:1.75;margin-left:20px;}
 
+  /* 顶部进度与节内导航 */
+  .progress{position:fixed;top:0;left:0;height:4px;background:var(--red);width:0;z-index:50;transition:width .12s linear;}
+  .toc{
+    position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:40;
+    display:flex;flex-direction:column;gap:9px;padding:12px 9px;border-radius:999px;
+    background:rgba(255,253,246,.9);border:2px solid var(--line);
+  }
+  .toc a{
+    width:11px;height:11px;border-radius:50%;background:var(--line);display:block;
+    transition:transform .15s, background .15s;
+  }
+  .toc a.on{background:var(--red);transform:scale(1.35);}
+  .toc a:hover{background:var(--ink-soft);}
+  .toc a span{
+    position:absolute;right:34px;white-space:nowrap;font-size:12.5px;font-weight:800;
+    background:var(--ink);color:var(--card);padding:4px 10px;border-radius:8px;
+    opacity:0;pointer-events:none;transition:opacity .15s;
+  }
+  .toc a:hover span{opacity:1;}
+
+  /* 换装演示的键盘提示与读数条 */
+  .hint{font-size:13px;color:var(--ink-soft);margin-top:6px;}
+  .hint kbd{
+    font:inherit;font-size:12px;font-weight:800;padding:1px 6px;border-radius:5px;
+    border:2px solid var(--ink-soft);background:var(--card);
+  }
+  .meter{height:14px;border:2px solid var(--ink);border-radius:999px;background:#efe6cf;overflow:hidden;margin:6px 0 2px;max-width:300px;}
+  .meter i{display:block;height:100%;background:var(--green);width:98.5%;}
+
+  /* 对湮灭图示 */
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:24px;}
+  .pair .card p{font-size:14.5px;}
+  .pair svg{width:100%;height:auto;display:block;margin-bottom:10px;}
+
   footer{max-width:1100px;margin:0 auto;padding:28px 6vw 46px;font-size:12.5px;color:var(--ink-soft);}
   footer b{color:var(--ink);}
+  footer a{color:var(--blue);font-weight:800;text-decoration:none;border-bottom:2px solid var(--blue-soft);}
+  footer a:hover{border-bottom-color:var(--blue);}
 
   @media (max-width:900px){
-    .hero-grid,.grid2,.two-cards,.interactive{grid-template-columns:1fr;}
+    .hero-grid,.grid2,.two-cards,.interactive,.pair{grid-template-columns:1fr;}
     .layers{grid-template-columns:1fr 1fr;}
     .nots{grid-template-columns:1fr;}
+    .toc{display:none;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto;}
+    *{transition:none !important;animation:none !important;}
   }
 </style>
 </head>
 <body>
+
+<div class="progress" id="prog" aria-hidden="true"></div>
+<nav class="toc" aria-label="章节导航">
+  <a href="#s1" data-t="s1"><span>绕了几圈</span></a>
+  <a href="#s2" data-t="s2"><span>换的是哪一层</span></a>
+  <a href="#s3" data-t="s3"><span>亲手推一下</span></a>
+  <a href="#s4" data-t="s4"><span>两种说法</span></a>
+  <a href="#s5" data-t="s5"><span>靠什么守住</span></a>
+  <a href="#s6" data-t="s6"><span>三句话</span></a>
+</nav>
 
 <section class="panel hero">
   <div class="wrap hero-grid">
@@ -167,7 +218,7 @@
   </div>
 </section>
 
-<section class="panel">
+<section class="panel" id="s1">
   <div class="wrap">
     <div class="sec-head"><div class="num">1</div><h2>电荷是「绕了几圈」</h2></div>
     <div class="grid2">
@@ -204,7 +255,7 @@
   </div>
 </section>
 
-<section class="panel">
+<section class="panel" id="s2">
   <div class="wrap">
     <div class="sec-head"><div class="num">2</div><h2>换的到底是哪一层</h2></div>
     <p class="note" style="margin-bottom:22px;">
@@ -242,7 +293,7 @@
   </div>
 </section>
 
-<section class="panel">
+<section class="panel" id="s3">
   <div class="wrap">
     <div class="sec-head"><div class="num">3</div><h2>亲手推一下：换装时荷丢不丢</h2></div>
     <div class="interactive">
@@ -261,11 +312,15 @@
         <p>下面这排格子永远不动。红色那道褶子从左往右挪，每挪一格，<b>前面一格被锁住、后面一格被松开</b>。</p>
         <div class="buttons">
           <button type="button" id="stepBtn">往前挪一格</button>
+          <button type="button" id="backBtn">往回退一格</button>
+          <button type="button" id="autoBtn">连续推</button>
           <button type="button" id="resetBtn">回到起点</button>
         </div>
         <div class="readout">图案位置 <b id="posOut">0</b> 格</div>
-        <div class="readout">荷还留在图案里的份额 <b id="keepOut">100%</b></div>
+        <div class="readout">荷还留在图案里的份额 <b id="keepOut">≥ 98.5%</b></div>
+        <div class="meter" aria-hidden="true"><i id="meterBar"></i></div>
         <p class="caption" id="cap"></p>
+        <p class="hint">键盘也行：<kbd>→</kbd> 往前挪，<kbd>←</kbd> 往回退，<kbd>空格</kbd> 连续推。</p>
         <p class="small">
           读数取自判据第 1003 号：荷在动窗内的份额全窗最低 98.5%，峰形逐格不变。
           二维版（第 1014 号）行散布为 2.8×10⁻¹⁴ 格，即几乎完全为零。
@@ -275,7 +330,7 @@
   </div>
 </section>
 
-<section class="panel">
+<section class="panel" id="s4">
   <div class="wrap">
     <div class="sec-head"><div class="num">4</div><h2>两种想当然的说法，为什么都不行</h2></div>
     <div class="two-cards">
@@ -317,7 +372,7 @@
   </div>
 </section>
 
-<section class="panel">
+<section class="panel" id="s5">
   <div class="wrap">
     <div class="sec-head"><div class="num">5</div><h2>那它靠什么守住</h2></div>
     <div class="grid2">
@@ -349,6 +404,36 @@
         </svg>
       </div>
     </div>
+    <div class="pair">
+      <div class="card good">
+        <svg viewBox="0 0 360 150" role="img" aria-label="正负两个图案相遇，圈数对消，总圈数仍为零">
+          <circle cx="96" cy="70" r="34" fill="#f3fbf6" stroke="#3f8f6b" stroke-width="3"/>
+          <text x="96" y="79" text-anchor="middle" font-size="22" font-weight="900" fill="#3f8f6b">+1</text>
+          <circle cx="264" cy="70" r="34" fill="#f3fbf6" stroke="#3f8f6b" stroke-width="3"/>
+          <text x="264" y="79" text-anchor="middle" font-size="22" font-weight="900" fill="#3f8f6b">−1</text>
+          <path d="M 142 70 L 218 70" stroke="#201b15" stroke-width="4" stroke-linecap="round"/>
+          <path d="M 208 60 L 222 70 L 208 80" fill="none" stroke="#201b15" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="180" y="128" text-anchor="middle" font-size="14" font-weight="900" fill="#3f8f6b">合计 0 圈，还在原来的房间里</text>
+        </svg>
+        <h3>对湮灭：允许</h3>
+        <p>正负电荷相遇，圈数对消，总圈数仍是零，房间没变，所以不违禁。守住的是「总圈数不能变」，不是「圈数不能抵消」。</p>
+        <span class="stamp">不违禁</span>
+      </div>
+      <div class="card bad">
+        <svg viewBox="0 0 360 150" role="img" aria-label="要把一圈改成零圈，须创生整条线">
+          <rect x="20" y="40" width="320" height="58" rx="8" fill="#fdf1ec" stroke="#c94f3d" stroke-width="3"/>
+          <path d="M 40 69 L 320 69" stroke="#c94f3d" stroke-width="7" stroke-linecap="round"/>
+          <g stroke="#c94f3d" stroke-width="4" stroke-linecap="round">
+            <line x1="60" y1="50" x2="60" y2="88"/><line x1="100" y1="50" x2="100" y2="88"/><line x1="140" y1="50" x2="140" y2="88"/>
+            <line x1="180" y1="50" x2="180" y2="88"/><line x1="220" y1="50" x2="220" y2="88"/><line x1="260" y1="50" x2="260" y2="88"/><line x1="300" y1="50" x2="300" y2="88"/>
+          </g>
+          <text x="180" y="128" text-anchor="middle" font-size="14" font-weight="900" fill="#c94f3d">整条线一起创生，代价随长度涨</text>
+        </svg>
+        <h3>改扇区：做不到</h3>
+        <p>要把一个房间的圈数改成另一个房间的，得整条线一起创生。线长翻倍，能量恰好翻倍——圈数不能一格一格地搬。</p>
+        <span class="stamp">代价 O(L)</span>
+      </div>
+    </div>
     <div class="honest">
       <h3>这套讲法自己承认的边界</h3>
       <ul>
@@ -361,7 +446,7 @@
   </div>
 </section>
 
-<section class="panel">
+<section class="panel" id="s6">
   <div class="wrap">
     <div class="sec-head"><div class="num">6</div><h2>三句话带走</h2></div>
     <div class="banner">
@@ -387,7 +472,10 @@
 </section>
 
 <footer>
-  <b>天行新学 · ELI5 图解</b> · 2026-12-13 · 只做直观解释。严格口径、判据编号与射程以电荷词条、判据第 1003／1014 号与冲突诊断注记为准。
+  <b>天行新学 · ELI5 图解</b> · 2026-12-13 · 只做直观解释。严格口径、判据编号与射程以电荷词条、判据第 1003／1014 号与冲突诊断注记为准。<br>
+  配套：科普 <a href="../科普文章/换了房间，编号没变：电荷为什么跟着图案走.md">换了房间，编号没变</a> ·
+  判别注记 <a href="../冲突诊断/注记-粒子运动的居所更换与电荷稳定的整体论读法：两方案判别与最优口径（2026-12-13）.md">两方案判别</a> ·
+  词条 <a href="../wiki/电荷.md">电荷</a>
 </footer>
 
 <script>
@@ -444,15 +532,66 @@
       : '挪到第 ' + pos + ' 格：格子一动没动，荷仍全部留在图案里。';
   }
 
-  document.getElementById('stepBtn').addEventListener('click', function(){
-    pos = (pos + 1) % N;
+  var autoBtn = document.getElementById('autoBtn');
+  var meterBar = document.getElementById('meterBar');
+  var timer = null;
+
+  function step(d){
+    pos = (pos + d + N) % N;
     draw();
+  }
+  function stopAuto(){
+    if (timer){ clearInterval(timer); timer = null; }
+    autoBtn.classList.remove('on');
+    autoBtn.textContent = '连续推';
+  }
+  function toggleAuto(){
+    if (timer){ stopAuto(); return; }
+    autoBtn.classList.add('on');
+    autoBtn.textContent = '暂停';
+    timer = setInterval(function(){ step(1); }, 650);
+  }
+
+  document.getElementById('stepBtn').addEventListener('click', function(){ stopAuto(); step(1); });
+  document.getElementById('backBtn').addEventListener('click', function(){ stopAuto(); step(-1); });
+  document.getElementById('resetBtn').addEventListener('click', function(){ stopAuto(); pos = 0; draw(); });
+  autoBtn.addEventListener('click', toggleAuto);
+
+  document.addEventListener('keydown', function(e){
+    var sec = document.getElementById('s3');
+    var rect = sec.getBoundingClientRect();
+    var inView = rect.top < window.innerHeight * 0.8 && rect.bottom > window.innerHeight * 0.2;
+    if (!inView) return;
+    if (e.key === 'ArrowRight'){ stopAuto(); step(1); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft'){ stopAuto(); step(-1); e.preventDefault(); }
+    else if (e.key === ' '){ toggleAuto(); e.preventDefault(); }
   });
-  document.getElementById('resetBtn').addEventListener('click', function(){
-    pos = 0;
-    draw();
-  });
+
   draw();
+})();
+
+(function(){
+  var prog = document.getElementById('prog');
+  var dots = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  var ids = dots.map(function(a){ return a.dataset.t; });
+  var sections = ids.map(function(id){ return document.getElementById(id); });
+
+  function onScroll(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    prog.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+
+    var mid = window.innerHeight * 0.5, current = -1;
+    sections.forEach(function(sec, idx){
+      if (!sec) return;
+      var r = sec.getBoundingClientRect();
+      if (r.top <= mid) current = idx;
+    });
+    dots.forEach(function(a, idx){ a.classList.toggle('on', idx === current); });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
 })();
 </script>
 </body>
