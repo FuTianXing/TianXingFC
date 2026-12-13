@@ -668,77 +668,118 @@
   buildTop(); buildRing();
 
   // ---------- 场景二：两种错误读法 ----------
+  // 与场景一同一种视觉语言：单层方格 + 一个发光粒子，避免方块堆成墙把粒子挡住
   var cv2 = document.getElementById("scene2");
   var r2 = new THREE.WebGLRenderer({canvas: cv2, antialias: true});
   r2.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   var sc2 = new THREE.Scene();
   sc2.background = new THREE.Color(0x11151a);
-  var cam2 = new THREE.PerspectiveCamera(40, 2, 0.1, 200);
-  cam2.position.set(0, 6.5, 13);
+  var cam2 = new THREE.PerspectiveCamera(38, 2, 0.1, 200);
+  cam2.position.set(0, 10.4, 11.8);
   var ctl2 = new THREE.OrbitControls(cam2, cv2);
   ctl2.enableDamping = true;
-  sc2.add(new THREE.AmbientLight(0xffffff, 0.62));
-  var d2 = new THREE.DirectionalLight(0xffffff, 0.75);
-  d2.position.set(5, 9, 7);
-  sc2.add(d2);
+  ctl2.target.set(0, 0.4, 0);
 
-  var N2X = 11, N2Y = 3, N2Z = 3;
-  var cubeGeo = new THREE.BoxGeometry(0.82, 0.82, 0.82);
-  var c2 = new THREE.InstancedMesh(cubeGeo, new THREE.MeshLambertMaterial({color: COL.cell, transparent: true, opacity: 0.85}), N2X * N2Y * N2Z);
-  var m4 = new THREE.Matrix4();
-  var k = 0;
-  for (var a = 0; a < N2X; a++) for (var b = 0; b < N2Y; b++) for (var c = 0; c < N2Z; c++){
-    m4.makeTranslation(-(N2X - 1) / 2 + a, -(N2Y - 1) / 2 + b, -(N2Z - 1) / 2 + c);
-    c2.setMatrixAt(k++, m4);
+  // 单层方格晶格
+  var N2X = 13, N2Z = 5;
+  var X20 = -(N2X - 1) / 2, Z20 = -(N2Z - 1) / 2, h2 = 0.42;
+  var segs2 = [], a2, b2, x2, z2;
+  for (a2 = 0; a2 < N2X; a2++) for (b2 = 0; b2 < N2Z; b2++){
+    x2 = X20 + a2; z2 = Z20 + b2;
+    segs2.push(x2 - h2, 0, z2 - h2, x2 + h2, 0, z2 - h2);
+    segs2.push(x2 + h2, 0, z2 - h2, x2 + h2, 0, z2 + h2);
+    segs2.push(x2 + h2, 0, z2 + h2, x2 - h2, 0, z2 + h2);
+    segs2.push(x2 - h2, 0, z2 + h2, x2 - h2, 0, z2 - h2);
   }
-  sc2.add(c2);
+  var geo2 = new THREE.BufferGeometry();
+  geo2.setAttribute("position", new THREE.Float32BufferAttribute(segs2, 3));
+  var matCells2 = new THREE.LineBasicMaterial({color: COL.cell, transparent: true, opacity: 0.55});
+  sc2.add(new THREE.LineSegments(geo2, matCells2));
 
-  var block = new THREE.Mesh(
-    new THREE.SphereGeometry(1.15, 24, 18),
-    new THREE.MeshLambertMaterial({color: COL.bump, transparent: true, opacity: 0.55})
-  );
+  // 中轴导轨，标出粒子走的那条线
+  var railGeo = new THREE.BufferGeometry();
+  railGeo.setAttribute("position", new THREE.Float32BufferAttribute(
+    [-6.4, 0.01, 0, 6.4, 0.01, 0], 3));
+  sc2.add(new THREE.LineSegments(railGeo,
+    new THREE.LineBasicMaterial({color: 0x2f4761, transparent: true, opacity: 0.9})));
+
+  // 粒子：亮核 + 柔光
+  var block = new THREE.Group();
+  var pcore = new THREE.Mesh(new THREE.SphereGeometry(0.4, 22, 16),
+    new THREE.MeshBasicMaterial({color: 0xffb454}));
+  var phalo = new THREE.Mesh(new THREE.SphereGeometry(0.78, 22, 16),
+    new THREE.MeshBasicMaterial({color: 0xffb454, transparent: true, opacity: 0.16, depthWrite: false}));
+  block.add(pcore); block.add(phalo);
+  block.position.y = 0.5;
   sc2.add(block);
-  var ghost = new THREE.Mesh(
-    new THREE.SphereGeometry(1.15, 24, 18),
-    new THREE.MeshLambertMaterial({color: 0xff8f8f, transparent: true, opacity: 0.0, wireframe: true})
-  );
+
+  // 乙：旧位置那一份（幽灵）
+  var ghost = new THREE.Group();
+  ghost.add(new THREE.Mesh(new THREE.SphereGeometry(0.42, 18, 13),
+    new THREE.MeshBasicMaterial({color: 0x9ad1ff, transparent: true, opacity: 0.22, depthWrite: false})));
+  ghost.add(new THREE.Mesh(new THREE.SphereGeometry(0.42, 14, 10),
+    new THREE.MeshBasicMaterial({color: 0x9ad1ff, wireframe: true})));
+  ghost.position.y = 0.5;
+  ghost.visible = false;
   sc2.add(ghost);
+
+  // 甲：把「一组格子」当成容器搬走 —— 一个跟着粒子走的方框
+  var carryBox = new THREE.Group();
+  carryBox.add(new THREE.LineSegments(
+    new THREE.EdgesGeometry(new THREE.BoxGeometry(2.8, 1.2, 2.8)),
+    new THREE.LineBasicMaterial({color: 0x7ee787, transparent: true, opacity: 0.85})));
+  carryBox.add(new THREE.Mesh(new THREE.BoxGeometry(2.8, 1.2, 2.8),
+    new THREE.MeshBasicMaterial({color: 0x7ee787, transparent: true, opacity: 0.07, depthWrite: false})));
+  carryBox.position.y = 0.6;
+  carryBox.visible = false;
+  sc2.add(carryBox);
+
+  // 实际：前缘锁上（绿）、后缘松开（紫）
+  function flatRing(color){
+    var m = new THREE.Mesh(new THREE.TorusGeometry(0.64, 0.05, 8, 36),
+      new THREE.MeshBasicMaterial({color: color}));
+    m.rotation.x = -Math.PI / 2;
+    m.position.y = 0.07;
+    m.visible = false;
+    sc2.add(m);
+    return m;
+  }
+  var lockRing = flatRing(0x7ee787);
+  var freeRing = flatRing(0xb39ddb);
 
   var mode = "carry", p2 = 0;
   var MODE = {
     carry: {
+      hud: "甲 · 整组搬走（不成立）",
       note: "甲：粒子占住一组格子，然后整组挪过去。格子被当成容器，材料跟着粒子走。",
       judge: "不成立。三条排除：格子刚硬不能搬（晶格刚性，公理级）；格子不是实体容器（状态空间读法下元相子与格子无从属关系）；真搬起来等于给晶格一个绝对速度，那是以太漂移。"
     },
     copy: {
-      note: "乙：新位置冒出一份，旧位置消失。看上去像灵魂搬家。",
+      hud: "乙 · 逐格拷贝（不成立）",
+      note: "乙：新位置直接冒出一份，看上去像灵魂搬家。可中继的那一瞬，旧位置那份还没消失——蓝色球就是它，两头各有一份。",
       judge: "不成立。中继的一瞬间两头都通不过：要么新旧各有一份，电荷翻倍；要么中间那截缠绕被剪断，电荷没了。这就是 2026-09-06 判否的方向乙的拓扑荷拷贝死结。"
     },
     true: {
+      hud: "实际 · 换装（成立）",
       note: "实际：格子不动，图案的锁定边界连续往前推。橙色淡影只是标出图案在哪，不是被搬动的实体。",
       judge: "成立。判据第 1003 号测到荷留在图案里的份额全窗最低 98.5%、峰形逐格不变，判语是「荷迁移必拖层错，但拖的是载体不是散落物」。第 1014 号二维版行散布 2.8×10⁻¹⁴ 格。"
     }
   };
 
   function updateScene2(){
-    var x = -4 + p2 * 8;
-    if (mode === "carry"){
-      block.position.set(x, 0, 0);
-      block.material.opacity = 0.6;
-      ghost.material.opacity = 0;
-      c2.material.color.setHex(0x8a94a6);
-    } else if (mode === "copy"){
-      block.position.set(x, 0, 0);
-      block.material.opacity = 0.45;
-      ghost.position.set(x - 1.6, 0, 0);
-      ghost.material.opacity = 0.9;
-      c2.material.color.setHex(COL.cell);
-    } else {
-      block.position.set(x, 0, 0);
-      block.material.opacity = 0.20;
-      ghost.material.opacity = 0;
-      c2.material.color.setHex(COL.cell);
-    }
+    var x = -4.6 + p2 * 9.2;
+    block.position.x = x;
+    phalo.scale.setScalar(1 + 0.07 * Math.sin(p2 * 60));
+
+    carryBox.visible = (mode === "carry");
+    carryBox.position.x = x;
+    ghost.visible = (mode === "copy");
+    ghost.position.x = x - 1.8;
+    lockRing.visible = (mode === "true");
+    freeRing.visible = (mode === "true");
+    lockRing.position.x = x + 0.95;
+    freeRing.position.x = x - 0.95;
+    matCells2.opacity = (mode === "carry") ? 0.36 : 0.58;
   }
 
   function resize2(){
@@ -870,6 +911,7 @@
     for (var key in modeBtns) modeBtns[key].classList.toggle("on", key === m);
     document.getElementById("modeNote").textContent = MODE[m].note;
     document.getElementById("modeJudge").textContent = MODE[m].judge;
+    document.getElementById("hud2").textContent = MODE[m].hud;
     updateScene2();
   }
   modeBtns.carry.addEventListener("click", function(){ setMode("carry"); });
@@ -910,13 +952,8 @@
     ctl2.update();
     renderer.render(scene, camera);
     r2.render(sc2, cam2);
-    if (mode !== "true"){
-      p2 = (p2 + 0.006) % 1;
-      updateScene2();
-    } else {
-      p2 = (p2 + 0.006) % 1;
-      block.position.x = -4 + p2 * 8;
-    }
+    p2 = (p2 + 0.006) % 1;
+    updateScene2();
     requestAnimationFrame(loop);
   }
 
