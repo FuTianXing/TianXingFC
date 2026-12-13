@@ -43,11 +43,12 @@ SEP 弱场侧已判「自引力不引入新换算因子」（第 562、565 号�
        中心亏损 = 1/cosh(sqrt(Sigma)) 精确成立，数值须逐位复现（|C - 闭式| < 1e-10）
   E5 形式稳健性：p∈{1,2,4} 定性三条（分家、单调、封顶 C(350) > 0.9）全保持；
        首项阶数奇偶分界（p=1 一阶，p=2、4 分别二、四阶）
-  E6 满量程锚的质量角色：
-       (A) G_A = theta(u_h/2)，上确界复现 [0.98, 0.99]
-       (B) 几何半用裸质量要求 zeta = 1：Sigma >= Sigma_crit 上 max zeta < 1 - 1e-3，无解
-       (C) 写入半用裸质量 G_C = theta(Sigma/3)（Sigma<=3）或 3C/Sigma（Sigma>3）：
-           1 - sup G_C > 10 * (1 - sup G_A)
+  E6 满量程锚的质量角色（满量程点取 x = 1：几何半 R·u_h = 2，写入半探点 u = l_P/R = u_h/2）：
+       (A) G_A = theta(u_h/2)，扫描域上的上确界复现 [0.98, 0.99]
+       (B) 几何半用裸质量即要求 zeta = 1：Sigma >= Sigma_crit 上 max zeta < 1 - 1e-3，无解
+       (C) 写入半用裸质量：l_P 处的记录对裸质量之比就是 zeta = 3C/Sigma，
+           1 - sup zeta > 10 * (1 - sup G_A)；另报裸质量为 1 的满量程点（Sigma = 3）处读数。
+           （2026-12-13 评审修订：旧定义 theta(Sigma/3) 的探点没有来历，改为读数比）
   E7 地标分家度登记（报告级）：zeta(Sigma_crit) ∈ (0.5, 0.95)；另报 zeta(u_h=1)、zeta(350)
   E8 锚缺口的解析渐近常数（判据轮中补立，先立期望后实现）：
        边缘层亏损剖面 eps ≈ sinh(k u)/(k u cosh k)，k = (p Sigma)^(1/2)；
@@ -419,26 +420,33 @@ for p in (1, 2, 4):
 results("E5 定性三条跨形式保持", e5_ok,
         "p∈{1,2,4} 分家、单调、封顶全保持；首项阶数奇偶分界（p=1 一阶，p=2、4 为二、四阶）")
 
-# E6 满量程锚的质量角色
+# E6 满量程锚的质量角色。满量程点取 x = 1：几何半 R·u_h = 2 给 R = 2/u_h，
+# 写入半的探点 u = l_P/R = u_h/2；视界外置时 u_h = 2C，探点即 C。
 print("\n== E6 满量程锚的质量角色 ==")
 S6 = np.concatenate([np.logspace(np.log10(1.3), 1.3, 30), np.linspace(20.0, 350.0, 34)])
-GA, GC = [], []
+GA, ZC = [], []
 for S in S6:
     d = get(S)
     h = horizon(d)
     GA.append(float(np.interp(h / 2.0, d["u"], d["theta"])) if h <= 2.0 else 2.0 * d["C"] / h)
-    GC.append(float(np.interp(S / 3.0, d["u"], d["theta"])) if S <= 3.0 else 3.0 * d["C"] / S)
-GA, GC = np.array(GA), np.array(GC)
-supA, supC = GA.max(), GC.max()
-eta_max_sat = ZETA[SIG >= Sigma_crit].max()
+    ZC.append(zeta_of(d, S))
+GA, ZC = np.array(GA), np.array(ZC)
+supA = GA.max()
+zeta_crit = zeta_of(get(Sigma_crit), Sigma_crit)
+zeta_3 = zeta_of(get(3.0), 3.0)
+g328, _ = gap_A(328.08, 2)
+print("  与第 965 号对表：Σ=328.08 档 1-G_A = %.5f（该轮由盒口径外推估计约 0.0144）；Σ=350 档 %.5f"
+      % (g328, 1.0 - supA))
 results("E6(A) 原式上确界复现", 0.98 <= supA <= 0.99,
-        "sup G_A = %.4f（Σ=%.1f 处），第 910 号盒口径 0.9875、第 965 号无穷域缺口约 0.0144"
+        "扫描域 Σ≤350 上 sup G_A = %.4f（Σ=%.1f 处）；第 910 号盒口径 0.9875、第 965 号无穷域缺口约 0.0144"
         % (supA, S6[GA.argmax()]))
-results("E6(B) 几何半用裸质量无解", eta_max_sat < 1.0 - 1e-3 and zeta_of(get(Sigma_crit), Sigma_crit) < 1.0 - 1e-3,
-        "Σ≥Σ_crit 上 ζ 的上确界在 Σ_crit 处，为 %.4f < 1" % zeta_of(get(Sigma_crit), Sigma_crit))
-results("E6(C) 写入半用裸质量缺口更大", (1.0 - supC) > 10.0 * (1.0 - supA),
-        "sup G_C = %.4f（Σ=%.2f 处），缺口 %.4f；是 (A) 缺口 %.4f 的 %.0f 倍"
-        % (supC, S6[GC.argmax()], 1 - supC, 1 - supA, (1 - supC) / (1 - supA)))
+results("E6(B) 几何半用裸质量无解",
+        ZETA[SIG >= Sigma_crit].max() < 1.0 - 1e-3 and zeta_crit < 1.0 - 1e-3,
+        "几何半改读裸质量即要求 ζ = 1；ζ 在视界存在域上的上确界在 Σ_crit 处，为 %.4f < 1" % zeta_crit)
+results("E6(C) 写入半用裸质量缺口更大", (1.0 - zeta_crit) > 10.0 * (1.0 - supA),
+        "写入半改读裸质量后，l_P 处的记录对裸质量之比就是 ζ；上确界 %.4f（Σ_crit 处），"
+        "裸质量为 1 的满量程点（Σ=3）处 %.4f；缺口 %.4f 是 (A) 缺口 %.4f 的 %.1f 倍"
+        % (zeta_crit, zeta_3, 1 - zeta_crit, 1 - supA, (1 - zeta_crit) / (1 - supA)))
 
 # E7 地标分家度
 print("\n== E7 地标分家度 ==")
@@ -495,10 +503,10 @@ for S in (0.5, Sigma_crit, 3.0, 10.8, 350.0):
     c.plot(d["u"], d["theta"], label="Σ=%.4g" % S)
 c.axhline(0.5, color="k", ls=":", lw=1); c.axvline(1.0, color="gray", ls=":", lw=1)
 c.set_xlabel("u = r / R"); c.set_ylabel("θ"); c.set_ylim(0, 1.02)
-c.set_title("(c) 源区剖面与视界线 θ=1/2（灰虚线为源区边缘）"); c.legend(); c.grid(True, alpha=0.3)
+c.set_title("(c) 源区剖面与视界线 θ=1/2（灰点线为源区边缘）"); c.legend(); c.grid(True, alpha=0.3)
 dax = ax[1, 1]
 dax.semilogx(S6, GA, label="(A) x 读作远场质量（第 910 号原式）")
-dax.semilogx(S6, GC, label="(C) 写入半改用裸质量")
+dax.semilogx(S6, ZC, label="(C) 写入半改用裸质量（读数比 3C/Σ）")
 S_as = S6[S6 > S_uh1]
 dax.semilogx(S_as, [1.0 - EINV / (get(S)["C"] * np.sqrt(2.0 * S)) for S in S_as], "k:", lw=1.4,
              label="(A) 的解析渐近 1 - e^(-1)/(C·√(2Σ))")
