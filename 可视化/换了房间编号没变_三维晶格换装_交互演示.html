@@ -69,13 +69,13 @@
 <header>
   <h1>换了房间，编号没变 · 三维晶格上的换装</h1>
   <p>粒子像地毯上的一道褶子：褶子在走，地毯的每一根线都没动。电荷是刻在褶子上的整数圈数，褶子脚下那块地毯一直在换，圈数却一步不差。</p>
-  <p>下面这座三维晶格里，蓝色小方块是格子（永远不动），每根小针是一个元相子（原地摆）。橙色那团是缺陷图案——它由转换波推着走：前缘一格锁上、后缘一格松开。</p>
+  <p>下面这座三维晶格里，蓝色小方块是格子（永远不动），每根小针是一个元相子（原地摆）。橙色那群针是缺陷图案——它由转换波推着走：前缘一格锁上、后缘一格松开。淡橙色的雾状轮廓只标出图案的范围，不是实体。</p>
   <p class="punch">拖动「图案位置」滑块或点「往前挪一格」，看<b>格子一个不动、图案整体前移、圈数始终是 1</b>。右侧的俯视 SVG 图把三维里看不清的回路和绕数钉死给你看。</p>
 </header>
 
 <section>
   <h2><span class="no">场景</span>换装：格子不动，图案在走，圈数不变</h2>
-  <p class="lead">鼠标左键拖动旋转视角，滚轮缩放，右键平移。橙色 = 刚锁上的一格，蓝色 = 刚松开的一格。</p>
+  <p class="lead">鼠标左键拖动旋转视角，滚轮缩放，右键平移。蓝色小方块是格子（永远不动），每根细针是一个元相子；橙色针是图案覆盖的那些；绿色方框 = 刚锁上的一格，紫色方框 = 刚松开的一格。</p>
   <div class="stage">
     <div class="canvasbox">
       <canvas id="scene" height="520"></canvas>
@@ -86,7 +86,7 @@
       <div class="ctrl">
         <h3>推图案</h3>
         <label>图案位置（格）<output id="posOut">0.0</output></label>
-        <input type="range" id="pos" min="0" max="9" step="0.05" value="0">
+        <input type="range" id="pos" min="0" max="21" step="0.05" value="0">
         <label>换装速度（格/秒）<output id="spdOut">0.8</output></label>
         <input type="range" id="spd" min="0.1" max="2.5" step="0.1" value="0.8">
         <div class="btns">
@@ -98,8 +98,8 @@
         <div class="swatches">
           <span><i style="background:#58a6ff"></i>格子（不动）</span>
           <span><i style="background:#f0a04b"></i>图案（换装）</span>
-          <span><i style="background:#7ee787"></i>刚锁上</span>
-          <span><i style="background:#b39ddb"></i>刚松开</span>
+          <span><i style="background:#7ee787"></i>刚锁上（绿框）</span>
+          <span><i style="background:#b39ddb"></i>刚松开（紫框）</span>
         </div>
       </div>
       <div class="ctrl">
@@ -203,16 +203,16 @@
   }
 
   // ---------- 共用参数 ----------
-  var NX = 14, NY = 3, NZ = 3;      // 晶格尺寸
+  var NX = 26, NY = 7, NZ = 5;      // 晶格尺寸
   var SP = 1.0;                     // 格距
   var X0 = -(NX - 1) * SP / 2;
   var Y0 = -(NY - 1) * SP / 2;
   var Z0 = -(NZ - 1) * SP / 2;
-  var CX = 2.0;                     // 图案半宽（格）
-  var MAXPOS = 9;                   // 图案可移动的格数
+  var CX = 1.6;                     // 图案半宽（格）
+  var MAXPOS = 21;                  // 图案可移动的格数
 
   var COL = {
-    cell: 0x58a6ff, needle: 0x9fb4c8, bump: 0xf0a04b,
+    cell: 0x58a6ff, needle: 0xb8c7d8, bump: 0xf0a04b,
     lock: 0x7ee787, free: 0xb39ddb, core: 0xffd479
   };
 
@@ -231,18 +231,18 @@
   var scene = new THREE.Scene();
   scene.background = new THREE.Color(0x11151a);
   var camera = new THREE.PerspectiveCamera(42, 2, 0.1, 200);
-  camera.position.set(0, 6.2, 13.2);
+  camera.position.set(0, 8.5, 21.5);
   var controls = new THREE.OrbitControls(camera, cv);
   controls.enableDamping = true;
   controls.target.set(0, 0, 0);
 
-  scene.add(new THREE.AmbientLight(0xffffff, 0.62));
-  var dir = new THREE.DirectionalLight(0xffffff, 0.75);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.78));
+  var dir = new THREE.DirectionalLight(0xffffff, 0.9);
   dir.position.set(6, 10, 8);
   scene.add(dir);
 
   // 格子：InstancedMesh，永远不动
-  var cellGeo = new THREE.BoxGeometry(0.2, 0.2, 0.2);
+  var cellGeo = new THREE.BoxGeometry(0.16, 0.16, 0.16);
   var cellMat = new THREE.MeshLambertMaterial({color: COL.cell, transparent: true, opacity: 0.85});
   var cells = new THREE.InstancedMesh(cellGeo, cellMat, NX * NY * NZ);
   var m4 = new THREE.Matrix4();
@@ -255,7 +255,7 @@
 
   // 小针：每格一根，朝向由相位决定
   var needles = [];
-  var needleGeo = new THREE.CylinderGeometry(0.04, 0.04, 0.46, 8);
+  var needleGeo = new THREE.CylinderGeometry(0.032, 0.032, 0.5, 6);
   needleGeo.translate(0, 0.25, 0);
   var nmat = new THREE.MeshLambertMaterial({color: COL.needle});
   for (ix = 0; ix < NX; ix++) for (iy = 0; iy < NY; iy++) for (iz = 0; iz < NZ; iz++){
@@ -268,19 +268,19 @@
   // 图案体：一个半透明椭球，只为标出图案在哪
   var bumpMesh = new THREE.Mesh(
     new THREE.SphereGeometry(1, 28, 18),
-    new THREE.MeshLambertMaterial({color: COL.bump, transparent: true, opacity: 0.34})
+    new THREE.MeshLambertMaterial({color: COL.bump, transparent: true, opacity: 0.10, depthWrite: false})
   );
-  bumpMesh.scale.set(CX * 1.2, 1.35, 1.35);
+  bumpMesh.scale.set(CX * 1.1, 1.05, 1.05);
   scene.add(bumpMesh);
 
   // 刚锁上 / 刚松开 的两格高亮
   var lockBox = new THREE.Mesh(
-    new THREE.BoxGeometry(SP * 0.92, SP * 0.92, SP * 0.92),
-    new THREE.MeshLambertMaterial({color: COL.lock, transparent: true, opacity: 0.62})
+    new THREE.BoxGeometry(SP * 0.9, SP * 0.9, SP * 0.9),
+    new THREE.MeshLambertMaterial({color: COL.lock, transparent: true, opacity: 0.5})
   );
   var freeBox = new THREE.Mesh(
-    new THREE.BoxGeometry(SP * 0.92, SP * 0.92, SP * 0.92),
-    new THREE.MeshLambertMaterial({color: COL.free, transparent: true, opacity: 0.62})
+    new THREE.BoxGeometry(SP * 0.9, SP * 0.9, SP * 0.9),
+    new THREE.MeshLambertMaterial({color: COL.free, transparent: true, opacity: 0.5})
   );
   scene.add(lockBox); scene.add(freeBox);
 
@@ -294,7 +294,7 @@
       var dx = n.ix - pos;
       var inBump = Math.exp(-(dx*dx)/(CX*CX));
       n.mesh.rotation.z = ph;
-      n.mesh.scale.setScalar(0.75 + inBump * 0.85);
+      n.mesh.scale.setScalar(0.85 + inBump * 0.75);
       n.mesh.material.color.setHex(inBump > 0.45 ? COL.bump : COL.needle);
     }
     bumpMesh.position.set(X0 + pos * SP, 0, 0);
@@ -316,7 +316,7 @@
   var SVGNS = "http://www.w3.org/2000/svg";
   var top = document.getElementById("topview");
   var ring = document.getElementById("ringview");
-  var TOP = {x0: 40, y0: 40, sx: 34, sy: 34};
+  var TOP = {x0: 26, y0: 34, sx: 20, sy: 30};
 
   function el(name, attrs, parent){
     var e = document.createElementNS(SVGNS, name);
@@ -327,32 +327,30 @@
 
   function buildTop(){
     while (top.firstChild) top.removeChild(top.firstChild);
-    var cols = 14, rows = 5;
-    // 回路：绕图案一圈的矩形
-    el("rect", {x: TOP.x0 - 18, y: TOP.y0 - 18, width: cols * TOP.sx + 6, height: rows * TOP.sy + 6,
-      rx: 10, fill: "none", stroke: "#3a4654", "stroke-width": 2, "stroke-dasharray": "5 5"}, top);
+    var cols = 26, rows = 5;
+    // 外框
+    el("rect", {x: TOP.x0 - 14, y: TOP.y0 - 14, width: (cols - 1) * TOP.sx + 28, height: (rows - 1) * TOP.sy + 28,
+      rx: 10, fill: "none", stroke: "#3a4654", "stroke-width": 1.5, "stroke-dasharray": "5 5"}, top);
     var i, j;
     for (i = 0; i < cols; i++) for (j = 0; j < rows; j++){
       var cx = TOP.x0 + i * TOP.sx, cy = TOP.y0 + j * TOP.sy;
-      el("circle", {cx: cx, cy: cy, r: 3.2, fill: "#58a6ff"}, top);
+      el("circle", {cx: cx, cy: cy, r: 2.2, fill: "#58a6ff"}, top);
     }
-    // 回路橙线
-    var rx = TOP.x0 + 2 * TOP.sx, ry = TOP.y0 + 0 * TOP.sy;
-    var rw = 6 * TOP.sx, rh = 4 * TOP.sy;
-    el("rect", {x: rx, y: ry, width: rw, height: rh, rx: 8, fill: "none",
-      stroke: "#f0a04b", "stroke-width": 3}, top);
+    // 回路橙线（动态跟随图案）
+    top._loop = el("rect", {x: 0, y: TOP.y0 - 8, width: 0, height: (rows - 1) * TOP.sy + 16, rx: 8,
+      fill: "none", stroke: "#f0a04b", "stroke-width": 2.5}, top);
     // 指针组（动态）
     top._needles = [];
     for (i = 0; i < cols; i++) for (j = 0; j < rows; j++){
       var c2 = TOP.x0 + i * TOP.sx, c3 = TOP.y0 + j * TOP.sy;
       var g = el("g", {transform: "translate(" + c2 + "," + c3 + ")"}, top);
-      var line = el("line", {x1: 0, y1: 0, x2: 12, y2: 0, stroke: "#9fb4c8", "stroke-width": 2.2,
+      var line = el("line", {x1: 0, y1: 0, x2: 8, y2: 0, stroke: "#9fb4c8", "stroke-width": 1.6,
         "stroke-linecap": "round"}, g);
       top._needles.push({line: line, ix: i, iy: j});
     }
-    top._bump = el("circle", {cx: 0, cy: 0, r: 42, fill: "#f0a04b", opacity: 0.18}, top);
-    top._bumpCore = el("circle", {cx: 0, cy: 0, r: 8, fill: "#ffd479"}, top);
-    top._label = el("text", {x: TOP.x0, y: 236, "font-size": 13, fill: "#a9b3c1"}, top);
+    top._bump = el("circle", {cx: 0, cy: 0, r: 26, fill: "#f0a04b", opacity: 0.16}, top);
+    top._bumpCore = el("circle", {cx: 0, cy: 0, r: 5, fill: "#ffd479"}, top);
+    top._label = el("text", {x: TOP.x0 - 10, y: 232, "font-size": 13, fill: "#a9b3c1"}, top);
   }
 
   function updateTop(){
@@ -364,11 +362,15 @@
       var inBump = Math.exp(-(dx*dx)/(CX*CX));
       n.line.setAttribute("transform", "rotate(" + (-ph * 180 / Math.PI).toFixed(1) + ")");
       n.line.setAttribute("stroke", inBump > 0.45 ? "#f0a04b" : "#9fb4c8");
-      n.line.setAttribute("x2", (10 + inBump * 5).toFixed(1));
+      n.line.setAttribute("x2", (7 + inBump * 4).toFixed(1));
     }
     var bx = TOP.x0 + pos * TOP.sx;
     top._bump.setAttribute("cx", bx); top._bump.setAttribute("cy", TOP.y0 + 2 * TOP.sy);
     top._bumpCore.setAttribute("cx", bx); top._bumpCore.setAttribute("cy", TOP.y0 + 2 * TOP.sy);
+    // 回路跟着图案走：包住图案前后各两格
+    var lx = bx - 2 * TOP.sx, lw = 4 * TOP.sx;
+    top._loop.setAttribute("x", lx.toFixed(1));
+    top._loop.setAttribute("width", lw.toFixed(1));
     top._label.textContent = "图案在第 " + pos.toFixed(1) + " 格 · 沿橙线走一圈，指针转满 360°，即 1 圈";
   }
 
