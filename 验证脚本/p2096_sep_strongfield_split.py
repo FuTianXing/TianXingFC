@@ -509,6 +509,16 @@ fig.tight_layout()
 fig.savefig(IMG, dpi=130)
 print("\n图已存：%s" % IMG)
 
+# 论文用单图：四个面板各自存盘（一图一读数，不跨节复用），从同一张合成图裁出
+fig.canvas.draw()
+PANELS = (("zeta_curve", ax[0, 0]), ("cap_law", ax[0, 1]), ("profiles", ax[1, 0]), ("anchor_gap", ax[1, 1]))
+for name, pane in PANELS:
+    pane.set_title(pane.get_title().split(") ", 1)[-1])  # 单图不带面板字母（合成图已先行存盘）
+    box = pane.get_tightbbox(fig.canvas.get_renderer()).transformed(fig.dpi_scale_trans.inverted())
+    single = os.path.join(ROOT, "images", "p2096_%s.png" % name)
+    fig.savefig(single, dpi=170, bbox_inches=box)
+    print("单图已存：%s" % single)
+
 n_pass = sum(1 for _, ok in RESULTS if ok)
 print("\n判据汇总：%d/%d 通过" % (n_pass, len(RESULTS)))
 for tag, ok in RESULTS:
