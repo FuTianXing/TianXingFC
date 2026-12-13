@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>换了房间，编号没变 · 三维晶格上的换装 · 交互演示</title>
+<title>换了房间，编号没变 · 方格晶格上的换装 · 交互演示</title>
 <style>
   :root{
     --bg:#0f1216; --panel:#161b22; --line:#232a33; --text:#e8ecf2; --muted:#a9b3c1;
@@ -67,15 +67,15 @@
 <div class="wrap">
 
 <header>
-  <h1>换了房间，编号没变 · 三维晶格上的换装</h1>
+  <h1>换了房间，编号没变 · 方格晶格上的换装</h1>
   <p>粒子像地毯上的一道褶子：褶子在走，地毯的每一根线都没动。电荷是刻在褶子上的整数圈数，褶子脚下那块地毯一直在换，圈数却一步不差。</p>
-  <p>下面这座三维晶格里，蓝色小方块是格子（永远不动），每根小针是一个元相子（原地摆）。橙色那群针是缺陷图案——它由转换波推着走：前缘一格锁上、后缘一格松开。图案只拧转它脚下那几格，走过即恢复平直，格子不留痕迹。淡橙色的雾状轮廓只标出图案的范围，不是实体。</p>
-  <p class="punch">拖动「图案位置」滑块或点「往前挪一格」，看<b>格子一个不动、图案整体前移、圈数始终是 1</b>。右侧的俯视 SVG 图把三维里看不清的回路和绕数钉死给你看。</p>
+  <p>下面这座晶格里，方格是格胞（永远不动），格心那根小针是该格的实轴朝向（原地摆）。橙色那群针是缺陷图案——它由转换波推着走：前缘一格锁上、后缘一格松开。图案只拧转它脚下那几格，走过即恢复平直，格子不留痕迹。淡橙色的雾状轮廓只标出图案的范围，不是实体。</p>
+  <p class="punch">拖动「图案位置」滑块或点「往前挪一格」，看<b>格子一个不动、图案整体前移、圈数始终是 1</b>。右侧的俯视 SVG 图把斜看时数不清的回路和绕数钉死给你看。</p>
 </header>
 
 <section>
   <h2><span class="no">场景</span>换装：格子不动，图案在走，圈数不变</h2>
-  <p class="lead">鼠标左键拖动旋转视角，滚轮缩放，右键平移。每个蓝色圆盘是一个元相子自带的复平面单位圆（永远不动），圆心那根细针是实轴朝向；橙色针是图案覆盖的那些；绿色圆环 = 刚锁上的一格，紫色圆环 = 刚松开的一格。图案走过之后，格子逐位恢复原样。</p>
+  <p class="lead">鼠标左键拖动旋转视角，滚轮缩放，右键平移。每个方格是一个格胞（永远不动），格心那根细针是该格的实轴朝向；橙色针是图案覆盖的那些；绿色圆环 = 刚锁上的一格，紫色圆环 = 刚松开的一格。图案走过之后，格子逐位恢复原样。</p>
   <div class="stage">
     <div class="canvasbox">
       <canvas id="scene" height="520"></canvas>
@@ -86,7 +86,7 @@
       <div class="ctrl">
         <h3>推图案</h3>
         <label>图案位置（格）<output id="posOut">0.0</output></label>
-        <input type="range" id="pos" min="0" max="21" step="0.05" value="0">
+        <input type="range" id="pos" min="0" max="16" step="0.05" value="0">
         <label>换装速度（格/秒）<output id="spdOut">0.8</output></label>
         <input type="range" id="spd" min="0.1" max="2.5" step="0.1" value="0.8">
         <div class="btns">
@@ -96,7 +96,7 @@
           <button type="button" id="resetBtn">回到起点</button>
         </div>
         <div class="swatches">
-          <span><i style="background:#58a6ff"></i>元相子的圆（不动）</span>
+          <span><i style="background:#58a6ff"></i>格胞的方格（不动）</span>
           <span><i style="background:#f0a04b"></i>图案（换装）</span>
           <span><i style="background:#7ee787"></i>刚锁上（绿框）</span>
           <span><i style="background:#b39ddb"></i>刚松开（紫框）</span>
@@ -118,12 +118,12 @@
 </section>
 
 <section>
-  <h2><span class="no">SVG 拘束</span>俯视图：把三维里看不清的回路钉死</h2>
-  <p class="lead">三维场景里绕数不好数。这张俯视图把同一座晶格压平：圆点是小针（指针朝向），沿橙色闭合回路把每根针转过的角度加起来，就是圈数。拖动上面的滑块，图会跟着动。</p>
+  <h2><span class="no">SVG 拘束</span>俯视图：把斜看时看不清的回路钉死</h2>
+  <p class="lead">透视场景里绕数不好数。这张俯视图把同一座晶格压平：每个方格是一个格胞，格心那根小针是它的实轴朝向。橙黄亮点沿橙色菱形回路一直走，把经过的每根针转过的角度累加起来——走满一圈恰好 360°，即 1 圈。下面的刻度条实时显示这个累计角度；拖动上面的滑块，图和上面的场景一起动，累计到 360° 这件事不变。</p>
   <div class="two">
     <div class="svgbox">
       <svg id="topview" viewBox="0 0 560 250" role="img" aria-label="俯视晶格与绕数回路"></svg>
-      <p class="legend">橙色闭合线 = 数圈数用的回路；黄色小圆 = 图案所在处；每根小针的朝向由它所在格点的相位决定，背景每格恰好差一层。</p>
+      <p class="legend">橙色菱形 = 数圈数用的回路，踩在格胞中心上；橙黄亮点 = 正沿回路巡检的读数者，尾巴是它刚走过的那截；红点 = 图案中心；刻度条 = 累计角度，走满 360° 即 1 圈。图案之外的针一律指回同一方向，说明走过即恢复平直。</p>
     </div>
     <div class="svgbox">
       <svg id="ringview" viewBox="0 0 560 250" role="img" aria-label="绕数读数环与扇区示意"></svg>
@@ -193,6 +193,8 @@
 <script src="lib/three.min.js"></script>
 <script src="lib/OrbitControls.js"></script>
 <script>
+
+
 (function(){
   "use strict";
 
@@ -203,31 +205,80 @@
   }
 
   // ---------- 共用参数 ----------
-  var NX = 26, NY = 7, NZ = 5;      // 晶格尺寸
-  var SP = 1.0;                     // 格距
+  // 晶格：NX × NZ 的方格阵（单层，便于看清回路），每格一个方格 + 一根实轴指针
+  var NX = 21, NZ = 9;
+  var SP = 1.0;
   var X0 = -(NX - 1) * SP / 2;
-  var Y0 = -(NY - 1) * SP / 2;
   var Z0 = -(NZ - 1) * SP / 2;
-  var CX = 1.6;                     // 图案半宽（格）
-  var MAXPOS = 21;                  // 图案可移动的格数
+  var ZC = (NZ - 1) / 2;
+  var PC0 = 2;                     // 图案中心的起始列（留出回路半径）
+  var MAXPOS = 16;                 // 图案可移动的格数
+  var HALF = 0.42;                 // 方格半边长
 
   var COL = {
-    cell: 0x58a6ff, needle: 0xb8c7d8, bump: 0xf0a04b,
-    lock: 0x7ee787, free: 0xb39ddb, core: 0xffd479
+    cell: 0x5c80a6, needle: 0xc8d6e5, bump: 0xf0a04b,
+    lock: 0x7ee787, free: 0xb39ddb, loop: 0xffd479, core: 0xff5a5a
   };
 
-  var RX = 2.6;      // 图案的作用半径（格）：超出即严格为零
-  var TWIST = 2.3;   // 图案中心的相位拧转量（弧度）
-  var BASE = 0.05;   // 背景斜率：每格差一层，视觉上平直均匀
+  // 图案的相位场：真正的绕数场
+  // phi = 绕核的方位角 × 窗函数；窗在核外严格归零，故图案经过后恢复平直。
+  var RIN = 3.0;        // 窗内平台半径（此内相位完整绕一圈）
+  var ROUT = 4.2;       // 窗外半径（此外严格为零）
+  var RLOOP = 2.0;      // 读数回路半径（菱形，落在窗内平台上）
 
-  function phaseAt(ix, iy, iz, pos){
-    // 背景：均匀缠绕（平直）。图案：局部拧转，作用范围外严格为零，
-    // 故图案经过后该处与从未经过处逐位相同——这正是换装的含义。
-    var base = ix * BASE;
-    var adx = Math.abs(ix - pos);
-    if (adx >= RX) return base;
-    var w = Math.cos(Math.PI * adx / (2 * RX));
-    return base + w * w * TWIST;
+  function wrapPi(a){
+    while (a > Math.PI) a -= 2 * Math.PI;
+    while (a < -Math.PI) a += 2 * Math.PI;
+    return a;
+  }
+
+  function phaseAt(ix, iz, pos){
+    var dx = ix - (pos + PC0), dz = iz - ZC;
+    var r = Math.sqrt(dx * dx + dz * dz);
+    if (r >= ROUT) return 0;                    // 图案之外：严格背景
+    var w;
+    if (r <= RIN){
+      w = 1;
+    } else {
+      var u = (r - RIN) / (ROUT - RIN);
+      w = Math.cos(Math.PI * u / 2);
+      w = w * w;
+    }
+    if (r < 1e-6) return 0;
+    return Math.atan2(dz, dx) * w;               // 方位角构成 +1 的绕数
+  }
+
+  // 读数回路：绕图案的菱形（曼哈顿半径 RLOOP），逐格给出格点坐标
+  function loopCells(pos){
+    var ci = Math.round(pos + PC0), cj = Math.round(ZC), out = [];
+    var t;
+    for (t = 0; t < RLOOP; t++) out.push([ci + RLOOP - t, cj + t]);
+    for (t = 0; t < RLOOP; t++) out.push([ci - t, cj + RLOOP - t]);
+    for (t = 0; t < RLOOP; t++) out.push([ci - RLOOP + t, cj - t]);
+    for (t = 0; t < RLOOP; t++) out.push([ci + t, cj - RLOOP + t]);
+    return out;
+  }
+
+  // 沿回路读绕数：把相邻两格的相位差取到 (-π,π] 再累加，除以 2π
+  function windingAt(pos){
+    var cells = loopCells(pos), sum = 0, i;
+    for (i = 0; i < cells.length; i++){
+      var a = cells[i], b = cells[(i + 1) % cells.length];
+      var pa = phaseAt(a[0], a[1], pos), pb = phaseAt(b[0], b[1], pos);
+      sum += wrapPi(pb - pa);
+    }
+    return Math.round(sum / (2 * Math.PI));
+  }
+
+  // 窗函数的权重（只用于着色与显隐，不参与读数）
+  function windowAt(ix, iz, pos){
+    var dx = ix - (pos + PC0), dz = iz - ZC;
+    var r = Math.sqrt(dx * dx + dz * dz);
+    if (r >= ROUT) return 0;
+    if (r <= RIN) return 1;
+    var u = (r - RIN) / (ROUT - RIN);
+    var w = Math.cos(Math.PI * u / 2);
+    return w * w;
   }
 
   // ---------- 场景一：换装 ----------
@@ -236,74 +287,137 @@
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   var scene = new THREE.Scene();
   scene.background = new THREE.Color(0x11151a);
-  var camera = new THREE.PerspectiveCamera(42, 2, 0.1, 200);
-  camera.position.set(0, 6.4, 17.5);
+  var camera = new THREE.PerspectiveCamera(40, 2, 0.1, 300);
+  camera.position.set(0, 13.5, 16.5);
   var controls = new THREE.OrbitControls(camera, cv);
   controls.enableDamping = true;
   controls.target.set(0, 0, 0);
 
-  scene.add(new THREE.AmbientLight(0xffffff, 0.78));
-  var dir = new THREE.DirectionalLight(0xffffff, 0.9);
-  dir.position.set(6, 10, 8);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+  var dir = new THREE.DirectionalLight(0xffffff, 0.55);
+  dir.position.set(4, 12, 8);
   scene.add(dir);
 
-  // 格子：每个元相子自带一个复平面单位圆，画成扁圆盘（永远不动）
-  var cellGeo = new THREE.CylinderGeometry(0.27, 0.27, 0.04, 28);
-  var cellMat = new THREE.MeshLambertMaterial({color: COL.cell, transparent: true, opacity: 0.7});
-  var cells = new THREE.InstancedMesh(cellGeo, cellMat, NX * NY * NZ);
-  var m4 = new THREE.Matrix4();
-  var idx = 0;
-  for (var ix = 0; ix < NX; ix++) for (var iy = 0; iy < NY; iy++) for (var iz = 0; iz < NZ; iz++){
-    m4.makeTranslation(X0 + ix * SP, Y0 + iy * SP, Z0 + iz * SP);
-    cells.setMatrixAt(idx++, m4);
+  // 格胞：每个方格画四条边（单层，位于 y=0 平面）
+  var segs = [];
+  var ix, iz, x, z, h = HALF;
+  for (ix = 0; ix < NX; ix++) for (iz = 0; iz < NZ; iz++){
+    x = X0 + ix * SP; z = Z0 + iz * SP;
+    segs.push(x - h, 0, z - h, x + h, 0, z - h);
+    segs.push(x + h, 0, z - h, x + h, 0, z + h);
+    segs.push(x + h, 0, z + h, x - h, 0, z + h);
+    segs.push(x - h, 0, z + h, x - h, 0, z - h);
   }
-  scene.add(cells);
-
-  // 小针：每格一根，朝向由相位决定
-  var needles = [];
-  // 针：从圆心指向圆周，代表实轴朝向（半径方向）
-  var needleGeo = new THREE.CylinderGeometry(0.026, 0.026, 0.25, 6);
-  needleGeo.translate(0, 0.125, 0);
-  var nmat = new THREE.MeshLambertMaterial({color: COL.needle});
-  for (ix = 0; ix < NX; ix++) for (iy = 0; iy < NY; iy++) for (iz = 0; iz < NZ; iz++){
-    var mesh = new THREE.Mesh(needleGeo, nmat.clone());
-    mesh.position.set(X0 + ix * SP, Y0 + iy * SP, Z0 + iz * SP);
-    scene.add(mesh);
-    needles.push({mesh: mesh, ix: ix, iy: iy, iz: iz});
-  }
-
-  // 图案体：一个半透明椭球，只为标出图案在哪
-  var bumpMesh = new THREE.Mesh(
-    new THREE.SphereGeometry(1, 28, 18),
-    new THREE.MeshLambertMaterial({color: COL.bump, transparent: true, opacity: 0.07, depthWrite: false})
+  var cellGeo = new THREE.BufferGeometry();
+  cellGeo.setAttribute("position", new THREE.Float32BufferAttribute(segs, 3));
+  var cellLines = new THREE.LineSegments(
+    cellGeo,
+    new THREE.LineBasicMaterial({color: COL.cell, transparent: true, opacity: 0.72})
   );
-  bumpMesh.scale.set(RX * 0.95, 0.55, 0.55);
-  scene.add(bumpMesh);
+  scene.add(cellLines);
 
-  // 刚锁上 / 刚松开 的两格：用圆环圈出（与圆盘同形）
-  var ringGeo = new THREE.TorusGeometry(0.42, 0.05, 10, 36);
-  ringGeo.rotateX(Math.PI / 2);
-  var lockBox = new THREE.Mesh(ringGeo, new THREE.MeshLambertMaterial({color: COL.lock}));
-  var freeBox = new THREE.Mesh(ringGeo, new THREE.MeshLambertMaterial({color: COL.free}));
+  // 实轴指针：每格一根，位于格心，方向 = 相位角（在格面内转）
+  var needles = [];
+  var needleGeo = new THREE.CylinderGeometry(0.022, 0.022, 0.62, 6);
+  needleGeo.rotateZ(-Math.PI / 2);      // 由沿 y 轴改为沿 x 轴
+  needleGeo.translate(0.31, 0, 0);      // 尾端落在格心
+  var nmat = new THREE.MeshBasicMaterial({color: COL.needle});
+  for (ix = 0; ix < NX; ix++) for (iz = 0; iz < NZ; iz++){
+    var mesh = new THREE.Mesh(needleGeo, nmat.clone());
+    mesh.position.set(X0 + ix * SP, 0.03, Z0 + iz * SP);
+    scene.add(mesh);
+    needles.push({mesh: mesh, ix: ix, iz: iz});
+  }
+
+  // 闭合回路：绕图案的菱形回路，用亮线画出
+  var loopPositions = new Float32Array(4 * 3 * 2 * 3 * 2);
+  var loopGeo = new THREE.BufferGeometry();
+  loopGeo.setAttribute("position", new THREE.BufferAttribute(loopPositions, 3));
+  var loopLine = new THREE.LineSegments(
+    loopGeo,
+    new THREE.LineBasicMaterial({color: COL.loop, transparent: true, opacity: 0.95})
+  );
+  scene.add(loopLine);
+
+  // 图案核：一个小红点，标出绕数中心
+  var coreMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(0.14, 16, 12),
+    new THREE.MeshBasicMaterial({color: COL.core})
+  );
+  coreMesh.position.y = 0.05;
+  scene.add(coreMesh);
+
+  // 沿回路走的一个亮球：演示「走一圈累加角度」
+  var walker = new THREE.Mesh(
+    new THREE.SphereGeometry(0.11, 14, 10),
+    new THREE.MeshBasicMaterial({color: COL.loop})
+  );
+  walker.position.y = 0.08;
+  scene.add(walker);
+
+  // 刚锁上 / 刚松开 的两格：方格环（与格胞同形，只是更亮）
+  function ringOf(color){
+    var pts = [];
+    var hh = HALF * 1.06;
+    pts.push(-hh, 0, -hh, hh, 0, -hh);
+    pts.push(hh, 0, -hh, hh, 0, hh);
+    pts.push(hh, 0, hh, -hh, 0, hh);
+    pts.push(-hh, 0, hh, -hh, 0, -hh);
+    var g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3));
+    var m = new THREE.LineSegments(g, new THREE.LineBasicMaterial({color: color}));
+    m.position.y = 0.02;
+    return m;
+  }
+  var lockBox = ringOf(COL.lock);
+  var freeBox = ringOf(COL.free);
   scene.add(lockBox); scene.add(freeBox);
 
   var pos = 0, playing = false, lastT = 0, movedCells = 0, prevInt = 0;
+  var walkPhase = 0;      // 亮球沿回路的位置（0..1）
 
   function updateScene(){
-    var i, n;
+    var i, n, ph, w;
     for (i = 0; i < needles.length; i++){
       n = needles[i];
-      var ph = phaseAt(n.ix, n.iy, n.iz, pos);
-      var adx = Math.abs(n.ix - pos);
-      var inBump = adx < RX ? Math.pow(Math.cos(Math.PI * adx / (2 * RX)), 2) : 0;
-      n.mesh.rotation.y = ph;
-      n.mesh.scale.setScalar(1 + inBump * 0.9);
-      n.mesh.material.color.setHex(adx < RX ? COL.bump : COL.needle);
+      ph = phaseAt(n.ix, n.iz, pos);
+      w = windowAt(n.ix, n.iz, pos);
+      n.mesh.rotation.y = -ph;                 // 绕垂直轴转到相位方向
+      n.mesh.scale.setScalar(1 + 0.5 * w);
+      n.mesh.material.color.setHex(w > 0.35 ? COL.bump : COL.needle);
     }
-    bumpMesh.position.set(X0 + pos * SP, 0, 0);
-    var li = Math.floor(pos + RX - 0.5), fi = Math.floor(pos - RX + 0.5);
-    lockBox.position.set(X0 + li * SP, Y0 + Math.floor(NY/2) * SP + 0.06, 0);
-    freeBox.position.set(X0 + fi * SP, Y0 + Math.floor(NY/2) * SP + 0.06, 0);
+
+    // 回路顶点
+    var cells = loopCells(pos);
+    var arr = loopGeo.attributes.position.array;
+    var k = 0;
+    for (i = 0; i < 4; i++){
+      var a = cells[i * RLOOP], b = cells[((i + 1) * RLOOP) % cells.length];
+      var ax = X0 + a[0] * SP, az = Z0 + a[1] * SP;
+      var bx = X0 + b[0] * SP, bz = Z0 + b[1] * SP;
+      // 每边用两段直线画（因为菱形边跨越对角）
+      arr[k++] = ax; arr[k++] = 0.06; arr[k++] = az;
+      arr[k++] = bx; arr[k++] = 0.06; arr[k++] = bz;
+    }
+    loopGeo.attributes.position.needsUpdate = true;
+
+    coreMesh.position.set(X0 + (pos + PC0) * SP, 0.05, Z0 + ZC * SP);
+
+    // 亮球沿菱形回路走
+    var perim = 4 * RLOOP * SP * Math.SQRT2;
+    var t = walkPhase * perim;
+    var segLen = RLOOP * SP * Math.SQRT2;
+    var si = Math.min(3, Math.floor(t / segLen));
+    var st = (t - si * segLen) / segLen;
+    var sa = cells[si * RLOOP], sb = cells[((si + 1) * RLOOP) % cells.length];
+    var wx = X0 + (sa[0] + (sb[0] - sa[0]) * st) * SP;
+    var wz = Z0 + (sa[1] + (sb[1] - sa[1]) * st) * SP;
+    walker.position.set(wx, 0.08, wz);
+
+    // 前后缘高亮：图案中心沿 x 的前后各一格
+    var li = Math.round(pos + PC0 + RLOOP), fi = Math.round(pos + PC0 - RLOOP);
+    lockBox.position.set(X0 + li * SP, 0.02, Z0 + Math.round(ZC) * SP);
+    freeBox.position.set(X0 + fi * SP, 0.02, Z0 + Math.round(ZC) * SP);
   }
 
   function resize(){
@@ -319,7 +433,7 @@
   var SVGNS = "http://www.w3.org/2000/svg";
   var top = document.getElementById("topview");
   var ring = document.getElementById("ringview");
-  var TOP = {x0: 26, y0: 34, sx: 20, sy: 30};
+  var TOP = {x0: 80, y0: 28, sx: 20, sy: 20, h: 8.3};
 
   function el(name, attrs, parent){
     var e = document.createElementNS(SVGNS, name);
@@ -330,51 +444,175 @@
 
   function buildTop(){
     while (top.firstChild) top.removeChild(top.firstChild);
-    var cols = 26, rows = 5;
-    // 外框
-    el("rect", {x: TOP.x0 - 14, y: TOP.y0 - 14, width: (cols - 1) * TOP.sx + 28, height: (rows - 1) * TOP.sy + 28,
-      rx: 10, fill: "none", stroke: "#3a4654", "stroke-width": 1.5, "stroke-dasharray": "5 5"}, top);
-    var i, j;
-    for (i = 0; i < cols; i++) for (j = 0; j < rows; j++){
-      var cx = TOP.x0 + i * TOP.sx, cy = TOP.y0 + j * TOP.sy;
-      el("circle", {cx: cx, cy: cy, r: 2.2, fill: "#58a6ff"}, top);
+    var defs = el("defs", {}, top);
+    var rg = el("radialGradient", {id: "blobgrad"}, defs);
+    el("stop", {offset: "0%", "stop-color": "#f0a04b", "stop-opacity": 0.5}, rg);
+    el("stop", {offset: "55%", "stop-color": "#f0a04b", "stop-opacity": 0.2}, rg);
+    el("stop", {offset: "100%", "stop-color": "#f0a04b", "stop-opacity": 0}, rg);
+    var cp = el("clipPath", {id: "gridclip"}, defs);
+    el("rect", {x: TOP.x0 - TOP.sx / 2, y: TOP.y0 - TOP.sy / 2,
+      width: NX * TOP.sx, height: NZ * TOP.sy}, cp);
+
+    var i, j, cx, cy;
+    top._rects = {};
+    for (i = 0; i < NX; i++) for (j = 0; j < NZ; j++){
+      cx = TOP.x0 + i * TOP.sx; cy = TOP.y0 + j * TOP.sy;
+      top._rects[i + "," + j] = el("rect", {x: (cx - TOP.h).toFixed(1), y: (cy - TOP.h).toFixed(1),
+        width: (2 * TOP.h).toFixed(1), height: (2 * TOP.h).toFixed(1), rx: 2,
+        fill: "#1a2431", stroke: "#3b5673", "stroke-width": 1.1}, top);
     }
-    // 回路橙线（动态跟随图案）
-    top._loop = el("rect", {x: 0, y: TOP.y0 - 8, width: 0, height: (rows - 1) * TOP.sy + 16, rx: 8,
-      fill: "none", stroke: "#f0a04b", "stroke-width": 2.5}, top);
-    // 指针组（动态）
+    top._blob = el("circle", {cx: 0, cy: 0, r: (RIN + 0.6) * TOP.sx,
+      fill: "url(#blobgrad)", "clip-path": "url(#gridclip)"}, top);
+
+    top._loop = el("path", {d: "", fill: "none", stroke: "#f0a04b", "stroke-width": 2.4,
+      "stroke-linejoin": "round", "stroke-linecap": "round"}, top);
+
     top._needles = [];
-    for (i = 0; i < cols; i++) for (j = 0; j < rows; j++){
-      var c2 = TOP.x0 + i * TOP.sx, c3 = TOP.y0 + j * TOP.sy;
-      var g = el("g", {transform: "translate(" + c2 + "," + c3 + ")"}, top);
-      var line = el("line", {x1: 0, y1: 0, x2: 8, y2: 0, stroke: "#9fb4c8", "stroke-width": 1.6,
-        "stroke-linecap": "round"}, g);
-      top._needles.push({line: line, ix: i, iy: j});
+    for (i = 0; i < NX; i++) for (j = 0; j < NZ; j++){
+      cx = TOP.x0 + i * TOP.sx; cy = TOP.y0 + j * TOP.sy;
+      var g = el("g", {transform: "translate(" + cx + "," + cy + ")"}, top);
+      var line = el("line", {x1: 0, y1: 0, x2: 6, y2: 0, stroke: "#7d93a8",
+        "stroke-width": 1.4, "stroke-linecap": "round"}, g);
+      top._needles.push({line: line, ix: i, iz: j});
     }
-    top._bump = el("circle", {cx: 0, cy: 0, r: 26, fill: "#f0a04b", opacity: 0.16}, top);
-    top._bumpCore = el("circle", {cx: 0, cy: 0, r: 5, fill: "#ffd479"}, top);
-    top._label = el("text", {x: TOP.x0 - 10, y: 232, "font-size": 13, fill: "#a9b3c1"}, top);
+
+    top._comet = [];
+    for (i = 10; i >= 1; i--){
+      top._comet.push(el("circle", {cx: 0, cy: 0, r: (1.2 + 0.34 * i).toFixed(2),
+        fill: "#ffd479", opacity: (0.085 * i).toFixed(3)}, top));
+    }
+    top._head = el("circle", {cx: 0, cy: 0, r: 4.4, fill: "#fff3c4",
+      stroke: "#f0a04b", "stroke-width": 1.2}, top);
+    top._core = el("circle", {cx: 0, cy: 0, r: 4, fill: "#ff5a5a"}, top);
+
+    top._gx0 = TOP.x0; top._gw = (NX - 1) * TOP.sx; top._gy = 202;
+    top._read = el("text", {x: TOP.x0 + top._gw, y: 16, "text-anchor": "end",
+      "font-size": 12.5, fill: "#ffd479", "font-weight": 700}, top);
+    el("text", {x: TOP.x0, y: 16, "font-size": 11.5, fill: "#8b98a6"}, top)
+      .textContent = "走一圈 = 把每根针转过的角累加";
+    el("rect", {x: TOP.x0, y: top._gy, width: top._gw, height: 8, rx: 4,
+      fill: "#1a222c", stroke: "#3b5673"}, top);
+    top._bar = el("rect", {x: TOP.x0, y: top._gy, width: 0, height: 8, rx: 4,
+      fill: "#f0a04b"}, top);
+    for (i = 0; i <= 4; i++){
+      var tx = TOP.x0 + top._gw * i / 4;
+      el("line", {x1: tx, y1: top._gy + 11, x2: tx, y2: top._gy + 15,
+        stroke: "#3b5673", "stroke-width": 1}, top);
+      el("text", {x: tx, y: top._gy + 26, "text-anchor": "middle",
+        "font-size": 10, fill: "#7d8b9a"}, top).textContent = (90 * i) + "°";
+    }
+    top._mark = el("circle", {cx: TOP.x0, cy: top._gy + 4, r: 6,
+      fill: "#ffd479", stroke: "#11151a", "stroke-width": 1.5}, top);
+
+    top._u = 0;
+    top._flashUntil = 0;
+    top._lastPos = -99;
+    updateTop();
+    animateTop(0.02);
+  }
+
+  function topLoopPoints(){
+    var cs = loopCells(pos), out = [], i;
+    for (i = 0; i < cs.length; i++)
+      out.push([TOP.x0 + cs[i][0] * TOP.sx, TOP.y0 + cs[i][1] * TOP.sy]);
+    return out;
+  }
+
+  // 亮点走到 u（0..1）处累计的角度（弧度）；整圈应为 +2π
+  function topAccum(u){
+    var cs = loopCells(pos), ph = [], i;
+    for (i = 0; i < cs.length; i++) ph.push(phaseAt(cs[i][0], cs[i][1], pos));
+    var n = ph.length, t = u * n, k = Math.floor(t), fr = t - k;
+    if (k >= n){ k = n - 1; fr = 1; }
+    var sum = 0;
+    for (i = 0; i < k; i++) sum += wrapPi(ph[i + 1] - ph[i]);
+    var a = cs[k], b = cs[(k + 1) % n];
+    var mx = a[0] + (b[0] - a[0]) * fr, mz = a[1] + (b[1] - a[1]) * fr;
+    sum += wrapPi(Math.atan2(mz - ZC, mx - (pos + PC0)) - ph[k]);
+    return sum;
   }
 
   function updateTop(){
-    var i, n;
+    if (Math.abs(pos - top._lastPos) < 0.004) return;
+    top._lastPos = pos;
+
+    var loopKeys = {}, cs = loopCells(pos), i;
+    for (i = 0; i < cs.length; i++) loopKeys[cs[i][0] + "," + cs[i][1]] = 1;
+
     for (i = 0; i < top._needles.length; i++){
-      n = top._needles[i];
-      var ph = phaseAt(n.ix, n.iy, 1, pos);
-      var adx = Math.abs(n.ix - pos);
-      var inBump = adx < RX ? Math.pow(Math.cos(Math.PI * adx / (2 * RX)), 2) : 0;
-      n.line.setAttribute("transform", "rotate(" + (-ph * 180 / Math.PI).toFixed(1) + ")");
-      n.line.setAttribute("stroke", adx < RX ? "#f0a04b" : "#9fb4c8");
-      n.line.setAttribute("x2", (7 + inBump * 4).toFixed(1));
+      var n = top._needles[i];
+      var ph = phaseAt(n.ix, n.iz, pos);
+      var w = windowAt(n.ix, n.iz, pos);
+      var onLoop = loopKeys[n.ix + "," + n.iz] === 1;
+      var deg = (ph * 180 / Math.PI).toFixed(1);
+      if (n._d !== deg){ n.line.setAttribute("transform", "rotate(" + deg + ")"); n._d = deg; }
+      var st = onLoop ? "#f0a04b" : (w > 0.35 ? "#e09a52" : "#7d93a8");
+      var wd = onLoop ? 2.4 : (w > 0.35 ? 1.9 : 1.4);
+      var ln = onLoop ? 9.2 : (w > 0.35 ? 7.8 : 6);
+      if (n._st !== st){ n.line.setAttribute("stroke", st); n._st = st; }
+      if (n._wd !== wd){ n.line.setAttribute("stroke-width", wd); n._wd = wd; }
+      if (n._ln !== ln){ n.line.setAttribute("x2", ln); n._ln = ln; }
     }
-    var bx = TOP.x0 + pos * TOP.sx;
-    top._bump.setAttribute("cx", bx); top._bump.setAttribute("cy", TOP.y0 + 2 * TOP.sy);
-    top._bumpCore.setAttribute("cx", bx); top._bumpCore.setAttribute("cy", TOP.y0 + 2 * TOP.sy);
-    // 回路跟着图案走：包住图案前后各两格
-    var lx = bx - RX * TOP.sx, lw = 2 * RX * TOP.sx;
-    top._loop.setAttribute("x", lx.toFixed(1));
-    top._loop.setAttribute("width", lw.toFixed(1));
-    top._label.textContent = "图案在第 " + pos.toFixed(1) + " 格 · 沿橙线走一圈，指针转满 360°，即 1 圈";
+
+    var pts = topLoopPoints();
+    var d = "M " + pts[0][0] + " " + pts[0][1];
+    for (i = 1; i < pts.length; i++) d += " L " + pts[i][0] + " " + pts[i][1];
+    top._loop.setAttribute("d", d + " Z");
+
+    var bx = TOP.x0 + (pos + PC0) * TOP.sx, by = TOP.y0 + ZC * TOP.sy;
+    top._blob.setAttribute("cx", bx.toFixed(1)); top._blob.setAttribute("cy", by.toFixed(1));
+    top._core.setAttribute("cx", bx.toFixed(1)); top._core.setAttribute("cy", by.toFixed(1));
+  }
+
+  function animateTop(dt){
+    var prevU = top._u;
+    top._u = (top._u + dt * 0.2) % 1;
+    if (top._u < prevU) top._flashUntil = performance.now() + 700;
+    var flashing = performance.now() < (top._flashUntil || 0);
+    var pts = topLoopPoints(), n = pts.length, i, u, t, k, fr;
+    for (i = 0; i < top._comet.length; i++){
+      u = top._u - (top._comet.length - i) * 0.012;
+      if (u < 0) u += 1;
+      t = u * n; k = Math.floor(t) % n; fr = t - Math.floor(t);
+      top._comet[i].setAttribute("cx", (pts[k][0] + (pts[(k + 1) % n][0] - pts[k][0]) * fr).toFixed(1));
+      top._comet[i].setAttribute("cy", (pts[k][1] + (pts[(k + 1) % n][1] - pts[k][1]) * fr).toFixed(1));
+    }
+    t = top._u * n; k = Math.floor(t) % n; fr = t - Math.floor(t);
+    var hx = pts[k][0] + (pts[(k + 1) % n][0] - pts[k][0]) * fr;
+    var hy = pts[k][1] + (pts[(k + 1) % n][1] - pts[k][1]) * fr;
+    top._head.setAttribute("cx", hx.toFixed(1));
+    top._head.setAttribute("cy", hy.toFixed(1));
+
+    // 亮点正踩在哪一格：那一格的边框亮起，读它的相位
+    var cs = loopCells(pos), best = 0, bd = 1e9;
+    for (i = 0; i < n; i++){
+      var dd = (pts[i][0] - hx) * (pts[i][0] - hx) + (pts[i][1] - hy) * (pts[i][1] - hy);
+      if (dd < bd){ bd = dd; best = i; }
+    }
+    var key = cs[best][0] + "," + cs[best][1];
+    if (top._lit !== key){
+      if (top._lit && top._rects[top._lit]){
+        top._rects[top._lit].setAttribute("stroke", "#3b5673");
+        top._rects[top._lit].setAttribute("stroke-width", 1.1);
+      }
+      if (top._rects[key]){
+        top._rects[key].setAttribute("stroke", "#ffd479");
+        top._rects[key].setAttribute("stroke-width", 2);
+      }
+      top._lit = key;
+    }
+
+    var deg = topAccum(top._u) * 180 / Math.PI;
+    if (deg < 0) deg += 360;
+    if (deg > 360) deg = 360;
+    var frac = deg / 360;
+    top._bar.setAttribute("width", (top._gw * frac).toFixed(1));
+    top._mark.setAttribute("cx", (TOP.x0 + top._gw * frac).toFixed(1));
+    top._read.textContent = flashing
+      ? "累计 360° = 1 圈 ✓"
+      : "累计 " + deg.toFixed(0) + "°";
+    top._read.setAttribute("fill", flashing ? "#7ee787" : "#ffd479");
+    updateRing();
   }
 
   function buildRing(){
@@ -384,8 +622,15 @@
     el("rect", {x: 20, y: 40, width: 250, height: 150, rx: 8, fill: "#161b22", stroke: "#232a33"}, ring);
     el("line", {x1: 20, y1: 115, x2: 270, y2: 115, stroke: "#3a4654", "stroke-dasharray": "4 4"}, ring);
     el("text", {x: 26, y: 60, "font-size": 11.5, fill: "#7ee787"}, ring).textContent = "360° = 一圈";
+    ring._base = el("path", {d: "", fill: "none", stroke: "#4a3a24", "stroke-width": 3}, ring);
     ring._curve = el("path", {d: "", fill: "none", stroke: "#f0a04b", "stroke-width": 3}, ring);
     ring._dot = el("circle", {cx: 0, cy: 0, r: 5, fill: "#ffd479"}, ring);
+    var bp = [], bi;
+    for (bi = 0; bi <= 40; bi++){
+      var bt = bi / 40;
+      bp.push((20 + bt * 250).toFixed(1) + "," + (115 - Math.sin(bt * 2 * Math.PI) * 52).toFixed(1));
+    }
+    ring._base.setAttribute("d", "M " + bp.join(" L "));
     // 右：扇区
     el("text", {x: 300, y: 22, "font-size": 13, fill: "#a9b3c1"}, ring).textContent = "扇区：房间之间没有门";
     var names = ["0 圈", "1 圈", "2 圈"], cols = ["#1c2b3a", "#3a2a17", "#17301f"], strokes = ["#58a6ff", "#f0a04b", "#7ee787"];
@@ -398,23 +643,24 @@
         el("line", {x1: 382, y1: y + 48, x2: 368, y2: y + 54, stroke: "#ff8f8f", "stroke-width": 3, "stroke-linecap": "round"}, ring);
       }
     }
-    ring._cur = el("rect", {x: 296, y: 38, width: 158, height: 52, rx: 10, fill: "none",
+    ring._cur = el("rect", {x: 296, y: 94, width: 158, height: 52, rx: 10, fill: "none",
       stroke: "#ffd479", "stroke-width": 2.5}, ring);
     el("text", {x: 300, y: 232, "font-size": 12, fill: "#a9b3c1"}, ring).textContent = "黄色框 = 图案当前所在的房间（1 圈）";
   }
 
   function updateRing(){
+    if (!ring._curve) return;
+    var u = (top._u === undefined) ? 0 : top._u;
     var pts = [], N = 40, i;
     for (i = 0; i <= N; i++){
-      var t = i / N;
-      var a = t * 2 * Math.PI;                 // 绕回路一周累计
+      var t = u * i / N;
+      var a = t * 2 * Math.PI;                 // 沿回路已经走过的那截
       var y = 115 - Math.sin(a) * 52;
       pts.push((20 + t * 250).toFixed(1) + "," + y.toFixed(1));
     }
     ring._curve.setAttribute("d", "M " + pts.join(" L "));
-    var tt = (pos / MAXPOS);
-    var xx = 20 + tt * 250;
-    var yy = 115 - Math.sin(tt * 2 * Math.PI) * 52;
+    var xx = 20 + u * 250;
+    var yy = 115 - Math.sin(u * 2 * Math.PI) * 52;
     ring._dot.setAttribute("cx", xx.toFixed(1));
     ring._dot.setAttribute("cy", yy.toFixed(1));
   }
@@ -437,7 +683,9 @@
   sc2.add(d2);
 
   var N2X = 11, N2Y = 3, N2Z = 3;
-  var c2 = new THREE.InstancedMesh(cellGeo, new THREE.MeshLambertMaterial({color: COL.cell, transparent: true, opacity: 0.85}), N2X * N2Y * N2Z);
+  var cubeGeo = new THREE.BoxGeometry(0.82, 0.82, 0.82);
+  var c2 = new THREE.InstancedMesh(cubeGeo, new THREE.MeshLambertMaterial({color: COL.cell, transparent: true, opacity: 0.85}), N2X * N2Y * N2Z);
+  var m4 = new THREE.Matrix4();
   var k = 0;
   for (var a = 0; a < N2X; a++) for (var b = 0; b < N2Y; b++) for (var c = 0; c < N2Z; c++){
     m4.makeTranslation(-(N2X - 1) / 2 + a, -(N2Y - 1) / 2 + b, -(N2Z - 1) / 2 + c);
@@ -446,12 +694,12 @@
   sc2.add(c2);
 
   var block = new THREE.Mesh(
-    new THREE.BoxGeometry(1.9, 1.9, 1.9),
+    new THREE.SphereGeometry(1.15, 24, 18),
     new THREE.MeshLambertMaterial({color: COL.bump, transparent: true, opacity: 0.55})
   );
   sc2.add(block);
   var ghost = new THREE.Mesh(
-    new THREE.BoxGeometry(1.9, 1.9, 1.9),
+    new THREE.SphereGeometry(1.15, 24, 18),
     new THREE.MeshLambertMaterial({color: 0xff8f8f, transparent: true, opacity: 0.0, wireframe: true})
   );
   sc2.add(ghost);
@@ -539,7 +787,7 @@
       isSector ? "扇区：房间之间没有门" : "局部守卫：这一招守不住";
     // 晶格点阵
     for (var i = 0; i < 16; i++) for (var j = 0; j < 7; j++){
-      el("circle", {cx: 40 + i * 36, cy: 70 + j * 32, r: 3, fill: "#58a6ff", opacity: 0.55}, guard);
+      el("rect", {x: 40 + i * 36 - 3, y: 70 + j * 32 - 3, width: 6, height: 6, rx: 1, fill: "#58a6ff", opacity: 0.55}, guard);
     }
     if (isSector){
       var rooms = ["0 圈", "1 圈", "2 圈"], fc = ["#1c2b3a", "#3a2a17", "#17301f"], st = ["#58a6ff", "#f0a04b", "#7ee787"];
@@ -598,8 +846,8 @@
     updateScene(); updateTop(); updateRing();
     posOut.textContent = pos.toFixed(1);
     movedOut.textContent = movedCells;
-    windOut.textContent = "1";
-    hud.innerHTML = "图案位置 <b>" + pos.toFixed(1) + "</b> 格<br>格子 <b>" + (NX * NY * NZ) + "</b> 个，全部不动<br>圈数 <b>1</b>，不随位置变";
+    windOut.textContent = String(windingAt(pos));
+    hud.innerHTML = "图案位置 <b>" + pos.toFixed(1) + "</b> 格<br>格胞 <b>" + (NX * NZ) + "</b> 个，全部不动<br>圈数 <b>" + windingAt(pos) + "</b>，不随位置变";
   }
 
   posSlider.addEventListener("input", function(){ stopPlay(); setPos(parseFloat(posSlider.value)); });
@@ -650,8 +898,9 @@
 
   // ---------- 主循环 ----------
   function loop(t){
+    var dt = lastT ? Math.min(0.05, (t - lastT) / 1000) : 0;
+    animateTop(dt);
     if (playing){
-      var dt = lastT ? Math.min(0.05, (t - lastT) / 1000) : 0;
       var np = pos + parseFloat(spdSlider.value) * dt;
       if (np >= MAXPOS){ np = MAXPOS; setPos(np); stopPlay(); }
       else setPos(np);
