@@ -80,7 +80,7 @@
 
 <section>
   <h2><span class="no">场景</span>换装：格子不动，图案在走，圈数不变</h2>
-  <p class="lead">鼠标左键拖动旋转视角，滚轮缩放，右键平移。每个方格是一个格胞（永远不动），格心那根细针是该格的实轴朝向；橙色针是图案覆盖的那些；绿色圆环 = 刚锁上的一格，紫色圆环 = 刚松开的一格。图案走过之后，格子逐位恢复原样。</p>
+  <p class="lead">鼠标左键拖动旋转视角，滚轮缩放，右键平移。每个方格是一个格胞（永远不动），格心那根细针是该格的实轴朝向；橙色针是图案覆盖的那些。亮黄圆是主读数回路，淡黄菱形是逐格读数的格点路径，两者同伦、绕数都是 1；亮球沿圆巡检。绿色圆环 = 刚锁上的一格，紫色圆环 = 刚松开的一格。图案走过之后，格子逐位恢复原样。</p>
   <div class="stage">
     <div class="canvasbox">
       <canvas id="scene" height="520"></canvas>
@@ -124,7 +124,7 @@
 
 <section>
   <h2><span class="no">SVG 拘束</span>俯视图：把斜看时看不清的回路钉死</h2>
-  <p class="lead">透视场景里绕数不好数。这张俯视图把同一座晶格压平：每个方格是一个格胞，格心那根小针是它的实轴朝向。橙黄亮点沿橙色菱形回路一直走，把经过的每根针转过的角度累加起来——走满一圈恰好 360°，即 1 圈。下面的刻度条实时显示这个累计角度；拖动上面的滑块，图和上面的场景一起动，累计到 360° 这件事不变。</p>
+  <p class="lead">透视场景里绕数不好数。这张俯视图把同一座晶格压平：每个方格是一个格胞，格心那根小针是它的实轴朝向。橙黄亮点沿橙色圆形回路一直走，把经过的每根针转过的角度累加起来——走满一圈恰好 360°，即 1 圈。淡黄虚线菱形是逐格读数的那条路径：相位住在格点上，读数只能沿格胞中心走。圆与菱形同伦，绕数都是 1——这就是「形状无关」。下面的刻度条实时显示累计角度；拖动上面的滑块，图和上面的场景一起动。</p>
   <div class="topctl">
     <label>图案位置（格）<output id="posTopOut">0.0</output></label>
     <input type="range" id="posTop" min="0" max="16" step="0.05" value="0">
@@ -133,11 +133,11 @@
   <div class="two">
     <div class="svgbox">
       <svg id="topview" viewBox="0 0 560 250" role="img" aria-label="俯视晶格与绕数回路"></svg>
-      <p class="legend">橙色菱形 = 数圈数用的回路，踩在格胞中心上；橙黄亮点 = 正沿回路巡检的读数者，尾巴是它刚走过的那截；红点 = 图案中心；刻度条 = 累计角度，走满 360° 即 1 圈。图案之外的针一律指回同一方向，说明走过即恢复平直。</p>
+      <p class="legend">橙色圆 = 平滑的读数路径，亮点沿它走；淡黄虚线菱形 = 逐格读数的格点路径（相位住在格胞上，只能沿格心读）；两条同伦，绕数同为 1。橙黄亮点 = 巡检者，尾巴是刚走过的那截；红点 = 图案中心；刻度条 = 累计角度，走满 360° 即 1 圈。图案之外的针一律指回同一方向，说明走过即恢复平直。</p>
     </div>
     <div class="svgbox">
       <svg id="ringview" viewBox="0 0 560 250" role="img" aria-label="绕数读数环与扇区示意"></svg>
-      <p class="legend">左半：把回路上的角度累计画成一条曲线，转满 360° 就是一圈。右半：扇区按总圈数分房间，房间之间没有门。</p>
+      <p class="legend">左半：把巡检亮点沿圆走时累计的角度画成一条曲线，转满 360° 就是一圈——换成菱形也一样。右半：扇区按总圈数分房间，房间之间没有门。</p>
     </div>
   </div>
 </section>
@@ -235,6 +235,29 @@
   var RIN = 3.0;        // 窗内平台半径（此内相位完整绕一圈）
   var ROUT = 4.2;       // 窗外半径（此外严格为零）
   var RLOOP = 2.0;      // 读数回路半径（菱形，落在窗内平台上）
+
+  var LOOP_R = 2.0;     // 显示圆半径（格单位），与 RLOOP 同
+  var LOOP_SEG = 72;    // 圆的采样段数
+
+  // 圆上采样（连续格坐标），逆时针从 +x 起；只作显示与连续读数
+  function circleCells(pos, n){
+    n = n || LOOP_SEG;
+    var cx = pos + PC0, cz = ZC, out = [], i, a;
+    for (i = 0; i < n; i++){
+      a = 2 * Math.PI * i / n;
+      out.push([cx + LOOP_R * Math.cos(a), cz + LOOP_R * Math.sin(a)]);
+    }
+    return out;
+  }
+
+  function circleWinding(pos){
+    var cs = circleCells(pos), sum = 0, i;
+    for (i = 0; i < cs.length; i++){
+      var a = cs[i], b = cs[(i + 1) % cs.length];
+      sum += wrapPi(phaseAt(b[0], b[1], pos) - phaseAt(a[0], a[1], pos));
+    }
+    return Math.round(sum / (2 * Math.PI));
+  }
 
   function wrapPi(a){
     while (a > Math.PI) a -= 2 * Math.PI;
@@ -340,14 +363,24 @@
   }
 
   // 闭合回路：绕图案的菱形回路，用亮线画出
-  var loopPositions = new Float32Array(4 * 3 * 2 * 3 * 2);
+  var loopPositions = new Float32Array(LOOP_SEG * 3);
   var loopGeo = new THREE.BufferGeometry();
   loopGeo.setAttribute("position", new THREE.BufferAttribute(loopPositions, 3));
-  var loopLine = new THREE.LineSegments(
+  var loopLine = new THREE.LineLoop(
     loopGeo,
     new THREE.LineBasicMaterial({color: COL.loop, transparent: true, opacity: 0.95})
   );
   scene.add(loopLine);
+
+  // 淡菱形：格点逐格读数的那条路径（与主圆同伦，绕数同为 1）
+  var diamondPositions = new Float32Array(4 * RLOOP * 3);
+  var diamondGeo = new THREE.BufferGeometry();
+  diamondGeo.setAttribute("position", new THREE.BufferAttribute(diamondPositions, 3));
+  var diamondLine = new THREE.LineLoop(
+    diamondGeo,
+    new THREE.LineBasicMaterial({color: 0x7a6a4a, transparent: true, opacity: 0.6})
+  );
+  scene.add(diamondLine);
 
   // 图案核：一个小红点，标出绕数中心
   var coreMesh = new THREE.Mesh(
@@ -397,31 +430,32 @@
       n.mesh.material.color.setHex(w > 0.35 ? COL.bump : COL.needle);
     }
 
-    // 回路顶点
-    var cells = loopCells(pos);
+    // 主回路：平滑圆（连续读数路径）
+    var cc = circleCells(pos);
     var arr = loopGeo.attributes.position.array;
-    var k = 0;
-    for (i = 0; i < 4; i++){
-      var a = cells[i * RLOOP], b = cells[((i + 1) * RLOOP) % cells.length];
-      var ax = X0 + a[0] * SP, az = Z0 + a[1] * SP;
-      var bx = X0 + b[0] * SP, bz = Z0 + b[1] * SP;
-      // 每边用两段直线画（因为菱形边跨越对角）
-      arr[k++] = ax; arr[k++] = 0.06; arr[k++] = az;
-      arr[k++] = bx; arr[k++] = 0.06; arr[k++] = bz;
+    var k = 0, j2;
+    for (j2 = 0; j2 < cc.length; j2++){
+      arr[k++] = X0 + cc[j2][0] * SP; arr[k++] = 0.06; arr[k++] = Z0 + cc[j2][1] * SP;
     }
     loopGeo.attributes.position.needsUpdate = true;
 
+    // 淡菱形：逐格读数的那条路径（同伦，绕数相同）
+    var cells = loopCells(pos);
+    var da = diamondGeo.attributes.position.array;
+    k = 0;
+    for (j2 = 0; j2 < cells.length; j2++){
+      da[k++] = X0 + cells[j2][0] * SP; da[k++] = 0.05; da[k++] = Z0 + cells[j2][1] * SP;
+    }
+    diamondGeo.attributes.position.needsUpdate = true;
+
     coreMesh.position.set(X0 + (pos + PC0) * SP, 0.05, Z0 + ZC * SP);
 
-    // 亮球沿菱形回路走
-    var perim = 4 * RLOOP * SP * Math.SQRT2;
-    var t = walkPhase * perim;
-    var segLen = RLOOP * SP * Math.SQRT2;
-    var si = Math.min(3, Math.floor(t / segLen));
-    var st = (t - si * segLen) / segLen;
-    var sa = cells[si * RLOOP], sb = cells[((si + 1) * RLOOP) % cells.length];
-    var wx = X0 + (sa[0] + (sb[0] - sa[0]) * st) * SP;
-    var wz = Z0 + (sa[1] + (sb[1] - sa[1]) * st) * SP;
+    // 亮球沿平滑圆走
+    var ai = walkPhase * LOOP_SEG;
+    var ci0 = Math.floor(ai) % LOOP_SEG, cf = ai - Math.floor(ai);
+    var p0 = cc[ci0], p1 = cc[(ci0 + 1) % LOOP_SEG];
+    var wx = X0 + (p0[0] + (p1[0] - p0[0]) * cf) * SP;
+    var wz = Z0 + (p0[1] + (p1[1] - p0[1]) * cf) * SP;
     walker.position.set(wx, 0.08, wz);
 
     // 前后缘高亮：图案中心沿 x 的前后各一格
@@ -443,7 +477,7 @@
   var SVGNS = "http://www.w3.org/2000/svg";
   var top = document.getElementById("topview");
   var ring = document.getElementById("ringview");
-  var TOP = {x0: 80, y0: 28, sx: 20, sy: 20, h: 8.3};
+  var TOP = {x0: 80, y0: 60, sx: 20, sy: 18, h: 7.6};
 
   function el(name, attrs, parent){
     var e = document.createElementNS(SVGNS, name);
@@ -474,6 +508,8 @@
     top._blob = el("circle", {cx: 0, cy: 0, r: (RIN + 0.6) * TOP.sx,
       fill: "url(#blobgrad)", "clip-path": "url(#gridclip)"}, top);
 
+    top._gridLoop = el("path", {d: "", fill: "none", stroke: "#6b5b3c", "stroke-width": 1.6,
+      "stroke-linejoin": "round", "stroke-dasharray": "4 4", opacity: 0.85}, top);
     top._loop = el("path", {d: "", fill: "none", stroke: "#f0a04b", "stroke-width": 2.4,
       "stroke-linejoin": "round", "stroke-linecap": "round"}, top);
 
@@ -495,11 +531,12 @@
       stroke: "#f0a04b", "stroke-width": 1.2}, top);
     top._core = el("circle", {cx: 0, cy: 0, r: 4, fill: "#ff5a5a"}, top);
 
-    top._gx0 = TOP.x0; top._gw = (NX - 1) * TOP.sx; top._gy = 202;
+    top._gx0 = TOP.x0; top._gw = (NX - 1) * TOP.sx; top._gy = 216;
     top._read = el("text", {x: TOP.x0 + top._gw, y: 16, "text-anchor": "end",
       "font-size": 12.5, fill: "#ffd479", "font-weight": 700}, top);
     el("text", {x: TOP.x0, y: 16, "font-size": 11.5, fill: "#8b98a6"}, top)
       .textContent = "走一圈 = 把每根针转过的角累加";
+    top._dual = el("text", {x: TOP.x0, y: 34, "font-size": 11.5, fill: "#9fb4c8"}, top);
     el("rect", {x: TOP.x0, y: top._gy, width: top._gw, height: 8, rx: 4,
       fill: "#1a222c", stroke: "#3b5673"}, top);
     top._bar = el("rect", {x: TOP.x0, y: top._gy, width: 0, height: 8, rx: 4,
@@ -522,6 +559,13 @@
   }
 
   function topLoopPoints(){
+    var cs = circleCells(pos), out = [], i;
+    for (i = 0; i < cs.length; i++)
+      out.push([TOP.x0 + cs[i][0] * TOP.sx, TOP.y0 + cs[i][1] * TOP.sy]);
+    return out;
+  }
+
+  function topGridPoints(){
     var cs = loopCells(pos), out = [], i;
     for (i = 0; i < cs.length; i++)
       out.push([TOP.x0 + cs[i][0] * TOP.sx, TOP.y0 + cs[i][1] * TOP.sy]);
@@ -530,15 +574,12 @@
 
   // 亮点走到 u（0..1）处累计的角度（弧度）；整圈应为 +2π
   function topAccum(u){
-    var cs = loopCells(pos), ph = [], i;
+    var cs = circleCells(pos), ph = [], i;
     for (i = 0; i < cs.length; i++) ph.push(phaseAt(cs[i][0], cs[i][1], pos));
-    var n = ph.length, t = u * n, k = Math.floor(t), fr = t - k;
-    if (k >= n){ k = n - 1; fr = 1; }
+    var n = ph.length, t = u * n, k = Math.floor(t) % n, fr = t - Math.floor(t);
     var sum = 0;
     for (i = 0; i < k; i++) sum += wrapPi(ph[i + 1] - ph[i]);
-    var a = cs[k], b = cs[(k + 1) % n];
-    var mx = a[0] + (b[0] - a[0]) * fr, mz = a[1] + (b[1] - a[1]) * fr;
-    sum += wrapPi(Math.atan2(mz - ZC, mx - (pos + PC0)) - ph[k]);
+    sum += wrapPi(ph[(k + 1) % n] - ph[k]) * fr;
     return sum;
   }
 
@@ -564,6 +605,11 @@
       if (n._ln !== ln){ n.line.setAttribute("x2", ln); n._ln = ln; }
     }
 
+    var gpts = topGridPoints();
+    var gd = "M " + gpts[0][0] + " " + gpts[0][1];
+    for (i = 1; i < gpts.length; i++) gd += " L " + gpts[i][0] + " " + gpts[i][1];
+    top._gridLoop.setAttribute("d", gd + " Z");
+
     var pts = topLoopPoints();
     var d = "M " + pts[0][0] + " " + pts[0][1];
     for (i = 1; i < pts.length; i++) d += " L " + pts[i][0] + " " + pts[i][1];
@@ -572,6 +618,7 @@
     var bx = TOP.x0 + (pos + PC0) * TOP.sx, by = TOP.y0 + ZC * TOP.sy;
     top._blob.setAttribute("cx", bx.toFixed(1)); top._blob.setAttribute("cy", by.toFixed(1));
     top._core.setAttribute("cx", bx.toFixed(1)); top._core.setAttribute("cy", by.toFixed(1));
+    top._dual.textContent = "圆上绕数 " + circleWinding(pos) + " · 格点绕数 " + windingAt(pos) + "（同伦，形状无关）";
   }
 
   function animateTop(dt){
@@ -962,6 +1009,7 @@
       if (np >= MAXPOS){ np = MAXPOS; setPos(np); stopPlay(); }
       else setPos(np);
     }
+    walkPhase = (walkPhase + dt * 0.2) % 1;
     lastT = t;
     controls.update();
     ctl2.update();
