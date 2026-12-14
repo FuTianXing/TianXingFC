@@ -205,6 +205,8 @@
 <script>
 
 
+
+
 (function(){
   "use strict";
 
@@ -640,10 +642,10 @@
     top._head.setAttribute("cx", hx.toFixed(1));
     top._head.setAttribute("cy", hy.toFixed(1));
 
-    // 亮点正踩在哪一格：那一格的边框亮起，读它的相位
-    var cs = loopCells(pos), best = 0, bd = 1e9;
-    for (i = 0; i < n; i++){
-      var dd = (pts[i][0] - hx) * (pts[i][0] - hx) + (pts[i][1] - hy) * (pts[i][1] - hy);
+    // 亮点正踩在哪一格：在格点菱形上找最近的一格（不能用圆采样点索引格点）
+    var gpts = topGridPoints(), cs = loopCells(pos), best = 0, bd = 1e9;
+    for (i = 0; i < cs.length; i++){
+      var dd = (gpts[i][0] - hx) * (gpts[i][0] - hx) + (gpts[i][1] - hy) * (gpts[i][1] - hy);
       if (dd < bd){ bd = dd; best = i; }
     }
     var key = cs[best][0] + "," + cs[best][1];
