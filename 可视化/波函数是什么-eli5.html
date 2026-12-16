@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>波函数是什么 · 看图就懂</title>
+<style>
+  :root{
+    --bg:#0b0f17; --card:#141b26; --card2:#1b2431;
+    --ink:#e8eef7; --dim:#9fb0c6; --line:#2a3646;
+    --amber:#ffb454; --mint:#5fe0b0; --blue:#79b8ff; --rose:#ff8a8a; --violet:#c3a0ff;
+    --shadow:0 10px 40px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 700px at 80% -10%,#1b2740 0%,transparent 60%),var(--bg);
+    color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;
+    line-height:1.6;-webkit-font-smoothing:antialiased;padding-bottom:50px;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:0 20px}
+  header{padding:56px 0 26px;text-align:center}
+  .kicker{color:var(--amber);letter-spacing:.28em;font-size:13px;font-weight:700}
+  h1{font-size:clamp(36px,7vw,68px);line-height:1.1;margin:14px 0 14px;font-weight:800}
+  h1 span{background:linear-gradient(90deg,var(--amber),var(--rose));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{font-size:clamp(16px,2.4vw,21px);color:var(--dim);max-width:660px;margin:0 auto}
+  .lede b{color:var(--ink)}
+  .card{
+    background:linear-gradient(180deg,var(--card) 0%,var(--card2) 100%);
+    border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);
+    padding:28px 26px;margin:20px 0;
+  }
+  .tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.1em;padding:5px 12px;border-radius:999px;margin-bottom:10px}
+  .t1{background:#1a2a20;color:var(--mint);border:1px solid var(--mint)}
+  .t2{background:#2a2313;color:var(--amber);border:1px solid var(--amber)}
+  .t3{background:#1b2340;color:var(--blue);border:1px solid var(--blue)}
+  .t4{background:#251d33;color:var(--violet);border:1px solid var(--violet)}
+  h2{font-size:clamp(21px,3.2vw,30px);font-weight:800;margin-bottom:4px}
+  .sub{color:var(--dim);font-size:14px;margin-bottom:16px}
+  svg{display:block;width:100%;height:auto}
+  svg text{paint-order:stroke fill;stroke:#141b26;stroke-width:5px;stroke-linejoin:round}
+  .cap{color:var(--dim);font-size:14px;margin-top:14px;text-align:center}
+  .cap b{color:var(--ink)}
+  .chips{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:8px 0 14px}
+  .chip{border:1px solid var(--line);background:#0e1520;border-radius:14px;padding:12px 18px;font-size:14px;color:var(--dim);min-width:170px;text-align:center}
+  .chip b{color:var(--ink);display:block;margin-bottom:2px;font-size:16px}
+  .foot{text-align:center;color:#63758c;font-size:12px;margin-top:26px;line-height:1.9}
+  .foot .big{color:var(--ink);font-size:18px;font-weight:700;margin-bottom:4px}
+  .spin{transform-origin:565px 135px;animation:spin 6s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">看图就懂 · 一张地图</div>
+  <h1>波函数<span>是什么</span></h1>
+  <p class="lede">不是小球，也不是公式。<br>它是一张铺满空间的<b>小指针地图</b>。</p>
+</header>
+
+<section class="card">
+  <div class="tag t1">先认识一根小指针</div>
+  <h2>每个点上，都有一根小指针</h2>
+  <p class="sub">指针指的方向，叫「朝向」。</p>
+  <svg viewBox="0 0 600 220" aria-label="一根小指针">
+    <circle cx="300" cy="110" r="82" fill="#0e1520" stroke="#2a3646" stroke-width="2"/>
+    <line x1="300" y1="110" x2="357" y2="63" stroke="#ffb454" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="357" cy="63" r="7" fill="#ffb454"/>
+    <text x="374" y="58" fill="#ffb454" font-size="20" font-weight="700">朝向</text>
+    <text x="300" y="206" fill="#9fb0c6" font-size="15" text-anchor="middle">一根小指针：圆盘 + 指向</text>
+  </svg>
+  <p class="cap">地图上画的是<b>朝向</b>，不是那根飞快转的时钟指针。</p>
+</section>
+
+<section class="card">
+  <div class="tag t2">整片小指针</div>
+  <h2>波函数 = 一张小指针地图</h2>
+  <p class="sub">哪里对齐、哪里散乱、朝哪边偏——一眼看完。</p>
+  <svg id="map" viewBox="0 0 800 360" aria-label="小指针地图"></svg>
+  <p class="cap">左边指针<b>对齐</b>（机会大），右边<b>散乱</b>（机会小）。</p>
+</section>
+
+<section class="card">
+  <div class="tag t1">读法一</div>
+  <h2>停在哪</h2>
+  <p class="sub">看一小片里，指针有多齐。</p>
+  <svg id="win" viewBox="0 0 800 280" aria-label="对齐与散乱的窗口"></svg>
+  <p class="cap">指针越齐 → 平均箭头越长 → <b>份额越大</b> → 在那里找到它的机会越大。</p>
+</section>
+
+<section class="card">
+  <div class="tag t2">读法二</div>
+  <h2>往哪走</h2>
+  <p class="sub">看相邻两点的朝向差。</p>
+  <svg id="slope" viewBox="0 0 800 280" aria-label="朝向差与坡"></svg>
+  <p class="cap">相邻朝向差 = <b>坡</b>；坡指的方向，就是它<b>往哪走</b>。</p>
+</section>
+
+<section class="card">
+  <div class="tag t3">读法三</div>
+  <h2>几个粒子</h2>
+  <p class="sub">沿一条闭合路线走一圈，数指针转了几整圈。</p>
+  <svg id="loop" viewBox="0 0 800 320" aria-label="闭合回路与绕数"></svg>
+  <p class="cap">绕一圈转满 <b>1 整圈</b> → 绕数 = 1 → <b>一个粒子</b>（也决定电荷）。</p>
+</section>
+
+<section class="card">
+  <div class="tag t4">还有一件事</div>
+  <h2>整张图会整体转</h2>
+  <p class="sub">这跟「对齐程度」是两回事。</p>
+  <svg id="spin" viewBox="0 0 800 240" aria-label="相干与整体转"></svg>
+  <p class="cap"><b>相干</b> = 地图上指针齐不齐；<b>整体转</b> = 整张图一起转（时间演化，快慢由质量定）。</p>
+</section>
+
+<footer class="foot">
+  <div class="chips">
+    <div class="chip"><b>齐不齐</b>→ 停在哪</div>
+    <div class="chip"><b>朝向差</b>→ 往哪走</div>
+    <div class="chip"><b>转几圈</b>→ 几个粒子</div>
+  </div>
+  <div class="big">波函数 = 小指针地图。</div>
+  <div>天行新学直观讲法 · 配套：波函数 / 实轴方向场 / 物质场相位</div>
+</footer>
+
+</div>
+<script>
+(function(){
+  const NS = 'http://www.w3.org/2000/svg';
+  function el(name, attrs, parent){
+    const e = document.createElementNS(NS, name);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function ptr(parent, cx, cy, r, deg, color, lw){
+    lw = lw || 3;
+    el('circle', {cx:cx, cy:cy, r:r, fill:'#0e1520', stroke:'#2a3646', 'stroke-width':2}, parent);
+    const a = deg * Math.PI / 180;
+    const x = cx + r * Math.cos(a), y = cy - r * Math.sin(a);
+    el('line', {x1:cx, y1:cy, x2:x, y2:y, stroke:color, 'stroke-width':lw, 'stroke-linecap':'round'}, parent);
+    el('circle', {cx:x, cy:y, r:lw*0.9, fill:color}, parent);
+  }
+  function rnd(seed){
+    const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  }
+  function txt(parent, x, y, s, fill, size, anchor, weight){
+    const t = el('text', {x:x, y:y, fill:fill, 'font-size':size || 15, 'text-anchor':anchor || 'start'}, parent);
+    if (weight) t.setAttribute('font-weight', weight);
+    t.textContent = s;
+    return t;
+  }
+
+  // 1. 小指针地图
+  (function(){
+    const svg = document.getElementById('map');
+    const cols = 12, rows = 8, x0 = 60, y0 = 60, dx = 60, dy = 35;
+    el('line', {x1:420, y1:24, x2:420, y2:340, stroke:'#2a3646', 'stroke-width':2, 'stroke-dasharray':'6 8'}, svg);
+    txt(svg, 205, 34, '对齐 → 机会大', '#5fe0b0', 16, 'middle', 700);
+    txt(svg, 610, 34, '散乱 → 机会小', '#9fb0c6', 16, 'middle', 700);
+    for (let j = 0; j < rows; j++){
+      for (let i = 0; i < cols; i++){
+        const cx = x0 + i * dx, cy = y0 + j * dy;
+        if (i < 6){
+          const deg = -30 + (rnd(i * 7 + j * 13) - 0.5) * 8;
+          ptr(svg, cx, cy, 12, deg, '#5fe0b0', 2.6);
+        } else {
+          const deg = rnd(i * 3 + j * 5) * 360;
+          ptr(svg, cx, cy, 12, deg, '#79b8ff', 2.6);
+        }
+      }
+    }
+  })();
+
+  // 2. 停在哪：对齐 vs 散乱
+  (function(){
+    const svg = document.getElementById('win');
+    el('rect', {x:50, y:25, width:330, height:220, rx:18, fill:'#0e1520', stroke:'#2a3646', 'stroke-width':2}, svg);
+    el('rect', {x:420, y:25, width:330, height:220, rx:18, fill:'#0e1520', stroke:'#2a3646', 'stroke-width':2}, svg);
+    txt(svg, 80, 52, '对齐 → 份额大', '#5fe0b0', 16, 'start', 700);
+    txt(svg, 450, 52, '散乱 → 份额小', '#9fb0c6', 16, 'start', 700);
+    const xs = [155, 215, 275], ys = [80, 120, 160];
+    for (const x of xs) for (const y of ys) ptr(svg, x, y, 14, 30, '#5fe0b0', 2.8);
+    const rndAngles = [10, 120, 250, 80, 200, 320, 40, 160, 290];
+    let k = 0;
+    for (const x of [525, 585, 645]) for (const y of ys) ptr(svg, x, y, 14, rndAngles[k++], '#79b8ff', 2.8);
+    // 平均箭头
+    el('line', {x1:170, y1:210, x2:222, y2:180, stroke:'#5fe0b0', 'stroke-width':5, 'stroke-linecap':'round'}, svg);
+    el('circle', {cx:222, cy:180, r:5, fill:'#5fe0b0'}, svg);
+    txt(svg, 128, 234, '平均箭头长', '#5fe0b0', 13, 'start');
+    el('line', {x1:585, y1:210, x2:592, y2:198, stroke:'#79b8ff', 'stroke-width':5, 'stroke-linecap':'round'}, svg);
+    el('circle', {cx:592, cy:198, r:4, fill:'#79b8ff'}, svg);
+    txt(svg, 540, 234, '平均箭头短', '#9fb0c6', 13, 'start');
+  })();
+
+  // 3. 往哪走：朝向差
+  (function(){
+    const svg = document.getElementById('slope');
+    el('rect', {x:60, y:25, width:680, height:220, rx:18, fill:'#0e1520', stroke:'#2a3646', 'stroke-width':2}, svg);
+    txt(svg, 88, 54, '相邻朝向差 = 坡', '#ffb454', 16, 'start', 700);
+    const xs = [130, 230, 330, 430, 530, 630];
+    const degs = [0, 15, 30, 45, 60, 75];
+    for (let i = 0; i < xs.length; i++) ptr(svg, xs[i], 110, 24, degs[i], '#ffb454', 3.4);
+    el('line', {x1:150, y1:196, x2:640, y2:196, stroke:'#ffb454', 'stroke-width':6, 'stroke-linecap':'round'}, svg);
+    el('path', {d:'M640 196 L622 184 L622 208 Z', fill:'#ffb454'}, svg);
+    txt(svg, 395, 232, '往哪走', '#ffb454', 15, 'middle', 700);
+  })();
+
+  // 4. 几个粒子：闭合回路与绕数
+  (function(){
+    const svg = document.getElementById('loop');
+    el('rect', {x:100, y:15, width:600, height:290, rx:20, fill:'#0e1520', stroke:'#2a3646', 'stroke-width':2}, svg);
+    txt(svg, 400, 48, '沿闭合路线走一圈', '#9fb0c6', 15, 'middle');
+    const cx = 400, cy = 165, R = 96, N = 10;
+    el('circle', {cx:cx, cy:cy, r:R, fill:'none', stroke:'#2a3646', 'stroke-width':2, 'stroke-dasharray':'5 7'}, svg);
+    for (let k = 0; k < N; k++){
+      const phi = k * 360 / N;
+      const a = phi * Math.PI / 180;
+      const px = cx + R * Math.cos(a), py = cy - R * Math.sin(a);
+      ptr(svg, px, py, 14, phi, '#79b8ff', 2.8);
+    }
+    txt(svg, 400, 160, '绕数 = 1', '#e8eef7', 28, 'middle', 800);
+    txt(svg, 400, 192, '绕一圈转满 1 整圈', '#9fb0c6', 14, 'middle');
+  })();
+
+  // 5. 整体转：相干 vs 时间演化
+  (function(){
+    const svg = document.getElementById('spin');
+    el('rect', {x:50, y:20, width:330, height:200, rx:18, fill:'#0e1520', stroke:'#2a3646', 'stroke-width':2}, svg);
+    el('rect', {x:420, y:20, width:330, height:200, rx:18, fill:'#0e1520', stroke:'#2a3646', 'stroke-width':2}, svg);
+    txt(svg, 80, 48, '相干：看齐不齐', '#5fe0b0', 16, 'start', 700);
+    txt(svg, 450, 48, '整体转：时间演化', '#c3a0ff', 16, 'start', 700);
+    for (const x of [155, 215, 275]) for (const y of [90, 135, 180]) ptr(svg, x, y, 13, 30, '#5fe0b0', 2.6);
+    // 右侧：中央一根指针 + 旋转箭头
+    ptr(svg, 565, 135, 30, 30, '#c3a0ff', 3.4);
+    const g = el('g', {class:'spin'}, svg);
+    el('path', {d:'M565 70 A65 65 0 0 1 630 135', fill:'none', stroke:'#c3a0ff', 'stroke-width':4, 'stroke-linecap':'round'}, g);
+    el('path', {d:'M630 135 L622 118 L640 116 Z', fill:'#c3a0ff'}, g);
+    el('path', {d:'M565 200 A65 65 0 0 1 500 135', fill:'none', stroke:'#c3a0ff', 'stroke-width':4, 'stroke-linecap':'round'}, g);
+    el('path', {d:'M500 135 L508 152 L490 154 Z', fill:'#c3a0ff'}, g);
+    txt(svg, 565, 215, '快慢由质量定', '#9fb0c6', 13, 'middle');
+  })();
+})();
+</script>
+</body>
+</html>
