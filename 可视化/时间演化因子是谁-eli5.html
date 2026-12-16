@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>时间演化因子是谁 · 看图就懂</title>
+<style>
+  :root{
+    --bg:#0b0f17; --card:#141b26; --card2:#1b2431;
+    --ink:#e8eef7; --dim:#9fb0c6; --line:#2a3646;
+    --amber:#ffb454; --mint:#5fe0b0; --blue:#79b8ff; --rose:#ff8a8a; --violet:#c3a0ff;
+    --shadow:0 10px 40px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 700px at 80% -10%,#1b2740 0%,transparent 60%),var(--bg);
+    color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;
+    line-height:1.6;-webkit-font-smoothing:antialiased;padding-bottom:50px;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:0 20px}
+  header{padding:56px 0 26px;text-align:center}
+  .kicker{color:var(--amber);letter-spacing:.28em;font-size:13px;font-weight:700}
+  h1{font-size:clamp(34px,6.5vw,62px);line-height:1.15;margin:14px 0 14px;font-weight:800}
+  h1 span{background:linear-gradient(90deg,var(--amber),var(--rose));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{font-size:clamp(16px,2.4vw,21px);color:var(--dim);max-width:680px;margin:0 auto}
+  .lede b{color:var(--ink)}
+  .card{
+    background:linear-gradient(180deg,var(--card) 0%,var(--card2) 100%);
+    border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);
+    padding:28px 26px;margin:20px 0;
+  }
+  .tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.1em;padding:5px 12px;border-radius:999px;margin-bottom:10px}
+  .t1{background:#1a2a20;color:var(--mint);border:1px solid var(--mint)}
+  .t2{background:#2a2313;color:var(--amber);border:1px solid var(--amber)}
+  .t3{background:#1b2340;color:var(--blue);border:1px solid var(--blue)}
+  .t4{background:#251d33;color:var(--violet);border:1px solid var(--violet)}
+  h2{font-size:clamp(21px,3.2vw,30px);font-weight:800;margin-bottom:4px}
+  .sub{color:var(--dim);font-size:14px;margin-bottom:16px}
+  svg{display:block;width:100%;height:auto}
+  svg text{paint-order:stroke fill;stroke:#141b26;stroke-width:5px;stroke-linejoin:round}
+  .cap{color:var(--dim);font-size:14px;margin-top:14px;text-align:center}
+  .cap b{color:var(--ink)}
+  .three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .box{background:#0e1520;border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+  .box-title{font-size:17px;font-weight:800;margin-bottom:10px}
+  .box-title.mint{color:var(--mint)}
+  .box-title.blue{color:var(--blue)}
+  .box-title.amber{color:var(--amber)}
+  .row{font-size:14px;color:var(--dim);padding:6px 0;border-top:1px dashed #24303f}
+  .row b{color:var(--ink)}
+  .chips{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:8px 0 14px}
+  .chip{border:1px solid var(--line);background:#0e1520;border-radius:14px;padding:12px 18px;font-size:14px;color:var(--dim);min-width:200px;text-align:center}
+  .chip b{color:var(--ink);display:block;margin-bottom:2px;font-size:16px}
+  .foot{text-align:center;color:#63758c;font-size:12px;margin-top:26px;line-height:1.9}
+  .foot .big{color:var(--ink);font-size:18px;font-weight:700;margin-bottom:4px}
+  @media(max-width:680px){.three{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">看图就懂 · 三只钟，别认错</div>
+  <h1>时间演化因子<span>是谁</span></h1>
+  <p class="lede">波函数里那个 <b>e<sup>−iEt/ħ</sup></b> 的相位，<br>不是时钟，也不是空间里的坡。<br>它是粒子自己的<b>物质场相位</b>。</p>
+</header>
+
+<section class="card">
+  <div class="tag t1">先认三只钟</div>
+  <h2>三根指针，别认错</h2>
+  <p class="sub">它们长得像，管的事完全不同。</p>
+  <svg id="three" viewBox="0 0 800 280" aria-label="三只钟"></svg>
+  <p class="cap">时间演化因子认的是<b>第三只</b>：物质场相位 φ_matter。</p>
+</section>
+
+<section class="card">
+  <div class="tag t2">它有多快</div>
+  <h2>质量越大，转得越快</h2>
+  <p class="sub">速率 ω₀ = mc²/ħ。</p>
+  <svg id="mass" viewBox="0 0 800 260" aria-label="质量决定快慢"></svg>
+  <p class="cap">不是越重越慢：<b>质量越大，这只钟转得越快</b>。</p>
+</section>
+
+<section class="card">
+  <div class="tag t3">为什么单看看不出</div>
+  <h2>整体相位：单看读不出</h2>
+  <p class="sub">只有相对相位差，才有物理后果。</p>
+  <svg id="obs" viewBox="0 0 800 260" aria-label="整体相位与相对差"></svg>
+  <p class="cap">整体相位不可观测；<b>相对差</b>才显形（中微子振荡、Zitterbewegung 2ω₀）。</p>
+</section>
+
+<section class="card">
+  <div class="tag t4">它住在哪</div>
+  <h2>闭合驻波：α 场当载体</h2>
+  <p class="sub">工作假设（P3-51 候选 A，条件性命题级，非基准）。</p>
+  <svg id="loop" viewBox="0 0 800 320" aria-label="闭合驻波载体"></svg>
+  <p class="cap">物质场相位的构型由<b>实轴方向场的闭合驻波</b>承载；锚核提供可数性与定域接合。</p>
+</section>
+
+<section class="card">
+  <div class="tag t1">一句话分清</div>
+  <h2>三只钟，各管什么</h2>
+  <p class="sub">别把时间演化因子认给前两只。</p>
+  <div class="three">
+    <div class="box">
+      <div class="box-title mint">时钟 θ</div>
+      <div class="row">速率 <b>ω_P</b></div>
+      <div class="row">全宇宙同步</div>
+      <div class="row">是时间本身</div>
+      <div class="row"><b>不是</b>时间演化因子</div>
+    </div>
+    <div class="box">
+      <div class="box-title blue">实轴朝向 α</div>
+      <div class="row">空间里的朝向</div>
+      <div class="row">相邻差 → <b>波矢</b></div>
+      <div class="row">管“往哪走”</div>
+      <div class="row"><b>不是</b>时间演化因子</div>
+    </div>
+    <div class="box">
+      <div class="box-title amber">物质场相位 φ_matter</div>
+      <div class="row">速率 <b>ω₀ = mc²/ħ</b></div>
+      <div class="row">由质量定</div>
+      <div class="row">整体相位</div>
+      <div class="row"><b>就是</b>时间演化因子</div>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="chips">
+    <div class="chip"><b>时间演化因子</b>物质场相位 φ_matter</div>
+    <div class="chip"><b>不是</b>时钟 θ / 空间朝向 α</div>
+  </div>
+  <div class="big">e<sup>−iEt/ħ</sup> = 粒子自己的物质场相位在转。</div>
+  <div>天行新学直观讲法 · 配套：波函数 / 物质场相位 / 实轴方向场</div>
+</footer>
+
+</div>
+<script>
+(function(){
+  const NS = 'http://www.w3.org/2000/svg';
+  function el(name, attrs, parent){
+    const e = document.createElementNS(NS, name);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function txt(parent, x, y, s, fill, size, anchor, weight){
+    const t = el('text', {x:x, y:y, fill:fill, 'font-size':size || 15, 'text-anchor':anchor || 'start'}, parent);
+    if (weight) t.setAttribute('font-weight', weight);
+    t.textContent = s;
+    return t;
+  }
+  function ptr(parent, cx, cy, r, deg, color, lw){
+    lw = lw || 2.8;
+    el('circle', {cx:cx, cy:cy, r:r, fill:'#0e1520', stroke:'#2a3646', 'stroke-width':2}, parent);
+    const a = deg * Math.PI / 180;
+    const x = cx + r * Math.cos(a), y = cy - r * Math.sin(a);
+    el('line', {x1:cx, y1:cy, x2:x, y2:y, stroke:color, 'stroke-width':lw, 'stroke-linecap':'round'}, parent);
+    el('circle', {cx:x, cy:y, r:lw * 0.9, fill:color}, parent);
+  }
+  function arrow(parent, x, y, len, deg, color, lw){
+    lw = lw || 3.4;
+    const a = deg * Math.PI / 180;
+    const tx = x + len * Math.cos(a), ty = y - len * Math.sin(a);
+    el('line', {x1:x, y1:y, x2:tx, y2:ty, stroke:color, 'stroke-width':lw, 'stroke-linecap':'round'}, parent);
+    el('circle', {cx:tx, cy:ty, r:lw * 0.95, fill:color}, parent);
+  }
+
+  // 1. 三只钟
+  (function(){
+    const svg = document.getElementById('three');
+    // 三个面板
+    const panels = [
+      {x:30, title:'时钟 θ', color:'#5fe0b0', sub:'时间本身'},
+      {x:285, title:'空间 α', color:'#79b8ff', sub:'往哪走'},
+      {x:540, title:'物质场 φ_matter', color:'#ffb454', sub:'时间演化'}
+    ];
+    for (const p of panels){
+      el('rect', {x:p.x, y:20, width:230, height:230, rx:18, fill:'#0e1520', stroke:'#2a3646', 'stroke-width':2}, svg);
+      txt(svg, p.x + 115, 52, p.title, p.color, 17, 'middle', 800);
+      txt(svg, p.x + 115, 228, p.sub, '#9fb0c6', 14, 'middle');
+    }
+    // 面板1：三只同步的钟
+    for (const x of [85, 145, 205]) ptr(svg, x, 125, 20, 45, '#5fe0b0', 3.0);
+    // 面板2：空间里朝向不同
+    const angs = [0, 20, 40, 60];
+    for (let i = 0; i < 4; i++) ptr(svg, 330 + i * 45, 125, 18, angs[i], '#79b8ff', 2.8);
+    // 面板3：粒子自己的一只钟
+    el('circle', {cx:655, cy:125, r:42, fill:'none', stroke:'#2a3646', 'stroke-width':2, 'stroke-dasharray':'4 6'}, svg);
+    arrow(svg, 655, 125, 32, 35, '#ffb454', 3.8);
+    el('path', {d:'M 700 125 A 45 45 0 0 0 655 80', fill:'none', stroke:'#c3a0ff', 'stroke-width':3.5, 'stroke-linecap':'round'}, svg);
+    el('path', {d:'M 655 80 l -3 13 l 13 -3 z', fill:'#c3a0ff'}, svg);
+  })();
+
+  // 2. 质量决定快慢
+  (function(){
+    const svg = document.getElementById('mass');
+    el('rect', {x:50, y:20, width:700, height:220, rx:18, fill:'#0e1520', stroke:'#2a3646', 'stroke-width':2}, svg);
+    // 轻粒子：慢
+    el('circle', {cx:240, cy:130, r:24, fill:'none', stroke:'#2a3646', 'stroke-width':2, 'stroke-dasharray':'4 6'}, svg);
+    arrow(svg, 240, 130, 18, 35, '#79b8ff', 3.2);
+    txt(svg, 240, 85, '质量小', '#79b8ff', 15, 'middle', 700);
+    txt(svg, 240, 205, '转得慢', '#9fb0c6', 14, 'middle');
+    // 重粒子：快
+    el('circle', {cx:560, cy:130, r:40, fill:'none', stroke:'#2a3646', 'stroke-width':2, 'stroke-dasharray':'4 6'}, svg);
+    arrow(svg, 560, 130, 30, 35, '#ffb454', 4.0);
+    el('path', {d:'M 615 130 A 55 55 0 0 0 560 75', fill:'none', stroke:'#c3a0ff', 'stroke-width':3.5, 'stroke-linecap':'round'}, svg);
+    el('path', {d:'M 560 75 l -3 14 l 14 -3 z', fill:'#c3a0ff'}, svg);
+    txt(svg, 560, 85, '质量大', '#ffb454', 15, 'middle', 700);
+    txt(svg, 560, 210, '转得快', '#9fb0c6', 14, 'middle');
+    // 中间公式
+    txt(svg, 400, 140, 'ω₀ = mc²/ħ', '#e8eef7', 20, 'middle', 800);
+  })();
+
+  // 3. 整体相位与相对差
+  (function(){
+    const svg = document.getElementById('obs');
+    el('rect', {x:50, y:20, width:330, height:220, rx:18, fill:'#0e1520', stroke:'#2a3646', 'stroke-width':2}, svg);
+    el('rect', {x:420, y:20, width:330, height:220, rx:18, fill:'#0e1520', stroke:'#2a3646', 'stroke-width':2}, svg);
+    txt(svg, 80, 52, '单看：整体转', '#9fb0c6', 16, 'start', 700);
+    txt(svg, 450, 52, '对表：相对差', '#5fe0b0', 16, 'start', 700);
+    // 左：一只钟 + 读数被划掉
+    el('circle', {cx:215, cy:130, r:48, fill:'none', stroke:'#2a3646', 'stroke-width':2, 'stroke-dasharray':'4 6'}, svg);
+    arrow(svg, 215, 130, 36, 35, '#9fb0c6', 3.4);
+    el('line', {x1:145, y1:185, x2:285, y2:185, stroke:'#ff8a8a', 'stroke-width':3}, svg);
+    txt(svg, 215, 218, '整体相位读不出', '#9fb0c6', 13, 'middle');
+    // 右：两只钟，快慢略不同 → 差
+    el('circle', {cx:520, cy:130, r:30, fill:'none', stroke:'#2a3646', 'stroke-width':2, 'stroke-dasharray':'4 6'}, svg);
+    arrow(svg, 520, 130, 22, 35, '#5fe0b0', 3.2);
+    el('circle', {cx:650, cy:130, r:30, fill:'none', stroke:'#2a3646', 'stroke-width':2, 'stroke-dasharray':'4 6'}, svg);
+    arrow(svg, 650, 130, 22, 75, '#ffb454', 3.2);
+    txt(svg, 585, 180, '差', '#ffb454', 18, 'middle', 800);
+    txt(svg, 585, 218, '相对差才显形', '#5fe0b0', 13, 'middle');
+  })();
+
+  // 4. 闭合驻波载体
+  (function(){
+    const svg = document.getElementById('loop');
+    el('rect', {x:50, y:20, width:700, height:280, rx:18, fill:'#0e1520', stroke:'#2a3646', 'stroke-width':2}, svg);
+    txt(svg, 400, 48, 'α 场闭合驻波（载体）', '#5fe0b0', 17, 'middle', 800);
+    const cx = 400, cy = 170, R = 92, N = 10;
+    el('circle', {cx:cx, cy:cy, r:R, fill:'none', stroke:'#2a3646', 'stroke-width':2, 'stroke-dasharray':'5 7'}, svg);
+    for (let k = 0; k < N; k++){
+      const phi = k * 360 / N;
+      const a = phi * Math.PI / 180;
+      const px = cx + R * Math.cos(a), py = cy - R * Math.sin(a);
+      ptr(svg, px, py, 12, phi, '#79b8ff', 2.6);
+    }
+    arrow(svg, cx, cy, 38, 35, '#ffb454', 3.8);
+    txt(svg, 448, 158, 'φ_matter', '#ffb454', 16, 'start', 700);
+    txt(svg, 400, 290, '锚核锁定 → 可数、定域', '#9fb0c6', 13, 'middle');
+  })();
+})();
+</script>
+</body>
+</html>
