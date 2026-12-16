@@ -45,8 +45,15 @@
   .chip b{color:var(--ink);display:block;margin-bottom:2px;font-size:16px}
   .foot{text-align:center;color:#63758c;font-size:12px;margin-top:26px;line-height:1.9}
   .foot .big{color:var(--ink);font-size:18px;font-weight:700;margin-bottom:4px}
-  .spin{transform-origin:565px 135px;animation:spin 6s linear infinite}
+  .spin{transform-box:view-box;transform-origin:565px 135px;animation:spin 6s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){.spin{animation:none}}
+  @media(max-width:620px){
+    header{padding:40px 0 18px}
+    .card{padding:20px 16px;border-radius:18px}
+    .chips{gap:10px}
+    .chip{min-width:150px;padding:10px 14px}
+  }
 </style>
 </head>
 <body>
