@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>波函数的两半 · 看图就懂</title>
+<style>
+  :root{
+    --bg:#0b0f17; --card:#141b26; --card2:#1b2431;
+    --ink:#e8eef7; --dim:#9fb0c6; --line:#2a3646;
+    --amber:#ffb454; --mint:#5fe0b0; --blue:#79b8ff; --rose:#ff8a8a; --violet:#c3a0ff;
+    --shadow:0 10px 40px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 700px at 80% -10%,#1b2740 0%,transparent 60%),var(--bg);
+    color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;
+    line-height:1.6;-webkit-font-smoothing:antialiased;padding-bottom:50px;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:0 20px}
+  header{padding:56px 0 26px;text-align:center}
+  .kicker{color:var(--amber);letter-spacing:.28em;font-size:13px;font-weight:700}
+  h1{font-size:clamp(36px,7vw,68px);line-height:1.1;margin:14px 0 14px;font-weight:800}
+  h1 span{background:linear-gradient(90deg,var(--amber),var(--rose));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{font-size:clamp(16px,2.4vw,21px);color:var(--dim);max-width:660px;margin:0 auto}
+  .lede b{color:var(--ink)}
+  .card{
+    background:linear-gradient(180deg,var(--card) 0%,var(--card2) 100%);
+    border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);
+    padding:28px 26px;margin:20px 0;
+  }
+  .tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.1em;padding:5px 12px;border-radius:999px;margin-bottom:10px}
+  .t1{background:#1a2a20;color:var(--mint);border:1px solid var(--mint)}
+  .t2{background:#2a2313;color:var(--amber);border:1px solid var(--amber)}
+  .t3{background:#1b2340;color:var(--blue);border:1px solid var(--blue)}
+  .t4{background:#251d33;color:var(--violet);border:1px solid var(--violet)}
+  h2{font-size:clamp(21px,3.2vw,30px);font-weight:800;margin-bottom:4px}
+  .sub{color:var(--dim);font-size:14px;margin-bottom:16px}
+  svg{display:block;width:100%;height:auto}
+  svg text{paint-order:stroke fill;stroke:#141b26;stroke-width:5px;stroke-linejoin:round}
+  .cap{color:var(--dim);font-size:14px;margin-top:14px;text-align:center}
+  .cap b{color:var(--ink)}
+  .chips{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:8px 0 14px}
+  .chip{border:1px solid var(--line);background:#0e1520;border-radius:14px;padding:12px 18px;font-size:14px;color:var(--dim);min-width:190px;text-align:center}
+  .chip b{color:var(--ink);display:block;margin-bottom:2px;font-size:16px}
+  .foot{text-align:center;color:#63758c;font-size:12px;margin-top:26px;line-height:1.9}
+  .foot .big{color:var(--ink);font-size:18px;font-weight:700;margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">看图就懂 · 一根箭头的两件事</div>
+  <h1>波函数的<span>两半</span></h1>
+  <p class="lede">一根箭头，既有长度，也有方向。<br>波函数就是一片这样的箭头。</p>
+</header>
+
+<section class="card">
+  <div class="tag t1">先看一根箭头</div>
+  <h2>长度 + 方向 = 一个复数</h2>
+  <p class="sub">同一个箭头，两半写在一起。</p>
+  <svg id="plane" viewBox="0 0 600 300" aria-label="复平面上的箭头"></svg>
+  <p class="cap">每个点都有一根箭头：<b>长度</b>和<b>方向</b>。</p>
+</section>
+
+<section class="card">
+  <div class="tag t2">第一半</div>
+  <h2>长度 → 停在哪</h2>
+  <p class="sub">箭头越长，这一带的份额越大。</p>
+  <svg id="len" viewBox="0 0 800 340" aria-label="箭头长度与份额"></svg>
+  <p class="cap"><b>长度平方 = 份额</b>：哪里箭头长，哪里找到它的机会大。</p>
+</section>
+
+<section class="card">
+  <div class="tag t3">第二半</div>
+  <h2>方向 → 往哪走</h2>
+  <p class="sub">看相邻两根箭头的朝向差。</p>
+  <svg id="dir" viewBox="0 0 800 360" aria-label="朝向差与坡"></svg>
+  <p class="cap">相邻朝向差 = <b>坡</b>；坡越陡，波走得越快。</p>
+</section>
+
+<section class="card">
+  <div class="tag t4">两半合在一起</div>
+  <h2>同一根箭头的两个读数</h2>
+  <p class="sub">长度写“多少”，方向写“往哪走”。</p>
+  <svg id="both" viewBox="0 0 800 360" aria-label="长度与方向合一"></svg>
+  <p class="cap">不是两根箭头，是<b>同一根</b>的两半。</p>
+</section>
+
+<section class="card">
+  <div class="tag t1">小提醒</div>
+  <h2>朝向差才看得见</h2>
+  <p class="sub">单根箭头的绝对朝向，是看不见的。</p>
+  <svg id="note" viewBox="0 0 800 240" aria-label="绝对朝向与相邻差"></svg>
+  <p class="cap">可观测的是<b>相邻朝向差</b>，不是单根的绝对朝向。</p>
+</section>
+
+<footer class="foot">
+  <div class="chips">
+    <div class="chip"><b>长度²</b>→ 停在哪（份额）</div>
+    <div class="chip"><b>相邻朝向差</b>→ 往哪走（坡度）</div>
+  </div>
+  <div class="big">波函数 = 一片箭头：长度管“多少”，方向管“往哪走”。</div>
+  <div>天行新学直观讲法 · 配套：波函数 / 实轴方向场 / 物质场相位</div>
+</footer>
+
+</div>
+<script>
+(function(){
+  const NS = 'http://www.w3.org/2000/svg';
+  function el(name, attrs, parent){
+    const e = document.createElementNS(NS, name);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function txt(parent, x, y, s, fill, size, anchor, weight){
+    const t = el('text', {x:x, y:y, fill:fill, 'font-size':size || 15, 'text-anchor':anchor || 'start'}, parent);
+    if (weight) t.setAttribute('font-weight', weight);
+    t.textContent = s;
+    return t;
+  }
+  function arrow(parent, x, y, len, deg, color, lw){
+    lw = lw || 3.4;
+    const a = deg * Math.PI / 180;
+    const tx = x + len * Math.cos(a), ty = y - len * Math.sin(a);
+    el('line', {x1:x, y1:y, x2:tx, y2:ty, stroke:color, 'stroke-width':lw, 'stroke-linecap':'round'}, parent);
+    el('circle', {cx:tx, cy:ty, r:lw * 0.95, fill:color}, parent);
+    el('circle', {cx:x, cy:y, r:lw * 0.55, fill:'#2a3646'}, parent);
+  }
+
+  // 1. 复平面上的箭头
+  (function(){
+    const svg = document.getElementById('plane');
+    const cx = 300, cy = 170;
+    el('circle', {cx:cx, cy:cy, r:95, fill:'none', stroke:'#2a3646', 'stroke-width':2, 'stroke-dasharray':'5 7'}, svg);
+    el('line', {x1:170, y1:cy, x2:430, y2:cy, stroke:'#2a3646', 'stroke-width':2}, svg);
+    el('line', {x1:cx, y1:70, x2:cx, y2:265, stroke:'#2a3646', 'stroke-width':2}, svg);
+    const deg = 35, len = 82, a = deg * Math.PI / 180;
+    const tx = cx + len * Math.cos(a), ty = cy - len * Math.sin(a);
+    el('line', {x1:cx, y1:cy, x2:tx, y2:ty, stroke:'#ffb454', 'stroke-width':6, 'stroke-linecap':'round'}, svg);
+    el('circle', {cx:tx, cy:ty, r:6, fill:'#ffb454'}, svg);
+    // 角度弧
+    const ar = 42;
+    const ax = cx + ar * Math.cos(a), ay = cy - ar * Math.sin(a);
+    el('path', {d:'M ' + (cx + ar) + ' ' + cy + ' A ' + ar + ' ' + ar + ' 0 0 0 ' + ax + ' ' + ay, fill:'none', stroke:'#79b8ff', 'stroke-width':3}, svg);
+    txt(svg, 380, 158, '长度', '#ffb454', 18, 'start', 700);
+    txt(svg, 380, 130, '方向', '#79b8ff', 18, 'start', 700);
+    txt(svg, cx, 292, '一根箭头：长度 + 方向', '#9fb0c6', 14, 'middle');
+  })();
+
+  // 2. 长度 → 份额
+  (function(){
+    const svg = document.getElementById('len');
+    const y0 = 125, xs = [110, 180, 250, 320, 390, 460, 530, 600, 670];
+    const lens = [22, 30, 42, 58, 76, 58, 42, 30, 22];
+    el('line', {x1:80, y1:y0, x2:720, y2:y0, stroke:'#2a3646', 'stroke-width':2}, svg);
+    for (let i = 0; i < xs.length; i++) arrow(svg, xs[i], y0, lens[i], 30, '#ffb454', 4.0);
+    // 份额曲线
+    const base = 310, peak = 190, cx = 390, w = 150;
+    let d = '';
+    for (let x = 80; x <= 720; x += 8){
+      const s = Math.exp(-Math.pow((x - cx) / w, 2));
+      const y = base - s * (base - peak);
+      d += (x === 80 ? 'M ' : ' L ') + x + ' ' + y.toFixed(1);
+    }
+    el('path', {d: d, fill:'none', stroke:'#ffb454', 'stroke-width':3}, svg);
+    el('path', {d: d + ' L 720 330 L 80 330 Z', fill:'rgba(255,180,84,0.12)', stroke:'none'}, svg);
+    txt(svg, 390, 180, '机会大', '#ffb454', 15, 'middle', 700);
+    txt(svg, 100, 328, '份额 = 长度²', '#ffb454', 14, 'start');
+  })();
+
+  // 3. 方向 → 往哪走
+  (function(){
+    const svg = document.getElementById('dir');
+    el('rect', {x:50, y:20, width:700, height:320, rx:18, fill:'#0e1520', stroke:'#2a3646', 'stroke-width':2}, svg);
+    // 上排：坡缓
+    txt(svg, 80, 55, '坡缓 → 慢', '#79b8ff', 15, 'start', 700);
+    const xs = [150, 240, 330, 420, 510, 600];
+    const a1 = [0, 10, 20, 30, 40, 50];
+    for (let i = 0; i < xs.length; i++) arrow(svg, xs[i], 100, 24, a1[i], '#79b8ff', 3.2);
+    el('line', {x1:150, y1:150, x2:620, y2:150, stroke:'#79b8ff', 'stroke-width':5, 'stroke-linecap':'round'}, svg);
+    el('path', {d:'M620 150 L604 140 L604 160 Z', fill:'#79b8ff'}, svg);
+    txt(svg, 640, 155, '慢', '#79b8ff', 14, 'start');
+    // 下排：坡陡
+    txt(svg, 80, 205, '坡陡 → 快', '#79b8ff', 15, 'start', 700);
+    const a2 = [0, 30, 60, 90, 120, 150];
+    for (let i = 0; i < xs.length; i++) arrow(svg, xs[i], 250, 24, a2[i], '#79b8ff', 3.2);
+    el('line', {x1:150, y1:300, x2:620, y2:300, stroke:'#79b8ff', 'stroke-width':5, 'stroke-linecap':'round'}, svg);
+    el('path', {d:'M620 300 L604 290 L604 310 Z', fill:'#79b8ff'}, svg);
+    txt(svg, 640, 305, '快', '#79b8ff', 14, 'start');
+  })();
+
+  // 4. 两半合一
+  (function(){
+    const svg = document.getElementById('both');
+    el('rect', {x:50, y:20, width:700, height:320, rx:18, fill:'#0e1520', stroke:'#2a3646', 'stroke-width':2}, svg);
+    txt(svg, 80, 52, '长度 → 停在哪', '#ffb454', 15, 'start', 700);
+    txt(svg, 480, 52, '方向 → 往哪走', '#79b8ff', 15, 'start', 700);
+    const y0 = 155, xs = [100, 160, 220, 280, 340, 400, 460, 520, 580, 640, 700];
+    const lens = [12, 16, 22, 30, 40, 50, 40, 30, 22, 16, 12];
+    for (let i = 0; i < xs.length; i++) arrow(svg, xs[i], y0, lens[i], i * 10, '#e8eef7', 3.0);
+    // 份额曲线
+    const base = 320, peak = 230, cx = 400, w = 160;
+    let d = '';
+    for (let x = 80; x <= 720; x += 8){
+      const s = Math.exp(-Math.pow((x - cx) / w, 2));
+      const y = base - s * (base - peak);
+      d += (x === 80 ? 'M ' : ' L ') + x + ' ' + y.toFixed(1);
+    }
+    el('path', {d: d, fill:'none', stroke:'#ffb454', 'stroke-width':3}, svg);
+    el('path', {d: d + ' L 720 335 L 80 335 Z', fill:'rgba(255,180,84,0.10)', stroke:'none'}, svg);
+    txt(svg, 400, 315, '份额', '#ffb454', 14, 'middle');
+  })();
+
+  // 5. 小提醒：绝对朝向不可见，相邻差可见
+  (function(){
+    const svg = document.getElementById('note');
+    el('rect', {x:50, y:20, width:330, height:200, rx:18, fill:'#0e1520', stroke:'#2a3646', 'stroke-width':2}, svg);
+    el('rect', {x:420, y:20, width:330, height:200, rx:18, fill:'#0e1520', stroke:'#2a3646', 'stroke-width':2}, svg);
+    txt(svg, 80, 50, '单看一根', '#9fb0c6', 16, 'start', 700);
+    txt(svg, 450, 50, '看相邻两根', '#5fe0b0', 16, 'start', 700);
+    el('circle', {cx:215, cy:130, r:55, fill:'none', stroke:'#2a3646', 'stroke-width':2, 'stroke-dasharray':'4 6'}, svg);
+    arrow(svg, 215, 130, 45, 35, '#9fb0c6', 3.2);
+    txt(svg, 215, 205, '绝对朝向看不见', '#9fb0c6', 13, 'middle');
+    arrow(svg, 580, 150, 46, 20, '#5fe0b0', 3.4);
+    arrow(svg, 580, 150, 46, 60, '#5fe0b0', 3.4);
+    const a1 = 20 * Math.PI / 180, a2 = 60 * Math.PI / 180, ar = 30;
+    const sx = 580 + ar * Math.cos(a1), sy = 150 - ar * Math.sin(a1);
+    const ex = 580 + ar * Math.cos(a2), ey = 150 - ar * Math.sin(a2);
+    el('path', {d:'M ' + sx.toFixed(1) + ' ' + sy.toFixed(1) + ' A ' + ar + ' ' + ar + ' 0 0 0 ' + ex.toFixed(1) + ' ' + ey.toFixed(1), fill:'none', stroke:'#ffb454', 'stroke-width':3}, svg);
+    txt(svg, 632, 118, '差', '#ffb454', 16, 'start', 700);
+    txt(svg, 580, 205, '朝向差才看得见', '#5fe0b0', 13, 'middle');
+  })();
+})();
+</script>
+</body>
+</html>
