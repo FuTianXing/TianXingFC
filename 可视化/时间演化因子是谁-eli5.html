@@ -54,6 +54,12 @@
   .foot{text-align:center;color:#63758c;font-size:12px;margin-top:26px;line-height:1.9}
   .foot .big{color:var(--ink);font-size:18px;font-weight:700;margin-bottom:4px}
   @media(max-width:680px){.three{grid-template-columns:1fr}}
+  @media(max-width:620px){
+    header{padding:40px 0 18px}
+    .card{padding:20px 16px;border-radius:18px}
+    .chips{gap:10px}
+    .chip{min-width:150px;padding:10px 14px}
+  }
 </style>
 </head>
 <body>
@@ -208,7 +214,7 @@
     el('path', {d:'M 615 130 A 55 55 0 0 0 560 75', fill:'none', stroke:'#c3a0ff', 'stroke-width':3.5, 'stroke-linecap':'round'}, svg);
     el('path', {d:'M 560 75 l -3 14 l 14 -3 z', fill:'#c3a0ff'}, svg);
     txt(svg, 560, 85, '质量大', '#ffb454', 15, 'middle', 700);
-    txt(svg, 560, 210, '转得快', '#9fb0c6', 14, 'middle');
+    txt(svg, 560, 205, '转得快', '#9fb0c6', 14, 'middle');
     // 中间公式
     txt(svg, 400, 140, 'ω₀ = mc²/ħ', '#e8eef7', 20, 'middle', 800);
   })();
