@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实轴方向场与物质场相位 · 看图就懂</title>
+<style>
+  :root{
+    --bg:#0b0f17; --card:#141b26; --card2:#1b2431;
+    --ink:#e8eef7; --dim:#9fb0c6; --line:#2a3646;
+    --amber:#ffb454; --mint:#5fe0b0; --blue:#79b8ff; --rose:#ff8a8a; --violet:#c3a0ff;
+    --shadow:0 10px 40px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 700px at 80% -10%,#1b2740 0%,transparent 60%),var(--bg);
+    color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;
+    line-height:1.6;-webkit-font-smoothing:antialiased;padding-bottom:50px;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:0 20px}
+  header{padding:56px 0 26px;text-align:center}
+  .kicker{color:var(--amber);letter-spacing:.28em;font-size:13px;font-weight:700}
+  h1{font-size:clamp(30px,5.5vw,56px);line-height:1.15;margin:14px 0 14px;font-weight:800}
+  h1 span{background:linear-gradient(90deg,var(--amber),var(--rose));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{font-size:clamp(16px,2.4vw,21px);color:var(--dim);max-width:680px;margin:0 auto}
+  .lede b{color:var(--ink)}
+  .card{
+    background:linear-gradient(180deg,var(--card) 0%,var(--card2) 100%);
+    border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);
+    padding:28px 26px;margin:20px 0;
+  }
+  .tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.1em;padding:5px 12px;border-radius:999px;margin-bottom:10px}
+  .t1{background:#1a2a20;color:var(--mint);border:1px solid var(--mint)}
+  .t2{background:#2a2313;color:var(--amber);border:1px solid var(--amber)}
+  .t3{background:#1b2340;color:var(--blue);border:1px solid var(--blue)}
+  .t4{background:#251d33;color:var(--violet);border:1px solid var(--violet)}
+  h2{font-size:clamp(21px,3.2vw,30px);font-weight:800;margin-bottom:4px}
+  .sub{color:var(--dim);font-size:14px;margin-bottom:16px}
+  svg{display:block;width:100%;height:auto}
+  svg text{paint-order:stroke fill;stroke:#141b26;stroke-width:5px;stroke-linejoin:round}
+  .cap{color:var(--dim);font-size:14px;margin-top:14px;text-align:center}
+  .cap b{color:var(--ink)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .box{background:#0e1520;border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+  .box-title{font-size:18px;font-weight:800;margin-bottom:10px}
+  .box-title.mint{color:var(--mint)}
+  .box-title.amber{color:var(--amber)}
+  .row{font-size:15px;color:var(--dim);padding:7px 0;border-top:1px dashed #24303f}
+  .row b{color:var(--ink)}
+  .chips{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:8px 0 14px}
+  .chip{border:1px solid var(--line);background:#0e1520;border-radius:14px;padding:12px 18px;font-size:14px;color:var(--dim);min-width:200px;text-align:center}
+  .chip b{color:var(--ink);display:block;margin-bottom:2px;font-size:16px}
+  .foot{text-align:center;color:#63758c;font-size:12px;margin-top:26px;line-height:1.9}
+  .foot .big{color:var(--ink);font-size:18px;font-weight:700;margin-bottom:4px}
+  @media(max-width:620px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">看图就懂 · 两个容易混的邻居</div>
+  <h1>实轴方向场<span>与</span>物质场相位</h1>
+  <p class="lede">一个是一整片小指针（空间里的朝向），<br>一个是粒子自己的一只钟（整体相位）。<br>它们<b>并列</b>，不是同一个东西。</p>
+</header>
+
+<section class="card">
+  <div class="tag t1">左边那个</div>
+  <h2>实轴方向场 = 一整片小指针</h2>
+  <p class="sub">空间里每个点都有一根小指针，指向连成一片场。</p>
+  <svg id="map" viewBox="0 0 800 360" aria-label="实轴方向场"></svg>
+  <p class="cap"><b>实轴方向场 α</b>：管波矢、干涉、绕数、位置份额。</p>
+</section>
+
+<section class="card">
+  <div class="tag t2">右边那个</div>
+  <h2>物质场相位 = 粒子自己的一只钟</h2>
+  <p class="sub">整体转，快慢由质量定。</p>
+  <svg id="clock" viewBox="0 0 600 300" aria-label="物质场相位"></svg>
+  <p class="cap"><b>物质场相位 φ_matter</b>：整体相位，单看读不出，只有相对差可读。</p>
+</section>
+
+<section class="card">
+  <div class="tag t3">分工</div>
+  <h2>它们各管各的</h2>
+  <p class="sub">2026-10-14 裁决：信息层内两者并列，不是同一物。</p>
+  <div class="two">
+    <div class="box">
+      <div class="box-title mint">实轴方向场 α</div>
+      <div class="row">相邻朝向差 → <b>往哪走</b></div>
+      <div class="row">窗口齐不齐 → <b>停在哪</b></div>
+      <div class="row">绕一圈 → <b>几个粒子</b></div>
+    </div>
+    <div class="box">
+      <div class="box-title amber">物质场相位 φ_matter</div>
+      <div class="row">整体转 → <b>时间演化</b></div>
+      <div class="row">快慢 → <b>由质量定</b></div>
+      <div class="row">单看 → <b>读不出</b>（整体相位）</div>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="tag t4">关系</div>
+  <h2>闭合驻波：α 场当载体，φ_matter 当读数</h2>
+  <p class="sub">工作假设（P3-51 候选 A，条件性命题级，非基准）。</p>
+  <svg id="loop" viewBox="0 0 800 340" aria-label="闭合驻波与整体相位"></svg>
+  <p class="cap">α 场的闭合驻波承载构型；<b>φ_matter</b> 是这条闭合结构上的整体相位读数。</p>
+</section>
+
+<section class="card">
+  <div class="tag t1">别混淆</div>
+  <h2>相干归谁？</h2>
+  <p class="sub">相干是 α 场的指针齐不齐，不是 φ_matter。</p>
+  <svg id="coh" viewBox="0 0 800 240" aria-label="相干与整体相位"></svg>
+  <p class="cap"><b>相干</b>归 α 场（窗口平均、齐整度、锁相度）；φ_matter 是整体相位，<b>没有相干度</b>。</p>
+</section>
+
+<footer class="foot">
+  <div class="chips">
+    <div class="chip"><b>实轴方向场 α</b>空间里的朝向场</div>
+    <div class="chip"><b>物质场相位 φ_matter</b>粒子自己的整体相位</div>
+  </div>
+  <div class="big">并列非同一物；工作假设下，α 闭合驻波承载 φ_matter 的构型。</div>
+  <div>天行新学直观讲法 · 配套：实轴方向场 / 物质场相位 / 波函数</div>
+</footer>
+
+</div>
+<script>
+(function(){
+  const NS = 'http://www.w3.org/2000/svg';
+  function el(name, attrs, parent){
+    const e = document.createElementNS(NS, name);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function txt(parent, x, y, s, fill, size, anchor, weight){
+    const t = el('text', {x:x, y:y, fill:fill, 'font-size':size || 15, 'text-anchor':anchor || 'start'}, parent);
+    if (weight) t.setAttribute('font-weight', weight);
+    t.textContent = s;
+    return t;
+  }
+  function ptr(parent, cx, cy, r, deg, color, lw){
+    lw = lw || 2.8;
+    el('circle', {cx:cx, cy:cy, r:r, fill:'#0e1520', stroke:'#2a3646', 'stroke-width':2}, parent);
+    const a = deg * Math.PI / 180;
+    const x = cx + r * Math.cos(a), y = cy - r * Math.sin(a);
+    el('line', {x1:cx, y1:cy, x2:x, y2:y, stroke:color, 'stroke-width':lw, 'stroke-linecap':'round'}, parent);
+    el('circle', {cx:x, cy:y, r:lw * 0.9, fill:color}, parent);
+  }
+  function arrow(parent, x, y, len, deg, color, lw){
+    lw = lw || 3.4;
+    const a = deg * Math.PI / 180;
+    const tx = x + len * Math.cos(a), ty = y - len * Math.sin(a);
+    el('line', {x1:x, y1:y, x2:tx, y2:ty, stroke:color, 'stroke-width':lw, 'stroke-linecap':'round'}, parent);
+    el('circle', {cx:tx, cy:ty, r:lw * 0.95, fill:color}, parent);
+  }
+  function rnd(seed){
+    const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  }
+
+  // 1. 实轴方向场：一整片小指针
+  (function(){
+    const svg = document.getElementById('map');
+    el('rect', {x:50, y:20, width:700, height:320, rx:18, fill:'#0e1520', stroke:'#2a3646', 'stroke-width':2}, svg);
+    txt(svg, 400, 48, '实轴方向场 α', '#5fe0b0', 18, 'middle', 800);
+    const cx0 = 480, cy0 = 190, R = 118;
+    el('circle', {cx:cx0, cy:cy0, r:R, fill:'none', stroke:'#79b8ff', 'stroke-width':2, 'stroke-dasharray':'5 7'}, svg);
+    for (let j = 0; j < 6; j++){
+      for (let i = 0; i < 11; i++){
+        const x = 90 + i * 60, y = 90 + j * 42;
+        const dx = x - cx0, dy = y - cy0;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < R){
+          const deg = Math.atan2(-dy, dx) * 180 / Math.PI;
+          ptr(svg, x, y, 12, deg, '#79b8ff', 2.6);
+        } else if (x < cx0){
+          const deg = -30 + (rnd(i * 7 + j * 13) - 0.5) * 8;
+          ptr(svg, x, y, 12, deg, '#5fe0b0', 2.6);
+        } else {
+          const deg = rnd(i * 3 + j * 5) * 360;
+          ptr(svg, x, y, 12, deg, '#9fb0c6', 2.6);
+        }
+      }
+    }
+    txt(svg, 480, 332, '圈内：绕一圈转满 1 圈', '#79b8ff', 14, 'middle');
+  })();
+
+  // 2. 物质场相位：粒子自己的一只钟
+  (function(){
+    const svg = document.getElementById('clock');
+    el('rect', {x:60, y:20, width:480, height:260, rx:18, fill:'#0e1520', stroke:'#2a3646', 'stroke-width':2}, svg);
+    txt(svg, 300, 52, '物质场相位 φ_matter', '#ffb454', 18, 'middle', 800);
+    const cx = 300, cy = 150;
+    el('circle', {cx:cx, cy:cy, r:62, fill:'none', stroke:'#2a3646', 'stroke-width':2, 'stroke-dasharray':'4 6'}, svg);
+    arrow(svg, cx, cy, 46, 35, '#ffb454', 4.2);
+    // 圆形旋转箭头
+    const r = 88;
+    const a1 = 20 * Math.PI / 180, a2 = 160 * Math.PI / 180;
+    const sx = cx + r * Math.cos(a1), sy = cy - r * Math.sin(a1);
+    const ex = cx + r * Math.cos(a2), ey = cy - r * Math.sin(a2);
+    el('path', {d:'M ' + sx.toFixed(1) + ' ' + sy.toFixed(1) + ' A ' + r + ' ' + r + ' 0 0 0 ' + ex.toFixed(1) + ' ' + ey.toFixed(1), fill:'none', stroke:'#c3a0ff', 'stroke-width':4, 'stroke-linecap':'round'}, svg);
+    el('path', {d:'M ' + ex.toFixed(1) + ' ' + ey.toFixed(1) + ' l -14 3 l 12 8 z', fill:'#c3a0ff'}, svg);
+    txt(svg, 300, 245, '整体转 · 快慢由质量定', '#9fb0c6', 14, 'middle');
+    txt(svg, 300, 268, '单看读不出，只有相对差可读', '#9fb0c6', 13, 'middle');
+  })();
+
+  // 3. 闭合驻波：α 场当载体，φ_matter 当读数
+  (function(){
+    const svg = document.getElementById('loop');
+    el('rect', {x:50, y:20, width:700, height:300, rx:18, fill:'#0e1520', stroke:'#2a3646', 'stroke-width':2}, svg);
+    txt(svg, 400, 48, 'α 场闭合驻波（载体）', '#5fe0b0', 17, 'middle', 800);
+    const cx = 400, cy = 185, R = 100, N = 10;
+    el('circle', {cx:cx, cy:cy, r:R, fill:'none', stroke:'#2a3646', 'stroke-width':2, 'stroke-dasharray':'5 7'}, svg);
+    for (let k = 0; k < N; k++){
+      const phi = k * 360 / N;
+      const a = phi * Math.PI / 180;
+      const px = cx + R * Math.cos(a), py = cy - R * Math.sin(a);
+      ptr(svg, px, py, 13, phi, '#79b8ff', 2.6);
+    }
+    arrow(svg, cx, cy, 42, 35, '#ffb454', 3.8);
+    txt(svg, 455, 165, 'φ_matter', '#ffb454', 16, 'start', 700);
+    txt(svg, 400, 306, '绕一圈转满 1 圈 → 绕数 1', '#9fb0c6', 13, 'middle');
+  })();
+
+  // 4. 别混淆：相干归 α 场
+  (function(){
+    const svg = document.getElementById('coh');
+    el('rect', {x:50, y:20, width:330, height:200, rx:18, fill:'#0e1520', stroke:'#2a3646', 'stroke-width':2}, svg);
+    el('rect', {x:420, y:20, width:330, height:200, rx:18, fill:'#0e1520', stroke:'#2a3646', 'stroke-width':2}, svg);
+    txt(svg, 80, 50, '相干：看齐不齐', '#5fe0b0', 16, 'start', 700);
+    txt(svg, 450, 50, 'φ_matter：整体转', '#ffb454', 16, 'start', 700);
+    // 左：齐 vs 乱
+    for (const x of [130, 180]) for (const y of [95, 140]) ptr(svg, x, y, 13, 30, '#5fe0b0', 2.6);
+    const rndA = [10, 130, 240, 70];
+    let k = 0;
+    for (const x of [280, 330]) for (const y of [95, 140]) ptr(svg, x, y, 13, rndA[k++], '#9fb0c6', 2.6);
+    txt(svg, 155, 195, '齐', '#5fe0b0', 14, 'middle', 700);
+    txt(svg, 305, 195, '乱', '#9fb0c6', 14, 'middle', 700);
+    // 右：整体转
+    const cx = 585, cy = 130;
+    el('circle', {cx:cx, cy:cy, r:38, fill:'none', stroke:'#2a3646', 'stroke-width':2, 'stroke-dasharray':'4 6'}, svg);
+    arrow(svg, cx, cy, 30, 35, '#ffb454', 3.6);
+    el('path', {d:'M 635 130 A 50 50 0 0 0 585 80', fill:'none', stroke:'#c3a0ff', 'stroke-width':3.5, 'stroke-linecap':'round'}, svg);
+    el('path', {d:'M 585 80 l -3 14 l 14 -3 z', fill:'#c3a0ff'}, svg);
+    txt(svg, 585, 195, '整体相位', '#9fb0c6', 13, 'middle');
+  })();
+})();
+</script>
+</body>
+</html>
