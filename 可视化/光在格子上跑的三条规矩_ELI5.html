@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>光在格子上跑，靠哪三条规矩？</title>
+<style>
+  :root{
+    --ink:#1e2a32;
+    --muted:#5d6972;
+    --paper:#f5efe4;
+    --card:#fffdf8;
+    --line:#e0d5c4;
+    --accent:#c65a2e;
+    --accent-soft:#f8e4d8;
+    --teal:#2f6f6a;
+    --teal-soft:#e3f0ed;
+    --gold:#b8862f;
+    --bad:#a8553a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    min-height:100vh;
+    padding:26px 18px 56px;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 8% 0%, #fffaf0 0, transparent 32%),
+      radial-gradient(circle at 95% 8%, #efe2cf 0, transparent 28%),
+      var(--paper);
+    font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    line-height:1.6;
+  }
+  main{max-width:1000px;margin:0 auto}
+
+  .kicker{ margin:0 0 10px; color:var(--accent); font-size:13px; font-weight:800; letter-spacing:.14em; }
+  h1{ margin:0; font-size:clamp(30px,6vw,54px); line-height:1.1; letter-spacing:-.02em; }
+  .lede{ margin:14px 0 0; color:var(--muted); font-size:clamp(16px,2.2vw,20px); max-width:820px; }
+
+  .chapter{
+    margin-top:26px;
+    padding:26px 22px 24px;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:24px;
+    box-shadow:0 2px 0 rgba(0,0,0,.02);
+  }
+  .chapter .num{
+    display:inline-block; margin:0 0 8px;
+    padding:2px 12px; border-radius:999px;
+    background:var(--accent-soft); color:var(--accent);
+    font-size:13px; font-weight:800; letter-spacing:.08em;
+  }
+  .chapter h2{
+    margin:0 0 14px;
+    font-size:clamp(20px,3.2vw,30px);
+    line-height:1.25;
+    letter-spacing:-.01em;
+  }
+  .say{ margin:12px 0 0; font-size:clamp(16px,2vw,18px); }
+  .say.small{ font-size:clamp(14px,1.7vw,16px); color:var(--muted); }
+  .big-word{ margin:18px 0 0; text-align:center; font-size:clamp(18px,2.4vw,24px); }
+  .big-word b{ color:var(--teal); }
+
+  svg{ display:block; width:100%; height:auto; margin-top:6px; }
+
+  .slider-row{
+    display:flex; align-items:center; gap:12px;
+    margin-top:12px; padding:10px 14px;
+    background:#faf6ee; border:1px solid var(--line); border-radius:14px;
+  }
+  .slider-row label{ font-size:14px; color:var(--muted); white-space:nowrap; }
+  .slider-row input[type="range"]{ flex:1; min-width:0; accent-color:var(--accent); }
+  .slider-row output{ min-width:74px; text-align:right; font-weight:800; color:var(--accent); font-variant-numeric:tabular-nums; }
+
+  .cards{ display:grid; gap:12px; margin-top:16px; }
+  .cards.two{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .cards.three{ grid-template-columns:repeat(3,minmax(0,1fr)); }
+  @media (max-width:640px){
+    .cards.two,.cards.three{ grid-template-columns:1fr; }
+  }
+  .mini{
+    padding:14px 16px; border-radius:16px;
+    background:#faf6ee; border:1px solid var(--line);
+    font-size:15px; line-height:1.55;
+  }
+  .mini p{ margin:0; }
+  .mini b{ color:var(--ink); }
+  .mini.bad{ background:#fbeee8; border-color:#ecc9b8; }
+  .mini.good{ background:var(--teal-soft); border-color:#bcd9d3; }
+  .mini .ico{ display:block; font-size:22px; line-height:1; margin-bottom:6px; }
+
+  .recap{ background:linear-gradient(180deg,#fffdf8 0%,#faf4ea 100%); }
+  .recap h2{ margin-bottom:16px; }
+  .recap-row{ display:flex; align-items:flex-start; gap:12px; margin-top:12px; }
+  .recap-row .tag{
+    flex:0 0 auto; width:30px; height:30px; border-radius:50%;
+    display:grid; place-items:center;
+    background:var(--accent); color:#fff; font-weight:800; font-size:15px;
+  }
+  .recap-row p{ margin:0; padding-top:2px; font-size:clamp(15px,1.9vw,17px); }
+
+  footer{ margin-top:26px; text-align:center; color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+
+  <header>
+    <p class="kicker">ELI5 · 三张图</p>
+    <h1>光在格子上跑，<br>靠哪三条规矩？</h1>
+    <p class="lede">不用公式。只看三张图：一条滑滑梯、一只圆盘、三个各干各的小格子。</p>
+  </header>
+
+  <!-- 开场 -->
+  <section class="chapter">
+    <p class="num">开场</p>
+    <h2>光不是小珠子在跑，是“歪一点”这件事在传。</h2>
+    <p class="say">每个小格子上，住着一根小指针。指针歪了一点点，旁边的邻居跟着歪一点点——于是“歪”就一格一格传下去了。</p>
+
+    <svg viewBox="0 0 900 260" role="img" aria-label="一排格点上的小指针，一个接一个歪下去">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#c65a2e"/>
+        </marker>
+      </defs>
+      <line x1="110" y1="130" x2="810" y2="130" stroke="#e0d5c4" stroke-width="3"/>
+      <g fill="#fffdf8" stroke="#1e2a32" stroke-width="3">
+        <circle cx="110" cy="130" r="38"/>
+        <circle cx="250" cy="130" r="38"/>
+        <circle cx="390" cy="130" r="38"/>
+        <circle cx="530" cy="130" r="38"/>
+        <circle cx="670" cy="130" r="38"/>
+        <circle cx="810" cy="130" r="38"/>
+      </g>
+      <g stroke="#c65a2e" stroke-width="7" stroke-linecap="round">
+        <line x1="110" y1="130" x2="138" y2="120"/>
+        <line x1="250" y1="130" x2="280" y2="125"/>
+        <line x1="390" y1="130" x2="420" y2="130"/>
+        <line x1="530" y1="130" x2="560" y2="135"/>
+        <line x1="670" y1="130" x2="698" y2="140"/>
+        <line x1="810" y1="130" x2="836" y2="145"/>
+      </g>
+      <path d="M 110 205 Q 460 248 810 205" fill="none" stroke="#c65a2e" stroke-width="3" stroke-dasharray="8 7" marker-end="url(#arr)"/>
+      <text x="460" y="250" text-anchor="middle" font-size="18" fill="#5d6972">一格传一格</text>
+    </svg>
+
+    <p class="say small">从平到翘，一格比一格歪一点。浪就是这样过去的。</p>
+  </section>
+
+  <!-- 规矩一 -->
+  <section class="chapter">
+    <p class="num">规矩一</p>
+    <h2>给相邻的两根指针“打分”，分数像一条滑滑梯。</h2>
+
+    <svg viewBox="0 0 900 380" role="img" aria-label="两根指针的夹角与一条余弦滑滑梯">
+      <defs>
+        <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#b8862f"/>
+        </marker>
+      </defs>
+
+      <!-- 左边：两根指针 -->
+      <circle cx="200" cy="170" r="60" fill="#fffdf8" stroke="#1e2a32" stroke-width="3"/>
+      <circle cx="400" cy="170" r="60" fill="#fffdf8" stroke="#1e2a32" stroke-width="3"/>
+      <line id="aPtr" x1="200" y1="170" x2="240" y2="170" stroke="#c65a2e" stroke-width="8" stroke-linecap="round"/>
+      <line id="bPtr" x1="400" y1="170" x2="413.7" y2="132.4" stroke="#2f6f6a" stroke-width="8" stroke-linecap="round"/>
+      <text x="200" y="258" text-anchor="middle" font-size="16" fill="#5d6972">A</text>
+      <text x="400" y="258" text-anchor="middle" font-size="16" fill="#5d6972">B</text>
+      <path d="M 330 170 Q 300 100 270 140" fill="none" stroke="#b8862f" stroke-width="3" marker-end="url(#arr2)"/>
+      <text id="angleTag" x="330" y="92" text-anchor="middle" font-size="18" fill="#b8862f">夹角 = 70°</text>
+
+      <!-- 右边：余弦滑滑梯 -->
+      <line x1="540" y1="200" x2="880" y2="200" stroke="#e0d5c4" stroke-width="2"/>
+      <line x1="560" y1="108" x2="560" y2="292" stroke="#e0d5c4" stroke-width="2"/>
+      <text x="560" y="100" text-anchor="middle" font-size="15" fill="#5d6972">1</text>
+      <text x="560" y="308" text-anchor="middle" font-size="15" fill="#5d6972">−1</text>
+      <text x="560" y="340" text-anchor="middle" font-size="15" fill="#5d6972">0°</text>
+      <text x="860" y="340" text-anchor="middle" font-size="15" fill="#5d6972">180°</text>
+      <path id="cosCurve" d="" fill="none" stroke="#b8862f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle id="cosDot" cx="685" cy="176.7" r="10" fill="#c65a2e" stroke="#fffdf8" stroke-width="3"/>
+      <text x="858" y="116" font-size="15" fill="#5d6972" text-anchor="end">同向 → 1</text>
+      <text x="852" y="304" font-size="15" fill="#5d6972" text-anchor="end">相反 → −1</text>
+    </svg>
+
+    <div class="slider-row">
+      <label for="angle">两根指针的夹角</label>
+      <input type="range" id="angle" min="0" max="180" value="70" step="1">
+      <output id="angleOut">70°</output>
+    </div>
+
+    <p class="say"><b>同向</b>得 1 分（最合拍），<b>相反</b>得 −1 分（最别扭）。中间呢？按角度顺着滑下来——这条滑滑梯，数学里叫<b>余弦</b>。</p>
+
+    <div class="cards two">
+      <div class="mini">
+        <span class="ico">🥣</span>
+        <p><b>小夹角像个小碗。</b>夹角很小时，曲线顶端像是碗底——歪一点点，就被轻轻弹回去，像一根小弹簧。</p>
+      </div>
+      <div class="mini">
+        <span class="ico">🛝</span>
+        <p><b>为什么非它不可？</b>它只认“差多少”（整体一起转，分数不变）；转一整圈正好回原来的分；还要光滑。最省事的就是它。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 规矩二 -->
+  <section class="chapter">
+    <p class="num">规矩二</p>
+    <h2>每一拍，只是把指针转一下——不变长，不变短。</h2>
+
+    <svg viewBox="0 0 900 360" role="img" aria-label="一只圆盘上的指针在旋转，指针长度不变，旁边的总账不增不减">
+      <defs>
+        <marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#2f6f6a"/>
+        </marker>
+      </defs>
+
+      <circle cx="280" cy="180" r="110" fill="#fffdf8" stroke="#1e2a32" stroke-width="3"/>
+      <circle cx="280" cy="180" r="7" fill="#1e2a32"/>
+      <line id="turnPtr" x1="280" y1="180" x2="353.7" y2="128.3" stroke="#c65a2e" stroke-width="9" stroke-linecap="round"/>
+      <circle id="turnDot" cx="353.7" cy="128.3" r="9" fill="#fffdf8" stroke="#c65a2e" stroke-width="4"/>
+      <text x="280" y="330" text-anchor="middle" font-size="17" fill="#5d6972">指针长度 = 1（永远不变）</text>
+
+      <!-- 总账 -->
+      <rect x="590" y="150" width="250" height="34" rx="17" fill="#e3f0ed" stroke="#2f6f6a" stroke-width="2"/>
+      <rect x="590" y="150" width="250" height="34" rx="17" fill="#2f6f6a" opacity="0"/>
+      <text x="715" y="174" text-anchor="middle" font-size="17" fill="#2f6f6a" font-weight="700">总账：还是那么多</text>
+      <path d="M 440 180 Q 520 120 590 165" fill="none" stroke="#2f6f6a" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#arr3)"/>
+      <text x="715" y="118" text-anchor="middle" font-size="16" fill="#5d6972">不增不减</text>
+    </svg>
+
+    <div class="slider-row">
+      <label for="turn">转的角度</label>
+      <input type="range" id="turn" min="0" max="360" value="35" step="1">
+      <output id="turnOut">35°</output>
+    </div>
+
+    <p class="say">转一下，指针长度还是 1；总账也一直是那么多。倒着转，还能回来。</p>
+    <p class="big-word">这种“只转、不拉伸”，名字叫 <b>幺正</b>。</p>
+
+    <div class="cards two">
+      <div class="mini bad">
+        <span class="ico">💥</span>
+        <p><b>✗ 复制一份</b><br>1 变 2，2 变 4，4 变 8……越涨越离谱，账本直接炸掉。</p>
+      </div>
+      <div class="mini bad">
+        <span class="ico">💨</span>
+        <p><b>✗ 偷看一眼</b><br>一看，指针就散架了，账本归零。</p>
+      </div>
+    </div>
+    <p class="say small">剩下来的那一种——只转，不拉伸——账才算得平。</p>
+  </section>
+
+  <!-- 规矩三 -->
+  <section class="chapter">
+    <p class="num">规矩三</p>
+    <h2>没有总指挥。每个小格子自己去调。</h2>
+
+    <svg viewBox="0 0 900 300" role="img" aria-label="三个小格子互相看着邻居，各自调整自己的指针，没有总指挥">
+      <defs>
+        <marker id="arr4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#b8862f"/>
+        </marker>
+      </defs>
+
+      <g fill="#fffdf8" stroke="#1e2a32" stroke-width="3">
+        <circle cx="180" cy="150" r="56"/>
+        <circle cx="450" cy="150" r="56"/>
+        <circle cx="720" cy="150" r="56"/>
+      </g>
+      <g stroke="#c65a2e" stroke-width="8" stroke-linecap="round">
+        <line x1="180" y1="150" x2="213" y2="141"/>
+        <line x1="450" y1="150" x2="474" y2="128"/>
+        <line x1="720" y1="150" x2="755" y2="156"/>
+      </g>
+      <line x1="252" y1="150" x2="378" y2="150" stroke="#b8862f" stroke-width="3" stroke-dasharray="6 6" marker-start="url(#arr4)" marker-end="url(#arr4)"/>
+      <line x1="522" y1="150" x2="648" y2="150" stroke="#b8862f" stroke-width="3" stroke-dasharray="6 6" marker-start="url(#arr4)" marker-end="url(#arr4)"/>
+      <text x="450" y="55" text-anchor="middle" font-size="18" fill="#5d6972">只看邻居</text>
+      <text x="450" y="255" text-anchor="middle" font-size="18" fill="#2f6f6a">自己调自己</text>
+
+      <!-- 没有总指挥 -->
+      <g>
+        <circle cx="840" cy="62" r="34" fill="none" stroke="#a8553a" stroke-width="2" stroke-dasharray="5 5"/>
+        <line x1="816" y1="38" x2="864" y2="86" stroke="#a8553a" stroke-width="4" stroke-linecap="round"/>
+        <text x="840" y="115" text-anchor="middle" font-size="13" fill="#a8553a">总指挥</text>
+      </g>
+    </svg>
+
+    <p class="say">规则写在纸上，纸不会自己动。它们会一直传，是因为每个小格子都在<b>自己去做</b>。</p>
+    <p class="say small">它守的不是“全一样”，而是“还比得出不一样”。</p>
+
+    <div class="cards three">
+      <div class="mini bad">
+        <p><b>一模一样</b><br>没话可传了。</p>
+      </div>
+      <div class="mini bad">
+        <p><b>差太多</b><br>听不清。</p>
+      </div>
+      <div class="mini good">
+        <p><b>差一点点</b><br>一直传下去。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 总结 -->
+  <section class="chapter recap">
+    <h2>三句话带走</h2>
+    <div class="recap-row"><span class="tag">1</span><p>给相邻指针“打分”，用的是余弦——它只认“差多少”。</p></div>
+    <div class="recap-row"><span class="tag">2</span><p>每一拍只转不拉伸——因为账要算得平。</p></div>
+    <div class="recap-row"><span class="tag">3</span><p>每个小格子“自己会去做”——因为规则不会自己跑。</p></div>
+  </section>
+
+  <footer>天行新学 · 通俗图解</footer>
+
+</main>
+
+<script>
+(function(){
+  // ---- 规矩一：夹角驱动指针与余弦曲线 ----
+  var angle = document.getElementById('angle');
+  var angleOut = document.getElementById('angleOut');
+  var angleTag = document.getElementById('angleTag');
+  var bPtr = document.getElementById('bPtr');
+  var cosDot = document.getElementById('cosDot');
+  var cosCurve = document.getElementById('cosCurve');
+
+  function buildCurve(){
+    var s = '';
+    for (var i = 0; i <= 90; i++){
+      var d = i * 2;                     // 0 .. 180 度
+      var rad = d * Math.PI / 180;
+      var x = 560 + d / 180 * 300;
+      var y = 200 - 90 * Math.cos(rad);
+      s += (i === 0 ? 'M ' : ' L ') + x.toFixed(1) + ' ' + y.toFixed(1);
+    }
+    cosCurve.setAttribute('d', s);
+  }
+
+  function renderCos(){
+    if (!angle) return;
+    var d = Number(angle.value);
+    var rad = d * Math.PI / 180;
+    var bx = 400, by = 170, L = 40;
+    if (bPtr){
+      bPtr.setAttribute('x2', (bx + L * Math.cos(rad)).toFixed(1));
+      bPtr.setAttribute('y2', (by - L * Math.sin(rad)).toFixed(1));
+    }
+    if (angleOut) angleOut.textContent = d + '°';
+    if (angleTag) angleTag.textContent = '夹角 = ' + d + '°';
+    if (cosDot){
+      cosDot.setAttribute('cx', (560 + d / 180 * 300).toFixed(1));
+      cosDot.setAttribute('cy', (200 - 90 * Math.cos(rad)).toFixed(1));
+    }
+  }
+
+  if (angle){
+    angle.addEventListener('input', renderCos);
+  }
+  buildCurve();
+  renderCos();
+
+  // ---- 规矩二：转盘旋转 ----
+  var turn = document.getElementById('turn');
+  var turnOut = document.getElementById('turnOut');
+  var turnPtr = document.getElementById('turnPtr');
+  var turnDot = document.getElementById('turnDot');
+
+  function renderTurn(){
+    if (!turn) return;
+    var d = Number(turn.value);
+    var rad = d * Math.PI / 180;
+    var cx = 280, cy = 180, L = 90;
+    var x2 = cx + L * Math.cos(rad);
+    var y2 = cy - L * Math.sin(rad);
+    if (turnPtr){
+      turnPtr.setAttribute('x2', x2.toFixed(1));
+      turnPtr.setAttribute('y2', y2.toFixed(1));
+    }
+    if (turnDot){
+      turnDot.setAttribute('cx', x2.toFixed(1));
+      turnDot.setAttribute('cy', y2.toFixed(1));
+    }
+    if (turnOut) turnOut.textContent = d + '°';
+  }
+
+  if (turn){
+    turn.addEventListener('input', renderTurn);
+  }
+  renderTurn();
+})();
+</script>
+</body>
+</html>
