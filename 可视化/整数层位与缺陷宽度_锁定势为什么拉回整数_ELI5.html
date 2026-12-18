@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>整数层位与缺陷宽度 · 看图就懂</title>
+<style>
+  :root{
+    --bg:#0b0f17; --card:#141b26; --card2:#1b2431;
+    --ink:#e8eef7; --dim:#9fb0c6; --line:#2a3646;
+    --amber:#ffb454; --mint:#5fe0b0; --blue:#79b8ff; --rose:#ff8a8a;
+    --shadow:0 10px 40px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:radial-gradient(1200px 700px at 80% -10%,#1b2740 0%,transparent 60%),var(--bg);
+    color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;
+    line-height:1.6;-webkit-font-smoothing:antialiased;padding-bottom:90px;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:0 22px}
+  header{padding:66px 0 30px;text-align:center}
+  .kicker{color:var(--mint);letter-spacing:.16em;font-size:13px;font-weight:700}
+  h1{font-size:52px;line-height:1.1;margin:14px 0 10px;letter-spacing:-.02em}
+  h1 span{color:var(--amber)}
+  .lede{color:var(--dim);font-size:19px}
+  .lede b{color:var(--ink)}
+  section.card{
+    background:linear-gradient(180deg,var(--card2),var(--card));
+    border:1px solid var(--line);border-radius:20px;
+    padding:30px 30px 26px;margin:22px 0;box-shadow:var(--shadow);
+  }
+  .num{
+    display:inline-flex;width:34px;height:34px;border-radius:50%;
+    background:var(--amber);color:#241500;font-weight:800;font-size:18px;
+    align-items:center;justify-content:center;margin-bottom:12px;
+  }
+  h2{font-size:27px;margin:4px 0 6px}
+  .sub{color:var(--dim);font-size:16px;margin-bottom:18px}
+  svg{width:100%;height:auto;display:block;margin:6px 0}
+  .cap{color:var(--dim);font-size:15px;margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+  .cap b{color:var(--ink)}
+  .eq{fill:var(--amber);font-weight:700}
+  .tag{font-size:13px}
+  .big{font-size:18px;font-weight:700}
+  .controls{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 4px}
+  button{
+    background:var(--card);color:var(--dim);border:1px solid var(--line);
+    border-radius:999px;padding:8px 18px;font-size:15px;cursor:pointer;transition:.2s;
+  }
+  button:hover{border-color:var(--mint);color:var(--ink)}
+  button.on{background:var(--mint);color:#06231a;border-color:var(--mint);font-weight:700}
+  .hint{color:var(--amber);font-size:14px}
+  footer{text-align:center;color:var(--dim);font-size:13px;margin-top:40px}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--dim);margin-top:8px}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">看图就懂 · 一个关于"整齐"的故事</div>
+  <h1>为什么要<span>拉回整数</span>？</h1>
+  <p class="lede">把空间想成一排格子。每格记一个数——<b>这个数正好是整数时，世界最省事。</b><br>粒子，就是有一处"没对齐"的地方。</p>
+</header>
+
+<!-- 1 整数是什么 -->
+<section class="card">
+  <div class="num">1</div>
+  <h2>整数 = 转满了整圈</h2>
+  <p class="sub">每格有个小指针。指针转一整圈，就往上"升一层"。</p>
+  <svg viewBox="0 0 880 250">
+    <defs>
+      <linearGradient id="g1" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#5fe0b0"/><stop offset="1" stop-color="#79b8ff"/>
+      </linearGradient>
+    </defs>
+    <!-- baseline -->
+    <line x1="40" y1="200" x2="840" y2="200" stroke="#2a3646" stroke-width="2"/>
+    <!-- three cells: 0,1,2 -->
+    <g>
+      <rect x="70"  y="150" width="180" height="46" rx="8" fill="#1b2431" stroke="#2a3646"/>
+      <rect x="350" y="150" width="180" height="46" rx="8" fill="#1b2431" stroke="#2a3646"/>
+      <rect x="630" y="150" width="180" height="46" rx="8" fill="#1b2431" stroke="#2a3646"/>
+      <!-- circles -->
+      <circle cx="160" cy="90" r="40" fill="none" stroke="url(#g1)" stroke-width="4"/>
+      <circle cx="440" cy="90" r="40" fill="none" stroke="url(#g1)" stroke-width="4"/>
+      <circle cx="720" cy="90" r="40" fill="none" stroke="url(#g1)" stroke-width="4"/>
+      <!-- full-turn arrows -->
+      <path d="M160 50 a40 40 0 1 1 -1 0" fill="none" stroke="var(--amber)" stroke-width="4" marker-end="url(#ar)"/>
+      <path d="M440 50 a40 40 0 1 1 -1 0" fill="none" stroke="var(--amber)" stroke-width="4" marker-end="url(#ar)"/>
+      <path d="M720 50 a40 40 0 1 1 -1 0" fill="none" stroke="var(--amber)" stroke-width="4" marker-end="url(#ar)"/>
+      <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="var(--amber)"/></marker></defs>
+      <text x="160" y="178" text-anchor="middle" class="tag" fill="#9fb0c6">层 0</text>
+      <text x="440" y="178" text-anchor="middle" class="tag" fill="#9fb0c6">层 1</text>
+      <text x="720" y="178" text-anchor="middle" class="tag" fill="#9fb0c6">层 2</text>
+      <text x="160" y="96" text-anchor="middle" class="big" fill="#e8eef7">0 圈</text>
+      <text x="440" y="96" text-anchor="middle" class="big" fill="#e8eef7">1 圈</text>
+      <text x="720" y="96" text-anchor="middle" class="big" fill="#e8eef7">2 圈</text>
+    </g>
+  </svg>
+  <p class="cap">这里的"整数"不是随便的数：它是<b>转了几整圈</b>，也就是格子沿"层"方向站在第几层。<b>转满整圈 = 落在整数层位</b>，这是最整齐、最省能量的状态。</p>
+</section>
+
+<!-- 2 锁定势 -->
+<section class="card">
+  <div class="num">2</div>
+  <h2>每格都很"固执"：只想站在整数上</h2>
+  <p class="sub">有个周期势能，专把偏离的整数拉回来。点一下看它怎么"较劲"。</p>
+  <svg viewBox="0 0 880 300">
+    <!-- potential wells -->
+    <g>
+      <!-- curve of 1-cos(2pi v): minima at integers -->
+      <path id="pot" d="" fill="none" stroke="#5fe0b0" stroke-width="3"/>
+      <line x1="60" y1="250" x2="840" y2="250" stroke="#2a3646" stroke-width="2"/>
+      <!-- integer ticks -->
+      <g fill="#9fb0c6" font-size="14">
+        <text x="170" y="272" text-anchor="middle">0</text>
+        <text x="340" y="272" text-anchor="middle">1</text>
+        <text x="510" y="272" text-anchor="middle">2</text>
+        <text x="680" y="272" text-anchor="middle">3</text>
+        <text x="850" y="272" text-anchor="middle">4</text>
+      </g>
+      <!-- balls -->
+      <circle id="ball" cx="255" cy="120" r="13" fill="var(--rose)"/>
+      <text id="balltxt" x="255" y="98" text-anchor="middle" fill="var(--rose)" font-size="14">站不稳</text>
+    </g>
+  </svg>
+  <div class="controls">
+    <button id="push" class="on">把小球推开一点</button>
+    <button id="reset">松手</button>
+  </div>
+  <p class="cap">这条起伏的曲线就是<b>锁定势</b>。谷底正好在整数 0、1、2、3… 上——<b>整数处能量最低</b>。小球被推开后，总会滚回最近的整数。<span class="hint">（公式：能量 ∝ 1 − cos(2π·层数)，整数时 cos=1，能量=0。）</span></p>
+</section>
+
+<!-- 3 缺陷 -->
+<section class="card">
+  <div class="num">3</div>
+  <h2>粒子 = 有一处"多缠了一层"</h2>
+  <p class="sub">本来层层是整数。偏偏中间多出一层，整数被打乱了。</p>
+  <svg viewBox="0 0 880 240">
+    <line x1="60" y1="120" x2="820" y2="120" stroke="#2a3646" stroke-width="2"/>
+    <!-- integer sites -->
+    <g fill="#5fe0b0">
+      <circle cx="110" cy="120" r="9"/><circle cx="200" cy="120" r="9"/>
+      <circle cx="290" cy="120" r="9"/><circle cx="470" cy="120" r="9"/>
+      <circle cx="560" cy="120" r="9"/><circle cx="650" cy="120" r="9"/>
+      <circle cx="740" cy="120" r="9"/>
+    </g>
+    <!-- defect: extra layer sitting between -->
+    <g>
+      <circle cx="380" cy="120" r="16" fill="var(--rose)"/>
+      <text x="380" y="86" text-anchor="middle" fill="var(--rose)" font-size="15" font-weight="700">多了一层</text>
+      <text x="380" y="158" text-anchor="middle" fill="#9fb0c6" font-size="13">偏离整数</text>
+    </g>
+    <text x="110" y="160" text-anchor="middle" fill="#9fb0c6" font-size="13">整数</text>
+    <text x="200" y="160" text-anchor="middle" fill="#9fb0c6" font-size="13">整数</text>
+    <text x="290" y="160" text-anchor="middle" fill="#9fb0c6" font-size="13">整数</text>
+    <text x="470" y="160" text-anchor="middle" fill="#9fb0c6" font-size="13">整数</text>
+    <text x="560" y="160" text-anchor="middle" fill="#9fb0c6" font-size="13">整数</text>
+    <text x="650" y="160" text-anchor="middle" fill="#9fb0c6" font-size="13">整数</text>
+    <text x="740" y="160" text-anchor="middle" fill="#9fb0c6" font-size="13">整数</text>
+  </svg>
+  <p class="cap">多出来的这一层得找个地方放。它是粒子（位错）的由来：一处<b>没落在整数上</b>的错位。</p>
+</section>
+
+<!-- 4 拉锯 -->
+<section class="card">
+  <div class="num">4</div>
+  <h2>两股力量拉锯，定出"多宽"</h2>
+  <p class="sub">一个想把错位摊开，一个想让每格回整数。</p>
+  <svg viewBox="0 0 880 260">
+    <!-- elastic: spread -->
+    <g>
+      <text x="30" y="40" fill="var(--blue)" font-size="17" font-weight="700">弹性：摊开</text>
+      <text x="30" y="62" fill="#9fb0c6" font-size="13">"别挤一格，往外分"</text>
+      <line x1="40" y1="110" x2="840" y2="110" stroke="#2a3646" stroke-width="2"/>
+      <!-- gradual steps -->
+      <g fill="var(--blue)">
+        <circle cx="90" cy="110" r="7"/><circle cx="170" cy="110" r="7"/>
+        <circle cx="250" cy="110" r="7"/><circle cx="330" cy="96" r="7"/>
+        <circle cx="410" cy="86" r="7"/><circle cx="490" cy="86" r="7"/>
+        <circle cx="570" cy="96" r="7"/><circle cx="650" cy="110" r="7"/>
+        <circle cx="730" cy="110" r="7"/><circle cx="810" cy="110" r="7"/>
+      </g>
+    </g>
+    <!-- vs -->
+    <text x="440" y="175" text-anchor="middle" fill="var(--amber)" font-size="20" font-weight="800">VS</text>
+    <!-- locking: snap -->
+    <g>
+      <text x="30" y="215" fill="var(--mint)" font-size="17" font-weight="700">锁定：拉回整数</text>
+      <text x="30" y="237" fill="#9fb0c6" font-size="13">"每格站回自己的整数层"</text>
+      <line x1="470" y1="225" x2="840" y2="225" stroke="#2a3646" stroke-width="2"/>
+      <g fill="var(--mint)">
+        <circle cx="500" cy="225" r="6"/><circle cx="560" cy="225" r="6"/>
+        <circle cx="620" cy="225" r="6"/><circle cx="680" cy="225" r="6"/>
+        <circle cx="740" cy="225" r="6"/><circle cx="800" cy="225" r="6"/>
+      </g>
+    </g>
+  </svg>
+  <p class="cap">弹性把错位<b>摊薄</b>（代价按平方下降），锁定把每格<b>拽回整数</b>。两者妥协，错位既不缩成一点、也不散到无穷——于是有了<b>有限的宽度</b>。</p>
+</section>
+
+<!-- 5 结果 尾巴 -->
+<section class="card">
+  <div class="num">5</div>
+  <h2>结果：一条会衰减的尾巴</h2>
+  <p class="sub">错位的偏离，离中心越远越小，最后回到整数。</p>
+  <svg viewBox="0 0 880 300">
+    <line x1="70" y1="250" x2="830" y2="250" stroke="#2a3646" stroke-width="2"/>
+    <!-- baseline integer row -->
+    <g fill="#5fe0b0">
+      <circle cx="90" cy="250" r="7"/><circle cx="150" cy="250" r="7"/>
+      <circle cx="210" cy="250" r="7"/><circle cx="270" cy="250" r="7"/>
+      <circle cx="330" cy="250" r="7"/><circle cx="390" cy="250" r="7"/>
+      <circle cx="450" cy="250" r="7"/><circle cx="510" cy="250" r="7"/>
+      <circle cx="570" cy="250" r="7"/><circle cx="630" cy="250" r="7"/>
+      <circle cx="690" cy="250" r="7"/><circle cx="750" cy="250" r="7"/>
+      <circle cx="810" cy="250" r="7"/>
+    </g>
+    <!-- decaying bumps above baseline -->
+    <path d="M90 250 Q150 150 210 250 Q270 232 330 250 Q390 244 450 250 Q510 248 570 250"
+          fill="none" stroke="var(--rose)" stroke-width="4"/>
+    <g fill="var(--rose)">
+      <circle cx="210" cy="250" r="10"/><circle cx="270" cy="244" r="8"/>
+      <circle cx="330" cy="249" r="6"/><circle cx="390" cy="250" r="5"/>
+    </g>
+    <!-- xi bracket -->
+    <line x1="210" y1="120" x2="390" y2="120" stroke="var(--amber)" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
+    <defs><marker id="a2" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 4 L8 0 L8 8 z" fill="var(--amber)"/></marker></defs>
+    <text x="300" y="108" text-anchor="middle" fill="var(--amber)" font-size="19" font-weight="800">宽度 ξ</text>
+    <text x="210" y="286" text-anchor="middle" fill="#9fb0c6" font-size="13">中心</text>
+    <text x="810" y="286" text-anchor="middle" fill="#5fe0b0" font-size="13">回到整数</text>
+  </svg>
+  <p class="cap">偏离量按 <b>e<sup>−x/ξ</sup></b> 一点点消失。<b>ξ 就是"衰减多快"的长度</b>——它恰好等于这个粒子的约化康普顿波长。越重的粒子，锁定越硬，尾巴越短。<span class="hint">（这不等于经典电子半径；那是另一回事。）</span></p>
+</section>
+
+<!-- takeaway -->
+<section class="card" style="text-align:center">
+  <div class="num" style="margin:0 auto 12px">✓</div>
+  <h2>一句话记住</h2>
+  <p style="font-size:20px;margin-top:8px">
+    <b>整数层位</b> = 转满整圈、最整齐的基态。<br>
+    <b>粒子</b> = 某处多缠一层、没落回整数。<br>
+    <b>锁定势</b> 把它往整数拉，<b>弹性</b> 把它摊开；<br>
+    拉锯的结果，就是一条宽为 <span class="eq" style="font-size:22px">ξ = ℏ/(mc)</span> 的衰减尾巴。
+  </p>
+  <div class="legend" style="justify-content:center;margin-top:18px">
+    <span><i style="background:var(--mint)"></i>整数层位（基态）</span>
+    <span><i style="background:var(--rose)"></i>偏离（缺陷）</span>
+    <span><i style="background:var(--amber)"></i>宽度 ξ</span>
+  </div>
+</section>
+
+<footer>基于工作区口径：锁定势 K(1−cos 2πv)、sine-Gordon kink、第 622 号宽度恒等式 · 纯 HTML/CSS/SVG，无外部依赖</footer>
+
+</div>
+
+<script>
+(function(){
+  // ---- Section 2: draw potential 1-cos(2pi v) ----
+  var ns="http://www.w3.org/2000/svg";
+  var pot=document.getElementById('pot');
+  var pts=[];
+  // map v in [0,4] to x [60,840], energy 0..2 to y: bottom 250, top 90
+  for(var v=0; v<=4; v+=0.02){
+    var e=1-Math.cos(2*Math.PI*v);      // 0 at integers, 2 at half
+    var x=60+(v/4)*780;
+    var y=250-(e/2)*160;
+    pts.push(x.toFixed(1)+','+y.toFixed(1));
+  }
+  pot.setAttribute('d','M'+pts.join(' L'));
+
+  var ball=document.getElementById('ball');
+  var txt=document.getElementById('balltxt');
+  var v=0.5; // start pushed to a hilltop
+  var anim=null, target=null;
+  function place(){
+    var e=1-Math.cos(2*Math.PI*v);
+    var x=60+(v/4)*780;
+    var y=250-(e/2)*160-13;
+    ball.setAttribute('cx',x); ball.setAttribute('cy',y);
+    txt.setAttribute('x',x); txt.setAttribute('y',y-16);
+  }
+  place();
+  function settle(){
+    // roll to nearest integer with easing
+    target=Math.round(v);
+    cancelAnimationFrame(anim);
+    function step(){
+      v += (target-v)*0.12;
+      place();
+      if(Math.abs(target-v)>0.002){ anim=requestAnimationFrame(step); }
+      else { v=target; place(); txt.textContent='回到整数'; }
+    }
+    anim=requestAnimationFrame(step);
+  }
+  document.getElementById('push').addEventListener('click',function(){
+    cancelAnimationFrame(anim);
+    // push from current integer to the nearest hilltop
+    var base=Math.round(v);
+    v = base + 0.5;
+    txt.textContent='被推开';
+    place();
+    this.classList.remove('on');
+    document.getElementById('reset').classList.add('on');
+    setTimeout(settle,650);
+  });
+  document.getElementById('reset').addEventListener('click',function(){
+    this.classList.remove('on');
+    settle();
+  });
+})();
+</script>
+</body>
+</html>
