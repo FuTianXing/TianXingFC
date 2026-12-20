@@ -609,15 +609,17 @@ def make_figure():
     ax.plot(Ks, Fmin, color="#c44e52", lw=1.0, ls="--", label="$F_{\\min}$ 折叠")
     ax.plot(kd, rd, color="#222222", lw=2.4, label="缺陷支")
     ax.plot(ku, ru, color="#2ca02c", lw=2.2, label="上伴随支")
-    for x, lab in [(0.27, "$K_{\\rm turn}$"), (0.3805, "$K_\\times$"),
-                   (0.50, "$K_{\\rm meet}$"), (0.799, "$K_{\\rm switch}$"),
-                   (2.888, "$K_{\\rm bs}$")]:
+    for x, lab, yy, ha in [(0.27, "$K_{\\rm turn}$", 3.72, "left"),
+                           (0.3805, "$K_\\times$", 3.72, "left"),
+                           (0.50, "$K_{\\rm meet}$", 3.72, "left"),
+                           (0.799, "$K_{\\rm switch}$", 3.72, "left"),
+                           (2.888, "$K_{\\rm bs}$", 2.05, "right")]:
         ax.axvline(x, color="#888888", lw=0.7, ls="-.")
-        ax.text(x, 0.55, lab, rotation=90, fontsize=7, va="bottom")
+        ax.text(x, yy, lab, rotation=90, fontsize=7, va="top", ha=ha)
     ax.set_xlabel("$K$")
     ax.set_ylabel("$\\omega$")
     ax.set_title("全 $K$ 的谱图与分支")
-    ax.legend(fontsize=7, loc="upper left")
+    ax.legend(fontsize=7, loc="upper right")
     ax.grid(alpha=0.25)
 
     ax = axes[1]
