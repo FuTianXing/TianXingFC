@@ -262,17 +262,21 @@ def main():
            and abs(p4["B_M"]["dz_cal"]) < 0.01)
     add("P4_controlled_correlation", ok4, p4)
 
-    # P5 batch statistics at N=100 (and N=20 reported)
+    # P5 batch statistics at N=100 (and N=20 reported), G and M
     p5 = {}
-    for nr in (20, 100):
-        std, nb = batch_std(statA["bulk_ring_pG"], nr)
-        st = std / abs(slopes["G"])
-        sz = abs(zslope["G"]) * st
-        bz = abs(statA_bias["G"]["dzeta"])
-        s_eff = delta0 / np.sqrt(sz ** 2 + bz ** 2)
-        p5[str(nr)] = {"batches": nb, "std_p": std, "sigma_theta": st,
-                       "sigma_zeta": sz, "bias_zeta": bz, "S": s_eff}
-    ok5 = p5["100"]["S"] > 3.0
+    for model in ("G", "M"):
+        p5[model] = {}
+        for nr in (20, 100):
+            ring_arr = statA["bulk_ring_p" + model]
+            std, nb = batch_std(ring_arr, nr)
+            st = std / abs(slopes[model])
+            sz = abs(zslope[model]) * st
+            bz = abs(statA_bias[model]["dzeta"])
+            s_eff = delta0 / np.sqrt(sz ** 2 + bz ** 2)
+            p5[model][str(nr)] = {
+                "batches": nb, "std_p": std, "sigma_theta": st,
+                "sigma_zeta": sz, "bias_zeta": bz, "S": s_eff}
+    ok5 = all(p5[m]["100"]["S"] > 3.0 for m in ("G", "M"))
     add("P5_batch_threshold", ok5, p5)
 
     # P6 control sum and bulk mean
@@ -338,13 +342,11 @@ def main():
     ax.grid(alpha=0.3, axis="y")
 
     ax = axes[1]
-    for name, ent in (("A", statA), ("B", statB)):
-        ax.plot([0.02, 0.1], [p5["20"]["S"], p5["100"]["S"]],
-                marker="o", label=f"stat {name}" if name == "A" else None)
-    ax.scatter([0.02, 0.1], [p5["20"]["S"], p5["100"]["S"]],
-               label="stat A (N=20,100)")
+    for model, color in (("G", "tab:blue"), ("M", "tab:orange")):
+        ax.plot([20, 100], [p5[model]["20"]["S"], p5[model]["100"]["S"]],
+                marker="o", color=color, label=f"stat A / model {model}")
     ax.axhline(3.0, color="gray", ls="--", lw=1)
-    ax.set_xlabel("N per batch (schematic log)")
+    ax.set_xlabel("N per batch")
     ax.set_ylabel("S at theta*=0.535")
     ax.set_title("controlled A S vs batch size")
     ax.legend(fontsize=8)
