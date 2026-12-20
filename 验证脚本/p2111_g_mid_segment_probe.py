@@ -14,18 +14,20 @@
     zeta = M_inf / M_0 = 3 C / Sigma,  M_0 = Sigma / 3,  M_inf = C
 饱和因子 g = (1 - theta^p)_+；主判 p = 1 与 p = 2，p = 0（g ≡ 1）作恒真对照。
 p = 1 时亏损方程线性，C = 1 - tanh(sqrt(Sigma))/sqrt(Sigma)、
-theta(0) = 1/cosh(sqrt(Sigma))、zeta = 3C/Sigma 为解析闭式。
+eps(0) = 1/cosh(sqrt(Sigma))、theta(0) = 1 - 1/cosh(sqrt(Sigma))、zeta = 3C/Sigma 为解析闭式。
 
-判据（先于实现写定）：
-  S0 冒烟与历史复现：p=1 闭式在 Sigma=1.21846 给 theta0=0.597494、zeta=0.673536；
+判据（先于实现写定；2026-12-20 22:30 订正：p=1 闭式原把 eps(0) 当 theta(0)，
+S0/S2/S4 相应更正）：
+  S0 冒烟与历史复现：p=1 闭式在 Sigma=1.21846 给 theta0=0.402506、zeta=0.673536；
      p=2 给 theta0=0.500000、zeta=0.834344（第 2096 号地标）。
   S1 同 theta0 判别：theta0=0.5 处 p=1 的 Sigma=1.734378、p=2 的 Sigma=1.218461；
      Delta zeta = zeta2 - zeta1 = 0.242077，须 |Delta zeta| > 0.15。
   S2 多 theta0 扫描：theta0=0.3/0.5/0.7/0.9 的 |Delta zeta| 约
-     0.522/0.242/0.093/0.520，全部 > 0.05，至少两个 > 0.2；记录 theta0≈0.648 处符号翻转。
+     0.184/0.242/0.245/0.177，全部 > 0.05，至少两个 > 0.2。
   S3 同 Sigma 判别：Sigma=0.1/0.5/1.0/1.21846/2.0/3.0 的 zeta2-zeta1 约
      0.037/0.129/0.161/0.161/0.137/0.102，全部 > 0.03 且为正。
-  S4 交叉点：zeta1 = zeta2 的 theta0 约 0.6484，落在 (0.64, 0.66)，两侧符号相反。
+  S4 无交叉：zeta2 - zeta1 在 theta0 in [0.05,0.99] 上恒正且最小 > 0.03；
+     第 2111 号旧版所报 theta0≈0.648 交叉来自 p=1 闭式误标，本轮撤回。
   S5 弱场首项：p=1 的 Delta/Sigma -> 0.4；p=2 的 Delta/Sigma^2 -> 17/105；
      Sigma=1e-3,1e-4 两档收敛。
   S6 协议稳定性：缩放坐标解与物理坐标解在 Sigma=0.5,1.21846,3.0 处
@@ -187,14 +189,15 @@ def solve_box(Sigma, p=2, u_out=200.0):
 
 def p1_closed(Sigma):
     k = np.sqrt(Sigma)
-    th0 = 1.0 / np.cosh(k)
+    e0 = 1.0 / np.cosh(k)
     C = 1.0 - np.tanh(k) / k
-    return dict(theta0=float(th0), C=float(C), zeta=float(3.0 * C / Sigma))
+    return dict(e0=float(e0), theta0=float(1.0 - e0), C=float(C),
+                zeta=float(3.0 * C / Sigma))
 
 
 def sigma_for_theta0(p, theta0):
     if p == 1:
-        k = np.arccosh(1.0 / theta0)
+        k = np.arccosh(1.0 / (1.0 - theta0))
         return float(k * k)
     return float(brentq(lambda S: solve_scaled(S, p)["theta0"] - theta0,
                         1e-6, 50.0, xtol=1e-13, rtol=1e-13, maxiter=120))
@@ -217,7 +220,7 @@ SIG0 = 1.21846
 # S0 冒烟与历史复现
 p1s = p1_closed(SIG0)
 p2s = solve_scaled(SIG0, 2)
-ok0 = (abs(p1s["theta0"] - 0.597494) < 1e-5 and abs(p1s["zeta"] - 0.673536) < 1e-5
+ok0 = (abs(p1s["theta0"] - 0.402506) < 1e-5 and abs(p1s["zeta"] - 0.673536) < 1e-5
        and abs(p2s["theta0"] - 0.500000) < 1e-5 and abs(p2s["zeta"] - 0.834344) < 1e-5
        and abs(p2s["C"] - p2s["C_quad"]) < 1e-9)
 results("S0 冒烟与历史复现", ok0,
@@ -258,17 +261,19 @@ ok3 = all(x > 0.03 for x in dz_sig)
 results("S3 同 Sigma 判别", ok3,
         "Sigma=%s；zeta2-zeta1=%s" % (sig_list, ["%.6f" % x for x in dz_sig]))
 
-# S4 交叉点
+# S4 无交叉（撤回旧版误标的 0.648 交叉）
 def cross_f(t0):
     _, z1, _ = zeta_at_theta0(1, t0)
     _, z2, _ = zeta_at_theta0(2, t0)
     return z2 - z1
 
-t_cross = brentq(cross_f, 0.60, 0.70, xtol=1e-12, rtol=1e-12, maxiter=80)
-ok4 = 0.64 < t_cross < 0.66 and cross_f(0.64) > 0 and cross_f(0.66) < 0
-results("S4 交叉点", ok4,
-        "theta0_cross=%.6f；f(0.64)=%+.6f f(0.66)=%+.6f"
-        % (t_cross, cross_f(0.64), cross_f(0.66)))
+t4_grid = [0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 0.9, 0.95, 0.99]
+t4_vals = [cross_f(t0) for t0 in t4_grid]
+min_cross = min(t4_vals)
+ok4 = min_cross > 0.03 and all(x > 0 for x in t4_vals)
+results("S4 无交叉与旧读数撤回", ok4,
+        "min(zeta2-zeta1)=%.6f；theta0=0.3/0.5/0.7/0.9 值=%s"
+        % (min_cross, ["%.6f" % cross_f(t0) for t0 in [0.3, 0.5, 0.7, 0.9]]))
 
 # S5 弱场首项
 wf = []
@@ -333,8 +338,6 @@ for t0 in t0_grid:
     z2_grid.append(z2)
 ax[0].plot(t0_grid, z1_grid, label=r"$p=1$：$1-\theta$", lw=2)
 ax[0].plot(t0_grid, z2_grid, label=r"$p=2$：$1-\theta^2$", lw=2)
-ax[0].axvline(t_cross, color="gray", ls="--", lw=1)
-ax[0].text(t_cross + 0.02, 0.15, r"$\theta_0\approx%.3f$" % t_cross, fontsize=10)
 ax[0].set_xlabel(r"中心值 $\theta(0)$")
 ax[0].set_ylabel(r"分家度 $\zeta$")
 ax[0].set_title("同 $\\theta(0)$ 下的分家度")
