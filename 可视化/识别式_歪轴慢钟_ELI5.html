@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>识别式：歪一点，钟慢一点 — ELI5 图解</title>
+<style>
+  :root {
+    --paper: #f6f1e7;
+    --card: #fffdf8;
+    --ink: #1e293b;
+    --muted: #5b6676;
+    --line: #d9d2c3;
+    --teal: #0f766e;
+    --teal-soft: #d6efe9;
+    --orange: #dd6b20;
+    --orange-soft: #fde6d2;
+    --blue: #1d4ed8;
+    --blue-soft: #dbe7ff;
+    --shadow: 0 10px 28px rgba(30, 41, 59, .08);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    line-height: 1.65;
+  }
+
+  body {
+    background-image:
+      radial-gradient(circle at 15% 10%, rgba(15, 118, 110, .08), transparent 32%),
+      radial-gradient(circle at 90% 0%, rgba(221, 107, 32, .08), transparent 28%);
+    padding: 34px 18px 60px;
+  }
+
+  .wrap {
+    max-width: 1040px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 26px;
+  }
+
+  .eyebrow {
+    margin: 0 0 10px;
+    font-size: .8rem;
+    letter-spacing: .18em;
+    color: var(--teal);
+    font-weight: 700;
+  }
+
+  h1 {
+    margin: 0 0 10px;
+    font-size: clamp(1.65rem, 4.2vw, 2.55rem);
+    line-height: 1.25;
+    letter-spacing: .01em;
+  }
+
+  .sub {
+    max-width: 760px;
+    margin: 0 auto;
+    color: var(--muted);
+    font-size: clamp(.98rem, 2vw, 1.08rem);
+  }
+
+  .chip {
+    display: inline-block;
+    padding: 0 .42em;
+    border-radius: 999px;
+    background: var(--teal-soft);
+    color: #0b5f58;
+    font-weight: 700;
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    padding: clamp(18px, 3.2vw, 30px);
+    margin: 18px 0;
+  }
+
+  h2 {
+    margin: 0 0 14px;
+    font-size: clamp(1.14rem, 2.6vw, 1.42rem);
+    letter-spacing: .01em;
+  }
+
+  p { margin: 0 0 10px; }
+  p:last-child { margin-bottom: 0; }
+
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.22fr) minmax(260px, .78fr);
+    gap: clamp(16px, 3vw, 30px);
+    align-items: center;
+  }
+
+  .hero svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 16px;
+    background: #f2f7f5;
+    border: 1px solid #d7e7e2;
+  }
+
+  .formula {
+    display: inline-block;
+    margin: 8px 0 6px;
+    padding: 8px 14px;
+    border-radius: 14px;
+    background: var(--teal-soft);
+    color: #0b514c;
+    font-weight: 800;
+    font-size: 1.08rem;
+  }
+
+  .note {
+    color: var(--muted);
+    font-size: .86rem;
+  }
+
+  .beat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin: 8px 0 14px;
+  }
+
+  .beat {
+    background: #fbf8f0;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 14px 12px 10px;
+    text-align: center;
+  }
+
+  .beat svg {
+    width: min(100%, 210px);
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+
+  .beat-label {
+    font-weight: 800;
+    font-size: 1.02rem;
+    margin-top: 2px;
+  }
+
+  .beat-sub {
+    color: var(--muted);
+    font-size: .86rem;
+  }
+
+  .center-line {
+    text-align: center;
+    font-size: clamp(1rem, 2.3vw, 1.12rem);
+    margin: 10px auto 4px;
+  }
+
+  .tiny {
+    color: var(--muted);
+    font-size: .84rem;
+    text-align: center;
+    margin: 2px auto 0;
+  }
+
+  /* 交互区 */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    padding: 12px 16px;
+    border-radius: 16px;
+    background: #fbf8f0;
+    border: 1px solid var(--line);
+    margin-bottom: 18px;
+  }
+
+  .controls label {
+    font-weight: 800;
+    font-size: .95rem;
+    white-space: nowrap;
+  }
+
+  .controls input[type="range"] {
+    flex: 1 1 260px;
+    accent-color: var(--teal);
+    height: 26px;
+  }
+
+  .controls output {
+    min-width: 62px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--orange-soft);
+    color: #9a4312;
+    font-weight: 800;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .experiment {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(240px, .65fr);
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  .clock-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    background: #f9fcfb;
+    border: 1px solid #cfe3dd;
+    border-radius: 18px;
+    padding: 16px 12px;
+  }
+
+  .clock-box {
+    text-align: center;
+    margin: 0;
+  }
+
+  .dial {
+    position: relative;
+    width: min(100%, 168px);
+    aspect-ratio: 1;
+    margin: 0 auto 8px;
+    border-radius: 50%;
+    border: 8px solid #e5edf0;
+    background:
+      radial-gradient(circle at 50% 50%, #fff 0 58%, transparent 59%),
+      repeating-conic-gradient(from -0.5deg, #a8b6c6 0 1.2deg, transparent 1.2deg 30deg);
+    box-shadow: inset 0 0 0 2px #fff, 0 6px 16px rgba(30, 41, 59, .08);
+  }
+
+  .hand {
+    position: absolute;
+    left: 50%;
+    bottom: 50%;
+    width: 5px;
+    height: 38%;
+    border-radius: 999px;
+    background: var(--ink);
+    transform-origin: 50% 100%;
+    transform: translateX(-50%) rotate(0deg);
+  }
+
+  .clock-far .hand { background: var(--teal); }
+  .clock-near .hand { background: var(--orange); }
+
+  .hub {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: #fff;
+    border: 4px solid var(--ink);
+    transform: translate(-50%, -50%);
+  }
+
+  .clock-label {
+    font-weight: 800;
+    font-size: .95rem;
+  }
+
+  .clock-value {
+    color: var(--muted);
+    font-size: .82rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ruler-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: #fff7ed;
+    border: 1px solid #f4d4ae;
+    border-radius: 18px;
+    padding: 18px 16px;
+  }
+
+  .ruler-title {
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+
+  .ruler-track {
+    width: 100%;
+    max-width: 360px;
+    height: 48px;
+    border-radius: 10px;
+    background: #ffedd8;
+    border: 1px dashed #d58a45;
+    padding: 8px;
+    margin: 0 auto 10px;
+    display: flex;
+    align-items: center;
+  }
+
+  .ruler-bar {
+    height: 100%;
+    width: 100px;
+    border-radius: 5px;
+    background:
+      repeating-linear-gradient(90deg, var(--orange) 0 2px, transparent 2px 12px),
+      linear-gradient(180deg, #f09a4e, #dd6b20);
+    box-shadow: 0 2px 0 #b95312;
+    transition: width .08s linear;
+  }
+
+  .ruler-read {
+    text-align: center;
+    font-weight: 800;
+    font-size: 1.04rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .identity {
+    margin: 16px auto 6px;
+    width: fit-content;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    font-weight: 800;
+    font-size: 1.08rem;
+    letter-spacing: .02em;
+  }
+
+  .interactive .center-line {
+    margin-top: 8px;
+  }
+
+  /* 表格 */
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: #fffdf8;
+    font-size: 1.02rem;
+  }
+
+  th, td {
+    padding: 14px 16px;
+    text-align: center;
+    border-bottom: 1px solid var(--line);
+  }
+
+  th {
+    background: #f1ede2;
+    font-size: .9rem;
+    color: var(--muted);
+    letter-spacing: .02em;
+  }
+
+  tr:last-child td { border-bottom: 0; }
+
+  td.big {
+    font-size: 1.16rem;
+    font-weight: 800;
+  }
+
+  .theta-tag {
+    display: inline-block;
+    padding: 2px 12px;
+    border-radius: 999px;
+    background: var(--blue-soft);
+    color: var(--blue);
+    font-weight: 800;
+  }
+
+  .space-tag {
+    display: inline-block;
+    padding: 2px 12px;
+    border-radius: 999px;
+    background: var(--teal-soft);
+    color: #0b5f58;
+    font-weight: 800;
+  }
+
+  /* 诚实边界 */
+  .honesty-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .boundary {
+    border-radius: 16px;
+    padding: 16px 16px 14px;
+    border: 1px solid var(--line);
+  }
+
+  .boundary.hard {
+    background: #f1faf7;
+    border-color: #b8ded4;
+  }
+
+  .boundary.soft {
+    background: #fff8ef;
+    border-color: #f1d3ad;
+  }
+
+  .boundary h3 {
+    margin: 0 0 6px;
+    font-size: 1.03rem;
+  }
+
+  .boundary p {
+    color: var(--muted);
+    font-size: .92rem;
+    margin: 0;
+  }
+
+  .footer-line {
+    margin: 0;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: var(--ink);
+    color: #fff;
+    text-align: center;
+    font-size: clamp(.98rem, 2.2vw, 1.08rem);
+  }
+
+  .footer-line b { color: #ffd09b; }
+
+  footer {
+    margin-top: 22px;
+    text-align: center;
+    color: var(--muted);
+    font-size: .82rem;
+  }
+
+  @media (max-width: 760px) {
+    .hero,
+    .experiment,
+    .honesty-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .beat-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .beat svg {
+      width: 170px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="eyebrow">天行新学 · ELI5 图解</p>
+    <h1>识别式：歪一点，钟慢一点</h1>
+    <p class="sub">一张把“格子轴歪了多少 <span class="chip">θ</span>”翻译成“钟和尺怎么变”的换算表。</p>
+  </header>
+
+  <!-- 1 · 歪角从哪来 -->
+  <section class="panel hero">
+    <div>
+      <svg viewBox="0 0 720 360" role="img" aria-label="质量让附近小陀螺的轴微微倾斜">
+        <defs>
+          <radialGradient id="massGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#f6a55c" stop-opacity=".9"/>
+            <stop offset="55%" stop-color="#dd6b20" stop-opacity=".55"/>
+            <stop offset="100%" stop-color="#dd6b20" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="massBody" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f6a55c"/>
+            <stop offset="100%" stop-color="#b84f0c"/>
+          </linearGradient>
+          <marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+          </marker>
+          <marker id="arrowSoft" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill="#7c8b9a"/>
+          </marker>
+        </defs>
+        <rect width="720" height="360" fill="#f2f7f5"/>
+
+        <!-- 方格纸背景 -->
+        <g stroke="#c9ded8" stroke-width="1.2" opacity=".9">
+          <path d="M 0 72 H 720 M 0 126 H 720 M 0 180 H 720 M 0 234 H 720 M 0 288 H 720"/>
+          <path d="M 90 0 V 360 M 180 0 V 360 M 270 0 V 360 M 360 0 V 360 M 450 0 V 360 M 540 0 V 360 M 630 0 V 360"/>
+        </g>
+
+        <!-- 质量周围的引力光晕 -->
+        <circle cx="360" cy="185" r="145" fill="url(#massGlow)"/>
+
+        <!-- 小陀螺的轴：远离质量时几乎竖直，靠近质量时向它倾斜 -->
+        <g stroke-linecap="round">
+          <g transform="translate(92 104) rotate(-2 0 16)">
+            <line x1="0" y1="18" x2="0" y2="-16" stroke="#7c8b9a" stroke-width="4" marker-end="url(#arrowSoft)"/>
+            <circle cx="0" cy="20" r="5" fill="#0f766e"/>
+          </g>
+          <g transform="translate(176 70) rotate(4 0 16)">
+            <line x1="0" y1="18" x2="0" y2="-16" stroke="#0f766e" stroke-width="4" marker-end="url(#arrow)"/>
+            <circle cx="0" cy="20" r="5" fill="#0f766e"/>
+          </g>
+          <g transform="translate(250 100) rotate(10 0 16)">
+            <line x1="0" y1="18" x2="0" y2="-16" stroke="#0f766e" stroke-width="4" marker-end="url(#arrow)"/>
+            <circle cx="0" cy="20" r="5" fill="#0f766e"/>
+          </g>
+          <g transform="translate(318 60) rotate(13 0 16)">
+            <line x1="0" y1="18" x2="0" y2="-16" stroke="#dd6b20" stroke-width="4" marker-end="url(#arrow)"/>
+            <circle cx="0" cy="20" r="5" fill="#dd6b20"/>
+          </g>
+          <g transform="translate(414 62) rotate(-14 0 16)">
+            <line x1="0" y1="18" x2="0" y2="-16" stroke="#dd6b20" stroke-width="4" marker-end="url(#arrow)"/>
+            <circle cx="0" cy="20" r="5" fill="#dd6b20"/>
+          </g>
+          <g transform="translate(474 102) rotate(-9 0 16)">
+            <line x1="0" y1="18" x2="0" y2="-16" stroke="#0f766e" stroke-width="4" marker-end="url(#arrow)"/>
+            <circle cx="0" cy="20" r="5" fill="#0f766e"/>
+          </g>
+          <g transform="translate(572 70) rotate(-3 0 16)">
+            <line x1="0" y1="18" x2="0" y2="-16" stroke="#7c8b9a" stroke-width="4" marker-end="url(#arrowSoft)"/>
+            <circle cx="0" cy="20" r="5" fill="#0f766e"/>
+          </g>
+          <g transform="translate(632 112) rotate(-1 0 16)">
+            <line x1="0" y1="18" x2="0" y2="-16" stroke="#7c8b9a" stroke-width="4" marker-end="url(#arrowSoft)"/>
+            <circle cx="0" cy="20" r="5" fill="#0f766e"/>
+          </g>
+
+          <g transform="translate(64 210) rotate(1 0 16)">
+            <line x1="0" y1="18" x2="0" y2="-16" stroke="#7c8b9a" stroke-width="4" marker-end="url(#arrowSoft)"/>
+            <circle cx="0" cy="20" r="5" fill="#0f766e"/>
+          </g>
+          <g transform="translate(180 236) rotate(16 0 16)">
+            <line x1="0" y1="18" x2="0" y2="-16" stroke="#0f766e" stroke-width="4" marker-end="url(#arrow)"/>
+            <circle cx="0" cy="20" r="5" fill="#0f766e"/>
+          </g>
+          <g transform="translate(244 278) rotate(18 0 16)">
+            <line x1="0" y1="18" x2="0" y2="-16" stroke="#dd6b20" stroke-width="4" marker-end="url(#arrow)"/>
+            <circle cx="0" cy="20" r="5" fill="#dd6b20"/>
+          </g>
+          <g transform="translate(566 242) rotate(-17 0 16)">
+            <line x1="0" y1="18" x2="0" y2="-16" stroke="#0f766e" stroke-width="4" marker-end="url(#arrow)"/>
+            <circle cx="0" cy="20" r="5" fill="#0f766e"/>
+          </g>
+          <g transform="translate(636 286) rotate(-4 0 16)">
+            <line x1="0" y1="18" x2="0" y2="-16" stroke="#7c8b9a" stroke-width="4" marker-end="url(#arrowSoft)"/>
+            <circle cx="0" cy="20" r="5" fill="#0f766e"/>
+          </g>
+          <g transform="translate(494 286) rotate(-20 0 16)">
+            <line x1="0" y1="18" x2="0" y2="-16" stroke="#dd6b20" stroke-width="4" marker-end="url(#arrow)"/>
+            <circle cx="0" cy="20" r="5" fill="#dd6b20"/>
+          </g>
+        </g>
+
+        <!-- 质量本体 -->
+        <circle cx="360" cy="185" r="54" fill="url(#massBody)" stroke="#8f3e09" stroke-width="4"/>
+        <circle cx="360" cy="185" r="30" fill="rgba(255,255,255,.16)"/>
+        <text x="360" y="193" text-anchor="middle" fill="#fff" font-size="24" font-weight="800" font-family="system-ui, sans-serif">质量</text>
+
+        <!-- θ 标注 -->
+        <path d="M 385 86 Q 420 76 438 96" fill="none" stroke="#dd6b20" stroke-width="3" stroke-dasharray="7 6"/>
+        <text x="442" y="96" fill="#b84f0c" font-size="19" font-weight="800" font-family="system-ui, sans-serif">歪了 θ</text>
+
+        <text x="28" y="336" fill="#5b6676" font-size="15" font-family="system-ui, sans-serif">真空里轴全指向同一方向 · 有质量后，附近的轴歪一点点</text>
+      </svg>
+    </div>
+
+    <div>
+      <h2>① 质量写下一个小歪角</h2>
+      <p>每个小格子里有一只小陀螺。它的轴指向下一格，转的圈数就是时钟。</p>
+      <p>旁边有质量，轴会歪一点。质量越大、离得越近，歪得越多。</p>
+      <div class="formula">θ = Gm / (c²r)</div>
+      <p class="note">太阳表面：θ ≈ 0.000002<br>地球表面：θ ≈ 0.0000000007</p>
+      <p class="note">θ 小到看不见，但“聚沙成塔”就有可观测的效应。</p>
+    </div>
+  </section>
+
+  <!-- 2 · 为什么钟慢 -->
+  <section class="panel">
+    <h2>② 轴歪了，钟怎么慢下来？</h2>
+    <div class="beat-grid">
+      <div class="beat">
+        <svg viewBox="0 0 220 190" role="img" aria-label="真空里一拍转满一圈走一格">
+          <circle cx="110" cy="92" r="66" fill="#fff" stroke="#cfe3dd" stroke-width="8"/>
+          <path d="M 110 26 A 66 66 0 1 1 44 92" fill="none" stroke="#0f766e" stroke-width="10" stroke-linecap="round"/>
+          <line x1="110" y1="92" x2="110" y2="42" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="110" cy="92" r="8" fill="#fff" stroke="#1e293b" stroke-width="4"/>
+        </svg>
+        <div class="beat-label">真空：正好 1 拍</div>
+        <div class="beat-sub">轴和基准对齐</div>
+      </div>
+
+      <div class="beat">
+        <svg viewBox="0 0 220 190" role="img" aria-label="有质量时还要多补一点相位所以超过一拍">
+          <circle cx="110" cy="92" r="66" fill="#fff" stroke="#f1d3ad" stroke-width="8"/>
+          <path d="M 110 26 A 66 66 0 1 1 44 92" fill="none" stroke="#dd6b20" stroke-width="10" stroke-linecap="round"/>
+          <path d="M 44 92 A 66 66 0 0 1 73 148" fill="none" stroke="#b84f0c" stroke-width="10" stroke-linecap="round"/>
+          <line x1="110" y1="92" x2="135" y2="46" stroke="#1e293b" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="110" cy="92" r="8" fill="#fff" stroke="#1e293b" stroke-width="4"/>
+        </svg>
+        <div class="beat-label">有质量：1 + θ 拍</div>
+        <div class="beat-sub">每拍还是转满一圈，只是走满一格要多给一点</div>
+      </div>
+    </div>
+    <p class="center-line">多补的这一点点，合起来就是 <b>θ</b>。钟的读数变成 <b>N ≈ 1 − θ</b>。</p>
+    <p class="tiny">精确根式：N = √(1 − 2θ)。上面的“补一点”画面只解释第一步；更精确的根式写在识别式定义里。</p>
+  </section>
+
+  <!-- 3 · 钟和尺 -->
+  <section class="panel interactive">
+    <h2>③ 钟和尺是一根轴上的两根指针</h2>
+
+    <div class="controls">
+      <label for="theta">拖动歪角 θ：</label>
+      <input id="theta" type="range" min="0" max="0.4" step="0.01" value="0.15">
+      <output id="thetaOut" for="theta">0.15</output>
+    </div>
+
+    <div class="experiment">
+      <div class="clock-row">
+        <figure class="clock-box clock-far">
+          <div class="dial">
+            <div class="hand" id="handFar"></div>
+            <div class="hub"></div>
+          </div>
+          <figcaption class="clock-label">远处的钟</figcaption>
+          <div class="clock-value">正常转速</div>
+        </figure>
+
+        <figure class="clock-box clock-near">
+          <div class="dial">
+            <div class="hand" id="handNear"></div>
+            <div class="hub"></div>
+          </div>
+          <figcaption class="clock-label">质量旁边的钟</figcaption>
+          <div class="clock-value">钟率 N = <span id="nVal">0.84</span></div>
+        </figure>
+      </div>
+
+      <div class="ruler-card">
+        <div class="ruler-title">同一格对应的尺长</div>
+        <div class="ruler-track">
+          <div class="ruler-bar" id="rulerBar"></div>
+        </div>
+        <div class="ruler-read">ℓ = <span id="lVal">1.20</span> × 原来的尺</div>
+      </div>
+    </div>
+
+    <div class="identity">N × ℓ = 1</div>
+    <p class="center-line">钟慢多少，尺就按倒数变多少。不是两只碰巧同步的钟，是同一根轴的两根指针。</p>
+  </section>
+
+  <!-- 4 · 换算表 -->
+  <section class="panel">
+    <h2>④ 这张“换算表”长什么样？</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>格子轴歪了多少</th>
+            <th>时间向：钟的读数</th>
+            <th>空间向：尺的读数</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="big"><span class="theta-tag">θ</span></td>
+            <td class="big">h<sub>00</sub> = 2θ</td>
+            <td class="big">h<sub>ij</sub> = 2θ · δ<sub>ij</sub></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="center-line" style="margin-top:14px">θ 被翻译成两份：一份写进钟，一份写进尺。</p>
+  </section>
+
+  <!-- 5 · 诚实边界 -->
+  <section class="panel">
+    <h2>⑤ 哪些是硬道理，哪些是刻度约定？</h2>
+    <div class="honesty-grid">
+      <div class="boundary hard">
+        <h3>齿轮咬得死</h3>
+        <p>钟和尺互为倒数：<b>N × ℓ = 1</b>。它们由同一根轴供给读数，不能各变各的。</p>
+      </div>
+      <div class="boundary soft">
+        <h3>表盘要人刻</h3>
+        <p>系数 2、刻度单位有约定成分，其中一半借自牛顿 / 爱因斯坦的弱场公式。它不是从第一性原理推出来的。</p>
+      </div>
+    </div>
+    <p class="footer-line">一句话：<b>质量写下 θ；识别式把 θ 读成“钟慢一点、尺按倒数变一点”。</b></p>
+  </section>
+
+  <footer>
+    自包含 ELI5 图解 · 依据天行新学《识别式》词条与 2026-12-23 口径整理
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  var slider = document.getElementById('theta');
+  var thetaOut = document.getElementById('thetaOut');
+  var nVal = document.getElementById('nVal');
+  var lVal = document.getElementById('lVal');
+  var rulerBar = document.getElementById('rulerBar');
+  var handFar = document.getElementById('handFar');
+  var handNear = document.getElementById('handNear');
+
+  function updateText() {
+    var theta = parseFloat(slider.value);
+    var n = Math.sqrt(Math.max(0, 1 - 2 * theta));
+    var l = 1 / n;
+
+    thetaOut.textContent = theta.toFixed(2);
+    nVal.textContent = n.toFixed(3);
+    lVal.textContent = l.toFixed(3);
+
+    // 真空里基准尺宽 100px；ℓ 越大，同一格量起来越长
+    var baseWidth = 100;
+    rulerBar.style.width = Math.min(250, baseWidth * l).toFixed(1) + 'px';
+  }
+
+  slider.addEventListener('input', updateText);
+  updateText();
+
+  // 两只钟：远处以 130°/s 转，旁边的钟按 N 的倍率变慢
+  var last = null;
+  var farAngle = 0;
+  var nearAngle = 0;
+
+  function tick(now) {
+    if (last === null) last = now;
+    var dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+
+    var theta = parseFloat(slider.value);
+    var n = Math.sqrt(Math.max(0, 1 - 2 * theta));
+
+    var speed = 130; // 度/秒
+    farAngle = (farAngle + speed * dt) % 360;
+    nearAngle = (nearAngle + speed * n * dt) % 360;
+
+    handFar.style.transform = 'translateX(-50%) rotate(' + farAngle.toFixed(2) + 'deg)';
+    handNear.style.transform = 'translateX(-50%) rotate(' + nearAngle.toFixed(2) + 'deg)';
+
+    requestAnimationFrame(tick);
+  }
+
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
