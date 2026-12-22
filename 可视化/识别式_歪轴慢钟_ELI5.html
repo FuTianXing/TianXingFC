@@ -177,15 +177,16 @@
 
   /* 交互区 */
   .controls {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: 12px 16px;
+    gap: 10px 16px;
     padding: 12px 16px;
     border-radius: 16px;
     background: #fbf8f0;
     border: 1px solid var(--line);
     margin-bottom: 18px;
+    min-width: 0;
   }
 
   .controls label {
@@ -195,7 +196,8 @@
   }
 
   .controls input[type="range"] {
-    flex: 1 1 260px;
+    width: 100%;
+    min-width: 0;
     accent-color: var(--teal);
     height: 26px;
   }
@@ -226,6 +228,14 @@
     border: 1px solid #cfe3dd;
     border-radius: 18px;
     padding: 16px 12px;
+  }
+
+  .hero > *,
+  .experiment > *,
+  .clock-row > *,
+  .honesty-grid > *,
+  .beat-grid > * {
+    min-width: 0;
   }
 
   .clock-box {
@@ -469,6 +479,48 @@
       width: 170px;
     }
   }
+
+  @media (max-width: 560px) {
+    body {
+      padding: 24px 12px 44px;
+    }
+
+    .panel {
+      padding: 16px 14px;
+      border-radius: 18px;
+    }
+
+    .controls {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .controls input[type="range"] {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+
+    .controls output {
+      justify-self: end;
+    }
+
+    .clock-row {
+      gap: 8px;
+      padding: 12px 8px;
+    }
+
+    .dial {
+      width: min(100%, 144px);
+    }
+
+    th, td {
+      padding: 11px 10px;
+      font-size: .92rem;
+    }
+
+    td.big {
+      font-size: 1rem;
+    }
+  }
 </style>
 </head>
 <body>
@@ -588,11 +640,12 @@
 
     <div>
       <h2>① 质量写下一个小歪角</h2>
-      <p>每个小格子里有一只小陀螺。它的轴指向下一格，转的圈数就是时钟。</p>
+      <p>每个小格子里有一只小陀螺（叫“元相子”）。它的轴指向下一格，转的圈数就是时钟。</p>
       <p>旁边有质量，轴会歪一点。质量越大、离得越近，歪得越多。</p>
       <div class="formula">θ = Gm / (c²r)</div>
-      <p class="note">太阳表面：θ ≈ 0.000002<br>地球表面：θ ≈ 0.0000000007</p>
-      <p class="note">θ 小到看不见，但“聚沙成塔”就有可观测的效应。</p>
+      <p class="note"><b>G</b> 引力常数 · <b>m</b> 质量 · <b>r</b> 距离 · <b>c</b> 光速</p>
+      <p class="note">太阳表面：θ ≈ 0.000002（百万分之二）<br>地球表面：θ ≈ 0.0000000007（十亿分之零点七）</p>
+      <p class="note">θ 小到看不见，但用精密的原子钟能测出钟变慢了。</p>
     </div>
   </section>
 
@@ -624,7 +677,7 @@
       </div>
     </div>
     <p class="center-line">多补的这一点点，合起来就是 <b>θ</b>。钟的读数变成 <b>N ≈ 1 − θ</b>。</p>
-    <p class="tiny">精确根式：N = √(1 − 2θ)。上面的“补一点”画面只解释第一步；更精确的根式写在识别式定义里。</p>
+    <p class="tiny">小提醒：更精确的根式是 N = √(1 − 2θ)；上面的画面只解释这一步。</p>
   </section>
 
   <!-- 3 · 钟和尺 -->
@@ -659,11 +712,11 @@
       </div>
 
       <div class="ruler-card">
-        <div class="ruler-title">同一格对应的尺长</div>
+        <div class="ruler-title">同一格量起来有多长</div>
         <div class="ruler-track">
           <div class="ruler-bar" id="rulerBar"></div>
         </div>
-        <div class="ruler-read">ℓ = <span id="lVal">1.20</span> × 原来的尺</div>
+        <div class="ruler-read">ℓ = <span id="lVal">1.20</span> 倍原尺长</div>
       </div>
     </div>
 
@@ -705,14 +758,14 @@
       </div>
       <div class="boundary soft">
         <h3>表盘要人刻</h3>
-        <p>系数 2、刻度单位有约定成分，其中一半借自牛顿 / 爱因斯坦的弱场公式。它不是从第一性原理推出来的。</p>
+        <p>系数 2、刻度单位带约定成分，有些还借自牛顿 / 爱因斯坦的弱场公式。它不是从最底下一路硬推出来的，而是一张“半算半定”的换算表。</p>
       </div>
     </div>
     <p class="footer-line">一句话：<b>质量写下 θ；识别式把 θ 读成“钟慢一点、尺按倒数变一点”。</b></p>
   </section>
 
   <footer>
-    自包含 ELI5 图解 · 依据天行新学《识别式》词条与 2026-12-23 口径整理
+    自包含 ELI5 图解 · 依据《识别式》词条整理
   </footer>
 
 </div>
