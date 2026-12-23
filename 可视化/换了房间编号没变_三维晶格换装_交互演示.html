@@ -74,13 +74,13 @@
 <header>
   <h1>换了房间，编号没变 · 方格晶格上的换装</h1>
   <p>粒子像地毯上的一道褶子：褶子在走，地毯的每一根线都没动。电荷是刻在褶子上的整数圈数，褶子脚下那块地毯一直在换，圈数却一步不差。</p>
-  <p>下面这座晶格里，方格是格胞（永远不动），格心那根小针是该格的实轴朝向（原地摆）。橙色那群针是缺陷图案——它由转换波推着走：前缘一格锁上、后缘一格松开。图案只拧转它脚下那几格，走过即恢复平直，格子不留痕迹。淡橙色的雾状轮廓只标出图案的范围，不是实体。</p>
+  <p>下面这座晶格里，方格是晶胞（永远不动），格心那根小针是该格的实轴朝向（原地摆）。橙色那群针是缺陷图案——它由转换波推着走：前缘一格锁上、后缘一格松开。图案只拧转它脚下那几格，走过即恢复平直，格子不留痕迹。淡橙色的雾状轮廓只标出图案的范围，不是实体。</p>
   <p class="punch">拖动「图案位置」滑块或点「往前挪一格」，看<b>格子一个不动、图案整体前移、圈数始终是 1</b>。右侧的俯视 SVG 图把斜看时数不清的回路和绕数钉死给你看。</p>
 </header>
 
 <section>
   <h2><span class="no">场景</span>换装：格子不动，图案在走，圈数不变</h2>
-  <p class="lead">鼠标左键拖动旋转视角，滚轮缩放，右键平移。每个方格是一个格胞（永远不动），格心那根细针是该格的实轴朝向；橙色针是图案覆盖的那些。亮黄圆是主读数回路，淡黄菱形是逐格读数的格点路径，两者同伦、绕数都是 1；亮球沿圆巡检。绿色圆环 = 刚锁上的一格，紫色圆环 = 刚松开的一格。图案走过之后，格子逐位恢复原样。</p>
+  <p class="lead">鼠标左键拖动旋转视角，滚轮缩放，右键平移。每个方格是一个晶胞（永远不动），格心那根细针是该格的实轴朝向；橙色针是图案覆盖的那些。亮黄圆是主读数回路，淡黄菱形是逐格读数的格点路径，两者同伦、绕数都是 1；亮球沿圆巡检。绿色圆环 = 刚锁上的一格，紫色圆环 = 刚松开的一格。图案走过之后，格子逐位恢复原样。</p>
   <div class="stage">
     <div class="canvasbox">
       <canvas id="scene" height="520"></canvas>
@@ -101,7 +101,7 @@
           <button type="button" id="resetBtn">回到起点</button>
         </div>
         <div class="swatches">
-          <span><i style="background:#58a6ff"></i>格胞的方格（不动）</span>
+          <span><i style="background:#58a6ff"></i>晶胞的方格（不动）</span>
           <span><i style="background:#f0a04b"></i>图案（换装）</span>
           <span><i style="background:#7ee787"></i>刚锁上（绿框）</span>
           <span><i style="background:#b39ddb"></i>刚松开（紫框）</span>
@@ -124,7 +124,7 @@
 
 <section>
   <h2><span class="no">SVG 拘束</span>俯视图：把斜看时看不清的回路钉死</h2>
-  <p class="lead">透视场景里绕数不好数。这张俯视图把同一座晶格压平：每个方格是一个格胞，格心那根小针是它的实轴朝向。橙黄亮点沿橙色圆形回路一直走，把经过的每根针转过的角度累加起来——走满一圈恰好 360°，即 1 圈。淡黄虚线菱形是逐格读数的那条路径：相位住在格点上，读数只能沿格胞中心走。圆与菱形同伦，绕数都是 1——这就是「形状无关」。下面的刻度条实时显示累计角度；拖动上面的滑块，图和上面的场景一起动。</p>
+  <p class="lead">透视场景里绕数不好数。这张俯视图把同一座晶格压平：每个方格是一个晶胞，格心那根小针是它的实轴朝向。橙黄亮点沿橙色圆形回路一直走，把经过的每根针转过的角度累加起来——走满一圈恰好 360°，即 1 圈。淡黄虚线菱形是逐格读数的那条路径：相位住在格点上，读数只能沿晶胞中心走。圆与菱形同伦，绕数都是 1——这就是「形状无关」。下面的刻度条实时显示累计角度；拖动上面的滑块，图和上面的场景一起动。</p>
   <div class="topctl">
     <label>图案位置（格）<output id="posTopOut">0.0</output></label>
     <input type="range" id="posTop" min="0" max="16" step="0.05" value="0">
@@ -133,7 +133,7 @@
   <div class="two">
     <div class="svgbox">
       <svg id="topview" viewBox="0 0 560 250" role="img" aria-label="俯视晶格与绕数回路"></svg>
-      <p class="legend">橙色圆 = 平滑的读数路径，亮点沿它走；淡黄虚线菱形 = 逐格读数的格点路径（相位住在格胞上，只能沿格心读）；两条同伦，绕数同为 1。橙黄亮点 = 巡检者，尾巴是刚走过的那截；红点 = 图案中心；刻度条 = 累计角度，走满 360° 即 1 圈。图案之外的针一律指回同一方向，说明走过即恢复平直。</p>
+      <p class="legend">橙色圆 = 平滑的读数路径，亮点沿它走；淡黄虚线菱形 = 逐格读数的格点路径（相位住在晶胞上，只能沿格心读）；两条同伦，绕数同为 1。橙黄亮点 = 巡检者，尾巴是刚走过的那截；红点 = 图案中心；刻度条 = 累计角度，走满 360° 即 1 圈。图案之外的针一律指回同一方向，说明走过即恢复平直。</p>
     </div>
     <div class="svgbox">
       <svg id="ringview" viewBox="0 0 560 250" role="img" aria-label="绕数读数环与扇区示意"></svg>
@@ -333,7 +333,7 @@
   dir.position.set(4, 12, 8);
   scene.add(dir);
 
-  // 格胞：每个方格画四条边（单层，位于 y=0 平面）
+  // 晶胞：每个方格画四条边（单层，位于 y=0 平面）
   var segs = [];
   var ix, iz, x, z, h = HALF;
   for (ix = 0; ix < NX; ix++) for (iz = 0; iz < NZ; iz++){
@@ -400,7 +400,7 @@
   walker.position.y = 0.08;
   scene.add(walker);
 
-  // 刚锁上 / 刚松开 的两格：方格环（与格胞同形，只是更亮）
+  // 刚锁上 / 刚松开 的两格：方格环（与晶胞同形，只是更亮）
   function ringOf(color){
     var pts = [];
     var hh = HALF * 1.06;
@@ -951,7 +951,7 @@
     posTopOut.textContent = pos.toFixed(1);
     movedOut.textContent = movedCells;
     windOut.textContent = String(windingAt(pos));
-    hud.innerHTML = "图案位置 <b>" + pos.toFixed(1) + "</b> 格<br>格胞 <b>" + (NX * NZ) + "</b> 个，全部不动<br>圈数 <b>" + windingAt(pos) + "</b>，不随位置变";
+    hud.innerHTML = "图案位置 <b>" + pos.toFixed(1) + "</b> 格<br>晶胞 <b>" + (NX * NZ) + "</b> 个，全部不动<br>圈数 <b>" + windingAt(pos) + "</b>，不随位置变";
   }
 
   posSlider.addEventListener("input", function(){ stopPlay(); setPos(parseFloat(posSlider.value)); });
