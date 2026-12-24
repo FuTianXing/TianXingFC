@@ -55,21 +55,29 @@
     background: linear-gradient(180deg, #eef3f8 0%, #f8f5ee 100%);
     border: 1px solid var(--line); box-shadow: var(--shadow);
   }
-  #stage canvas { display: block; width: 100%; height: 100%; }
+  #stage { display: flex; flex-direction: column; padding: 0; }
   .ovl {
     position: absolute; background: rgba(255, 253, 248, .92);
     border: 1px solid var(--line); border-radius: 10px;
     padding: 10px 12px; font-size: .86rem;
   }
-  #controls { top: 12px; left: 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; max-width: 70%; }
+  #controls {
+    position: static; top: auto; left: auto; max-width: none;
+    display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center;
+    border: 0; border-bottom: 1px solid var(--line); border-radius: 0;
+    background: rgba(255, 253, 248, .94); padding: 9px 14px;
+  }
   #controls button {
     border: 1px solid var(--line); background: #fff; color: var(--ink);
     border-radius: 8px; padding: 5px 12px; font-size: .86rem; cursor: pointer;
   }
+  #controls button:hover { border-color: var(--teal); }
   #controls button.on { background: var(--teal); color: #fff; border-color: var(--teal); }
   #controls label { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-  #controls input[type=range] { width: 92px; }
-  #readout { top: 12px; right: 12px; min-width: 208px; }
+  #controls input[type=range] { width: 88px; }
+  #viewport { position: relative; width: 100%; height: 430px; }
+  #viewport canvas { display: block; width: 100%; height: 100%; }
+  #readout { top: 12px; right: 12px; min-width: 206px; }
   #readout h3 { margin: 0 0 6px; font-size: .92rem; }
   .r { display: flex; justify-content: space-between; gap: 10px; border-top: 1px dotted var(--line); padding: 3px 0; }
   .r b { color: var(--teal); font-variant-numeric: tabular-nums; }
@@ -99,8 +107,8 @@
   code { background: #f0ece2; padding: 1px 5px; border-radius: 4px; font-size: .9em; }
   @media (max-width: 900px) {
     .grid2, .steps { grid-template-columns: 1fr; }
-    #stage { height: 440px; }
-    #controls { max-width: 100%; }
+    #viewport { height: 380px; }
+    #legend { display: none; }
   }
 </style>
 </head>
@@ -131,13 +139,15 @@
       <div class="r"><span>实测衰减幂次</span><b id="rSlope">—</b></div>
       <div class="r"><span>目标幂次</span><b>−1（即 1/r）</b></div>
     </div>
-    <div class="ovl" id="legend">
-      <span class="k" style="background:#b8c2d0"></span>方格纸：笔直、格距不变<br>
-      <span class="k" style="background:#dd6b20"></span>每拍写入的粒子（持续滴墨）<br>
-      <span class="k" style="background:#0f766e"></span>小箭头：该格法线轴的倾斜<br>
-      <span class="k" style="background:#93b4e8"></span>半透明球壳：向外摊开的面
+    <div id="viewport">
+      <div class="ovl" id="legend">
+        <span class="k" style="background:#b8c2d0"></span>方格纸：笔直、格距不变<br>
+        <span class="k" style="background:#dd6b20"></span>每拍写入的粒子（持续滴墨）<br>
+        <span class="k" style="background:#0f766e"></span>小箭头：该格法线轴的倾斜<br>
+        <span class="k" style="background:#93b4e8"></span>半透明球壳：向外摊开的面
+      </div>
+      <div class="ovl" id="hint">拖拽旋转 · 滚轮缩放</div>
     </div>
-    <div class="ovl" id="hint">拖拽旋转 · 滚轮缩放</div>
   </div>
 
   <div class="steps">
@@ -282,14 +292,14 @@
   }
 
   // ---------- Three.js 场景 ----------
-  var stage = document.getElementById("stage");
+  var viewport = document.getElementById("viewport");
   var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.setSize(stage.clientWidth, stage.clientHeight);
-  stage.appendChild(renderer.domElement);
+  renderer.setSize(viewport.clientWidth, viewport.clientHeight);
+  viewport.appendChild(renderer.domElement);
 
   var scene = new THREE.Scene();
-  var camera = new THREE.PerspectiveCamera(42, stage.clientWidth / stage.clientHeight, 0.1, 200);
+  var camera = new THREE.PerspectiveCamera(42, viewport.clientWidth / viewport.clientHeight, 0.1, 200);
   camera.position.set(17, 13, 18);
   var controls = new THREE.OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
@@ -334,14 +344,15 @@
   );
   scene.add(shellWire);
 
-  // 在 y = 0 平面上摆放法线轴小箭头
+  // 在格心（半格偏移）摆放法线轴小箭头，避免压在网格线上
   var arrows = [];
   var up = new THREE.Vector3(0, 1, 0);
   var colNear = new THREE.Color(0xdd6b20), colFar = new THREE.Color(0x0f766e);
+  var tmpDir = new THREE.Vector3(), tmpCol = new THREE.Color();
   for (var gx = -8; gx <= 8; gx++) {
     for (var gz = -8; gz <= 8; gz++) {
       if (gx === 0 && gz === 0) continue;
-      var a = new THREE.ArrowHelper(up.clone(), new THREE.Vector3(gx, 0.02, gz), 0.75, 0x0f766e, 0.2, 0.12);
+      var a = new THREE.ArrowHelper(up.clone(), new THREE.Vector3(gx + 0.5, 0.02, gz + 0.5), 0.75, 0x0f766e, 0.2, 0.12);
       scene.add(a);
       arrows.push({ ax: a, gx: gx, gz: gz });
     }
@@ -355,25 +366,28 @@
       var ix = C + o.gx, iz = C + o.gz;
       var v = cur[idx(ix, C, iz)];
       var tilt = Math.min(1.15, v * gain);
-      var dir = new THREE.Vector3(
+      tmpDir.set(
         -tilt * (o.gx / (r || 1)),
         Math.max(0.2, Math.cos(tilt)),
         -tilt * (o.gz / (r || 1))
       ).normalize();
-      o.ax.setDirection(dir);
+      o.ax.setDirection(tmpDir);
       var mix = Math.min(1, v * gain * 0.9);
-      o.ax.setColor(colFar.clone().lerp(colNear, mix));
+      tmpCol.copy(colFar).lerp(colNear, mix);
+      o.ax.setColor(tmpCol);
       o.ax.setLength(0.55 + 0.4 * Math.min(1, v * gain), 0.17, 0.1);
     }
   }
 
   function updateShell() {
     var on = els.shell.checked;
-    var rr = Math.min(8, 1.2 + Math.sqrt(Math.max(1, beat)) * 0.45);
+    // 球壳标示「摊开」的参考面，稳定在示意半径，避免随拍数无限长大误导「坡还在涨」
+    var rr = 4.5;
     shell.visible = on; shellWire.visible = on;
     shell.scale.setScalar(rr);
     shellWire.scale.setScalar(rr);
-    halo.scale.setScalar(0.9 + 0.1 * Math.sin(beat * 0.15));
+    var pulse = playing ? 0.06 * Math.sin(beat * 0.25) : 0;
+    halo.scale.setScalar(1 + pulse);
   }
 
   function updateReadout() {
@@ -478,29 +492,38 @@
     for (var i = 0; i < n; i++) diffuseStep();
     refresh();
   });
-  els.reset.addEventListener("click", resetField);
+  els.reset.addEventListener("click", function () {
+    resetField();
+    refresh();
+  });
   els.mass.addEventListener("input", function () { src = sourceValue(); updateReadout(); });
+  els.gain.addEventListener("input", updateArrows);
+  els.shell.addEventListener("change", updateShell);
   els.sphereR.addEventListener("input", drawSphere);
 
+  var uiDirty = true;
   function refresh() {
     updateArrows(); updateShell(); updateReadout(); drawProfile();
+    uiDirty = false;
   }
 
   function onResize() {
-    var w = stage.clientWidth, h = stage.clientHeight;
+    var w = viewport.clientWidth, h = viewport.clientHeight;
     camera.aspect = w / h; camera.updateProjectionMatrix();
     renderer.setSize(w, h);
   }
   window.addEventListener("resize", onResize);
 
-  function animate() {
+  // 稳态后场不再变化，仍按较低频率刷新读数，避免每帧重建 SVG 与 288 次箭头更新
+  var lastUi = 0;
+  function animate(ts) {
     requestAnimationFrame(animate);
     if (playing) {
       var n = parseInt(els.speed.value, 10);
       for (var i = 0; i < n; i++) diffuseStep();
+      if (ts - lastUi > 90) { refresh(); lastUi = ts; }
+    } else if (uiDirty) {
       refresh();
-    } else {
-      updateShell();
     }
     controls.update();
     renderer.render(scene, camera);
