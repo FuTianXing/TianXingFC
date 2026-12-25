@@ -128,8 +128,8 @@
     </g>
   </svg>
   <div class="controls">
-    <button id="push" class="on">把小球推开一点</button>
-    <button id="reset">松手</button>
+    <button id="push">把小球推开一点</button>
+    <button id="reset" class="on">松手（回到整数）</button>
   </div>
   <p class="cap">这条起伏的曲线就是<b>锁定势</b>。谷底正好在整数 0、1、2、3… 上——<b>整数处能量最低</b>。小球被推开后，总会滚回最近的整数。<span class="hint">（公式：能量 ∝ 1 − cos(2π·层数)，整数时 cos=1，能量=0。）</span></p>
 </section>
@@ -292,7 +292,7 @@
       v += (target-v)*0.12;
       place();
       if(Math.abs(target-v)>0.002){ anim=requestAnimationFrame(step); }
-      else { v=target; place(); txt.textContent='回到整数'; }
+      else { v=target; place(); txt.textContent='回到整数'; document.getElementById('push').classList.add('on'); document.getElementById('reset').classList.remove('on'); }
     }
     anim=requestAnimationFrame(step);
   }
@@ -308,6 +308,7 @@
     setTimeout(settle,650);
   });
   document.getElementById('reset').addEventListener('click',function(){
+    document.getElementById('push').classList.add('on');
     this.classList.remove('on');
     settle();
   });
