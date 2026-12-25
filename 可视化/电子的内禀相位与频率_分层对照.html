@@ -118,7 +118,7 @@ table.cmp td.k{color:var(--muted);}
 <!-- 2 -->
 <section>
   <h2><span class="no">02</span>内禀频率是"能隙"，不是"马达"</h2>
-  <p class="lead">拖动质量，看色散曲线怎么动。<span class="tex">\omega_0</span> 只是 <span class="tex">k=0</span> 处的截距；它给静止能量与速度上限，不给位移。</p>
+  <p class="lead">拖动质量，看色散曲线怎么动。<span class="tex">\omega_0</span> 是 <span class="tex">k=0</span> 处的截距；它给静止能量与速度上限，不给净位移，但决定同一 <span class="tex">k</span> 处的群速。质量定频率，不是频率生质量。</p>
   <div class="svgbox">
   <svg id="disp" viewBox="0 0 560 340" role="img" aria-label="有质量粒子色散曲线">
     <!-- 坐标轴 -->
@@ -147,7 +147,7 @@ table.cmp td.k{color:var(--muted);}
     <div class="ro">全周 λ = <b id="lamF">2.426×10⁻¹²</b> m</div>
     <div class="ro">ω₀ 身份：<b>能隙</b></div>
   </div>
-  <p class="note">群速 <span class="tex">v=\dfrac{c^2k}{\sqrt{\omega_0^2+c^2k^2}}</span>，<span class="tex">\omega_0</span> 求导后不出现，故 <span class="tex">k\to0</span> 时 <span class="tex">v\to0</span> 与它无关。它越大，同一条曲线上每点的速度越低——这就是"重粒子同坡度走得更慢"。</p>
+  <p class="note">群速 <span class="tex">v=\dfrac{c^2k}{\sqrt{\omega_0^2+c^2k^2}}</span>，<span class="tex">\omega_0</span> 出现在分母中，所以同一 <span class="tex">k</span> 处它越大群速越低；<span class="tex">k\to0</span> 时 <span class="tex">v\to0</span> 则对任意质量成立。这就是"重粒子同坡度走得更慢"。</p>
 </section>
 
 <!-- 3 -->
@@ -189,7 +189,7 @@ table.cmp td.k{color:var(--muted);}
     <div class="card3">
       <span class="tag a">电子内禀相位</span>
       <h3>动力学相位</h3>
-      <p>按 <span class="tex">\omega_0 t=E t/\hbar</span> 推进，速率由能量（质量）定。它是<b>动力学相位</b>，体系称"物质场相位"，不叫几何相位。</p>
+      <p>按 <span class="tex">\theta(t)=\theta(0)-\omega_0 t</span>（<span class="tex">\omega_0=E/\hbar</span>）推进，速率由能量（质量）定。它是<b>动力学相位</b>，体系称"物质场相位"，不叫几何相位。</p>
     </div>
     <div class="card3">
       <span class="tag b">体系的"几何相位"</span>
@@ -320,7 +320,7 @@ function sci(x){
 function sup(n){return String(n).replace(/-/g,'⁻').replace(/0/g,'⁰').replace(/1/g,'¹').replace(/2/g,'²').replace(/3/g,'³').replace(/4/g,'⁴').replace(/5/g,'⁵').replace(/6/g,'⁶').replace(/7/g,'⁷').replace(/8/g,'⁸').replace(/9/g,'⁹');}
 
 function drawDisp(mrel){
-  var a=1.0+0.12*(mrel-1);          /* 示意：截距随质量上升（压缩） */
+  var a=mrel;                       /* 归一化单位下 \omega_0/\omega_P = m/m_P，截距线性随质量上升 */
   var x0=60,x1=530,y0=290,y1=30;
   var kWide=10, wMax=12;
   function px(k){return x0 + (k/kWide)*(x1-x0);}
@@ -336,12 +336,12 @@ function drawDisp(mrel){
   var lb=document.getElementById('icptLabel');
   lb.setAttribute('x',px(0)+12); lb.setAttribute('y',py(a)+4);
   /* 同坡度点：取固定 k */
-  var kk=7, ww=Math.sqrt(a*a+kk*kk), slope=kk/ww;
+  var kk=7, ww=Math.sqrt(a*a+kk*kk), vgNorm=kk/ww;
   var mk=document.getElementById('mk');
   mk.setAttribute('cx',px(kk)); mk.setAttribute('cy',py(ww));
   var mkl=document.getElementById('mkLabel');
   mkl.setAttribute('x',px(kk)+8); mkl.setAttribute('y',py(ww)-8);
-  mkl.textContent="坡度 "+slope.toFixed(2)+"，越重越慢";
+  mkl.textContent="群速 "+vgNorm.toFixed(2)+" c，越重越慢";
 }
 
 function drawCompton(mrel){
