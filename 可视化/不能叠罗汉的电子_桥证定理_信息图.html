@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>不能叠罗汉的电子：一座桥、三张证与一条条件定理</title>
+<link rel="stylesheet" href="lib/katex/katex.min.css">
+<script src="lib/katex/katex.min.js"></script>
 <style>
 :root{
   --bg:#f6f7f9; --panel:#ffffff; --line:#e3e6ea; --text:#1f2328; --muted:#6b7280;
@@ -131,7 +133,7 @@ footer code{background:var(--soft);border-radius:5px;padding:1px 6px;font-size:1
       <div class="stamp">专门判据</div>
       <h3>第二张 · 正能谱</h3>
       <p class="aka">场地的能量地板</p>
-      <p>电子对应的不是裸扭结，是被"锚"抓住的复合扭结。验收是算能量地形：被抓位置是能量最低点，三十个参数点扫下来一个负模都没有。</p>
+      <p>第 1260 号在模型档（锚核俘获 kink 的 FK 装置，$N=64$、$K=0.5$）上验正能谱：静能正定、俘获为能量极小、平移零模抬升严格正，三十个参数点扫下来一个负模都没有。这是前提二的模型档判据，不作锚核钉位职能或电子本体定义。</p>
       <div class="how">验收方式：静力学特征谱（第 1260 号，判据 5/5）</div>
     </div>
     <div class="cert">
@@ -147,10 +149,10 @@ footer code{background:var(--soft);border-radius:5px;padding:1px 6px;font-size:1
 <section>
   <h2><span class="tag">结论</span>一条条件定理，与它的诚实</h2>
   <div class="theorem">
-    <div class="formula"><span class="if">若</span> 三个前提在体系内成立，<span class="then">则</span> 拧半圈的扭结服从费米统计</div>
+    <div class="formula"><span class="if">若</span> 三个前提在体系内成立，<span class="then">则</span> 具 $\pi$ 扭转旋量结构的复合位错服从费米统计</div>
     <p style="margin:10px 0 0;font-size:13.5px;color:var(--muted);">条件性定理级（模型档限定）· 2026-11-04 作者裁决批准</p>
   </div>
-  <p class="lead" style="margin-top:16px;">为什么不说"就是费米子"？两个原因，都是纪律不是胆怯：桥的证明框架搬进来还差最后一公里；相互作用扇区（甲档）还没覆盖，限定词留着等补齐再摘。</p>
+  <p class="lead" style="margin-top:16px;">为什么不说"就是费米子"？两个原因，都是纪律不是胆怯：半扭转给旋量性（严格层为反周期边界条件），统计由三前提定理承接，不直接由扭转推出；相互作用扇区（甲档）还没覆盖，限定词留着等补齐再摘。</p>
   <div class="thenote">
     <div class="card">
       <h3>八月悬置的</h3>
@@ -180,5 +182,29 @@ footer code{background:var(--soft);border-radius:5px;padding:1px 6px;font-size:1
   <p>出处：论文 <code>带电分界与统计前提的统一几何判据：从缠绕流量到自旋-统计三前提</code>（2026-11-03 转正）；收官总结 <code>理论攻坚/总结报告：统计条件性命题线的收官（判据第1235至1265号）</code>；乙档总结 <code>理论攻坚/总结报告：P2-8推广半边乙档的定理化（判据第1268至1276号）</code>。科普版见 <code>科普文章/体系里的电子为什么不能叠罗汉</code>。本页为通俗传达，不承担理论裁决；结论真伪与严格性分层以上述正稿与验证注记为准。</p>
 </footer>
 </div>
+<script>
+(function(){
+  function walk(node){
+    if(node.nodeType===3){
+      var s=node.nodeValue;
+      if(s.indexOf('$')>=0){
+        var frag=document.createDocumentFragment(), last=0, re=/\$([^$]+)\$/g, m;
+        while((m=re.exec(s))!==null){
+          if(m.index>last) frag.appendChild(document.createTextNode(s.slice(last,m.index)));
+          var span=document.createElement('span');
+          try{ katex.render(m[1],span,{throwOnError:false}); }
+          catch(e){ span.textContent='$'+m[1]+'$'; }
+          frag.appendChild(span); last=re.lastIndex;
+        }
+        if(last<s.length) frag.appendChild(document.createTextNode(s.slice(last)));
+        if(last>0) node.parentNode.replaceChild(frag,node);
+      }
+    } else if(node.nodeType===1 && node.tagName!=='SCRIPT' && node.tagName!=='STYLE'){
+      Array.prototype.slice.call(node.childNodes).forEach(walk);
+    }
+  }
+  walk(document.body);
+})();
+</script>
 </body>
 </html>
