@@ -92,7 +92,7 @@
   <div class="controls">
     <input id="slider" type="range" min="0" max="100" value="50">
   </div>
-  <p class="cap" id="cap1">电子很轻 → 尺子很长，约 <b class="sc">2.4 皮米</b>（万亿分之一米）。</p>
+  <p class="cap" id="cap1">电子很轻 → 尺子很长，约 <b class="sc">2.4 皮米</b>（全周 $h/(mc)$，约万亿分之二点四米；约化 $\hbar/(mc)$ 为 0.386 皮米）。</p>
 </section>
 
 <!-- 二：三把尺子 -->
@@ -221,7 +221,7 @@
   var cap=document.getElementById('cap1');
   // 预设：中微子极轻波长极长；电子；质子重1836倍波长短1836倍
   var presets=[
-    {name:'中微子',m:0.0005, wl:'极长（比原子还大得多）',note:'中微子轻得离谱，尺子长得离谱。'},
+    {name:'中微子（示意）',m:0.0005, note:'质量仅作示意，体系未给中微子绝对质量；这里只演示"越轻尺子越长"。'},
     {name:'电子',  m:1,      wl:'2.4 皮米',note:'电子很轻 → 尺子很长。'},
     {name:'质子',  m:1836,   wl:'约 1.3 飞米',note:'质子重约 1836 倍 → 尺子短约 1836 倍。'}
   ];
