@@ -97,7 +97,8 @@ function observables(v) {
     var c = dx[i][j] + dy[i + 1][j] - dx[i][j + 1] - dy[i][j];
     if (Math.abs(c) > 0.05) { per++; maxper = Math.max(maxper, Math.abs(c)); }
   } }
-  for (i = 0; i < N - 1; i++) wind += dx[i][5];
+  /* 沿第 5 行闭合回路累加观测棱差：绕数是闭合回路积分，须含 N-1 -> 0 的闭合键 */
+  for (i = 0; i < N; i++) wind += wrap(v[(i + 1) % N][5] - v[i][5]);
   return { dx: dx, dy: dy, rdx: rdx, rdy: rdy, per: per, maxper: maxper, wind: wind, e1: e1, e2: e2, bondObs: bondObs, bondRaw: bondRaw, maxd: maxd };
 }
 function draw2(v, o, rawDesc) {
@@ -188,7 +189,7 @@ function refresh() {
     '<span class="k">形态</span> <span class="v">' + name + '</span>' +
     ' &nbsp;|&nbsp; <span class="k">切割线</span> <span class="v">' + cut + '</span>' +
     ' &nbsp;|&nbsp; <span class="k">棱差口径</span> <span class="v">' + (rawDesc ? "描述（未取模）" : "观测（mod 2π）") + '</span><br>' +
-    '<span class="k">绕数（沿横列累加观测棱差）</span> <span class="v">' + o.wind.toFixed(6) + '</span>' +
+    '<span class="k">绕数（沿第 5 行闭合回路）</span> <span class="v">' + o.wind.toFixed(6) + '</span>' +
     ' &nbsp;|&nbsp; <span class="k">非零面元数</span> <span class="v">' + o.per + '</span>' +
     ' &nbsp;|&nbsp; <span class="k">单格环量极值</span> <span class="v">' + o.maxper.toFixed(3) + '</span> 圈' +
     ' &nbsp;|&nbsp; <span class="k">环量取值集合</span> <span class="v">' + (o.per ? "{0, ±1}" : "{0}") + '</span> 圈（即 {0, ±2π} 弧度）<br>' +
