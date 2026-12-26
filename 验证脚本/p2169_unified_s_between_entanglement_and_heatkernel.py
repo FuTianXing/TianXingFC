@@ -60,15 +60,32 @@ def curve_in_s(blocks, mdim, E0, Dint, svals):
     return np.array(lns), np.array(sas), np.array(xs)
 
 
-def color_slope_for(nf=0, mode="trap", lams=(4e3, 8e3, 1.6e4, 3.2e4)):
-    """第 2158 号同源色链：全色迹紫外对数斜率与 b0。"""
+def color_slope_for(nf=0, mode="trap", lams=(4e3, 8e3, 1.6e4, 3.2e4),
+                    link_params=None, wrong_coupling=None):
+    """第 2158 号同源色链：全色迹紫外对数斜率与 b0。
+
+    link_params 显式接收三圆链读数（s、Dint、kap、en），正确物理下色链与之参数分离；
+    wrong_coupling 提供两个错接对照（'mass' 把 Δ_int 误作质量、'window' 把 sΔ_int 误作 UV 窗缩放），
+    用于证明 S4 的「参数分离」有判别力、不是重复调用同一无参函数的构造恒真。
+    """
     Tf, Ta, _ = m2158.su3_generators()
     v = np.array([1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]) / math.sqrt(8.0)
     Tm_adj = sum(v[a] * Ta[a] for a in range(8))
     Tm_fun = sum(v[a] * Tf[a] for a in range(8))
-    k_vg = m2158.integrate_uv(Tm_adj, m2158.SPEC_VEC_GHOST, lams, mode=mode)
-    k_d = m2158.integrate_uv(Tm_fun, m2158.SPEC_DIRAC, lams, mode=mode)
-    k_cs = m2158.integrate_uv(Tm_fun, m2158.SPEC_CS, lams, mode=mode)
+    m2 = 1.0
+    uv = tuple(lams)
+    if wrong_coupling == "mass":
+        assert link_params is not None
+        m2 = 100.0 * float(link_params["Dint"]) ** 2
+    elif wrong_coupling == "window":
+        assert link_params is not None
+        scale = 0.005 * float(link_params["s"]) * float(link_params["Dint"])
+        uv = tuple(lam * scale for lam in lams)
+    elif wrong_coupling is not None:
+        raise ValueError(wrong_coupling)
+    k_vg = m2158.integrate_uv(Tm_adj, m2158.SPEC_VEC_GHOST, uv, m2=m2, mode=mode)
+    k_d = m2158.integrate_uv(Tm_fun, m2158.SPEC_DIRAC, uv, m2=m2, mode=mode)
+    k_cs = m2158.integrate_uv(Tm_fun, m2158.SPEC_CS, uv, m2=m2, mode=mode)
     k_tot = k_vg + nf * k_d
     return {"k_vg": k_vg, "k_d": k_d, "k_cs": k_cs, "k_tot": k_tot, "b0": -2.0 * k_tot}
 
@@ -142,21 +159,29 @@ def crit_S3():
 
 
 def crit_S4():
-    print("S4 双链方向互补：色斜率不随 kappa 与 s 变，E_N 随 s 升")
+    print("S4 双链方向互补：显式传入三圆链参数后色斜率仍不变，E_N 随 s 升")
     slopes = {}
     for kap in KAPS:
         blocks, mdim, E0, Dint = m2159.build_blocks(NW, kap)
-        c = color_slope_for()
-        _, _, svals = curve_in_s(blocks, mdim, E0, Dint, XS_2159)
-        slopes[str(kap)] = c
-        print(f"  kap={kap}: k_vg={c['k_vg']:.10f}, b0={c['b0']:.10f}")
+        s_mid = 1.0 / (0.1 * Dint)
+        en_mid = en_and_entropy_at_s(blocks, mdim, E0, s_mid)[0]
+        lp = {"s": s_mid, "Dint": Dint, "kap": kap, "en": en_mid}
+        c = color_slope_for(link_params=lp)
+        slopes[str(kap)] = {"k_vg": c["k_vg"], "b0": c["b0"], **lp}
+        print(f"  kap={kap}, s={s_mid:.6f}, E_N={en_mid:.6f}: k_vg={c['k_vg']:.10f}, b0={c['b0']:.10f}")
     vals = [v["k_vg"] for v in slopes.values()]
     spread = float(max(vals) - min(vals))
     err_rel = abs(vals[0] + 5.5) / 5.5
-    ok = (spread < 1e-12 and err_rel < 1e-6 and abs(slopes["3.0"]["b0"] - 11.0) / 11.0 < 1e-6)
-    print(f"  k_vg相对解析值误差={err_rel:.3e}")
-    print(f"  k_vg跨三档散布={spread:.3e} -> {'PASS' if ok else 'FAIL'}")
-    return ok, {"slopes": slopes, "spread": spread}
+    # 判别力对照：把三圆链参数错误接进色链质量或 UV 窗，须显著改写斜率
+    bad_mass = color_slope_for(link_params=slopes["6.0"], wrong_coupling="mass")["k_vg"]
+    bad_win = color_slope_for(link_params=slopes["6.0"], wrong_coupling="window")["k_vg"]
+    disc = (abs(bad_mass - slopes["6.0"]["k_vg"]) > 1e-6
+            and abs(bad_win - slopes["6.0"]["k_vg"]) > 1e-6)
+    ok = (spread < 1e-12 and err_rel < 1e-6 and abs(slopes["3.0"]["b0"] - 11.0) / 11.0 < 1e-6 and disc)
+    print(f"  k_vg相对解析值误差={err_rel:.3e}, 跨三档散布={spread:.3e}")
+    print(f"  错接对照：质量误接={bad_mass:.6f}, UV窗误接={bad_win:.6f}, 判别力={disc} -> {'PASS' if ok else 'FAIL'}")
+    return ok, {"slopes": slopes, "spread": spread, "bad_mass": bad_mass,
+                "bad_window": bad_win, "discriminating": disc}
 
 
 def crit_S5():
@@ -204,10 +229,11 @@ def crit_S6():
     c3 = bool(float(np.max(np.abs(rho_wrong - rho_right))) > 1e-3)
 
     ok = bool(c1 and c2 and c3)
-    print(f"  控1冻结s={c1}, 控2熵反向(corr={corr_sa:.4f}, 熵上升步{sa_ups}/纠缠下降步{ln_downs})={c2}, "
-          f"控3同向缩放={c3} -> {'PASS' if ok else 'FAIL'}")
+    print(f"  控1冻结s={c1}, 控2熵反向(corr={corr_sa:.4f}, 端点S_A:{sa_true[0]:.4f}->{sa_true[-1]:.4f}、"
+          f"E_N:{lns_true[0]:.4f}->{lns_true[-1]:.4f})={c2}, 控3同向缩放={c3} -> {'PASS' if ok else 'FAIL'}")
     return ok, {"freeze": c1, "entropy_reversed": c2, "same_direction_scale": c3,
-                "corr_sa_en": corr_sa, "sa_ups": sa_ups, "ln_downs": ln_downs}
+                "corr_sa_en": corr_sa, "sa_endpoints": [float(sa_true[0]), float(sa_true[-1])],
+                "en_endpoints": [float(lns_true[0]), float(lns_true[-1])]}
 
 
 def crit_S7():
@@ -215,7 +241,7 @@ def crit_S7():
     c_norm = color_slope_for(nf=0)
     # 第 2159 号 P6 经典对角态：|n,n,n> 基矢非平庸正权重，E_N^min ≡ 0
     Nw_cl = 5
-    b_cl, md_cl, E0_cl, _ = m2159.build_blocks(Nw_cl, 3.0)
+    b_cl, md_cl, E0_cl, D_cl = m2159.build_blocks(Nw_cl, 3.0)
     ns = np.arange(-Nw_cl, Nw_cl + 1)
     rho_cl = np.zeros((md_cl ** 3, md_cl ** 3))
     for n in ns:
@@ -224,8 +250,14 @@ def crit_S7():
     rho_cl /= np.trace(rho_cl)
     en_cl = float(m2159.en_metrics(rho_cl, md_cl)[1])
     s_grid = np.geomspace(1e-3, 10.0, 12)
-    slopes_at_s = [color_slope_for(nf=0)["k_vg"] for _ in s_grid]
+    slopes_at_s = []
+    for s in s_grid:
+        lp = {"s": float(s), "Dint": float(D_cl), "kap": 3.0, "en": en_cl}
+        slopes_at_s.append(color_slope_for(nf=0, link_params=lp)["k_vg"])
     spread = float(max(slopes_at_s) - min(slopes_at_s))
+    bad = color_slope_for(nf=0, link_params={"s": float(s_grid[0]), "Dint": float(D_cl), "kap": 3.0, "en": en_cl},
+                          wrong_coupling="mass")["k_vg"]
+    disc = abs(bad - slopes_at_s[0]) > 1e-6
     k_nf = lambda nf: color_slope_for(nf=nf)["k_tot"]
     lo, hi = 0.0, 100.0
     for _ in range(80):
@@ -235,9 +267,11 @@ def crit_S7():
         else:
             hi = mid
     ncrit = 0.5 * (lo + hi)
-    ok = (en_cl < 1e-12 and spread < 1e-12 and abs(ncrit - 16.5) < 1e-9)
-    print(f"  E_N(classical)={en_cl:.3e}, 斜率跨s散布={spread:.3e}, n_crit={ncrit:.12f} -> {'PASS' if ok else 'FAIL'}")
-    return ok, {"en_classical": en_cl, "slope_spread": spread, "n_crit": ncrit}
+    ok = (en_cl < 1e-12 and spread < 1e-12 and disc and abs(ncrit - 16.5) < 1e-9)
+    print(f"  E_N(classical)={en_cl:.3e}, 斜率跨s散布={spread:.3e}, "
+          f"错接质量对照={bad:.6f}(判别力={disc}), n_crit={ncrit:.12f} -> {'PASS' if ok else 'FAIL'}")
+    return ok, {"en_classical": en_cl, "slope_spread": spread,
+                "bad_mass": bad, "discriminating": disc, "n_crit": ncrit}
 
 
 def make_figure(s1, s2, s4):
