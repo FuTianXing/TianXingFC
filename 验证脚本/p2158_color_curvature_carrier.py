@@ -271,25 +271,59 @@ def crit_Q3():
         return float(np.ptp(vals) / mval) if mval > 1e-30 else float(np.ptp(vals))
 
     sp2, sp4, sp6 = rel_spread(adj_c2), rel_spread(adj_c4), rel_spread(adj_c6)
-    # 基本表示同样验证 B²、B⁴ 锁定与 B⁶ 散布，另验证牛顿恒等式 p4 = 1/2 p2² 对 SU(3) 3x3 无迹矩阵成立
+    # 基本表示牛顿恒等式 p4 = 1/2 p2^2（仅 3x3 无迹矩阵成立），伴随表示四阶迹比值为 p4/p2^2 = 1/4（无独立四阶卡西米尔）
     newton_err = 0.0
+    adj_p4_ratio_err = 0.0
     for v in dirs[:10]:
         Tf = sum(v[a] * T_FUND[a] for a in range(8))
         ev = np.linalg.eigvalsh(Tf)
         p2, p4 = np.sum(ev ** 2), np.sum(ev ** 4)
         newton_err = max(newton_err, abs(p4 - 0.5 * p2 ** 2) / p4)
+        Ta_chk = sum(v[a] * T_ADJ[a] for a in range(8))
+        eva = np.linalg.eigvalsh(Ta_chk)
+        p2a, p4a = np.sum(eva ** 2), np.sum(eva ** 4)
+        adj_p4_ratio_err = max(adj_p4_ratio_err, abs(p4a / (p2a ** 2) - 0.25))
     c2_fun = s_coeff_value(kb_coeff_exact(sum(dirs[0][a] * T_FUND[a] for a in range(8)), SPEC_VEC_GHOST, 2), 2)
     c4_fun = s_coeff_value(kb_coeff_exact(sum(dirs[0][a] * T_FUND[a] for a in range(8)), SPEC_VEC_GHOST, 4), 4)
     # 比值 c2_fun / (1/2) 应等于 c2_adj / 3（单位 Tr(T²) 归一后跨表示一致）
     cross_ratio_err = abs(c2_fun / 0.5 - adj_c2[0] / 3.0) / abs(adj_c2[0] / 3.0)
 
     print("   伴随 34 方向：B² 相对散布 %.3e，B⁴ 相对散布 %.3e（均锁定），B⁶ 相对散布 %.4f（>0.1）" % (sp2, sp4, sp6))
-    print("   基本表示 c2=%.10f（理论 -11/6*1/2=%.10f），c4=%.10f；牛顿恒等式 p4=1/2 p2² 残差 %.3e，跨表示归一比差 %.3e"
-          % (c2_fun, -11.0 / 12.0, c4_fun, newton_err, cross_ratio_err))
-    ok = (sp2 < 1e-12 and sp4 < 1e-12 and sp6 > 0.1 and newton_err < 1e-12
+    # SU(4) 独立四阶卡西米尔反例核对（证明 B^4 锁定不是任意群的普适性质）
+    def su4_fund_gens():
+        N = 4
+        gs_list = []
+        for j in range(N):
+            for k in range(j + 1, N):
+                M1 = np.zeros((N, N), dtype=complex)
+                M1[j, k] = M1[k, j] = 1
+                gs_list.append(M1 / 2)
+                M2 = np.zeros((N, N), dtype=complex)
+                M2[j, k] = -1j
+                M2[k, j] = 1j
+                gs_list.append(M2 / 2)
+        for a in range(N - 1):
+            d = np.zeros((N, N), dtype=complex)
+            for i in range(a + 1):
+                d[i, i] = 1
+            d[a + 1, a + 1] = -(a + 1)
+            gs_list.append(d / np.sqrt((a + 1) * (a + 2)))
+        return gs_list
+    g4 = su4_fund_gens()
+    r_su4 = []
+    for _ in range(30):
+        vv = rng.normal(size=len(g4))
+        vv /= np.linalg.norm(vv)
+        ev4 = np.linalg.eigvalsh(sum(vv[a] * g4[a] for a in range(len(g4))))
+        r_su4.append(float(np.sum(ev4 ** 4) / np.sum(ev4 ** 2) ** 2))
+    su4_spread = float(np.ptp(r_su4))
+    print("   SU(4) 独立四阶卡西米尔核对：基本表示 p4/p2² 跨 30 方向散布 %.4f（>0.05，证 B⁴ 锁定为 SU(2)/SU(3) 特有）" % su4_spread)
+    print("   基本表示 c2=%.10f（理论 -11/6*1/2=%.10f），c4=%.10f；基本牛顿恒等式 p4=1/2 p2² 残差 %.3e，伴随 p4/p2²=1/4 偏差 %.3e，跨表示归一比差 %.3e"
+          % (c2_fun, -11.0 / 12.0, c4_fun, newton_err, adj_p4_ratio_err, cross_ratio_err))
+    ok = (sp2 < 1e-12 and sp4 < 1e-12 and sp6 > 0.1 and newton_err < 1e-12 and adj_p4_ratio_err < 1e-12 and su4_spread > 0.05
           and abs(c2_fun - (-11.0 / 12.0)) / (11.0 / 12.0) < 1e-12 and cross_ratio_err < 1e-12)
     print("  判定 %s" % ("通过" if ok else "判否"))
-    return bool(ok), {"sp2": sp2, "sp4": sp4, "sp6": sp6, "newton_err": newton_err, "c2_fun": c2_fun, "c4_fun": c4_fun}
+    return bool(ok), {"sp2": sp2, "sp4": sp4, "sp6": sp6, "newton_err": newton_err, "c2_fun": c2_fun, "c4_fun": c4_fun, "adj_p4_ratio_err": adj_p4_ratio_err, "su4_p4_spread": su4_spread, "c2_list": adj_c2, "c4_list": adj_c4, "c6_list": adj_c6}
 
 
 def k_order_s_deg(expr, k):
@@ -686,60 +720,57 @@ def crit_Q7(q4_info):
 
 
 def make_figure(q4_info, q5_info, q7_info, q3_info):
-    fig, axes = plt.subplots(1, 3, figsize=(15.5, 4.6))
+    fig, axes = plt.subplots(1, 3, figsize=(15.8, 4.8))
 
-    # 左幅：各构型在颜色空间求迹前后的斜率柱图（实测对理论期望）
     ax = axes[0]
-    labels = ["胶子+鬼场\n(伴随整体迹)", "单味 Dirac\n(基本整体迹)", "复标量\n(基本整体迹)"]
+    labels = ["胶子+鬼场\n(伴随迹)", "单味 Dirac\n(基本迹)", "复标量\n(基本迹)"]
     meas = [q4_info["adj"]["vg_trap"], q4_info["fun"]["d_trap"], q4_info["fun"]["cs_trap"]]
     exps = [-11.0 / 6.0 * q4_info["CA"], 2.0 / 3.0 * q4_info["TF"], 1.0 / 6.0 * q4_info["TF"]]
     x = np.arange(len(labels))
     w = 0.34
     b1 = ax.bar(x - w / 2, meas, w, label="颜色×自旋整体迹实测", color=["#b83227", "#2f855a", "#2b6cb0"])
-    b2 = ax.bar(x + w / 2, exps, w, label=r"期望 $(-C_A\frac{11}{6},T(F)\frac{2}{3},T(F)\frac{1}{6})$", color="none", edgecolor="black", linestyle="--")
-    for bars in (b1, b2):
+    b2 = ax.bar(x + w / 2, exps, w, label="解析期望", color="none", edgecolor="black", linestyle="--")
+    for bars, dy_pos, dy_neg in [(b1, 0.22, -0.42), (b2, 0.35, -0.75)]:
         for b in bars:
             h = b.get_height()
-            if abs(h) > 0.3:
-                ax.text(b.get_x() + b.get_width() / 2, h + (0.2 if h > 0 else -0.5), f"{h:.4f}", ha="center", fontsize=8)
+            ax.text(b.get_x() + b.get_width() / 2, h + (dy_pos if h > 0 else dy_neg), f"{h:+.3f}", ha="center", fontsize=8.5)
     ax.axhline(0, color="gray", lw=0.8)
     ax.set_xticks(x)
     ax.set_xticklabels(labels, fontsize=9)
-    ax.set_ylabel(r"紫外对数斜率 $k$")
+    ax.set_ylim(-7.4, 2.6)
+    ax.set_ylabel("紫外对数斜率 $k$")
     ax.set_title("颜色求迹自动给出 $C_A$ 与 $T(F)$（Q4）", fontsize=10.5)
-    ax.legend(fontsize=7.5, loc="upper left")
+    ax.legend(fontsize=8, loc="upper right")
     ax.grid(alpha=0.2, axis="y")
 
-    # 中幅：物理跑动 g²(μ) 对 n_f=0,16,17 曲线
     ax = axes[1]
     lnt = q5_info["lnt"]
     for nf, col in [(0, "#1a365d"), (16, "#2f855a")]:
-        ax.plot(q5_info["lnt"], q5_info["g2_curves"][str(nf)], label=r"$n_f=%d$：渐近自由单调趋零" % nf, color=col, lw=1.8)
+        ax.plot(lnt, q5_info["g2_curves"][str(nf)], label=r"$n_f=%d$：渐近自由趋零" % nf, color=col, lw=1.8)
     ax.set_xlabel(r"$\ln(\mu^2/\mu_0^2)$")
     ax.set_ylabel(r"耦合平方 $g^2(\mu)$")
     ax.set_ylim(0, 1.1)
     ax.set_xlim(0, 24000)
     ax.set_title("物理跑动 $n_f=0,16$ 趋零与 $n_f=17$ 极点前上升（Q5）", fontsize=10)
     ax.legend(fontsize=8, loc="upper right")
-    ax_in = ax.inset_axes([0.48, 0.38, 0.45, 0.36])
+    ax_in = ax.inset_axes([0.48, 0.34, 0.45, 0.37])
     ax_in.plot(np.linspace(0, 100, 2001), q5_info["g2_curves"]["17"], color="#c53030", lw=1.5)
     ax_in.set_title(r"$n_f=17$（$\ell\in[0,100]$）", fontsize=8)
     ax_in.tick_params(labelsize=7)
-    ax.grid(alpha=0.25)
 
-    # 右幅：小 B 外插与恒真对照展示
     ax = axes[2]
-    names = ["正确矩阵迹\n斜率", "去自旋\n磁矩", "误写积分\n测度"]
-    vals = [q4_info["adj"]["vg_trap"], q7_info["sl_nospin"], q7_info["sl_wrong_measure"]]
-    colors = ["#2b6cb0", "#d69e2e", "#805ad5"]
-    bars = ax.bar(names, vals, color=colors, alpha=0.85)
-    for b in bars:
-        h = b.get_height()
-        ax.text(b.get_x() + b.get_width() / 2, h + (0.12 if h > 0 else -0.45), f"{h:+.3f}", ha="center", fontsize=9)
-    ax.axhline(0, color="black", lw=0.8)
-    ax.set_ylabel("斜率读数")
-    ax.set_title("恒真对照与误写测度对照均翻转判语（Q7）", fontsize=10.5)
-    ax.grid(alpha=0.2, axis="y")
+    n_dirs = len(q3_info["c2_list"])
+    xs_d = np.arange(1, n_dirs + 1)
+    ax.axhline(q3_info["c2_list"][0], color="#2b6cb0", lw=2.2, label=r"$B^2$ 系数跨 34 方向恒定（散布 $1.5\times10^{-15}$）")
+    ax.axhline(q3_info["c4_list"][0] * 120.0, color="#2f855a", lw=2.2, ls="--", label=r"$B^4$ 系数$\times120$ 同样恒定（牛顿恒等式）")
+    c6_scaled = [(v / q3_info["c6_list"][0]) * q3_info["c2_list"][0] for v in q3_info["c6_list"]]
+    ax.scatter(xs_d, c6_scaled, s=16, color="#c53030", alpha=0.8, label=r"$B^6$ 系数按均值归一到 $B^2$ 高度（散开约 $19\%$）")
+    ax.set_xlabel("李代数方向样本序号（34 组）")
+    ax.set_ylabel("系数幅度（比较锁定与散开）")
+    ax.set_ylim(q3_info["c2_list"][0] - 2.5, q3_info["c2_list"][0] + 3.5)
+    ax.set_title("卡西米尔锁定到 $B^4$，$B^6$ 首现方向依赖（Q3）", fontsize=10.5)
+    ax.legend(fontsize=7.2, loc="lower right")
+    ax.grid(alpha=0.2)
 
     fig.tight_layout()
     fig.savefig(IMG, dpi=150)
