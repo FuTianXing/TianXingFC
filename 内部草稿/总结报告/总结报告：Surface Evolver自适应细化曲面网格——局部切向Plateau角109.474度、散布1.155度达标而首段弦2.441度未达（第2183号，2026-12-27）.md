@@ -66,7 +66,7 @@
 | 落点 | 内容 | 提交 |
 | --- | --- | --- |
 | 占号账本 | 第 2183 号占号（P1-87 锐界面高阶曲面元与局部加密 Plateau 角） | `484af1184` |
-| `验证脚本/p2183_evolver_adaptive_plateau.py` | Surface Evolver 接入、W1 至 W8 判据与出图脚本 | `6f3a15253` |
+| `验证脚本/p2183_evolver_adaptive_plateau.py` | Surface Evolver 接入、W1 至 W8 判据与出图脚本；后修正下载请求头避免 HTTP 406 | `6f3a15253`、`46daf226a` |
 | `images/p2183_evolver_adaptive_plateau.png` | 三联图（切向/弦角分布、粗链长、拟合敏感性） | `10a1f46b0` |
 | 正式注记 | 第 2183 号判据、协议敏感性、旧阈值与过程记录 | `65026dae4` |
 | 通俗注记 | Surface Evolver 接管网格的通俗解说 | `34e46cf2a` |
