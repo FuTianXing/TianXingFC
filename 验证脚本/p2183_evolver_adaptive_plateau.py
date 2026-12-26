@@ -72,7 +72,12 @@ def ensure_evolver():
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
     zpath = CACHE_DIR / 'evolver.zip'
     print('下载 Surface Evolver 2.70 Win32：%s' % EVOLVER_URL)
-    req = urllib.request.Request(EVOLVER_URL, headers={'User-Agent': 'Mozilla/5.0'})
+    req = urllib.request.Request(EVOLVER_URL, headers={
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
+                      '(KHTML, like Gecko) Chrome/120.0 Safari/537.36',
+        'Accept': '*/*',
+        'Referer': 'https://kenbrakke.com/',
+    })
     with urllib.request.urlopen(req, timeout=120) as resp, open(zpath, 'wb') as fh:
         shutil.copyfileobj(resp, fh)
     zh = sha256_file(zpath)
