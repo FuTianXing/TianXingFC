@@ -253,25 +253,25 @@ def main():
     gb01, ga01, _ = g_analytic(0.5, d01c["r1"], d01c["r2"])
     evm_dyn = event_m(xdyn, 0.5, d01c["r1"], d01c["c0"])
     mb01, ma01, _ = m_analytic(0.5, d01c["rdelta"])
-    dyn_err = max(abs(evg_dyn["p_both"] - gb01),
-                  abs(evg_dyn["p_atleast"] - ga01),
-                  abs(evm_dyn["p_both"] - mb01),
-                  abs(evm_dyn["p_atleast"] - ma01))
+    dyn_err_g = max(abs(evg_dyn["p_both"] - gb01),
+                    abs(evg_dyn["p_atleast"] - ga01))
+    dyn_err_m = max(abs(evm_dyn["p_both"] - mb01),
+                    abs(evm_dyn["p_atleast"] - ma01))
     e2_ok = (max_err_e2 < 0.006 and max_hand_e2 < 0.006
-             and dyn_err < 0.012)
+             and dyn_err_g < 0.012)
     e3_ok = (max_err_e3 < 0.006 and max_hand_e3 < 0.006
-             and dyn_err < 0.012)
+             and dyn_err_m < 0.012)
     add("E2_event_count_G", e2_ok,
         {"max_err": max_err_e2, "max_handover_dev": max_hand_e2,
          "dyn": {"both": evg_dyn["p_both"], "analytic_both": gb01,
                  "atleast": evg_dyn["p_atleast"], "analytic_atleast": ga01,
-                 "max_err": dyn_err},
+                 "max_err": dyn_err_g},
          "rows": e2_rows})
     add("E3_event_count_M", e3_ok,
         {"max_err": max_err_e3, "max_handover_dev": max_hand_e3,
          "dyn": {"both": evm_dyn["p_both"], "analytic_both": mb01,
                  "atleast": evm_dyn["p_atleast"], "analytic_atleast": ma01,
-                 "max_err": dyn_err},
+                 "max_err": dyn_err_m},
          "rows": e3_rows})
 
     # ==================================================== E4 three defs map
@@ -309,9 +309,9 @@ def main():
     add("E4_three_definitions", e4_ok,
         {"identity_err": id_err, "analytic_identity_err": ana_id_err,
          "u5_separations": u5,
-         "tolerance_note": "g_corr_K04_diff uses eta=0.05; 2113 U5 registered "
-                           "0.172523 at eta=0.01, diff 1.2e-5 from float rounding "
-                           "of eta-independent ratios",
+         "tolerance_note": "mvn.cdf numerical quadrature noise ~1e-6 to 1e-5 "
+                           "makes g_corr vary in the last digits across calls "
+                           "(2113 U5 registered 0.172523); tolerance 5e-5",
          "mapping": "contact threshold -> G; collision angle -> M; "
                     "collision count -> both/atleast event identity"})
 
