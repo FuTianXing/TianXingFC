@@ -226,11 +226,9 @@ def _quench_from_frac(frac, L, alpha=ALPHA, rcut_fac=RCUT_FAC, kcut_fac=KCUT_FAC
     return fr, E_phys, int(res.nit)
 
 
-def _quench_task(seed):
+def _quench_task(args):
+    seed, f0 = args
     pts, L = make_lattice("BCC", 2)
-    N = len(pts)
-    rng = np.random.default_rng(int(seed))
-    f0 = rng.random((N, 3))
     f, E, nit = _quench_from_frac(f0, L)
     return {"seed": int(seed), "frac": f, "energy_per_ion": float(E), "nit": int(nit)}
 
@@ -360,18 +358,18 @@ def main():
     N_B = len(frac_b)
     E_bcc_ref = phys_energy_per_ion(frac_b, L_b)
     seeds = list(range(20))
+    rng42 = np.random.default_rng(42)
+    tasks = [(sd, rng42.random((N_B, 3))) for sd in seeds]
     results = []
     try:
         with ProcessPoolExecutor(max_workers=4) as ex:
-            for r in ex.map(_quench_task, seeds):
+            for r in ex.map(_quench_task, tasks):
                 results.append(r)
     except Exception as exc:
         out["parallel_note"] = f"parallel failed ({exc}); serial fallback"
         results = []
-        for sd in seeds:
+        for sd, f0 in tasks:
             pts_tmp, L_tmp = make_lattice("BCC", 2)
-            rr = np.random.default_rng(sd)
-            f0 = rr.random((N_B, 3))
             f, E, nit = _quench_from_frac(f0, L_tmp)
             results.append({"seed": int(sd), "frac": f, "energy_per_ion": float(E), "nit": int(nit)})
 
