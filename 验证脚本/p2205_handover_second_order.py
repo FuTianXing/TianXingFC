@@ -146,8 +146,10 @@ def cartan_invariants_4d(a_fun, b_fun):
                     for f in range(4):
                         val += om[d][f][a] * om[f][c][b] - om[d][f][b] * om[f][c][a]
                     Rup[(d, c, a, b)] = sp.simplify(val)
+    # Rup[(a_i, m, a_i, m)] 收缩所得已是混变 Ricci 分量 R^m{}_m，里奇标量为直接求和；
+    # 不可再乘号差 eta[m]（2026-12-28 勘误：旧写法多乘一次号差，在 R=0 真空史瓦西校准中漏检）。
     ric_up_diag = [sp.simplify(sum(Rup.get((a_i, m, a_i, m), sp.S.Zero) for a_i in range(4))) for m in range(4)]
-    rscal = sp.simplify(sum(eta[m] * ric_up_diag[m] for m in range(4)))
+    rscal = sp.simplify(sum(ric_up_diag))
     rlow = {(d, c, a, b): eta[d] * val for (d, c, a, b), val in Rup.items()}
     ks = sp.S.Zero
     for i in range(4):
@@ -351,16 +353,24 @@ def main():
 
     # ================= C4b 曲率不变量视界检验（坐标不变判据） =================
     R_cal, K_cal, r_c = cartan_invariants_4d(lambda x: sp.sqrt(1 - 2 / x), lambda x: 1 / sp.sqrt(1 - 2 / x))
-    cal_ok = (R_cal == 0 and sp.simplify(K_cal - 48 / r_c ** 6) == 0)
+    # 非真空校准（防 R=0 真空掩盖号差符号错误）：常曲率度规 f=1-2k*x 在 r=x0 处 R=-f''-4f'/x+2(1-f)/x^2
+    # 取 f=1 - Lam*x^2/3 的德西特静态半径形式检验 R=4*Lam 非零精确值。
+    lam_cal = sp.Rational(3, 7)
+    R_ds, K_ds, r_ds = cartan_invariants_4d(
+        lambda x: sp.sqrt(1 - lam_cal * x ** 2 / 3), lambda x: 1 / sp.sqrt(1 - lam_cal * x ** 2 / 3))
+    cal_ok = (R_cal == 0 and sp.simplify(K_cal - 48 / r_c ** 6) == 0
+              and sp.simplify(R_ds - 4 * lam_cal) == 0 and R_ds != 0)
 
     s_sym = sp.symbols("s_h", positive=True)
     curv_rows = {}
     K_LAMBDIFY = {}
     curv_ok = True
+    # 修正 R 收缩后的正确理论期望（标准公式 R=-f''-4f'/X+2(1-f)/X^2，X=1/2）：
+    # M6: R=12/X -> 24；M7: R->72；A2: R~1/(4 s^{3/2}) -> +inf。K 不变（128, 1344, +inf）。
     expected_curv = {
-        "M6": (16.0, 128.0, True),
-        "M7": (24.0, 1344.0, True),
-        "A2": (float("-inf"), float("inf"), False),
+        "M6": (24.0, 128.0, True),
+        "M7": (72.0, 1344.0, True),
+        "A2": (float("inf"), float("inf"), False),
     }
     for name_k, aF, bF in [
         ("M6", lambda x: sp.sqrt(1 - 2 * x), lambda x: 1 / sp.sqrt(1 - 2 * x)),
@@ -372,7 +382,7 @@ def main():
         R_lim = sp.limit(R_k.subs(rc_k, sp.Rational(1, 2) - s_sym), s_sym, 0, dir="+")
         K_lim = sp.limit(K_k.subs(rc_k, sp.Rational(1, 2) - s_sym), s_sym, 0, dir="+")
         evR, evK, ev_finite = expected_curv[name_k]
-        limR_f = float(R_lim) if R_lim.is_finite else float("-inf")
+        limR_f = float(R_lim) if R_lim.is_finite else float(R_lim)
         limK_f = float(K_lim) if K_lim.is_finite else float("inf")
         # 渐近幂次：K 在视界邻域 s 处的标度指数（A2 应为负值，M6/M7 应为 0）
         sv = np.array([1e-5, 1e-4])
@@ -389,10 +399,12 @@ def main():
                 curv_ok = False
         else:
             # A2 必须在视界处曲率发散（K 指数 < -0.4）
-            if not (math.isinf(limK_f) and limK_f > 0 and k_exponent < -2.0):
+            if not (math.isinf(limR_f) and limR_f > 0 and math.isinf(limK_f) and limK_f > 0 and k_exponent < -2.0):
                 curv_ok = False
     add("C4b", "视界曲率不变量检验（史瓦西校准后比较M6/M7/A2）", cal_ok and curv_ok, {
         "schwarzschild_calibration": {"R": str(R_cal), "K": str(K_cal), "passed": cal_ok},
+        "nonvacuum_dS_calibration": {"Lam": str(lam_cal), "R_expected": str(4 * lam_cal), "R_got": str(R_ds),
+                                     "passed": bool(sp.simplify(R_ds - 4 * lam_cal) == 0)},
         "rows": curv_rows,
         "verdict": "在统一坐标口径（g00=-N^2、gxx=N^-2）下，M6与M7在theta=1/2处Kretschmann曲率有限（正常事件视界），A2的R与K在theta=1/2处均发散至无穷，theta=1/2为曲率奇点而非史瓦西型事件视界（候选A2判否）",
     })
