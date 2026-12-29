@@ -455,6 +455,12 @@ def main():
         if rc != 0:
             die('待提交 .md 含格点词形混用（住户计数写格胞、地址与碰撞点分开写，见辨析 §十），'
                 '拒绝提交；按上面的行号修复后重新 check')
+        # 第九道：术语表纪律（条目 ≤500 字符、禁沿革回流与头部日志），与 pre-commit 同一扫描器
+        rc = subprocess.run([sys.executable, os.path.join('.githooks', 'check_glossary_discipline.py'),
+                             '--files'] + md).returncode
+        if rc != 0:
+            die('待提交 术语表违反纪律（条目超 500 字符、历史沿革回流或头部新增更新流水），'
+                '拒绝提交；正文留现行口径摘要，沿革入 [[术语表-修订记录]]')
     if git_with_lock_retry(['commit', '-m', msg, '--'] + files).returncode != 0:
         die('git commit 失败（pre-commit 钩子拒绝或其他），pending 保留，排查后重新 commit')
     rc, shown, _ = run(['-c', 'core.quotepath=false', 'show', '--numstat', '--format=%h %s', 'HEAD'])

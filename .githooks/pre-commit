@@ -1,7 +1,7 @@
 #!/bin/sh
 # 元相子理论工作区 pre-commit 钩子
 # 启用：git config core.hooksPath .githooks
-# 现有八道检查，任一不过即拒绝提交：
+# 现有九道检查，任一不过即拒绝提交：
 #   一、.md 控制字符（含 $...$ 内裸命令名第五类残迹）
 #   二、README 编号新增撞号
 #   三、开放问题看板形态（条目体量、巨行、卡片内历史段落；新增条目缺状态行给警告）
@@ -12,6 +12,8 @@
 #       分隔符断窗；只查新增行；2026-11-11 审定采纳挂线，依据提案-E1至E8审定文档）
 #   八、格点词形（住户计数句写格胞、地址与碰撞点分开写、体积义误用；只查新增行；
 #       2026-12-06 作者裁定挂线，依据辨析-晶格、格点、普朗克立方体、元相子与复平面圆心（2026-11-21）§十）
+#   九、术语表纪律（单条目 ≤500 字符、禁历史沿革标记回流、头部禁日期更新流水；只查新增行；
+#       2026-12-30 立，按 AGENTS.md 改判处置分层与术语表头部纪律句）
 python "$(git rev-parse --show-toplevel)/.githooks/check_md_control.py" || exit 1
 python "$(git rev-parse --show-toplevel)/.githooks/check_readme_numbers.py" || exit 1
 python "$(git rev-parse --show-toplevel)/.githooks/check_overview_cards.py" || exit 1
@@ -20,4 +22,5 @@ python "$(git rev-parse --show-toplevel)/.githooks/check_deadlinks.py" || exit 1
 python "$(git rev-parse --show-toplevel)/.githooks/check_table_pipes.py" || exit 1
 python "$(git rev-parse --show-toplevel)/.githooks/check_field_role.py" || exit 1
 python "$(git rev-parse --show-toplevel)/.githooks/check_gedian_usage.py" || exit 1
+python "$(git rev-parse --show-toplevel)/.githooks/check_glossary_discipline.py" || exit 1
 exit 0
