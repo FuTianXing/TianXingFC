@@ -103,6 +103,9 @@ def scan(text):
             continue
         if re.match(r'^\|[\s:\-|]+\|$', line) or line.startswith('| 术语'):
             continue
+        if '\t' in line or not line.rstrip().endswith('|'):
+            hits.append((no, '表格行含 TAB 或缺尾竖线（行被撕裂），按原文并回并检查 LaTeX 反斜杠'))
+            continue
         if len(line) > MAX_ROW:
             hits.append((no, '条目行 %d 字符超 %d：外置专题辨析档，正文留摘要 + 指针'
                          % (len(line), MAX_ROW)))
