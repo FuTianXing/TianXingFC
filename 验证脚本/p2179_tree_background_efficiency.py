@@ -405,7 +405,7 @@ out = {
            'unknown_005': err_unknown_005, 'known_005': err_known_005,
            'rho5_ratio': 11.0},
 }
-with open('_p2179_results.json', 'w', encoding='utf-8') as f:
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '_p2179_results.json'), 'w', encoding='utf-8') as f:
     json.dump(out, f, ensure_ascii=False, indent=1)
 
 # ---------------- 图 ----------------
