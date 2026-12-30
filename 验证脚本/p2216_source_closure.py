@@ -62,7 +62,7 @@ S7  总判定：在静态球对称、单标量 theta、局部源、无外加支�
     若 kappa>0 弹性应力进入引力，则即使 W2 的调和外区也产生非零 AB 偏离。
     H1 缺口未关闭，P1-86/P1-34a 维持推进中；U2 未导出状态不变。
 
-输出：_p2216_results.json、images/p2216_source_closure.png
+输出：验证脚本/_p2216_results.json、images/p2216_source_closure.png
 """
 import io
 import json
@@ -86,7 +86,7 @@ plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
 plt.rcParams["axes.unicode_minus"] = False
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT_JSON = os.path.join(ROOT, "_p2216_results.json")
+OUT_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p2216_results.json")
 OUT_PNG = os.path.join(ROOT, "images", "p2216_source_closure.png")
 
 CHECKS = []
