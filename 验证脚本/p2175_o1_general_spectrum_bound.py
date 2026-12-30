@@ -425,7 +425,7 @@ out = {
     'J6': {'conv': conv, 'bA': bA, 'bB': bB, 'obs10': obs10, 'B10': r10['B']},
     'J7': {'L90_10': L90_10, 'L80_10': L80_10, 'L20_30': L20_30, 'L10_30': L10_30},
 }
-with open('_p2175_results.json', 'w', encoding='utf-8') as f:
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '_p2175_results.json'), 'w', encoding='utf-8') as f:
     json.dump(out, f, ensure_ascii=False, indent=1)
 
 # ---------------- 图 ----------------
