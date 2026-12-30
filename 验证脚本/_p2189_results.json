@@ -1,0 +1,106 @@
+{
+  "E0": {
+    "bcc": [
+      12,
+      [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ]
+    ],
+    "fcc": [
+      12,
+      [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        6,
+        6,
+        6,
+        6
+      ]
+    ],
+    "random_nodes": 803,
+    "pass": true
+  },
+  "E1": {
+    "bcc_orbits": 1,
+    "fcc_orbits": 2,
+    "random_type_lower_bound": 802,
+    "pass": true
+  },
+  "E2": {
+    "bcc_orbits_after_rotation": 1,
+    "fcc_orbits_after_rotation": 2,
+    "pass": true
+  },
+  "E3": {
+    "anisotropic_bcc_types": 2,
+    "descriptor_range": 21.84560943973858,
+    "pass": true
+  },
+  "E4": {
+    "types_after": 1,
+    "descriptor_range": 0.0,
+    "pass": true
+  },
+  "E5": {
+    "types_after": 2,
+    "descriptor_range": 21.84560943973858,
+    "pass": true
+  },
+  "E6": {
+    "types_after": 755,
+    "descriptor_range": 87.6480307401969,
+    "pass": true
+  },
+  "E7": {
+    "types_by_seed": [
+      494,
+      504,
+      502,
+      505,
+      505
+    ],
+    "min_types": 494,
+    "pass": true
+  },
+  "E8": {
+    "types_before": 3,
+    "types_after": 1,
+    "descriptor_range_after": 1.9086874323340481,
+    "pass": true
+  },
+  "E9": {
+    "sigmas": [
+      1e-06,
+      0.0001,
+      0.01
+    ],
+    "orbit_counts": [
+      1,
+      12,
+      12
+    ],
+    "pass": true
+  },
+  "summary": {
+    "seed": 2189,
+    "all_pass": true,
+    "n_pass": 10
+  }
+}
