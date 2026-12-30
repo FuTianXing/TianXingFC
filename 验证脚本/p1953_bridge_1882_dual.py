@@ -24,6 +24,7 @@ S4 独立路径：两读数不同路径；共用数组对照恒同须确认（�
 【定级】模型档成立/不成立/不适用三值矩阵；不写身份本体升级、真实3+1接口、
 绝对压强、卡口闭合。失败按协议判否登记，不写物理判否。
 """
+import os
 import numpy as np
 import json
 import math
@@ -210,7 +211,7 @@ def main():
     out["checks"] = checks
     out["all_pass"] = all(checks.values())
     make_figure(out)
-    with open("_p1953_results.json", "w", encoding="utf-8") as fh:
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p1953_results.json"), "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, indent=2, default=float)
     print(json.dumps(out, ensure_ascii=False, indent=2, default=float))
 
