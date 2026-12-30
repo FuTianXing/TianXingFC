@@ -27,6 +27,7 @@ MF3（方向判异）：错误张量替身体对角档残差不收敛；线性�
 【定级】模型档 3+1 形态保持判据（判据级、条件性命题）；不写真实交换律已构造、
 不主张真实坡印廷矢量、不推导绝对压强、不闭合卡口丙、不升级身份本体层。
 """
+import os
 import numpy as np
 import json
 import sys
@@ -387,7 +388,7 @@ def main():
     out["checks"] = checks
     out["all_pass"] = all(checks.values())
     make_figure(out, dscan)
-    with open("_p1936_results.json", "w", encoding="utf-8") as fh:
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p1936_results.json"), "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, indent=2, default=float)
     print(json.dumps(out, ensure_ascii=False, indent=2, default=float))
 
