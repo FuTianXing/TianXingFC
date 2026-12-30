@@ -46,7 +46,7 @@ sys.path.insert(0, HERE)
 import p2113_handover_correlation as p2113  # noqa: E402
 import p2130_correlated_rule_curves as p2130  # noqa: E402
 
-OUT_JSON = os.path.join(ROOT, "_p2167_results.json")
+OUT_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p2167_results.json")
 OUT_PNG = os.path.join(HERE, "images", "p2167_gm_geometry_event_count.png")
 
 SEED = 2167
