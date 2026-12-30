@@ -331,7 +331,7 @@ def main():
         d["J9"] = j9_vals
         d["results"] = results
         return d
-    with open("_p2128_results.json", "w", encoding="utf-8") as f:
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p2128_results.json"), "w", encoding="utf-8") as f:
         json.dump(pack(), f, ensure_ascii=False, indent=1)
 
     if npass != 9:
