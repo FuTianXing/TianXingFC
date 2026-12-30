@@ -11,6 +11,7 @@ J2 亚光速动能学禁戒：匀速 kink 源谱集中在 ω=vk 线，与 TT 壳
 J3 光速齿：v=c 时壳上命中（比值 1）——判据有区分力；
 J4 峰位冒烟：固定 k，M(ω) 的峰在 ω=v（多档偏差 <1e-3），验证数值构造。
 """
+import os
 import json
 
 import numpy as np
@@ -106,7 +107,7 @@ def main():
                    J3=dict(leak_c=leak_c, passed=j3),
                    J4=dict(max_err=max(er), passed=j4),
                    table=table, passed=passed, n_pass=n_pass, n_total=len(passed))
-    with open("_p2060_results.json", "w", encoding="utf-8") as f:
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p2060_results.json"), "w", encoding="utf-8") as f:
         json.dump(results, f, ensure_ascii=False, indent=1)
 
     # 图：左壳上泄漏 vs v；中 k-ω 平面源谱与 TT 壳；右汇总条
