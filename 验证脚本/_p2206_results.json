@@ -1,0 +1,153 @@
+{
+  "Z1_scales": {
+    "gW": 0.6534715447154471,
+    "lambda_W_fm": 0.0024550179827562612,
+    "lambda_e_fm": 386.15926784193977,
+    "lambda_H_fm": 0.0015773539600319744,
+    "lambda_W_from_g_fm": 0.0024550179827562612,
+    "identity_rel_error": 0.0,
+    "pass": true
+  },
+  "Z2_mapping": {
+    "kappa_c_times_hbarc_GeV_fm": 0.33899233517022137,
+    "dmax_W_fm": 0.004217529083820264,
+    "dmax_e_fm": 663.391451528856,
+    "dmax_H_fm": 0.0027097708646700346,
+    "nmin_W_m3": 1.3329864709069707e+52,
+    "nmin_e_m3": 3.425235112003912e+36,
+    "nmin_inverse_identity_rel_error": 1.4432899320127035e-15,
+    "pass": true
+  },
+  "Z3_classification": {
+    "table": {
+      "Planck": {
+        "massless": {
+          "window": true,
+          "label": "BCC",
+          "dmax_fm": null
+        },
+        "e_gap_0.511MeV": {
+          "window": true,
+          "label": "BCC",
+          "dmax_fm": 663.391451528856
+        },
+        "W_80.377GeV": {
+          "window": true,
+          "label": "BCC",
+          "dmax_fm": 0.004217529083820264
+        },
+        "H_125.10GeV": {
+          "window": true,
+          "label": "BCC",
+          "dmax_fm": 0.0027097708646700346
+        },
+        "_m_max_GeV": 2.097393883825395e+19,
+        "_d_fm": 1.616255e-20
+      },
+      "1fm": {
+        "massless": {
+          "window": true,
+          "label": "BCC",
+          "dmax_fm": null
+        },
+        "e_gap_0.511MeV": {
+          "window": true,
+          "label": "BCC",
+          "dmax_fm": 663.391451528856
+        },
+        "W_80.377GeV": {
+          "window": false,
+          "label": "FCC",
+          "dmax_fm": 0.004217529083820264
+        },
+        "H_125.10GeV": {
+          "window": false,
+          "label": "FCC",
+          "dmax_fm": 0.0027097708646700346
+        },
+        "_m_max_GeV": 0.33899233517022137,
+        "_d_fm": 1.0
+      },
+      "horizon": {
+        "massless": {
+          "window": true,
+          "label": "BCC",
+          "dmax_fm": null
+        },
+        "e_gap_0.511MeV": {
+          "window": false,
+          "label": "FCC",
+          "dmax_fm": 663.391451528856
+        },
+        "W_80.377GeV": {
+          "window": false,
+          "label": "FCC",
+          "dmax_fm": 0.004217529083820264
+        },
+        "H_125.10GeV": {
+          "window": false,
+          "label": "FCC",
+          "dmax_fm": 0.0027097708646700346
+        },
+        "_m_max_GeV": 1.130756715601636e-18,
+        "_d_fm": 2.99792458e+17
+      }
+    },
+    "all_match_expected": true,
+    "pass": true
+  },
+  "Z4_vector_g": {
+    "rows": [
+      {
+        "g": 0.1,
+        "dmax_fm": 0.027560352452863524
+      },
+      {
+        "g": 0.3,
+        "dmax_fm": 0.00918678415095451
+      },
+      {
+        "g": 0.65,
+        "dmax_fm": 0.004240054223517465
+      },
+      {
+        "g": 1.0,
+        "dmax_fm": 0.0027560352452863524
+      }
+    ],
+    "monotonic": true,
+    "const_product_rel_error": 0.0,
+    "pass": true
+  },
+  "Z5_debye": {
+    "coefficient_4pi_over_kc2": 4.257974409669319,
+    "threshold_T_over_g2_n1third_at_gW": 1.8182617767149025,
+    "threshold_T_over_n1third_at_gW": 1.8182617767149025,
+    "back_substitution_rel_error": 1.2925186459441914e-16,
+    "pass": true
+  },
+  "Z6_summary": {
+    "summary": {
+      "Planck_density": "all_massive_routes_BCC",
+      "d_1fm": "massless_and_e_gap_BCC_W_H_FCC",
+      "horizon_ctstar": "only_massless_BCC_all_massive_FCC",
+      "horizon_mmax_eV": 1.130756715601636e-09,
+      "w_mmax_at_planck_GeV": 2.097393883825395e+19,
+      "e_dmax_fm": 663.391451528856,
+      "W_dmax_fm": 0.004217529083820264,
+      "H_dmax_fm": 0.0027097708646700346
+    },
+    "pass": true
+  },
+  "verdicts": {
+    "Z1": true,
+    "Z2": true,
+    "Z3": true,
+    "Z4": true,
+    "Z5": true,
+    "Z6": true
+  },
+  "n_pass": 6,
+  "n_total": 6,
+  "elapsed_sec": 0.0
+}
