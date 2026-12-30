@@ -8,7 +8,7 @@
   Y5 无量纲屏蔽阈值 kappa_c n^{-1/3}、kappa_c r_s、lambda_D,c n^{1/3}；
   Y6 BCC/FCC Voronoi 顶点度数与轨道数闭合单轨道窗口。
 
-结果写入 _p2203_results.json，图写入 images/p2203_yukawa_screening_bcc_window.png。
+结果写入 验证脚本/_p2203_results.json，图写入 images/p2203_yukawa_screening_bcc_window.png。
 """
 import os
 
@@ -281,7 +281,7 @@ def main():
     out["n_total"] = len(verdicts)
     out["elapsed_sec"] = round(time.time() - t0, 2)
 
-    with open("_p2203_results.json", "w", encoding="utf-8") as fh:
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p2203_results.json"), "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, indent=2)
 
     print("=== 第2203号判据结果 ===")
@@ -358,7 +358,7 @@ def main():
     except Exception as exc:
         print("plot failed:", exc)
         out["plot_error"] = str(exc)
-        with open("_p2203_results.json", "w", encoding="utf-8") as fh:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p2203_results.json"), "w", encoding="utf-8") as fh:
             json.dump(out, fh, ensure_ascii=False, indent=2)
 
     return out
