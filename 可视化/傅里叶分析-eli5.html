@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>傅里叶分析 · 看图就懂</title>
+<style>
+  :root{
+    --bg:#0b0f17; --card:#141b26; --card2:#1b2431;
+    --ink:#e8eef7; --dim:#9fb0c6; --line:#2a3646;
+    --amber:#ffb454; --mint:#5fe0b0; --blue:#79b8ff; --rose:#ff8a8a; --violet:#c3a0ff;
+    --shadow:0 10px 40px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 700px at 80% -10%,#1b2740 0%,transparent 60%),var(--bg);
+    color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;
+    line-height:1.65;-webkit-font-smoothing:antialiased;padding-bottom:48px;
+  }
+  .wrap{max-width:980px;margin:0 auto;padding:0 20px}
+  header{padding:56px 0 24px;text-align:center}
+  .kicker{color:var(--amber);letter-spacing:.26em;font-size:13px;font-weight:800}
+  h1{font-size:clamp(36px,7vw,68px);line-height:1.08;margin:14px 0 14px;font-weight:800}
+  h1 span{background:linear-gradient(90deg,var(--amber),var(--rose),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{font-size:clamp(16px,2.3vw,21px);color:var(--dim);max-width:680px;margin:0 auto}
+  .lede b{color:var(--ink)}
+  .card{
+    background:linear-gradient(180deg,var(--card) 0%,var(--card2) 100%);
+    border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);
+    padding:28px 26px;margin:20px 0;
+  }
+  .tag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.1em;padding:5px 12px;border-radius:999px;margin-bottom:10px}
+  .t1{background:#1a2a20;color:var(--mint);border:1px solid var(--mint)}
+  .t2{background:#2a2313;color:var(--amber);border:1px solid var(--amber)}
+  .t3{background:#1b2340;color:var(--blue);border:1px solid var(--blue)}
+  .t4{background:#251d33;color:var(--violet);border:1px solid var(--violet)}
+  h2{font-size:clamp(21px,3.1vw,30px);font-weight:800;line-height:1.25;margin-bottom:4px}
+  h3{font-size:18px;font-weight:800;margin-bottom:4px}
+  .sub{color:var(--dim);font-size:14px;margin-bottom:16px}
+  svg{display:block;width:100%;height:auto}
+  .cap{color:var(--dim);font-size:14px;margin-top:14px;text-align:center}
+  .cap b{color:var(--ink)}
+  .controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:14px 0 4px}
+  .toggle{
+    display:inline-flex;align-items:center;gap:8px;cursor:pointer;
+    border:1px solid var(--line);background:#0e1520;color:var(--dim);
+    border-radius:999px;padding:9px 15px;font:inherit;font-size:14px;font-weight:700;
+    transition:transform .15s ease,border-color .15s ease,color .15s ease,background .15s ease;
+  }
+  .toggle:hover{transform:translateY(-1px)}
+  .toggle.on{color:var(--ink);border-color:#51647c;background:#172233}
+  .toggle .dot{width:10px;height:10px;border-radius:50%;display:inline-block;box-shadow:0 0 10px currentColor}
+  .split{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;margin-top:8px}
+  .mini{background:#0e1520;border:1px solid var(--line);border-radius:16px;padding:14px}
+  .mini .axis{text-align:center;color:var(--dim);font-size:12px;letter-spacing:.08em;margin-top:6px}
+  .arrow{color:var(--amber);font-size:14px;font-weight:800;text-align:center;line-height:1.5}
+  .bars{height:170px;display:flex;align-items:flex-end;justify-content:center;gap:18px;padding:8px 10px 0}
+  .bar-wrap{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;height:100%;width:52px}
+  .bar{width:42px;border-radius:12px 12px 4px 4px;transform-origin:bottom;animation:grow .8s ease-out both}
+  .bar.low{height:100%;background:linear-gradient(180deg,var(--amber),#c77c27)}
+  .bar.mid{height:63%;background:linear-gradient(180deg,var(--mint),#2e9d78);animation-delay:.08s}
+  .bar.high{height:33%;background:linear-gradient(180deg,var(--violet),#7d5db5);animation-delay:.16s}
+  .bar-label{font-size:12px;color:var(--dim);font-weight:700}
+  @keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+  .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px}
+  .trio .mini{text-align:center}
+  .trio p{color:var(--dim);font-size:13px}
+  .trio svg{max-width:190px;margin:0 auto 6px}
+  .uses{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:8px}
+  .use{background:#0e1520;border:1px solid var(--line);border-radius:16px;padding:16px}
+  .use-num{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:#1b2a3d;color:var(--blue);font-weight:800;font-size:13px;margin-bottom:10px}
+  .use b{display:block;font-size:16px;margin-bottom:3px}
+  .use p{color:var(--dim);font-size:13px;line-height:1.55}
+  .final{text-align:center;background:linear-gradient(180deg,#172233 0%,#111925 100%)}
+  .final .big{font-size:clamp(22px,3.6vw,34px);line-height:1.35;font-weight:800;margin:6px 0 12px}
+  .final .big em{font-style:normal;color:var(--amber)}
+  .final p{color:var(--dim);font-size:15px}
+  .foot{text-align:center;color:#63758c;font-size:12px;margin-top:26px;line-height:1.9}
+  .foot .big{color:var(--ink);font-size:17px;font-weight:700;margin-bottom:4px}
+  @media(prefers-reduced-motion:reduce){
+    .bar{animation:none}
+    .toggle{transition:none}
+  }
+  @media(max-width:720px){
+    header{padding:40px 0 18px}
+    .card{padding:20px 16px;border-radius:18px}
+    .split{grid-template-columns:1fr;gap:8px}
+    .arrow{transform:rotate(90deg);padding:2px 0}
+    .trio,.uses{grid-template-columns:1fr}
+    .bars{height:150px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">ELI5 · 看图就懂</div>
+  <h1>傅里叶分析<span>是什么</span></h1>
+  <p class="lede">一团乱糟糟的波，其实只是几根干净的正弦波叠在一起。<br>傅里叶分析，就是把这团波<b>拆开看</b>。</p>
+</header>
+
+<section class="card">
+  <div class="tag t1">先看一个魔术</div>
+  <h2>乱波 = 几根干净波叠起来</h2>
+  <p class="sub">下面有三根简单的波。把它们叠在一起，就得到上面那根乱波。</p>
+  <svg id="waveDemo" viewBox="0 0 820 460" aria-label="合成波与三根成分波">
+    <line x1="92" y1="95" x2="806" y2="95" stroke="#2a3646" stroke-width="1.5" stroke-dasharray="4 7"/>
+    <line x1="92" y1="215" x2="806" y2="215" stroke="#2a3646" stroke-width="1.5" stroke-dasharray="4 7"/>
+    <line x1="92" y1="305" x2="806" y2="305" stroke="#2a3646" stroke-width="1.5" stroke-dasharray="4 7"/>
+    <line x1="92" y1="395" x2="806" y2="395" stroke="#2a3646" stroke-width="1.5" stroke-dasharray="4 7"/>
+    <text x="16" y="88" fill="#e8eef7" font-size="15" font-weight="800">合成波</text>
+    <text x="16" y="208" fill="#ffb454" font-size="14" font-weight="700">低频</text>
+    <text x="16" y="298" fill="#5fe0b0" font-size="14" font-weight="700">中频</text>
+    <text x="16" y="388" fill="#c3a0ff" font-size="14" font-weight="700">高频</text>
+    <path id="sumWave" fill="none" stroke="#e8eef7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="w1" fill="none" stroke="#ffb454" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="w2" fill="none" stroke="#5fe0b0" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="w3" fill="none" stroke="#c3a0ff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <div class="controls" id="controls">
+    <button class="toggle on" data-wave="1" aria-pressed="true"><span class="dot" style="background:var(--amber)"></span>低频</button>
+    <button class="toggle on" data-wave="2" aria-pressed="true"><span class="dot" style="background:var(--mint)"></span>中频</button>
+    <button class="toggle on" data-wave="3" aria-pressed="true"><span class="dot" style="background:var(--violet)"></span>高频</button>
+  </div>
+  <p class="cap" id="demoStatus">当前：三根波叠成一根乱波。</p>
+</section>
+
+<section class="card">
+  <div class="tag t2">为什么叫“谱”</div>
+  <h2>像棱镜把白光拆成颜色</h2>
+  <p class="sub">白光看着是一团，过了棱镜，就按颜色排成一条带。傅里叶分析做的是同一件事：把波按频率排开。</p>
+  <svg viewBox="0 0 820 330" aria-label="棱镜把白光拆成光谱">
+    <defs>
+      <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#ffffff" stop-opacity=".95"/>
+        <stop offset="1" stop-color="#dce9ff" stop-opacity=".85"/>
+      </linearGradient>
+      <linearGradient id="prism" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#9fb0c6" stop-opacity=".22"/>
+        <stop offset="1" stop-color="#79b8ff" stop-opacity=".08"/>
+      </linearGradient>
+    </defs>
+    <path d="M 40 165 L 280 165" stroke="url(#beam)" stroke-width="12" stroke-linecap="round"/>
+    <polygon points="340,80 260,240 440,240" fill="url(#prism)" stroke="#9fb0c6" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M 372 185 L 700 88" stroke="#ff6b6b" stroke-width="5" stroke-linecap="round" opacity=".95"/>
+    <path d="M 372 185 L 710 126" stroke="#ffb454" stroke-width="5" stroke-linecap="round" opacity=".95"/>
+    <path d="M 372 185 L 710 164" stroke="#ffe66d" stroke-width="5" stroke-linecap="round" opacity=".95"/>
+    <path d="M 372 185 L 710 202" stroke="#5fe0b0" stroke-width="5" stroke-linecap="round" opacity=".95"/>
+    <path d="M 372 185 L 700 240" stroke="#79b8ff" stroke-width="5" stroke-linecap="round" opacity=".95"/>
+    <path d="M 372 185 L 684 278" stroke="#c3a0ff" stroke-width="5" stroke-linecap="round" opacity=".95"/>
+    <text x="44" y="142" fill="#e8eef7" font-size="17" font-weight="700">白光</text>
+    <text x="345" y="282" fill="#9fb0c6" font-size="15" font-weight="700">棱镜</text>
+    <text x="642" y="60" fill="#ffb454" font-size="17" font-weight="700">光谱</text>
+    <text x="642" y="304" fill="#9fb0c6" font-size="14">按频率排开</text>
+  </svg>
+  <p class="cap">拆开后，按频率排成一张表，这张表就叫<b>谱</b>。</p>
+</section>
+
+<section class="card">
+  <div class="tag t3">换一副眼镜</div>
+  <h2>同一段波，换一根横轴看</h2>
+  <p class="sub">横轴是“时间”时，看到的是一团乱波；横轴换成“频率”，它就变成几根柱子。</p>
+  <div class="split">
+    <div class="mini">
+      <h3>时间视角</h3>
+      <svg viewBox="0 0 360 180" aria-label="时间视角下的合成波">
+        <line x1="20" y1="90" x2="340" y2="90" stroke="#2a3646" stroke-width="1.5" stroke-dasharray="4 6"/>
+        <path id="timeWave" fill="none" stroke="#e8eef7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="axis">时间 →</div>
+    </div>
+    <div class="arrow">傅里叶<br>变换 →</div>
+    <div class="mini">
+      <h3>频率视角</h3>
+      <div class="bars">
+        <div class="bar-wrap"><div class="bar low"></div><div class="bar-label">低</div></div>
+        <div class="bar-wrap"><div class="bar mid"></div><div class="bar-label">中</div></div>
+        <div class="bar-wrap"><div class="bar high"></div><div class="bar-label">高</div></div>
+      </div>
+      <div class="axis">频率 →</div>
+    </div>
+  </div>
+  <p class="cap">柱子越高，说明这个频率的成分<b>越强</b>。乱波没有消失，只是换了一种写法。</p>
+</section>
+
+<section class="card">
+  <div class="tag t4">记住三样东西</div>
+  <h2>频率、振幅、相位</h2>
+  <p class="sub">傅里叶分析把一根波拆开以后，主要看这三件事。</p>
+  <div class="trio">
+    <div class="mini">
+      <svg viewBox="0 0 190 90" aria-label="频率示意图">
+        <line x1="10" y1="45" x2="180" y2="45" stroke="#2a3646" stroke-width="1.5"/>
+        <path d="M10 45 C 22 5, 34 5, 46 45 S 70 85, 82 45 S 106 5, 118 45 S 142 85, 154 45 S 172 12, 180 45" fill="none" stroke="#ffb454" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      <h3>频率</h3>
+      <p>多快：一秒抖几次。</p>
+    </div>
+    <div class="mini">
+      <svg viewBox="0 0 190 90" aria-label="振幅示意图">
+        <line x1="10" y1="45" x2="180" y2="45" stroke="#2a3646" stroke-width="1.5"/>
+        <path d="M10 45 C 25 2, 40 2, 55 45 S 85 88, 100 45 S 130 2, 145 45 S 170 65, 180 45" fill="none" stroke="#5fe0b0" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      <h3>振幅</h3>
+      <p>多强：波峰有多高。</p>
+    </div>
+    <div class="mini">
+      <svg viewBox="0 0 190 90" aria-label="相位示意图">
+        <line x1="10" y1="45" x2="180" y2="45" stroke="#2a3646" stroke-width="1.5"/>
+        <path d="M10 45 C 20 10, 32 10, 44 45 S 68 80, 80 45 S 104 10, 116 45 S 140 80, 152 45 S 172 18, 180 45" fill="none" stroke="#c3a0ff" stroke-width="4" stroke-linecap="round"/>
+        <path d="M28 45 C 38 10, 50 10, 62 45 S 86 80, 98 45 S 122 10, 134 45 S 158 80, 170 45" fill="none" stroke="#c3a0ff" stroke-width="2" stroke-linecap="round" opacity=".45" stroke-dasharray="5 5"/>
+      </svg>
+      <h3>相位</h3>
+      <p>从哪起步：往左还是往右挪。</p>
+    </div>
+  </div>
+  <p class="cap">一根波的全部信息，可以写成：<b>有哪些频率 + 各有多强 + 各自从哪开始</b>。</p>
+</section>
+
+<section class="card">
+  <div class="tag t1">它有什么用</div>
+  <h2>把“频率成分”分开处理</h2>
+  <p class="sub">拆成频率以后，想改哪一部分，就改哪一根柱子。</p>
+  <div class="uses">
+    <div class="use">
+      <div class="use-num">1</div>
+      <b>降噪</b>
+      <p>把噪声那几根柱子调矮，留下主要声音。</p>
+    </div>
+    <div class="use">
+      <div class="use-num">2</div>
+      <b>压缩</b>
+      <p>只保留重要的频率成分，文件就能变小。</p>
+    </div>
+    <div class="use">
+      <div class="use-num">3</div>
+      <b>调音</b>
+      <p>均衡器把某段频率抬高或压低，改变听感。</p>
+    </div>
+  </div>
+  <p class="cap">声音、图像、量子波函数，都可以用这套“频率写法”来读。</p>
+</section>
+
+<section class="card final">
+  <div class="tag t2">一句话记住</div>
+  <div class="big">傅里叶分析 = 把波从<em>“时间写法”</em>换成<em>“频率写法”</em>。</div>
+  <p>它不是把波变成粒子，只是换了一套坐标。</p>
+</section>
+
+<footer class="foot">
+  <div class="big">乱波拆开，就是几根干净波。</div>
+  <div>天行新学 · 看图就懂 · 傅里叶分析</div>
+</footer>
+
+</div>
+<script>
+(function(){
+  var X0 = 105, X1 = 795, W = X1 - X0, N = 260;
+  var waves = [
+    { id: 'w1', freq: 2, amp: 30, phase: 0, on: true, color: '#ffb454' },
+    { id: 'w2', freq: 5, amp: 19, phase: 1.1, on: true, color: '#5fe0b0' },
+    { id: 'w3', freq: 9, amp: 10, phase: 2.2, on: true, color: '#c3a0ff' }
+  ];
+  var baselines = { w1: 215, w2: 305, w3: 395 };
+  var sumPath = document.getElementById('sumWave');
+  var timePath = document.getElementById('timeWave');
+  var status = document.getElementById('demoStatus');
+  var buttons = Array.prototype.slice.call(document.querySelectorAll('.toggle'));
+
+  function wavePath(w, baseline, x0, x1, scale) {
+    var d = '', width = x1 - x0;
+    for (var i = 0; i <= N; i++) {
+      var t = i / N;
+      var x = x0 + t * width;
+      var y = baseline - w.amp * scale * Math.sin(2 * Math.PI * w.freq * t + w.phase);
+      d += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1);
+    }
+    return d;
+  }
+
+  function sumPathFor(baseline, x0, x1, scale) {
+    var d = '', width = x1 - x0;
+    for (var i = 0; i <= N; i++) {
+      var t = i / N;
+      var value = 0;
+      for (var j = 0; j < waves.length; j++) {
+        if (waves[j].on) {
+          value += waves[j].amp * Math.sin(2 * Math.PI * waves[j].freq * t + waves[j].phase);
+        }
+      }
+      var x = x0 + t * width;
+      var y = baseline - value * scale;
+      d += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1);
+    }
+    return d;
+  }
+
+  function update() {
+    var active = 0;
+    for (var i = 0; i < waves.length; i++) {
+      var w = waves[i];
+      var path = document.getElementById(w.id);
+      path.setAttribute('d', wavePath(w, baselines[w.id], X0, X1, 1));
+      path.style.opacity = w.on ? '1' : '.18';
+      if (w.on) active++;
+    }
+    sumPath.setAttribute('d', sumPathFor(95, X0, X1, 1));
+    timePath.setAttribute('d', sumPathFor(90, 20, 340, 0.9));
+    if (active === 0) {
+      status.textContent = '全关掉了：合成波变成一条直线。';
+    } else if (active === 1) {
+      status.textContent = '只剩一根波：乱波不见了。';
+    } else if (active === 2) {
+      status.textContent = '两根波叠在一起，已经开始变乱。';
+    } else {
+      status.textContent = '当前：三根波叠成一根乱波。';
+    }
+    for (var k = 0; k < buttons.length; k++) {
+      var idx = Number(buttons[k].getAttribute('data-wave')) - 1;
+      var on = waves[idx].on;
+      buttons[k].classList.toggle('on', on);
+      buttons[k].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  for (var b = 0; b < buttons.length; b++) {
+    buttons[b].addEventListener('click', function(){
+      var idx = Number(this.getAttribute('data-wave')) - 1;
+      waves[idx].on = !waves[idx].on;
+      update();
+    });
+  }
+
+  update();
+})();
+</script>
+</body>
+</html>
