@@ -13,6 +13,7 @@ J3 四个占住分量的体系值比 D22 灵敏度低至少 20 个量级；
 J4 非零支撑与体系球谐展开一致（j=1、2、3 全零；j=0 的 m=0 与 j=4 的 m=0、±4 非零）；
 J5 恒真对照：人为把 c20 体系值设到 3 sigma 外，J2 须判出局。
 """
+import os
 import json
 
 import numpy as np
@@ -110,7 +111,7 @@ def main():
         J5=dict(fake_sigma=fake_sig, passed=j5),
         passed=passed, n_pass=n_pass, n_total=len(passed),
     )
-    with open("_p2082_results.json", "w", encoding="utf-8") as f:
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p2082_results.json"), "w", encoding="utf-8") as f:
         json.dump(results, f, ensure_ascii=False, indent=1)
 
     # 图：25 行 sigma 条形图 + 四占住分量的量级差
