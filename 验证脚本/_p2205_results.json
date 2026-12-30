@@ -1,0 +1,587 @@
+{
+  "number": 2205,
+  "date": "2026-12-28",
+  "timestamp": "2026-12-28 17:09:41",
+  "n_pass": 12,
+  "n_total": 12,
+  "checks": [
+    {
+      "id": "C1",
+      "name": "冒烟与历史锚复现",
+      "passed": true,
+      "detail": {
+        "smoke": {
+          "M1": {
+            "N0": 1.0,
+            "poly_err1": 3.6215475063272606e-13,
+            "poly_err2": 5.165357030989526e-11,
+            "cd_err2": 1.0049518550658831e-08
+          },
+          "M2": {
+            "N0": 1.0,
+            "poly_err1": 1.333377852574813e-13,
+            "poly_err2": 1.2047240982582252e-10,
+            "cd_err2": 5.656386292685056e-08
+          },
+          "M3": {
+            "N0": 1.0,
+            "poly_err1": 2.5912605394751154e-13,
+            "poly_err2": 6.91316401096817e-11,
+            "cd_err2": 0.0
+          },
+          "M4": {
+            "N0": 1.0,
+            "poly_err1": 1.2612133559741778e-13,
+            "poly_err2": 8.338230106375022e-11,
+            "cd_err2": 1.9165725007042056e-08
+          },
+          "M5": {
+            "N0": 1.0,
+            "poly_err1": 3.199662756969701e-13,
+            "poly_err2": 2.5321744701045645e-11,
+            "cd_err2": 2.828193146342528e-08
+          },
+          "M6": {
+            "N0": 1.0,
+            "poly_err1": 2.4868995751603507e-14,
+            "poly_err2": 1.7443479993772826e-10,
+            "cd_err2": 1.612698952158098e-08
+          },
+          "M7": {
+            "N0": 1.0,
+            "poly_err1": 2.0294876890147862e-13,
+            "poly_err2": 2.8810842600535125e-11,
+            "cd_err2": 1.612698952158098e-08
+          },
+          "A2": {
+            "N0": 1.0,
+            "poly_err1": 4.39648317751562e-14,
+            "poly_err2": 1.5211454318375672e-10,
+            "cd_err2": 1.612698952158098e-08
+          }
+        },
+        "M1_N2_series": [
+          1.0,
+          -2.0,
+          3.0,
+          -4.0,
+          5.0,
+          -6.0
+        ],
+        "hist_M1_ok": true,
+        "hist_2112_ok": true
+      }
+    },
+    {
+      "id": "C2",
+      "name": "自然闭合族M1至M5二阶与视界联合试验",
+      "passed": true,
+      "detail": {
+        "fingerprints": {
+          "M1": {
+            "N0": 1.0,
+            "c1_N": -1.0,
+            "c2_N": 1.0,
+            "p2_N2": 3.0,
+            "p3_N2": -4.0,
+            "beta": 1.5,
+            "N_half": 0.6666666666666666,
+            "m_horizon": 0
+          },
+          "M2": {
+            "N0": 1.0,
+            "c1_N": -1.0,
+            "c2_N": 1.0,
+            "p2_N2": 3.0,
+            "p3_N2": -0.7101318663035471,
+            "beta": 1.5,
+            "N_half": 0.7585469929947761,
+            "m_horizon": 0
+          },
+          "M3": {
+            "N0": 1.0,
+            "c1_N": -1.0,
+            "c2_N": 0.0,
+            "p2_N2": 1.0,
+            "p3_N2": 0.0,
+            "beta": 0.5,
+            "N_half": 0.5,
+            "m_horizon": 0
+          },
+          "M4": {
+            "N0": 1.0,
+            "c1_N": -1.0,
+            "c2_N": 0.25,
+            "p2_N2": 1.5,
+            "p3_N2": -0.5,
+            "beta": 0.75,
+            "N_half": 0.5625,
+            "m_horizon": 0
+          },
+          "M5": {
+            "N0": 1.0,
+            "c1_N": -1.0,
+            "c2_N": -0.5,
+            "p2_N2": 0.0,
+            "p3_N2": 3.289868133696453,
+            "beta": 0.0,
+            "N_half": 0.602810274989087,
+            "m_horizon": 0
+          },
+          "M6": {
+            "N0": 1.0,
+            "c1_N": -1.0,
+            "c2_N": -0.5,
+            "p2_N2": 0.0,
+            "p3_N2": 0.0,
+            "beta": 0.0,
+            "N_half": 0.0,
+            "m_horizon": 1
+          },
+          "M7": {
+            "N0": 1.0,
+            "c1_N": -1.0,
+            "c2_N": 0.5,
+            "p2_N2": 2.0,
+            "p3_N2": -4.0,
+            "beta": 1.0,
+            "N_half": 0.0,
+            "m_horizon": 1
+          }
+        },
+        "K_nat_passing": 0,
+        "nat_pass_list": [],
+        "physical_verdict": "M1至M5自然闭合族全部不满足一阶斜率与theta=1/2视界零点联合条件（候选层判负）"
+      }
+    },
+    {
+      "id": "C3",
+      "name": "概率P与时移N对象隔离（对称偶函数与二项截断）",
+      "passed": true,
+      "detail": {
+        "gauss_even_dev_rel": 0.0,
+        "gauss_apparent_slope": -0.00100429545848435,
+        "p_flat_symmetric_point": [
+          0.8,
+          0.8
+        ],
+        "integer_b": {
+          "1": {
+            "c2_N": 0.0,
+            "N_half": 0.0
+          },
+          "2": {
+            "c2_N": 4.0,
+            "N_half": 0.0
+          },
+          "3": {
+            "c2_N": 12.0,
+            "N_half": 0.0
+          },
+          "4": {
+            "c2_N": 24.0,
+            "N_half": 0.0
+          }
+        },
+        "b_half_c2": -0.5
+      }
+    },
+    {
+      "id": "C4",
+      "name": "有理幂族精确解集与A2非平凡候选核验",
+      "passed": true,
+      "detail": {
+        "c1_gen": "-2*p - 2*q",
+        "c2_on_line": "-(8*p - 3)/2",
+        "roots_beta1": [
+          "1/4"
+        ],
+        "roots_c2_minus_half": [
+          "1/2"
+        ],
+        "numeric_grid_found_beta1": [
+          0.2500000021829379
+        ],
+        "A2_fingerprint": {
+          "N0": 1.0,
+          "c1_N": -1.0,
+          "c2_N": 0.5,
+          "p2_N2": 2.0,
+          "p3_N2": -4.0,
+          "beta": 1.0,
+          "N_half": 0.0,
+          "m_horizon": "fractional_or_inf"
+        },
+        "A2_N2_series_1_to_5": [
+          -2.0,
+          2.0,
+          -4.0,
+          6.0,
+          -12.0
+        ],
+        "M7_N2_series_1_to_5": [
+          -2.0,
+          2.0,
+          -4.0,
+          4.0,
+          -8.0
+        ],
+        "GR_isotropic_N2_series_ref": [
+          -2.0,
+          2.0,
+          -1.5,
+          1.0
+        ],
+        "horizon_exponent_N2": 0.5000019543419444,
+        "M7_horizon_exponent_N2": 0.9999843659266306,
+        "A2_math_three_conditions": true,
+        "costs_detected": true
+      }
+    },
+    {
+      "id": "C4b",
+      "name": "视界曲率不变量检验（史瓦西校准后比较M6/M7/A2）",
+      "passed": true,
+      "detail": {
+        "schwarzschild_calibration": {
+          "R": "0",
+          "K": "48/r_c**6",
+          "passed": true
+        },
+        "nonvacuum_dS_calibration": {
+          "Lam": "3/7",
+          "R_expected": "12/7",
+          "R_got": "12/7",
+          "passed": true
+        },
+        "rows": {
+          "M6": {
+            "R_limit_half": 24.0,
+            "K_limit_half": 128.0,
+            "K_near_horizon_exponent": 0.0001563632138607125,
+            "curvature_regular": true,
+            "K_at_0p2": 800.0
+          },
+          "M7": {
+            "R_limit_half": 72.0,
+            "K_limit_half": 1344.0,
+            "K_near_horizon_exponent": -0.0009823118958625125,
+            "curvature_regular": true,
+            "K_at_0p2": 560.6414806614902
+          },
+          "A2": {
+            "R_limit_half": Infinity,
+            "K_limit_half": Infinity,
+            "K_near_horizon_exponent": -3.0001170416865857,
+            "curvature_regular": false,
+            "K_at_0p2": 541.6654593114615
+          }
+        },
+        "verdict": "在统一坐标口径（g00=-N^2、gxx=N^-2）下，M6与M7在theta=1/2处Kretschmann曲率有限（正常事件视界），A2的R与K在theta=1/2处均发散至无穷，theta=1/2为曲率奇点而非史瓦西型事件视界（候选A2判否）"
+      }
+    },
+    {
+      "id": "C5",
+      "name": "视界因式一般展开与无额外输入时根式唯一性",
+      "passed": true,
+      "detail": {
+        "c1_formula": "g1/2 - 1",
+        "c2_formula": "-(g1**2 + 4*g1 - 4*g2 + 4)/8",
+        "num_max_err": 1.586349296367473e-08,
+        "at_g1_g2_zero_N": "sqrt(1 - 2*theta)",
+        "at_g1_zero_c2": "g2/2 - 1/2"
+      }
+    },
+    {
+      "id": "C6",
+      "name": "恒真检验（四组反例全拦截）与协议稳定性审计",
+      "passed": true,
+      "detail": {
+        "hack1_rejected": true,
+        "hack2_rejected": true,
+        "real_change_under_shift": 0.3475372151287218,
+        "const_change_under_shift": 0.0,
+        "asym_imbalance_detected": 0.16000000000000014,
+        "hack4_rejected": true,
+        "proto_max_err_at_1e-4": 2.828193146342528e-08,
+        "proto_table": {
+          "M1": [
+            {
+              "delta": 0.001,
+              "c2_cd": 1.0000010001176562,
+              "err": 1.0001176562468572e-06
+            },
+            {
+              "delta": 0.0001,
+              "c2_cd": 1.0000000050247593,
+              "err": 5.024759275329416e-09
+            },
+            {
+              "delta": 1e-05,
+              "c2_cd": 1.0000000827403708,
+              "err": 8.274037077704577e-08
+            }
+          ],
+          "M2": [
+            {
+              "delta": 0.001,
+              "c2_cd": 0.9999977100827451,
+              "err": 2.2899172549273317e-06
+            },
+            {
+              "delta": 0.0001,
+              "c2_cd": 0.9999999717180685,
+              "err": 2.828193146342528e-08
+            },
+            {
+              "delta": 1e-05,
+              "c2_cd": 1.0000011929633954,
+              "err": 1.1929633954022023e-06
+            }
+          ],
+          "M3": [
+            {
+              "delta": 0.001,
+              "c2_cd": 0.0,
+              "err": 0.0
+            },
+            {
+              "delta": 0.0001,
+              "c2_cd": 0.0,
+              "err": 0.0
+            },
+            {
+              "delta": 1e-05,
+              "c2_cd": 0.0,
+              "err": 0.0
+            }
+          ],
+          "M4": [
+            {
+              "delta": 0.001,
+              "c2_cd": 0.2500000000349445,
+              "err": 3.494449174468173e-11
+            },
+            {
+              "delta": 0.0001,
+              "c2_cd": 0.2500000095828625,
+              "err": 9.582862503521028e-09
+            },
+            {
+              "delta": 1e-05,
+              "c2_cd": 0.2500000206850927,
+              "err": 2.0685092694261442e-08
+            }
+          ],
+          "M5": [
+            {
+              "delta": 0.001,
+              "c2_cd": -0.49999897999697396,
+              "err": 1.0200030260421045e-06
+            },
+            {
+              "delta": 0.0001,
+              "c2_cd": -0.49999998585903427,
+              "err": 1.414096573171264e-08
+            },
+            {
+              "delta": 1e-05,
+              "c2_cd": -0.4999989311471608,
+              "err": 1.0688528391811225e-06
+            }
+          ],
+          "M6": [
+            {
+              "delta": 0.001,
+              "c2_cd": -0.5000006249034072,
+              "err": 6.249034072425275e-07
+            },
+            {
+              "delta": 0.0001,
+              "c2_cd": -0.5000000080634948,
+              "err": 8.06349476079049e-09
+            },
+            {
+              "delta": 1e-05,
+              "c2_cd": -0.5000000413701854,
+              "err": 4.1370185388522884e-08
+            }
+          ],
+          "M7": [
+            {
+              "delta": 0.001,
+              "c2_cd": 0.5000003749922044,
+              "err": 3.7499220439940473e-07
+            },
+            {
+              "delta": 0.0001,
+              "c2_cd": 0.5000000080634948,
+              "err": 8.06349476079049e-09
+            },
+            {
+              "delta": 1e-05,
+              "c2_cd": 0.5000000413701854,
+              "err": 4.1370185388522884e-08
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "N1",
+      "name": "窄门v_eff依赖图循环审计与源头可达性",
+      "passed": true,
+      "detail": {
+        "internal_cycle_found_excluding_root": false,
+        "num_paths_without_ext_and_ident": 0,
+        "paths_with_ext_and_ident": [
+          [
+            "lP_tP_c",
+            "lorentz_sqrt_form",
+            "N_root_sqrt"
+          ]
+        ],
+        "verdict": "严格源头子图（不含外置洛伦兹根式与识别式一阶输入）到精确根式N不可达；接入任一路径即外置洛伦兹根式形式或识别式一阶读数"
+      }
+    },
+    {
+      "id": "N2",
+      "name": "窄门速度指数q扫描（外置洛伦兹形式后的一阶选择）",
+      "passed": true,
+      "detail": {
+        "0.25": {
+          "leading_exponent_measured": 0.5009269013767881,
+          "expected_exponent": 0.5,
+          "err": 0.0009269013767880807
+        },
+        "0.5": {
+          "leading_exponent_measured": 1.000008868367338,
+          "expected_exponent": 1.0,
+          "err": 8.86836733804408e-06
+        },
+        "0.75": {
+          "leading_exponent_measured": 1.50000006925544,
+          "expected_exponent": 1.5,
+          "err": 6.925544004943163e-08
+        },
+        "1.0": {
+          "leading_exponent_measured": 2.0000008696304814,
+          "expected_exponent": 2.0,
+          "err": 8.696304814037603e-07
+        }
+      }
+    },
+    {
+      "id": "N3",
+      "name": "引力与运动复合固有时交叉项对窄门拼接的区分",
+      "passed": true,
+      "detail": {
+        "L179": {
+          "taylor_coef_theta_beta2": -1.5,
+          "cross_deriv_exact": -3.0,
+          "cross_deriv_num": -3.0,
+          "err": 0.0
+        },
+        "add": {
+          "taylor_coef_theta_beta2": -0.5,
+          "cross_deriv_exact": -1.0,
+          "cross_deriv_num": -1.0,
+          "err": 0.0
+        },
+        "mult": {
+          "taylor_coef_theta_beta2": 0.5,
+          "cross_deriv_exact": 1.0,
+          "cross_deriv_num": 1.0,
+          "err": 0.0
+        }
+      }
+    },
+    {
+      "id": "N4",
+      "name": "不经过识别式的三条通道对N(theta)约束清点",
+      "passed": true,
+      "detail": {
+        "dispersion_coeff_err": 1.8802246079530072e-07,
+        "poisson_res0": 9.948639134726989e-16,
+        "spread_among_N_given_same_theta": 5.387931034482759,
+        "Laplacian_of_N_values": [
+          0.005000000000000782,
+          0.06793452677166423,
+          0.4277908077029756
+        ],
+        "tt_trace": 0.0,
+        "tt_gw_err": 0.0,
+        "verdict": "上游色散只定c，泊松方程只定倾角剖面theta(r)，同一theta(r)兼容多个N；TT只给横向无迹两支，三条通道均不输出N(theta)二阶系数"
+      }
+    },
+    {
+      "id": "N5",
+      "name": "非循环验收模板判别力（六例零假阳性）",
+      "passed": true,
+      "detail": {
+        "cases": [
+          {
+            "name": "cheat_self",
+            "independence_tag": "循环/输入继承，拒独立导出",
+            "max_abs_err_vs_sqrt": 0.0,
+            "N_at_half": 0.0,
+            "reasons": [],
+            "accepted_as_full_id_derivation": false
+          },
+          {
+            "name": "M1_time_ratio",
+            "independence_tag": "独立候选",
+            "max_abs_err_vs_sqrt": 0.5297195833600059,
+            "N_at_half": 0.6666666666666666,
+            "reasons": [
+              "视界不在theta=1/2",
+              "全区间不吻合目标根式"
+            ],
+            "accepted_as_full_id_derivation": false
+          },
+          {
+            "name": "M3_linear",
+            "independence_tag": "独立候选",
+            "max_abs_err_vs_sqrt": 0.36857864376269045,
+            "N_at_half": 0.5,
+            "reasons": [
+              "视界不在theta=1/2",
+              "全区间不吻合目标根式"
+            ],
+            "accepted_as_full_id_derivation": false
+          },
+          {
+            "name": "missing_ell",
+            "independence_tag": "独立候选",
+            "max_abs_err_vs_sqrt": 0.0,
+            "N_at_half": 0.0,
+            "reasons": [
+              "缺空间向ell"
+            ],
+            "accepted_as_full_id_derivation": false
+          },
+          {
+            "name": "A2_nonanalytic",
+            "independence_tag": "独立候选",
+            "max_abs_err_vs_sqrt": 0.1779824813368971,
+            "N_at_half": 0.0,
+            "reasons": [
+              "全区间不吻合目标根式",
+              "视界非解析(N^2非整数阶)需另审"
+            ],
+            "accepted_as_full_id_derivation": false
+          },
+          {
+            "name": "Lorentz_form_assumed",
+            "independence_tag": "外置洛伦兹形式，仅条件性派生",
+            "max_abs_err_vs_sqrt": 0.0,
+            "N_at_half": 0.0,
+            "reasons": [],
+            "accepted_as_full_id_derivation": false
+          }
+        ]
+      }
+    }
+  ],
+  "runtime_sec": 19.264126539230347
+}
