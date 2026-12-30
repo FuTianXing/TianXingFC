@@ -19,7 +19,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT_JSON = os.path.join(ROOT, "_p2112_results.json")
+OUT_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p2112_results.json")
 OUT_PNG = os.path.join(ROOT, "images", "p2112_ptheta_micro_model.png")
 
 THETAS = np.array([0.1, 0.3, 0.5, 0.7, 0.9])
