@@ -11,6 +11,7 @@ J3'b 恒真对照：T->0 时涨落归零
 对象类型前置：本判据的对象是「构型统计量」（形状模投影方差），不是单构型读数；
 系综层与正则层分开记账，不互代。
 """
+import os
 import json
 import numpy as np
 
@@ -209,7 +210,7 @@ def main():
         rows=rows,
         all_pass=all(r["verdict"] == "PASS" for r in rows),
     )
-    with open("_p1992_results.json", "w", encoding="utf-8") as f:
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p1992_results.json"), "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=2)
 
     print(json.dumps(result, ensure_ascii=False, indent=2))
