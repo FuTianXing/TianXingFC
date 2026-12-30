@@ -15,6 +15,7 @@ J4 2051 形式（S 直接）对照：指数 1；
 J5 浴谱隙复核：ω0=2π√K 在拟合窗之上（引用第 2055 号读数并本轮复算）；
 J6 恒真对照：把 S_Δ 换成 S（去梯度），指数差恰为 2。
 """
+import os
 import json
 
 import numpy as np
@@ -126,7 +127,7 @@ def main():
         J6=dict(power_diff=float(diff), passed=passed["J6"]),
         passed=passed, n_pass=n_pass, n_total=len(passed),
     )
-    with open("_p2059_results.json", "w", encoding="utf-8") as f:
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p2059_results.json"), "w", encoding="utf-8") as f:
         json.dump(results, f, ensure_ascii=False, indent=1)
 
     # 图：左两形状因子与低 q 幂次；中两 J 曲线；右幂次汇总
