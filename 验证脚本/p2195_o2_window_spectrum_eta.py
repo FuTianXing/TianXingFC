@@ -981,7 +981,7 @@ out = {
     'cstar_analytic_grid': {str(s): cstar_an[s] for s in SIGMAS},
     'criteria': [dict(tag=t, ok=ok, detail=d) for t, ok, d in RESULTS],
 }
-with open('_p2195_results.json', 'w', encoding='utf-8') as f:
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '_p2195_results.json'), 'w', encoding='utf-8') as f:
     json.dump(out, f, ensure_ascii=False, indent=1)
 
 # ================= figure =================
