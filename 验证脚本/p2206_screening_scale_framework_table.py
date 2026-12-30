@@ -4,7 +4,7 @@
 希格斯径向 125 GeV、无质量/Debye 屏蔽）换算成屏蔽长度与临界种子间距，
 与第 2203 号阈值 kappa_c n^{-1/3}=1.71792187 对表，给出 BCC 单轨道窗口判定。
 
-结果写入 _p2206_results.json，图写入 images/p2206_screening_scale_framework_table.png。
+结果写入 验证脚本/_p2206_results.json，图写入 images/p2206_screening_scale_framework_table.png。
 """
 import os
 
@@ -186,7 +186,7 @@ def main():
     out["n_total"] = len(verdicts)
     out["elapsed_sec"] = round(time.time() - t0, 3)
 
-    with open("_p2206_results.json", "w", encoding="utf-8") as fh:
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p2206_results.json"), "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, indent=2)
 
     print("=== 第2206号判据结果 ===")
@@ -276,7 +276,7 @@ def main():
     except Exception as exc:
         print("plot failed:", exc)
         out["plot_error"] = str(exc)
-        with open("_p2206_results.json", "w", encoding="utf-8") as fh:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p2206_results.json"), "w", encoding="utf-8") as fh:
             json.dump(out, fh, ensure_ascii=False, indent=2)
 
     return out
