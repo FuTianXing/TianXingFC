@@ -222,7 +222,7 @@ out = {
     'J6': {str(m): j6[m] for m in MS},
     'J7': {'n_opt_10': n_opt_10, 'n_bnd_10': n_bnd_10, 'shots_256': shots_256, 'rec_top200': rec_top200},
 }
-with open('_p2168_results.json', 'w', encoding='utf-8') as f:
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '_p2168_results.json'), 'w', encoding='utf-8') as f:
     json.dump(out, f, ensure_ascii=False, indent=1)
 
 # ---------------- 图（2x3） ----------------
