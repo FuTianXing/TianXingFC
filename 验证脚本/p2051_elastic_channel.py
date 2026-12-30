@@ -4,6 +4,7 @@
 C1 kink 冒烟与宽度标度；C2 形状因子局域性；C3 位移型矩阵元标度；
 C4 欧姆指数 s=1；C5 速度型对照 s=3；C6 kappa->0 对照；C7 恒真对照 s=2。
 """
+import os
 import json
 
 import numpy as np
@@ -134,7 +135,7 @@ def main():
         "passed": passed,
         "all_pass": all(passed.values()),
     }
-    with open("_p2051_results.json", "w", encoding="utf-8") as f:
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p2051_results.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
 
     fig, ax = plt.subplots(1, 3, figsize=(13, 4))
