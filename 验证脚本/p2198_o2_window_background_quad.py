@@ -983,7 +983,7 @@ out = {
     'beta': {str(s): {n: pack_beta_res(beta[s][n]) for n, _, _ in FAMS} for s in SIGMAS},
     'criteria': [dict(tag=t, ok=ok, detail=d) for t, ok, d in RESULTS],
 }
-with open('_p2198_results.json', 'w', encoding='utf-8') as f:
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '_p2198_results.json'), 'w', encoding='utf-8') as f:
     json.dump(out, f, ensure_ascii=False, indent=1)
 
 # ================= figure =================
