@@ -1,0 +1,158 @@
+{
+  "criterion": 2112,
+  "n_total": 9,
+  "n_pass": 9,
+  "all_pass": true,
+  "rows": [
+    {
+      "p_ind": 0.99011,
+      "p_cor": 0.899855,
+      "p_both": 0.8096,
+      "p_exact1": 0.18051,
+      "p_neither": 0.00989,
+      "theta": 0.1,
+      "g1": 0.9,
+      "g2": 0.99,
+      "diff": 0.09025500000000009,
+      "diff_analytic": 0.09000000000000001
+    },
+    {
+      "p_ind": 0.90933,
+      "p_cor": 0.69842,
+      "p_both": 0.48976,
+      "p_exact1": 0.41957,
+      "p_neither": 0.09067,
+      "theta": 0.3,
+      "g1": 0.7,
+      "g2": 0.91,
+      "diff": 0.21090999999999993,
+      "diff_analytic": 0.21
+    },
+    {
+      "p_ind": 0.750535,
+      "p_cor": 0.50024,
+      "p_both": 0.25096,
+      "p_exact1": 0.499575,
+      "p_neither": 0.249465,
+      "theta": 0.5,
+      "g1": 0.5,
+      "g2": 0.75,
+      "diff": 0.25029499999999993,
+      "diff_analytic": 0.25
+    },
+    {
+      "p_ind": 0.50964,
+      "p_cor": 0.30065,
+      "p_both": 0.089565,
+      "p_exact1": 0.420075,
+      "p_neither": 0.49036,
+      "theta": 0.7,
+      "g1": 0.30000000000000004,
+      "g2": 0.51,
+      "diff": 0.20899,
+      "diff_analytic": 0.21000000000000002
+    },
+    {
+      "p_ind": 0.189935,
+      "p_cor": 0.100065,
+      "p_both": 0.0098,
+      "p_exact1": 0.180135,
+      "p_neither": 0.810065,
+      "theta": 0.9,
+      "g1": 0.09999999999999998,
+      "g2": 0.18999999999999995,
+      "diff": 0.08986999999999999,
+      "diff_analytic": 0.08999999999999998
+    }
+  ],
+  "checks": [
+    {
+      "name": "M0_smoke",
+      "passed": true,
+      "detail": {
+        "p_ind": 0.750535,
+        "p_cor": 0.50024
+      }
+    },
+    {
+      "name": "M1_independent_fit",
+      "passed": true,
+      "detail": {
+        "max_err": 0.0006700000000000594
+      }
+    },
+    {
+      "name": "M2_correlated_fit",
+      "passed": true,
+      "detail": {
+        "max_err": 0.0015799999999999148
+      }
+    },
+    {
+      "name": "M3_difference",
+      "passed": true,
+      "detail": {
+        "max_err": 0.0010100000000000109,
+        "diff_at_half": 0.25029499999999993
+      }
+    },
+    {
+      "name": "M4_identity",
+      "passed": true,
+      "detail": {
+        "sum_err": 0.0,
+        "union_err": 0.0
+      }
+    },
+    {
+      "name": "M5_endpoints_slope",
+      "passed": true,
+      "detail": {
+        "p0_ind": 1.0,
+        "p0_cor": 1.0,
+        "p1_ind": 0.0,
+        "p1_cor": 0.0,
+        "slope_ind": 1.986,
+        "slope_cor": 0.974
+      }
+    },
+    {
+      "name": "M6_truth_test",
+      "passed": true,
+      "detail": {
+        "bias": 0.24975999999999998
+      }
+    },
+    {
+      "name": "M7_convergence",
+      "passed": true,
+      "detail": [
+        {
+          "n": 10000,
+          "err_ind": 0.009800000000000031,
+          "err_cor": 0.006199999999999983
+        },
+        {
+          "n": 100000,
+          "err_ind": 0.003909999999999969,
+          "err_cor": 0.0046599999999999975
+        },
+        {
+          "n": 1000000,
+          "err_ind": 0.0003250000000000197,
+          "err_cor": 0.000134000000000023
+        }
+      ]
+    },
+    {
+      "name": "M8_2111_mapping",
+      "passed": true,
+      "detail": {
+        "g2": 0.75,
+        "g1": 0.5,
+        "g_diff": 0.25,
+        "ref_2111_S8_g_diff": 0.25
+      }
+    }
+  ]
+}
