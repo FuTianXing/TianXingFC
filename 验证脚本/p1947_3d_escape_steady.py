@@ -25,6 +25,7 @@ T9 跨维形态：稳态占比与配对差与 2D 同带，不判逐值相等。
 【定级】稳态可达则模型档判据级；不可达则协议判否（第四种结论）+改型入口。
 不主张真实推迟势与自驱动世界线、不判辐射反作用系数绝对值、不构造真实 3+1 交换律。
 """
+import os
 import numpy as np
 import json
 import sys
@@ -194,12 +195,12 @@ def main():
     out["T1"] = dict(pabs_closed=float(np.max(np.abs(closed["P_abs"]))))
     if quick:
         out["elapsed_s"] = round(time.time() - t0, 1)
-        with open("_p1947_quick.json", "w", encoding="utf-8") as fh:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p1947_quick.json"), "w", encoding="utf-8") as fh:
             json.dump(out, fh, ensure_ascii=False, indent=2, default=float)
         print(json.dumps(out, ensure_ascii=False, indent=2, default=float))
         return
     # 主档读后台 N=64 长时结果（避免在本进程重复约 10 分钟演化）
-    with open("_p1947_main64.json", encoding="utf-8") as fh:
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p1947_main64.json"), encoding="utf-8") as fh:
         an_m = json.load(fh)
     out["T2_main"] = an_m
     out["T7"] = dict(pin=an_m.get("pin"))
@@ -243,7 +244,7 @@ def main():
     out["all_pass"] = all(checks.values())
     out["elapsed_s"] = round(time.time() - t0, 1)
     make_figure(out, small, out["T3"]["convergence"])
-    with open("_p1947_results.json", "w", encoding="utf-8") as fh:
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p1947_results.json"), "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, indent=2, default=float)
     print(json.dumps(out, ensure_ascii=False, indent=2, default=float))
 
