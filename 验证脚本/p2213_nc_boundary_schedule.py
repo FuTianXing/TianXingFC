@@ -44,7 +44,7 @@ N8  alpha 正比与网格稳健性：alpha=0.5,0.75,1.0 分摊日程（第一壳
     N_c 对 alpha 的斜率对 2*pi/3 相对偏差 <=2e-3、截距 <=2e-3；
     N=31,41,51 三档同一日程 N_c 极差相对 <=3e-3。
 
-输出：_p2213_results.json、images/p2213_nc_boundary_schedule.png
+输出：验证脚本/_p2213_results.json、images/p2213_nc_boundary_schedule.png
 """
 import io
 import json
@@ -65,7 +65,7 @@ plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
 plt.rcParams["axes.unicode_minus"] = False
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT_JSON = os.path.join(ROOT, "_p2213_results.json")
+OUT_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p2213_results.json")
 OUT_PNG = os.path.join(ROOT, "images", "p2213_nc_boundary_schedule.png")
 
 CHECKS = []
