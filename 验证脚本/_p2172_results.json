@@ -1,0 +1,116 @@
+{
+  "E0": {
+    "dz_per_swing": 1.0,
+    "dt_per_swing": 1.0,
+    "speed": 1.0,
+    "c": 1.0,
+    "speed_err": 0.0,
+    "energy_identity_err": 0.0,
+    "slope_err": 0.0
+  },
+  "E1": {
+    "tc": 0.75,
+    "xc": 0.75,
+    "e": 1.0,
+    "e_err": 0.0,
+    "multiset_err": 0.0
+  },
+  "E2": {
+    "n_cells": 32,
+    "t_end": 4.0,
+    "collision_count": 64,
+    "collisions_per_particle_min": 4,
+    "collisions_per_particle_max": 4,
+    "max_speed_err": 0.0,
+    "max_boundary_err": 0.0,
+    "max_cell_violation": 0.0,
+    "period_err": 0.0,
+    "interval_err": 0.0,
+    "analytic_err": 0.0,
+    "hard_core_off_max_cell_violation": 3.25
+  },
+  "E3": {
+    "axes": {
+      "x": {
+        "period_err": 0.0,
+        "max_cell_violation": 0.0,
+        "max_speed_err": 0.0
+      },
+      "y": {
+        "period_err": 0.0,
+        "max_cell_violation": 0.0,
+        "max_speed_err": 0.0
+      },
+      "z": {
+        "period_err": 0.0,
+        "max_cell_violation": 0.0,
+        "max_speed_err": 0.0
+      }
+    },
+    "swing_first_time_spread": 0.0,
+    "E_phi": 6.283185307179586,
+    "E_phi_identity_err": 0.0
+  },
+  "E4": {
+    "total_k_drift": 1.7763568394002505e-15,
+    "h_shift_err": 0.0,
+    "umklapp": {
+      "total_k_before": 5.026548245743669,
+      "total_k_after": -1.2566370614359172,
+      "total_k_mod_err": 0.0,
+      "energy_before": 7.23606797749979,
+      "energy_after": 1.381966011250105,
+      "energy_diff": 5.854101966249685
+    },
+    "broken": {
+      "total_k_drift": 3.2460208346485477
+    }
+  },
+  "E5": {
+    "group_order": 48,
+    "max_energy_err": 2.842170943040401e-14,
+    "anisotropic_preserving_ops": 16
+  },
+  "E6": {
+    "total_p_drift": 4.6629367034256575e-15,
+    "h_shift_err": 0.0,
+    "broken": {
+      "total_p_drift": 8.10678661258908,
+      "h_shift_err": 3.1226326622376916
+    }
+  },
+  "E7": {
+    "eps_assignment_effect": 0.0,
+    "eps_after_collision_err": 0.0,
+    "sigma_swapped": true
+  },
+  "E8": {
+    "time_control_drift": 0.3913158792203889,
+    "time_main_drift": 5.8891412198114335e-05,
+    "time_control_over_main": 6644.701911782625
+  },
+  "E9": {
+    "translation_residuals": {
+      "cos_k1": 5.329070518200751e-15,
+      "cos_k3": 2.930988785010413e-14,
+      "quad_k1": 0.0
+    },
+    "max_residual": 2.930988785010413e-14,
+    "uses_Vrep_exact_form": false,
+    "uses_e": false,
+    "C_layer_open": true
+  },
+  "checks": {
+    "E0": true,
+    "E1": true,
+    "E2": true,
+    "E3": true,
+    "E4": true,
+    "E5": true,
+    "E6": true,
+    "E7": true,
+    "E8": true,
+    "E9": true
+  },
+  "n_pass": 10
+}
