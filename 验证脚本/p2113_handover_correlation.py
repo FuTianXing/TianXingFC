@@ -27,7 +27,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT_JSON = os.path.join(ROOT, "_p2113_results.json")
+OUT_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p2113_results.json")
 OUT_PNG = os.path.join(ROOT, "images", "p2113_handover_correlation.png")
 
 THETAS = np.array([0.1, 0.3, 0.5, 0.7, 0.9])
