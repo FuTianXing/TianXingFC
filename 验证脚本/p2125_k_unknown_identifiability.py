@@ -30,7 +30,7 @@ sys.path.insert(0, HERE)
 import p2113_handover_correlation as p2113  # noqa: E402
 import p2117_gm_zeta_curves as p2117  # noqa: E402
 
-OUT_JSON = os.path.join(ROOT, "_p2125_results.json")
+OUT_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p2125_results.json")
 OUT_PNG = os.path.join(ROOT, "images", "p2125_k_identifiability.png")
 
 N = 64
