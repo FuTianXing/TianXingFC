@@ -32,7 +32,7 @@ import p2117_gm_zeta_curves as p2117  # noqa: E402
 import p2120_phasefield_readout_errors as p2120  # noqa: E402
 import p2125_k_unknown_identifiability as p2125  # noqa: E402
 
-OUT_JSON = os.path.join(ROOT, "_p2127_results.json")
+OUT_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p2127_results.json")
 OUT_PNG = os.path.join(ROOT, "images", "p2127_same_batch_end_to_end.png")
 
 N = 64
