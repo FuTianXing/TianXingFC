@@ -10,6 +10,7 @@ J4 J8 判定：倾角场有无有效耗散端（对象前提判定）
 对象类型前置：J1 读波场能量（构型判据），J2/J3 读倾角场能量账（状态描述），
 J4 是对象判定。吸收层只作用于波场，倾角场方程不加边界阻尼（防数值耗散伪影）。
 """
+import os
 import json
 import numpy as np
 
@@ -195,7 +196,7 @@ def main():
         rows=rows,
         all_pass=all(r["verdict"] == "PASS" for r in rows),
     )
-    with open("_p1996_results.json", "w", encoding="utf-8") as f:
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p1996_results.json"), "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=2)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     print("\n判据汇总：", " ".join(f'{r["id"]}={r["verdict"]}' for r in rows))
