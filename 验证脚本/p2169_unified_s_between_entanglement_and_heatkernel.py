@@ -333,7 +333,7 @@ def main():
     n_pass = sum(results.values())
     print(f"\n第 2169 号：{n_pass}/7 通过")
     make_figure(info["S1"], info["S2"], info["S4"])
-    with open("_p2169_results.json", "w", encoding="utf-8") as f:
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p2169_results.json"), "w", encoding="utf-8") as f:
         json.dump({"results": results, "info": info}, f, ensure_ascii=False, indent=2, default=str)
     if n_pass != 7:
         raise SystemExit(1)
