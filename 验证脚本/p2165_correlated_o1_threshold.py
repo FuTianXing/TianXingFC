@@ -292,7 +292,7 @@ out = {
     'J7': {str(k): v for k, v in j7.items()},
     'J8': {'white': d_white, 'ar_min': d_ar_min, 'pink': float(d_pink)},
 }
-with open('_p2165_results.json', 'w', encoding='utf-8') as f:
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '_p2165_results.json'), 'w', encoding='utf-8') as f:
     json.dump(out, f, ensure_ascii=False, indent=1)
 
 # ---------------- 出图（2x3） ----------------
