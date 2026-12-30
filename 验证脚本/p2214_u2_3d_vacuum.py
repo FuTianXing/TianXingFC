@@ -44,7 +44,7 @@ U6  总判定（三维 U2 初检）：在最小第一原理写-弛豫三维模�
     不是晶格离散伪影」，但不构成 U2 的第一原理导出；U2 未导出的状态不变。
     输出数据与边界声明写入同号注记。
 
-输出：_p2214_results.json、images/p2214_u2_3d_vacuum.png
+输出：验证脚本/_p2214_results.json、images/p2214_u2_3d_vacuum.png
 """
 import io
 import json
@@ -66,7 +66,7 @@ plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
 plt.rcParams["axes.unicode_minus"] = False
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT_JSON = os.path.join(ROOT, "_p2214_results.json")
+OUT_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p2214_results.json")
 OUT_PNG = os.path.join(ROOT, "images", "p2214_u2_3d_vacuum.png")
 
 CHECKS = []
