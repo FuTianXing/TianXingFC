@@ -39,3 +39,9 @@ __pycache__/
 *.pyo
 
 %SystemDrive%/
+
+# 工作区根目录过程产物（正式验证材料入 验证脚本/）
+/_p*
+/NUL
+/res2_out.txt
+/wikicheck2.txt
