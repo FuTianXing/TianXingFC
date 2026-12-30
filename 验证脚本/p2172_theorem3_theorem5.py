@@ -23,7 +23,7 @@ import matplotlib.pyplot as plt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-OUT_JSON = os.path.join(ROOT, "_p2172_results.json")
+OUT_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p2172_results.json")
 OUT_PNG = os.path.join(HERE, "images", "p2172_theorem3_theorem5.png")
 
 SEED = 2172
