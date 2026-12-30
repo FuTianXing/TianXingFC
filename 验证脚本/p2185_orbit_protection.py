@@ -28,7 +28,7 @@ OBS = 1e-8
 ROOT = r"D:\software\TianXingFC"
 OUT_FIG = os.path.join(ROOT, "验证脚本", "images", "p2185_orbit_protection.png")
 COPY_FIG = os.path.join(ROOT, "images", "p2185_orbit_protection.png")
-OUT_JSON = os.path.join(ROOT, "_p2185_results.json")
+OUT_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p2185_results.json")
 
 rng = np.random.default_rng(SEED)
 
