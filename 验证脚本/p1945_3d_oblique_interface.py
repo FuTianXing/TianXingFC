@@ -28,6 +28,7 @@ MF3 跨维形态对照：一维档 (kt,0) 与面对角档 (kt/sqrt2,kt/sqrt2) �
 【定级】协议建成＋模型档判据级、条件性命题；不写真实3+1界面条件已构造、
 不判幅度稳态配对（第1860号协议判否前置）、不推导绝对压强、不主张真实坡印廷矢量。
 """
+import os
 import numpy as np
 import json
 
@@ -253,7 +254,7 @@ def main():
     out["checks"] = checks
     out["all_pass"] = all(checks.values())
     make_figure(out)
-    with open("_p1945_results.json", "w", encoding="utf-8") as fh:
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p1945_results.json"), "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, indent=2, default=float)
     print(json.dumps(out, ensure_ascii=False, indent=2, default=float))
 
