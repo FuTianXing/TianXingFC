@@ -1,0 +1,835 @@
+{
+  "S1_nacl": {
+    "per_pair_alpha4": -3.4951291893498966,
+    "per_pair_alpha6": -3.495129189264513,
+    "standard": -3.4951298,
+    "drift": 8.538370011024199e-11,
+    "pass": true
+  },
+  "S2_lattices": {
+    "lattices": {
+      "SC": {
+        "N": 8,
+        "L": 2.0,
+        "alphaM_by_alpha": {
+          "4.0": 1.7601188842234392,
+          "5.0": 1.7601188842291555,
+          "6.0": 1.7601188842234332
+        },
+        "alphaM": 1.7601188842234392
+      },
+      "BCC": {
+        "N": 16,
+        "L": 2.5198420997897464,
+        "alphaM_by_alpha": {
+          "4.0": 1.7918585113665568,
+          "5.0": 1.7918585113635859,
+          "6.0": 1.7918585113635304
+        },
+        "alphaM": 1.7918585113665568
+      },
+      "FCC": {
+        "N": 32,
+        "L": 3.1748021039363987,
+        "alphaM_by_alpha": {
+          "4.0": 1.7917472303902169,
+          "5.0": 1.7917472303902306,
+          "6.0": 1.7917472303902169
+        },
+        "alphaM": 1.7917472303902169
+      }
+    },
+    "ref": {
+      "BCC": 1.7918585,
+      "FCC": 1.7917512,
+      "SC": 1.7601197
+    },
+    "gap_BCC_minus_FCC": 0.00011128097633994471,
+    "alpha_drift_max": 5.716316309190006e-12,
+    "ordering_BCC_gt_FCC_gt_SC": true,
+    "pass": true
+  },
+  "S3_protocol": {
+    "alpha_drift_max": 5.716316309190006e-12,
+    "kcut_drift_5p5_vs_6p5": 2.19824158875781e-14,
+    "gradient_max_relative_error": 4.2642457353164385e-10,
+    "pass": true
+  },
+  "S4_voronoi_lattices": {
+    "SC": {
+      "n_vertices": 8,
+      "degree_counts": {
+        "8": 8
+      },
+      "signature_clusters": 1,
+      "top_signatures": [
+        {
+          "signature": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "count": 8
+        }
+      ],
+      "n_seeds": 8
+    },
+    "BCC": {
+      "n_vertices": 96,
+      "degree_counts": {
+        "4": 96
+      },
+      "signature_clusters": 1,
+      "top_signatures": [
+        {
+          "signature": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.6125,
+            1.6125
+          ],
+          "count": 96
+        }
+      ],
+      "n_seeds": 16
+    },
+    "FCC": {
+      "n_vertices": 96,
+      "degree_counts": {
+        "4": 64,
+        "6": 32
+      },
+      "signature_clusters": 2,
+      "top_signatures": [
+        {
+          "signature": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.9149,
+            1.9149
+          ],
+          "count": 64
+        },
+        {
+          "signature": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "count": 32
+        }
+      ],
+      "n_seeds": 32
+    },
+    "pass": true
+  },
+  "S5_quenches": {
+    "reference_BCC_per_ion": -1.444230751529409,
+    "n_total": 20,
+    "n_success": 14,
+    "n_failed": 6,
+    "success_seeds": [
+      0,
+      1,
+      2,
+      3,
+      5,
+      6,
+      9,
+      10,
+      12,
+      14,
+      15,
+      16,
+      17,
+      18
+    ],
+    "failed_seeds": [
+      4,
+      7,
+      8,
+      11,
+      13,
+      19
+    ],
+    "failed_details": [
+      {
+        "seed": 4,
+        "energy_per_ion": -1.4289635764685866,
+        "gap": 0.015267175060822424,
+        "voronoi": {
+          "n_vertices": 100,
+          "degree_counts": {
+            "4": 100
+          },
+          "signature_clusters": 54,
+          "top_signatures": [
+            {
+              "signature": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.4035,
+                1.7965
+              ],
+              "count": 2
+            },
+            {
+              "signature": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.7533,
+                1.7683
+              ],
+              "count": 2
+            },
+            {
+              "signature": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0964,
+                1.2238
+              ],
+              "count": 2
+            },
+            {
+              "signature": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.2646,
+                1.2785
+              ],
+              "count": 2
+            },
+            {
+              "signature": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.1755,
+                1.2218
+              ],
+              "count": 2
+            }
+          ],
+          "n_seeds": 16
+        }
+      },
+      {
+        "seed": 7,
+        "energy_per_ion": -1.428963576468588,
+        "gap": 0.015267175060821092,
+        "voronoi": {
+          "n_vertices": 100,
+          "degree_counts": {
+            "4": 100
+          },
+          "signature_clusters": 52,
+          "top_signatures": [
+            {
+              "signature": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0561,
+                1.1949
+              ],
+              "count": 2
+            },
+            {
+              "signature": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0276,
+                1.1841
+              ],
+              "count": 2
+            },
+            {
+              "signature": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.462,
+                1.6295
+              ],
+              "count": 2
+            },
+            {
+              "signature": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.1035,
+                1.1477
+              ],
+              "count": 2
+            },
+            {
+              "signature": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.1001,
+                1.1059
+              ],
+              "count": 2
+            }
+          ],
+          "n_seeds": 16
+        }
+      },
+      {
+        "seed": 8,
+        "energy_per_ion": -1.4289635764685884,
+        "gap": 0.015267175060820648,
+        "voronoi": {
+          "n_vertices": 100,
+          "degree_counts": {
+            "4": 100
+          },
+          "signature_clusters": 50,
+          "top_signatures": [
+            {
+              "signature": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.1024,
+                1.2126
+              ],
+              "count": 2
+            },
+            {
+              "signature": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0771,
+                1.2305
+              ],
+              "count": 2
+            },
+            {
+              "signature": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0978,
+                1.1799
+              ],
+              "count": 2
+            },
+            {
+              "signature": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.7695,
+                1.8172
+              ],
+              "count": 2
+            },
+            {
+              "signature": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.1569,
+                1.172
+              ],
+              "count": 2
+            }
+          ],
+          "n_seeds": 16
+        }
+      },
+      {
+        "seed": 11,
+        "energy_per_ion": -1.4289635764685902,
+        "gap": 0.015267175060818872,
+        "voronoi": {
+          "n_vertices": 100,
+          "degree_counts": {
+            "4": 100
+          },
+          "signature_clusters": 50,
+          "top_signatures": [
+            {
+              "signature": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0751,
+                1.377
+              ],
+              "count": 2
+            },
+            {
+              "signature": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.2958,
+                1.718
+              ],
+              "count": 2
+            },
+            {
+              "signature": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.4035,
+                1.7965
+              ],
+              "count": 2
+            },
+            {
+              "signature": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.2838,
+                1.6451
+              ],
+              "count": 2
+            },
+            {
+              "signature": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0698,
+                1.3738
+              ],
+              "count": 2
+            }
+          ],
+          "n_seeds": 16
+        }
+      },
+      {
+        "seed": 13,
+        "energy_per_ion": -1.4289635764685764,
+        "gap": 0.015267175060832638,
+        "voronoi": {
+          "n_vertices": 100,
+          "degree_counts": {
+            "4": 100
+          },
+          "signature_clusters": 56,
+          "top_signatures": [
+            {
+              "signature": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0276,
+                1.1841
+              ],
+              "count": 2
+            },
+            {
+              "signature": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0289,
+                1.1829
+              ],
+              "count": 2
+            },
+            {
+              "signature": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.4525,
+                1.581
+              ],
+              "count": 2
+            },
+            {
+              "signature": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.1526,
+                1.47
+              ],
+              "count": 2
+            },
+            {
+              "signature": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.3486,
+                1.7407
+              ],
+              "count": 2
+            }
+          ],
+          "n_seeds": 16
+        }
+      },
+      {
+        "seed": 19,
+        "energy_per_ion": -1.428963576468591,
+        "gap": 0.015267175060817983,
+        "voronoi": {
+          "n_vertices": 100,
+          "degree_counts": {
+            "4": 100
+          },
+          "signature_clusters": 50,
+          "top_signatures": [
+            {
+              "signature": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0991,
+                1.2703
+              ],
+              "count": 2
+            },
+            {
+              "signature": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.5939,
+                1.648
+              ],
+              "count": 2
+            },
+            {
+              "signature": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.0561,
+                1.1949
+              ],
+              "count": 2
+            },
+            {
+              "signature": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.7695,
+                1.8172
+              ],
+              "count": 2
+            },
+            {
+              "signature": [
+                1.0,
+                1.0,
+                1.0,
+                1.0,
+                1.1001,
+                1.1059
+              ],
+              "count": 2
+            }
+          ],
+          "n_seeds": 16
+        }
+      }
+    ],
+    "all_energies": [
+      {
+        "seed": 0,
+        "energy_per_ion": -1.444230751529409,
+        "gap": 0.0
+      },
+      {
+        "seed": 1,
+        "energy_per_ion": -1.4442307515294082,
+        "gap": 8.881784197001252e-16
+      },
+      {
+        "seed": 2,
+        "energy_per_ion": -1.4442307515294082,
+        "gap": 8.881784197001252e-16
+      },
+      {
+        "seed": 3,
+        "energy_per_ion": -1.4442307515294086,
+        "gap": 4.440892098500626e-16
+      },
+      {
+        "seed": 4,
+        "energy_per_ion": -1.4289635764685866,
+        "gap": 0.015267175060822424
+      },
+      {
+        "seed": 5,
+        "energy_per_ion": -1.444230751529409,
+        "gap": 0.0
+      },
+      {
+        "seed": 6,
+        "energy_per_ion": -1.444230751529406,
+        "gap": 3.1086244689504383e-15
+      },
+      {
+        "seed": 7,
+        "energy_per_ion": -1.428963576468588,
+        "gap": 0.015267175060821092
+      },
+      {
+        "seed": 8,
+        "energy_per_ion": -1.4289635764685884,
+        "gap": 0.015267175060820648
+      },
+      {
+        "seed": 9,
+        "energy_per_ion": -1.4442307515294086,
+        "gap": 4.440892098500626e-16
+      },
+      {
+        "seed": 10,
+        "energy_per_ion": -1.444230751529409,
+        "gap": 0.0
+      },
+      {
+        "seed": 11,
+        "energy_per_ion": -1.4289635764685902,
+        "gap": 0.015267175060818872
+      },
+      {
+        "seed": 12,
+        "energy_per_ion": -1.4442307515294046,
+        "gap": 4.440892098500626e-15
+      },
+      {
+        "seed": 13,
+        "energy_per_ion": -1.4289635764685764,
+        "gap": 0.015267175060832638
+      },
+      {
+        "seed": 14,
+        "energy_per_ion": -1.444230751529409,
+        "gap": 0.0
+      },
+      {
+        "seed": 15,
+        "energy_per_ion": -1.4442307515294064,
+        "gap": 2.6645352591003757e-15
+      },
+      {
+        "seed": 16,
+        "energy_per_ion": -1.4442307515293957,
+        "gap": 1.3322676295501878e-14
+      },
+      {
+        "seed": 17,
+        "energy_per_ion": -1.444230751529409,
+        "gap": 0.0
+      },
+      {
+        "seed": 18,
+        "energy_per_ion": -1.4442307515294073,
+        "gap": 1.7763568394002505e-15
+      },
+      {
+        "seed": 19,
+        "energy_per_ion": -1.428963576468591,
+        "gap": 0.015267175060817983
+      }
+    ],
+    "pass": true
+  },
+  "S6_basinhopping": {
+    "kappa_kick_sigma": 0.15,
+    "max_steps": 5,
+    "results": [
+      {
+        "seed": 4,
+        "initial_energy": -1.4289635764685866,
+        "zero_kick_energy": -1.4289635764685866,
+        "zero_kick_shift": 0.0,
+        "reached_BCC": true,
+        "steps": 1,
+        "final_energy": -1.4442307515294077
+      },
+      {
+        "seed": 7,
+        "initial_energy": -1.428963576468588,
+        "zero_kick_energy": -1.4289635764685893,
+        "zero_kick_shift": 1.3322676295501878e-15,
+        "reached_BCC": true,
+        "steps": 1,
+        "final_energy": -1.4442307515294086
+      },
+      {
+        "seed": 8,
+        "initial_energy": -1.4289635764685884,
+        "zero_kick_energy": -1.4289635764685915,
+        "zero_kick_shift": 3.1086244689504383e-15,
+        "reached_BCC": true,
+        "steps": 1,
+        "final_energy": -1.4442307515294064
+      },
+      {
+        "seed": 11,
+        "initial_energy": -1.4289635764685902,
+        "zero_kick_energy": -1.428963576468592,
+        "zero_kick_shift": 1.7763568394002505e-15,
+        "reached_BCC": true,
+        "steps": 3,
+        "final_energy": -1.4442307515294042
+      },
+      {
+        "seed": 13,
+        "initial_energy": -1.4289635764685764,
+        "zero_kick_energy": -1.4289635764685769,
+        "zero_kick_shift": 4.440892098500626e-16,
+        "reached_BCC": true,
+        "steps": 1,
+        "final_energy": -1.4442307515294073
+      },
+      {
+        "seed": 19,
+        "initial_energy": -1.428963576468591,
+        "zero_kick_energy": -1.428963576468592,
+        "zero_kick_shift": 8.881784197001252e-16,
+        "reached_BCC": true,
+        "steps": 1,
+        "final_energy": -1.444230751529409
+      }
+    ],
+    "pass": true
+  },
+  "S7_closure": {
+    "first_success_seed": 0,
+    "voronoi": {
+      "n_vertices": 96,
+      "degree_counts": {
+        "4": 96
+      },
+      "signature_clusters": 1,
+      "top_signatures": [
+        {
+          "signature": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.6125,
+            1.6125
+          ],
+          "count": 96
+        }
+      ],
+      "n_seeds": 16
+    },
+    "shells_relaxed": [
+      {
+        "distance": 1.09112,
+        "per_ion_count": 8.0
+      },
+      {
+        "distance": 1.25992,
+        "per_ion_count": 6.0
+      },
+      {
+        "distance": 1.7818,
+        "per_ion_count": 12.0
+      },
+      {
+        "distance": 2.08934,
+        "per_ion_count": 24.0
+      },
+      {
+        "distance": 2.18225,
+        "per_ion_count": 8.0
+      }
+    ],
+    "shells_ideal": [
+      {
+        "distance": 1.09112,
+        "per_ion_count": 8.0
+      },
+      {
+        "distance": 1.25992,
+        "per_ion_count": 6.0
+      },
+      {
+        "distance": 1.7818,
+        "per_ion_count": 12.0
+      },
+      {
+        "distance": 2.08934,
+        "per_ion_count": 24.0
+      },
+      {
+        "distance": 2.18225,
+        "per_ion_count": 8.0
+      }
+    ],
+    "signature_match": true,
+    "shell_match": true,
+    "pass": true
+  },
+  "verdicts": {
+    "S1": true,
+    "S2": true,
+    "S3": true,
+    "S4": true,
+    "S5": true,
+    "S6": true,
+    "S7": true
+  },
+  "n_pass": 7,
+  "n_total": 7,
+  "elapsed_sec": 31.71
+}
