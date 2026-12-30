@@ -12,6 +12,7 @@ J3 形状无关：球与立方体给同一 3/2 标度，面积标度不是视界
 J4 恒真对照：若把任意等值面当"视界"并只数壳层，同样得到 N∝A——任何面都有面积标度，
    「面积标度」本身零信息，除非有独立的系数来源（1/4 已判无候选）。
 """
+import os
 import json
 
 import numpy as np
@@ -91,7 +92,7 @@ def main():
         J4=dict(power_ratio=p_ratio, passed=j4),
         passed=passed, n_pass=n_pass, n_total=len(passed),
     )
-    with open("_p2062_results.json", "w", encoding="utf-8") as f:
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p2062_results.json"), "w", encoding="utf-8") as f:
         json.dump(results, f, ensure_ascii=False, indent=1)
 
     fig, ax = plt.subplots(1, 3, figsize=(15, 4.2))
