@@ -9,7 +9,7 @@
   S6 受困态的盆地跳跃逃逸与零扰动对照；
   S7 局部淬火成功末态的 Voronoi 与近邻壳层几何闭合。
 
-脚本只依赖 numpy、scipy、matplotlib。结果写入 _p2200_results.json，
+脚本只依赖 numpy、scipy、matplotlib。结果写入 验证脚本/_p2200_results.json，
 图写入 images/p2200_primordial_bcc_wigner_selection.png。
 """
 import os
@@ -501,7 +501,7 @@ def main():
     out["n_total"] = len(verdicts)
     out["elapsed_sec"] = round(time.time() - t0, 2)
 
-    with open("_p2200_results.json", "w", encoding="utf-8") as fh:
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p2200_results.json"), "w", encoding="utf-8") as fh:
         json.dump(out, fh, ensure_ascii=False, indent=2)
 
     # ---------- 打印摘要 ----------
@@ -580,7 +580,7 @@ def main():
     except Exception as exc:
         print("plot failed:", exc)
         out["plot_error"] = str(exc)
-        with open("_p2200_results.json", "w", encoding="utf-8") as fh:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p2200_results.json"), "w", encoding="utf-8") as fh:
             json.dump(out, fh, ensure_ascii=False, indent=2)
 
     return out
