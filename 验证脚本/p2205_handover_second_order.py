@@ -6,7 +6,7 @@
 数值函数一律由 sympy.lambdify 生成，docstring 不复制公式副本。
 
 输出：
-  _p2205_results.json（全精度结果与逐项判据记录）
+  验证脚本/_p2205_results.json（全精度结果与逐项判据记录）
   images/p2205_handover_second_order.png（四面板图）
 """
 import os
@@ -33,7 +33,7 @@ plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei"]
 plt.rcParams["axes.unicode_minus"] = False
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT_JSON = os.path.join(ROOT, "_p2205_results.json")
+OUT_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p2205_results.json")
 OUT_PNG = os.path.join(ROOT, "images", "p2205_handover_second_order.png")
 
 # ---------------- 单一事实源：符号模型定义 ----------------
