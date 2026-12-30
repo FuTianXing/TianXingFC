@@ -1074,7 +1074,7 @@ out = {
 }
 for key in ['eps_max', 'tau_max', 'Rcrit', 'max_base', 'tau_fail', 'eps_fail', 'comb_fail']:
     pass
-with open('_p2201_results.json', 'w', encoding='utf-8') as f:
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '_p2201_results.json'), 'w', encoding='utf-8') as f:
     json.dump(out, f, ensure_ascii=False, indent=1)
 
 # ================= figure =================
