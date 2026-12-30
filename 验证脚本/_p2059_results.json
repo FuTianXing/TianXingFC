@@ -1,0 +1,46 @@
+{
+ "J1": {
+  "dev": 5.858201017396123e-16,
+  "lhs": 0.0001156714076200537,
+  "rhs": 0.00011567140762005363,
+  "passed": true
+ },
+ "J2": {
+  "power_S": -0.0511111208374761,
+  "power_Sd": 0.9474904071345556,
+  "flat_ratio": 0.99747074752228,
+  "sum_s": 1.0,
+  "sum_ds": 0.0,
+  "passed": true
+ },
+ "J3": {
+  "power_J_same": 2.962466876414584,
+  "passed": true
+ },
+ "J4": {
+  "power_J_2051": 0.9634366078039762,
+  "passed": true
+ },
+ "J5": {
+  "omega_gap": 0.8885765876316732,
+  "window": [
+   0.04,
+   0.12
+  ],
+  "passed": true
+ },
+ "J6": {
+  "power_diff": 1.9990302686106078,
+  "passed": true
+ },
+ "passed": {
+  "J1": true,
+  "J2": true,
+  "J3": true,
+  "J4": true,
+  "J5": true,
+  "J6": true
+ },
+ "n_pass": 6,
+ "n_total": 6
+}
