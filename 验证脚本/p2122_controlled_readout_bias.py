@@ -38,7 +38,7 @@ import p2113_handover_correlation as p2113  # noqa: E402
 import p2115_gm_state_preparation as p2115  # noqa: E402
 import p2117_gm_zeta_curves as p2117  # noqa: E402
 
-OUT_JSON = os.path.join(ROOT, "_p2122_results.json")
+OUT_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p2122_results.json")
 OUT_PNG = os.path.join(ROOT, "images", "p2122_controlled_readout.png")
 
 N = 64
