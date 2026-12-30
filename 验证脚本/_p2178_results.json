@@ -1,0 +1,81 @@
+{
+  "E0": {
+    "dev_by_N": {
+      "6": 8.881784197001252e-16,
+      "8": 8.881784197001252e-16,
+      "10": 6.280369834735101e-16
+    },
+    "max": 8.881784197001252e-16,
+    "pass": true
+  },
+  "E1": {
+    "local_symbol_dev": 1.7813458370713757e-14,
+    "phase_expr_dev": 2.0014830212433605e-16,
+    "pass": true
+  },
+  "E2": {
+    "unitarity_dev": 2.220446049250313e-16,
+    "fold_dev": 2.3714374201337736e-16,
+    "pass": true
+  },
+  "E3": {
+    "Gi2_dev": 0.0,
+    "anticomm_dev": 0.0,
+    "M2_dev": 4.440892098500626e-16,
+    "pass": true
+  },
+  "E4": {
+    "herm_dev": 0.0,
+    "spectrum_dev": 8.43769498715119e-15,
+    "slope": 1.9998723593558667,
+    "coeff_dev_from_one_third": 0.00011109127198222213,
+    "min_coeff": 0.3332222420613511,
+    "max_coeff": 0.3333322222301253,
+    "pass": true
+  },
+  "E5": {
+    "beta2_dev": 0.0,
+    "beta_anticomm_dev": 0.0,
+    "beta_herm_dev": 0.0,
+    "cl4_dev": 0.0,
+    "metric_dev": 0.0,
+    "negative_squares_with_i_on_one_of_four": 1,
+    "pass": true
+  },
+  "E6": {
+    "mass_spectrum_dev": 1.3322676295501878e-15,
+    "cov_singular_min": 3.1696735535539804e-16,
+    "slope": 1.9998723593558667,
+    "coeff_dev": 0.00011109126733316321,
+    "pass": true
+  },
+  "E7": {
+    "drop_phase_dev": 1.5675161183179418,
+    "wrong_phase_dev": 2.1213203435596424,
+    "naive_square_nonconst_dev": 6.0,
+    "pass": true
+  },
+  "E8": {
+    "full_BZ_zeros": 8,
+    "folded_zeros": 2,
+    "near_point_slopes": [
+      0.9999999983333334,
+      0.9999999983333334,
+      0.9999999983342189,
+      0.9999999983366683
+    ],
+    "pass": true
+  },
+  "E9": {
+    "beta_family_residual": 2.220446049250313e-16,
+    "beta_family_spectrum_dev": 1.5543122344752192e-15,
+    "cl3_algebra_rank": 8,
+    "three_gen_i_on_one_negative_squares": 1,
+    "pass": true
+  },
+  "summary": {
+    "seed": 2178,
+    "all_pass": true,
+    "n_pass": 10
+  }
+}
