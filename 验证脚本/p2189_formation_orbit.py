@@ -27,7 +27,7 @@ SEED = 2189
 ROOT = r"D:\software\TianXingFC"
 OUT_FIG = os.path.join(ROOT, "验证脚本", "images", "p2189_formation_orbit.png")
 COPY_FIG = os.path.join(ROOT, "images", "p2189_formation_orbit.png")
-OUT_JSON = os.path.join(ROOT, "_p2189_results.json")
+OUT_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p2189_results.json")
 
 rng = np.random.default_rng(SEED)
 
