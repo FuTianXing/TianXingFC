@@ -175,7 +175,7 @@ for name, ok, val in verdicts:
     npass += 1 if ok else 0
 print("-" * 62)
 print("判据通过 %d / %d" % (npass, len(verdicts)))
-np.save("_p1965_m1_scan.npy", np.array(devs_m4))
+np.save(os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p1965_m1_scan.npy"), np.array(devs_m4))
 
 # ---------- 出图（渲染层，不动判据） ----------
 import matplotlib
