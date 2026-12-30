@@ -1,0 +1,433 @@
+{
+  "criterion": 2114,
+  "n_total": 10,
+  "n_pass": 10,
+  "all_pass": true,
+  "checks": [
+    {
+      "name": "W0_smoke",
+      "passed": true,
+      "detail": {
+        "C": [
+          1,
+          1
+        ],
+        "A": [
+          0,
+          1
+        ],
+        "B": [
+          1,
+          0
+        ],
+        "D": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "W1_decision_table",
+      "passed": true,
+      "detail": {
+        "C": [
+          1,
+          1
+        ],
+        "A": [
+          0,
+          1
+        ],
+        "B": [
+          1,
+          0
+        ],
+        "D": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "W2_noise_robustness",
+      "passed": true,
+      "detail": {
+        "min_abs_cross_diff": 0.76208,
+        "rows": [
+          {
+            "sigma": 0.05,
+            "C": {
+              "pG": 1.0,
+              "pM": 1.0,
+              "diff": 0.0
+            },
+            "A": {
+              "pG": 0.0,
+              "pM": 1.0,
+              "diff": -1.0
+            },
+            "B": {
+              "pG": 1.0,
+              "pM": 0.0,
+              "diff": 1.0
+            },
+            "D": {
+              "pG": 0.0,
+              "pM": 0.0,
+              "diff": 0.0
+            }
+          },
+          {
+            "sigma": 0.1,
+            "C": {
+              "pG": 1.0,
+              "pM": 1.0,
+              "diff": 0.0
+            },
+            "A": {
+              "pG": 0.0,
+              "pM": 1.0,
+              "diff": -1.0
+            },
+            "B": {
+              "pG": 0.98779,
+              "pM": 0.00017,
+              "diff": 0.9876199999999999
+            },
+            "D": {
+              "pG": 0.0,
+              "pM": 0.0,
+              "diff": 0.0
+            }
+          },
+          {
+            "sigma": 0.15,
+            "C": {
+              "pG": 1.0,
+              "pM": 1.0,
+              "diff": 0.0
+            },
+            "A": {
+              "pG": 0.0,
+              "pM": 1.0,
+              "diff": -1.0
+            },
+            "B": {
+              "pG": 0.907575,
+              "pM": 0.00928,
+              "diff": 0.8982950000000001
+            },
+            "D": {
+              "pG": 0.0,
+              "pM": 0.0,
+              "diff": 0.0
+            }
+          },
+          {
+            "sigma": 0.2,
+            "C": {
+              "pG": 1.0,
+              "pM": 0.99952,
+              "diff": 0.00048000000000003595
+            },
+            "A": {
+              "pG": 5e-05,
+              "pM": 0.99957,
+              "diff": -0.99952
+            },
+            "B": {
+              "pG": 0.800885,
+              "pM": 0.038805,
+              "diff": 0.76208
+            },
+            "D": {
+              "pG": 3.5e-05,
+              "pM": 0.0,
+              "diff": 3.5e-05
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "W3_statistical_power",
+      "passed": true,
+      "detail": {
+        "required_N": [
+          1,
+          2,
+          2,
+          3
+        ],
+        "rows": [
+          {
+            "sigma": 0.05,
+            "required": {
+              "n": 1,
+              "corrG": 1.0,
+              "corrM": 1.0,
+              "falseG": 0.0,
+              "falseM": 0.0
+            }
+          },
+          {
+            "sigma": 0.1,
+            "required": {
+              "n": 2,
+              "corrG": 0.9998509159000001,
+              "corrM": 0.9999999711000007,
+              "falseG": 0.0,
+              "falseM": 0.0
+            }
+          },
+          {
+            "sigma": 0.15,
+            "required": {
+              "n": 2,
+              "corrG": 0.9914576193749999,
+              "corrM": 0.9999138815999997,
+              "falseG": 0.0,
+              "falseM": 0.0
+            }
+          },
+          {
+            "sigma": 0.2,
+            "required": {
+              "n": 3,
+              "corrG": 0.9920914399677092,
+              "corrM": 0.9999359076211014,
+              "falseG": 1.184795635887976e-06,
+              "falseM": 7.776347829723367e-08
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "W4_discrimination_area",
+      "passed": true,
+      "detail": {
+        "mc": 0.31391,
+        "analytic": 0.3125
+      }
+    },
+    {
+      "name": "W5_truth_test",
+      "passed": true,
+      "detail": {
+        "C": [
+          1,
+          1
+        ],
+        "A": [
+          0,
+          0
+        ],
+        "B": [
+          1,
+          1
+        ],
+        "D": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "W6_controls",
+      "passed": true,
+      "detail": {
+        "C": {
+          "pG": 1.0,
+          "pM": 1.0,
+          "diff": 0.0
+        },
+        "D": {
+          "pG": 0.0,
+          "pM": 0.0,
+          "diff": 0.0
+        }
+      }
+    },
+    {
+      "name": "W7_tolerance_scaling",
+      "passed": true,
+      "detail": {
+        "scales": [
+          0.5,
+          2.0
+        ]
+      }
+    },
+    {
+      "name": "W8_2113_mapping",
+      "passed": true,
+      "detail": {
+        "g_corr": 0.413738,
+        "m_corr": 0.265379,
+        "diff": 0.14835900000000002,
+        "extreme_A_diff": -1.0,
+        "extreme_B_diff": 1.0
+      }
+    },
+    {
+      "name": "W9_boundary",
+      "passed": true,
+      "detail": "protocol-level criterion; configs not yet prepared; no claim G/M is the real rule"
+    }
+  ],
+  "table": {
+    "C": [
+      1,
+      1
+    ],
+    "A": [
+      0,
+      1
+    ],
+    "B": [
+      1,
+      0
+    ],
+    "D": [
+      0,
+      0
+    ]
+  },
+  "noise_rows": [
+    {
+      "sigma": 0.05,
+      "C": {
+        "pG": 1.0,
+        "pM": 1.0,
+        "diff": 0.0
+      },
+      "A": {
+        "pG": 0.0,
+        "pM": 1.0,
+        "diff": -1.0
+      },
+      "B": {
+        "pG": 1.0,
+        "pM": 0.0,
+        "diff": 1.0
+      },
+      "D": {
+        "pG": 0.0,
+        "pM": 0.0,
+        "diff": 0.0
+      }
+    },
+    {
+      "sigma": 0.1,
+      "C": {
+        "pG": 1.0,
+        "pM": 1.0,
+        "diff": 0.0
+      },
+      "A": {
+        "pG": 0.0,
+        "pM": 1.0,
+        "diff": -1.0
+      },
+      "B": {
+        "pG": 0.98779,
+        "pM": 0.00017,
+        "diff": 0.9876199999999999
+      },
+      "D": {
+        "pG": 0.0,
+        "pM": 0.0,
+        "diff": 0.0
+      }
+    },
+    {
+      "sigma": 0.15,
+      "C": {
+        "pG": 1.0,
+        "pM": 1.0,
+        "diff": 0.0
+      },
+      "A": {
+        "pG": 0.0,
+        "pM": 1.0,
+        "diff": -1.0
+      },
+      "B": {
+        "pG": 0.907575,
+        "pM": 0.00928,
+        "diff": 0.8982950000000001
+      },
+      "D": {
+        "pG": 0.0,
+        "pM": 0.0,
+        "diff": 0.0
+      }
+    },
+    {
+      "sigma": 0.2,
+      "C": {
+        "pG": 1.0,
+        "pM": 0.99952,
+        "diff": 0.00048000000000003595
+      },
+      "A": {
+        "pG": 5e-05,
+        "pM": 0.99957,
+        "diff": -0.99952
+      },
+      "B": {
+        "pG": 0.800885,
+        "pM": 0.038805,
+        "diff": 0.76208
+      },
+      "D": {
+        "pG": 3.5e-05,
+        "pM": 0.0,
+        "diff": 3.5e-05
+      }
+    }
+  ],
+  "power_rows": [
+    {
+      "sigma": 0.05,
+      "required": {
+        "n": 1,
+        "corrG": 1.0,
+        "corrM": 1.0,
+        "falseG": 0.0,
+        "falseM": 0.0
+      }
+    },
+    {
+      "sigma": 0.1,
+      "required": {
+        "n": 2,
+        "corrG": 0.9998509159000001,
+        "corrM": 0.9999999711000007,
+        "falseG": 0.0,
+        "falseM": 0.0
+      }
+    },
+    {
+      "sigma": 0.15,
+      "required": {
+        "n": 2,
+        "corrG": 0.9914576193749999,
+        "corrM": 0.9999138815999997,
+        "falseG": 0.0,
+        "falseM": 0.0
+      }
+    },
+    {
+      "sigma": 0.2,
+      "required": {
+        "n": 3,
+        "corrG": 0.9920914399677092,
+        "corrM": 0.9999359076211014,
+        "falseG": 1.184795635887976e-06,
+        "falseM": 7.776347829723367e-08
+      }
+    }
+  ]
+}
