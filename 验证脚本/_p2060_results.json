@@ -1,0 +1,78 @@
+{
+ "J1": {
+  "proj_p": 1.0,
+  "proj_c": 0.0,
+  "transverse": true,
+  "tracefree": true,
+  "passed": true
+ },
+ "J2": {
+  "rows": [
+   {
+    "v": 0.3,
+    "leak": 0.013851378213410646
+   },
+   {
+    "v": 0.6,
+    "leak": 0.02342038652938389
+   },
+   {
+    "v": 0.9,
+    "leak": 0.09129203777521541
+   },
+   {
+    "v": 0.95,
+    "leak": 0.19178485493262729
+   },
+   {
+    "v": 1.0,
+    "leak": 1.0
+   }
+  ],
+  "max_sub": 0.19178485493262729,
+  "leak_T": [
+   0.19178485493262729,
+   0.05793658105343869,
+   0.02194591090571356
+  ],
+  "ratio": 8.73897901784959,
+  "leak_far": 0.010288020291340717,
+  "passed": true
+ },
+ "J3": {
+  "leak_c": 1.0,
+  "passed": true
+ },
+ "J4": {
+  "max_err": 0.0,
+  "passed": true
+ },
+ "table": [
+  {
+   "candidate": "TT 四极",
+   "structural": "非封零（eps_+ 投影 1）",
+   "low_freq": "动能学禁戒：亚光速壳上泄漏 0.192",
+   "verdict": "否（无欧姆段）"
+  },
+  {
+   "candidate": "EM 偶极",
+   "structural": "Aδ 速度型族（第 526 号）",
+   "low_freq": "J∝ω³（速度型禁戒侧）",
+   "verdict": "否"
+  },
+  {
+   "candidate": "锁定离散谱",
+   "structural": "离散、无连续段（第 2055 号窗内零计数）",
+   "low_freq": "无 ω→0 连续态",
+   "verdict": "否"
+  }
+ ],
+ "passed": {
+  "J1": true,
+  "J2": true,
+  "J3": true,
+  "J4": true
+ },
+ "n_pass": 4,
+ "n_total": 4
+}
