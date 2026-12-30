@@ -34,7 +34,7 @@ D 组（判否点预写）：
      若观测测到 b_c 相对史瓦西偏离 |delta| > 1e-2（3 sigma 显著），图 S 主定义判否。
  D2  体系强场外部判别面汇总：主定义与 GR 预后同值（零偏差），三档试案不产预言。
 
-输出：_p2207_results.json、images/p2207_strong_field_observable_interface.png
+输出：验证脚本/_p2207_results.json、images/p2207_strong_field_observable_interface.png
 """
 import os
 
@@ -56,7 +56,7 @@ plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei"]
 plt.rcParams["axes.unicode_minus"] = False
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT_JSON = os.path.join(ROOT, "_p2207_results.json")
+OUT_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p2207_results.json")
 OUT_PNG = os.path.join(ROOT, "images", "p2207_strong_field_observable_interface.png")
 
 # 几何单位 c = G = 1，r_s = 1。
