@@ -489,7 +489,7 @@ out = {
     'mats_s10': {n: M.tolist() for n, M in mats.items()},
     'criteria': [dict(tag=t, ok=ok, detail=d) for t, ok, d in RESULTS],
 }
-with open('_p2187_results.json', 'w', encoding='utf-8') as f:
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '_p2187_results.json'), 'w', encoding='utf-8') as f:
     json.dump(out, f, ensure_ascii=False, indent=1)
 
 # ================= figure =================
