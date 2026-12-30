@@ -31,7 +31,7 @@ F7  总判定：N_c 的数值来源为几何因子 4\pi/(2d) 与 \alpha 的乘�
     动力学只给标准斜率的 2d/(4\pi\alpha) = 3/(2\pi) ≈ 0.4775 倍，N_c 是该缺口
     的配平倍数，不是独立碰撞计数（甲案口径）。
 
-输出：_p2211_results.json、images/p2211_nc_forward_recount.png
+输出：验证脚本/_p2211_results.json、images/p2211_nc_forward_recount.png
 """
 import io
 import json
@@ -52,7 +52,7 @@ plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "DejaVu Sans"]
 plt.rcParams["axes.unicode_minus"] = False
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT_JSON = os.path.join(ROOT, "_p2211_results.json")
+OUT_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p2211_results.json")
 OUT_PNG = os.path.join(ROOT, "images", "p2211_nc_forward_recount.png")
 
 D = 3
