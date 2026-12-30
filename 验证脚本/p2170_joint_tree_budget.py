@@ -335,7 +335,7 @@ out = {
     'J6': {str(k): v for k, v in J6.items()},
     'J7': {'p30': p30, 'p_maj3': p_maj3, 'err30': err30},
 }
-with open('_p2170_results.json', 'w', encoding='utf-8') as f:
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '_p2170_results.json'), 'w', encoding='utf-8') as f:
     json.dump(out, f, ensure_ascii=False, indent=1)
 
 # ---------------- 图（2x3） ----------------
