@@ -1,0 +1,196 @@
+{
+  "criterion": 2130,
+  "passed": 10,
+  "total": 10,
+  "checks": [
+    {
+      "name": "V0_smoke",
+      "passed": true,
+      "detail": {
+        "iid": {
+          "S": 0.5922664241135824,
+          "G": 0.7297351148220891,
+          "M": 0.8343435937912718
+        },
+        "gG_det": 0.5765523043900075,
+        "gG_grid": 0.5765513560398274,
+        "gM_det": 0.7495396038746325,
+        "gM_grid": 0.7495396038746325
+      }
+    },
+    {
+      "name": "V1_iid_proxy_error",
+      "passed": true,
+      "detail": {
+        "zS": 0.5922664241135824,
+        "zG_corr": 0.6612390059388499,
+        "zM_corr": 0.833797797431984,
+        "zG_iid": 0.7297351148220891,
+        "zM_iid": 0.8343435937912718,
+        "shift_G": -0.0684961088832392,
+        "shift_M": -0.0005457963592877535,
+        "gap_SG_corr": 0.06897258182526744,
+        "gap_MG_corr": 0.17255879149313413,
+        "gap_SG_iid": 0.13746869070850665,
+        "gap_MG_iid": 0.10460847896918268
+      }
+    },
+    {
+      "name": "V2_ordering_bands",
+      "passed": true,
+      "detail": {
+        "order_ok": true,
+        "S": 0.5922664241135824,
+        "zS_grid": {
+          "0.3": 0.7577778940374019,
+          "0.4": 0.6756092283691967,
+          "0.5": 0.5922664241135824,
+          "0.6": 0.5072059440775782,
+          "0.7": 0.41943932333077283
+        },
+        "Gband": [
+          0.6598647519798637,
+          0.6603555500337129,
+          0.6612390059388499,
+          0.6633313652698186,
+          0.6701767533350497
+        ],
+        "Mband": [
+          0.83427040619994,
+          0.8341532518241928,
+          0.833797797431984,
+          0.8321632850226641,
+          0.8164031574073833
+        ],
+        "Gmin": 0.6598647519798637,
+        "Gmax": 0.6701767533350497,
+        "Mmin": 0.8164031574073833,
+        "Mmax": 0.83427040619994,
+        "gap_S_Gmin": 0.06759832786628128,
+        "gap_Gmax_Mmin": 0.14622640407233367
+      }
+    },
+    {
+      "name": "V3_proxy_error_size",
+      "passed": true,
+      "detail": {
+        "shift_G": -0.0684961088832392,
+        "ratio_gapSG_iid_over_corr": 1.9930918499870671,
+        "ratio_gapMG_corr_over_iid": 1.6495679240682717,
+        "iidG_in_forbidden_gap": true,
+        "iidG_above_Gmax": 0.05955836148703941,
+        "iidG_below_Mmin": 0.08666804258529426
+      }
+    },
+    {
+      "name": "V4_rule_selection",
+      "passed": true,
+      "detail": {
+        "g_admissible": {
+          "G": {
+            "g_e0.001": 0.0019471688716210522,
+            "g_e0.999": 0.9993460706472985,
+            "min": 0.0019471688716210522,
+            "monotone_up_with_e": true
+          },
+          "M": {
+            "g_e0.001": 0.001998997491957505,
+            "g_e0.999": 0.9999986494727187,
+            "min": 0.001998997491957505,
+            "monotone_up_with_e": true
+          }
+        },
+        "selection": {
+          "S": "S",
+          "G_K01": "G",
+          "M_K01": "M",
+          "iid_G": "none",
+          "gap_point": "none"
+        },
+        "bands_at_theta05": {
+          "S_point": 0.5922664241135824,
+          "G_band": [
+            0.6598647519798637,
+            0.6701767533350497
+          ],
+          "M_band": [
+            0.8164031574073833,
+            0.83427040619994
+          ]
+        }
+      }
+    },
+    {
+      "name": "V5_corrected_G_M_threshold",
+      "passed": true,
+      "detail": {
+        "delta_by_theta": {
+          "0.5": 0.17255879149313413,
+          "0.55": 0.17430490118453912,
+          "0.575": 0.17399466394351337,
+          "0.6": 0.1728817543408634,
+          "0.65": 0.16820372690014718
+        },
+        "peak_theta": 0.55,
+        "delta_max": 0.17430490118453912,
+        "iid_delta_max": 0.105058,
+        "ratio_delta": 1.6591302060246638,
+        "threshold_3sigma": 0.058101633728179704,
+        "ratio_threshold": 1.6591459986915589
+      }
+    },
+    {
+      "name": "V6_N100_margin_recomputed",
+      "passed": true,
+      "detail": {
+        "theta0": 0.535,
+        "delta0": 0.17411006387969152,
+        "dzeta_G": -0.7567692418141037,
+        "dzeta_M": -0.7343247753290094,
+        "delta_prime": 0.02244446648509424,
+        "S_eff_G_100": 22.18245599250925,
+        "S_eff_G_20": 10.446819302258316,
+        "old_S_100": 13.78,
+        "old_S_20": 6.49
+      }
+    },
+    {
+      "name": "V7_S_G_separability",
+      "passed": true,
+      "detail": {
+        "gap_SG_theta05": 0.06897258182526744,
+        "delta_prime_SG": 0.09486060446362021,
+        "vertical_3sigma_threshold": 0.02299086060842248,
+        "S_eff_100": 8.72352251142252,
+        "S_eff_20": 4.1088200684722125,
+        "threshold_over_sigma_zeta_100": 2.9416431254560704,
+        "threshold_over_sigma_zeta_20": 1.3966781233810897
+      }
+    },
+    {
+      "name": "V8_tautology_iid_substitution",
+      "passed": true,
+      "detail": {
+        "iid_G_class": "none",
+        "iid_delta_vs_corr": [
+          0.105058,
+          0.17430490118453912
+        ],
+        "iid_threshold_vs_corr": [
+          0.035019,
+          0.058101633728179704
+        ],
+        "fail_when_iid_substituted": true
+      }
+    },
+    {
+      "name": "V9_boundary_closure",
+      "passed": true,
+      "detail": {
+        "knot_121_vs_161_diff": 7.390220968517269e-07,
+        "closure": "2119-2127 error account closed: N=100 model-level feasible; no new statistical round; correlated curves are current discrimination口径",
+        "boundary": "model-level Gaussian stationary correlated field; fixed K across source; collision geometry for G/M event definition not derived; no device; s0 stays particle line"
+      }
+    }
+  ]
+}
