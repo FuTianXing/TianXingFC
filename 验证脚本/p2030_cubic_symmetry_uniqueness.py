@@ -7,6 +7,7 @@ U5 两参数化 N_c 一致；U5' 错误归一化替身必须 FAIL。
 约定：格点维度 d=3，八面体群 O_h 取 48 个带符号置换矩阵；
 位移模板按整数三元组，零行和守恒指 sum c_delta=0（算子消灭常数场）。
 """
+import os
 import itertools
 import json
 
@@ -156,7 +157,7 @@ def main():
         "passed": passed,
         "all_pass": all(passed.values()),
     }
-    with open("_p2030_results.json", "w", encoding="utf-8") as f:
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p2030_results.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
 
     # 出图
