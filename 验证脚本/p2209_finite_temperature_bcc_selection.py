@@ -10,7 +10,7 @@
   F7 第 2200 号受困 seed 4/7 的有限温寿命；
   F8 BCC/FCC 声子 Hessian 稳定性和 HCP 竞争者。
 
-只依赖 numpy、scipy、matplotlib。结果写入 _p2209_results.json，
+只依赖 numpy、scipy、matplotlib。结果写入 验证脚本/_p2209_results.json，
 图写入 images/p2209_finite_temperature_bcc_selection.png。
 """
 import os
@@ -916,7 +916,7 @@ def main():
     out["n_pass"] = int(sum(bool(v) for v in verdicts.values()))
     out["n_total"] = len(verdicts)
     out["elapsed_sec"] = float(time.time() - t0)
-    with open("_p2209_results.json", "w", encoding="utf-8") as f:
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p2209_results.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
     print(f"TOTAL {out['n_pass']}/{out['n_total']} elapsed={out['elapsed_sec']:.1f}s")
 
