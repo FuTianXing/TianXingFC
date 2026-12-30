@@ -46,4 +46,4 @@
 
 ## 五、落盘与提交计划
 
-脚本 `验证脚本/p2209_finite_temperature_bcc_selection.py` 一次成型，结果写 `_p2209_results.json`，图写 `images/p2209_finite_temperature_bcc_selection.png`；正式注记与通俗注记同批，读数以脚本输出为准。收尾登记 README 第 2209 条、开放问题 P1-87/P4-24 档案与总览卡，按需同步全骨架与词条。
+脚本 `验证脚本/p2209_finite_temperature_bcc_selection.py` 一次成型，结果写 `验证脚本/_p2209_results.json`，图写 `images/p2209_finite_temperature_bcc_selection.png`；正式注记与通俗注记同批，读数以脚本输出为准。收尾登记 README 第 2209 条、开放问题 P1-87/P4-24 档案与总览卡，按需同步全骨架与词条。
