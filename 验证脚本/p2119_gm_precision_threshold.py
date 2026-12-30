@@ -35,7 +35,7 @@ plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei"]
 plt.rcParams["axes.unicode_minus"] = False
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OUT_JSON = os.path.join(ROOT, "_p2119_results.json")
+OUT_JSON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p2119_results.json")
 OUT_PNG = os.path.join(ROOT, "images", "p2119_gm_precision.png")
 
 RTOL, ATOL = 1e-12, 1e-14
