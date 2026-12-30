@@ -12,6 +12,7 @@ J4 kink 背景窗内连续态计数（多档 K，含 Kc 两侧，扫出转折）
 J5 元相子晶格声子色散的低能无隙性（独立于本轮，体系色散数值验证）；
 J6 多档扫描：窗内浴谱 J 的积分随 K 的转折，K<Kc 才有非零段（有区分力）。
 """
+import os
 import json
 
 import numpy as np
@@ -147,7 +148,7 @@ def main():
         J6=dict(rows=j_rows, passed=passed["J6"]),
         passed=passed, n_pass=n_pass, n_total=len(passed),
     )
-    with open("_p2055_results.json", "w", encoding="utf-8") as f:
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "_p2055_results.json"), "w", encoding="utf-8") as f:
         json.dump(results, f, ensure_ascii=False, indent=1)
 
     # 图：左 kink 低端谱与窗；中两候选 DOS；右多档 J 积分转折
