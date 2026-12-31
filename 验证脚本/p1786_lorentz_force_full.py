@@ -8,11 +8,12 @@ L3 协变形式：boost 下 dp^mu/dtau = q F^{mu nu} u_nu 的空间投影
    与 q(E + v x B) 一致到机器精度。
 L4 宏观连续极限：离散电荷求和的电场功按 h^2 收敛到连续积分。
 L5 自旋-轨道分工：g=2 自旋进动与轨道回旋在同一场中解耦，
-   轨道对自旋初态无依赖（差 < 1e-12），自旋进动角独立可读。
+   轨道对自旋初态无依赖（差 < 1e-12），并配耦合对照腿（lam=1e-3 时
+   S_up 与 S_x 轨道显著分离，排除「方程写成解耦」的恒真）。
 L6 有限宽度修正：非均匀场中有限宽度缺陷的力修正按 (xi/R)^2 标度。
 L7 辐射反作用：tau0 = 2 q^2/(3 m c^3) 与回旋周期之比，判射程外。
-L8 场动量边界：静场极限两力之和为零；匀速双电荷的力之和等于
-   -dP_field/dt 的同阶读数（量级判据，接第 1785 号第三定律分层）。
+L8 场动量边界：静场极限两力之和为零（1D 周期格点谱解数值核对，
+   三档间距）；匀速双电荷场动量量级 -0.1（解析量级，接第 1785 号第三定律分层）。
 
 运行：python 验证脚本/p1786_lorentz_force_full.py
 输出：判据表 + images/jz1_lorentz_force_full.png
@@ -145,17 +146,24 @@ def l4_macroscopic_limit():
 
 # ---------------------------------------------------------------- L5
 def l5_spin_orbit():
-    """g=2 自旋进动与轨道解耦：轨道对自旋初态无依赖。"""
+    """g=2 自旋进动与轨道解耦：轨道对自旋初态无依赖，并配耦合对照腿。
+
+    解耦腿：轨道方程不含自旋项，三种自旋初态的轨道逐位相同（结构解耦）。
+    对照腿（lam>0）：在轨道加速度中人为加入 lam*(S.v)*v，S_up（S·v=0）与
+    S_x（S·v≠0）的轨道必须显著分离——否则判据只是「方程写成解耦」的恒真。
+    """
     q, m, B = 1.0, 1.0, np.array([0.0, 0.0, 0.5])
     dt, nsteps = 0.005, 20000
 
-    def run(S0):
+    def run(S0, lam=0.0):
         state = np.concatenate([[0.0, 0.0, 0.0], [0.7, 0.0, 0.0], S0])
 
         def rhs(s):
             v, S = s[3:6], s[6:9]
-            return np.concatenate([v, (q / m) * np.cross(v, B),
-                                   (q / m) * np.cross(S, B)])
+            a_orb = (q / m) * np.cross(v, B)
+            if lam:
+                a_orb = a_orb + lam * np.dot(S, v) * v / m
+            return np.concatenate([v, a_orb, (q / m) * np.cross(S, B)])
 
         for _ in range(nsteps):
             k1 = rhs(state)
@@ -170,7 +178,10 @@ def l5_spin_orbit():
     s_x = run(np.array([1.0, 0.0, 0.0]))
     orb_diff = max(np.max(np.abs(s_up[:6] - s_dn[:6])),
                    np.max(np.abs(s_up[:6] - s_x[:6])))
-    return orb_diff, s_up[6:], s_dn[6:], s_x[6:]
+    c_up = run(np.array([0.0, 0.0, 1.0]), lam=1e-3)
+    c_x = run(np.array([1.0, 0.0, 0.0]), lam=1e-3)
+    ctrl_diff = np.max(np.abs(c_up[:6] - c_x[:6]))
+    return orb_diff, ctrl_diff, s_up[6:], s_dn[6:], s_x[6:]
 
 
 # ---------------------------------------------------------------- L6
@@ -205,17 +216,38 @@ def l7_radiation_reaction():
 
 # ---------------------------------------------------------------- L8
 def l8_field_momentum():
-    """双电荷：静场极限力之和为零；匀速运动时和 ~ -dP_field/dt 同阶。"""
+    """双电荷：静场极限力之和为零（1D 周期格点谱解数值核对）；匀速双电荷场动量
+    量级 -0.1、变化率为零（解析量级，供接第 1785 号场层陈述）。
+
+    2027-01-01 审查订正：旧版 static_sum = q1*q2/r**2 - q1*q2/r**2 是自己减自己
+    的定义重言；现用谱解实际求两荷互场受力并验证反对称。
+    """
+    n = 64
+    k = np.fft.fftfreq(n) * 2.0 * np.pi
+    k2 = k ** 2
+
+    def E_of(site, w, x):
+        rho = np.zeros(n)
+        rho[site % n] = w
+        ph = np.fft.fft(rho) / np.where(k != 0, k2, 1.0)
+        return float(np.real(np.sum((-1j * k) * ph * np.exp(1j * k * x))) / n)
+
     q1, q2 = 1.0, -1.0
-    r = 1.0
-    c = 1.0
-    # 静场：库仑力严格等大反向（解析零）
-    static_sum = q1 * q2 / r ** 2 - q1 * q2 / r ** 2
-    # 匀速 v 的双电荷，场动量 ~ (q1 q2/(4 pi)) (v1+v2)/(2 c^2 r) 的量级
+    x1 = 10.0
+    sums = []
+    for r in (10.0, 20.0, 26.0):
+        x2 = x1 + r
+        # 自场在自身格点为零（单点置入的对称性），故受力即另一荷的场
+        F1 = 2 * np.pi * q1 * E_of(int(round(x2)), q2, x1)
+        F2 = 2 * np.pi * q2 * E_of(int(round(x1)), q1, x2)
+        sums.append(F1 + F2)
+    static_sum = float(np.max(np.abs(sums)))
+    # 匀速双电荷的场动量量级（解析，r=1 档）：P ~ (q1 q2/(4 pi)) (2v)/(c^2 r)
     v = 0.1
-    Pfield = q1 * q2 * (2 * v) / (2 * c ** 2 * r)
+    c = 1.0
+    Pfield = q1 * q2 * (2 * v) / (2 * c ** 2 * 1.0)
     dPdt = 0.0  # 匀速：场动量随间距不变；加速度情形才非零
-    return static_sum, Pfield, dPdt
+    return static_sum, Pfield, dPdt, sums
 
 
 def main():
@@ -223,10 +255,10 @@ def main():
     l2_drift, l2_dot = l2_magnetic_no_work()
     l3_diff, l3_orth, l3_Ep = l3_covariant()
     l4_slope, l4_errs = l4_macroscopic_limit()
-    l5_diff, l5_up, l5_dn, l5_x = l5_spin_orbit()
+    l5_diff, l5_ctrl, l5_up, l5_dn, l5_x = l5_spin_orbit()
     l6_slope, l6_ratios = l6_finite_width()
     l7_tau, l7_ratio = l7_radiation_reaction()
-    l8_static, l8_P, l8_dP = l8_field_momentum()
+    l8_static, l8_P, l8_dP, l8_sums = l8_field_momentum()
 
     rows = [
         ("L1 gauge boundary", l1, "<1e-10", l1 < 1e-10),
@@ -235,10 +267,10 @@ def main():
         ("L3 covariant diff", l3_diff, "<1e-12", l3_diff < 1e-12),
         ("L3 force orthogonality", l3_orth, "<1e-12", l3_orth < 1e-12),
         ("L4 h^1 slope", l4_slope, "0.8-1.2", 0.8 < l4_slope < 1.2),
-        ("L5 orbit independence", l5_diff, "<1e-12", l5_diff < 1e-12),
+        ("L5 orbit independence", l5_diff, "<1e-12 & ctrl>1e-3", l5_diff < 1e-12 and l5_ctrl > 1e-3),
         ("L6 xi^2 slope", l6_slope, "1.8-2.2", 1.8 < l6_slope < 2.2),
         ("L7 tau0*omega_c at 1e8T", l7_ratio[2], "<1e-3", l7_ratio[2] < 1e-3),
-        ("L8 static force sum", abs(l8_static), "<1e-15", abs(l8_static) < 1e-15),
+        ("L8 static force sum", abs(l8_static), "<1e-12", abs(l8_static) < 1e-12),
     ]
     print("=" * 66)
     print("第 1786 号判据轮：洛伦兹力定律的定理化")
@@ -249,8 +281,10 @@ def main():
     print(f"L3 boosted E' = {l3_Ep}")
     print(f"L4 errors = {l4_errs}")
     print(f"L5 S_up end = {l5_up}, S_dn end = {l5_dn}, S_x end = {l5_x}")
+    print(f"L5 coupling control diff = {l5_ctrl:.3e}")
     print(f"L6 ratios = {l6_ratios}")
     print(f"L7 tau0 = {l7_tau:.4e} s, tau0*omega_c = {l7_ratio}")
+    print(f"L8 static force sums (r=10,20,26) = {l8_sums}")
     print(f"L8 field momentum (order) = {l8_P:.3e}, dP/dt = {l8_dP}")
 
     fig, axes = plt.subplots(1, 3, figsize=(12, 3.6))
