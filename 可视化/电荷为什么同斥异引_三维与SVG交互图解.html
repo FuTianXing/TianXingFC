@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>电荷为什么同斥异引 — 三维与 SVG 交互图解</title>
+<link rel="stylesheet" href="lib/katex/katex.min.css">
+<style>
+:root{
+  --paper:#F7F5EF; --card:#FFFDF8; --ink:#23231F; --muted:#6E6D66; --line:#DEDBD0;
+  --axis:#D14A2A;      /* 实轴方向场：波矢、光、绕数读法 */
+  --orient:#2A6FD1;    /* 基准方向场：联络与曲率 */
+  --pos:#D14A2A; --neg:#2A6FD1; --gold:#C9A227; --good:#0F8A5F; --bad:#C0442F;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(900px 500px at 80% -6%,#FFF3DC 0%,rgba(255,243,220,0) 60%),var(--paper);
+  color:var(--ink);font-family:"Iowan Old Style",Palatino,"Songti SC","Noto Serif CJK SC",serif;font-size:15px;line-height:1.75}
+.sans{font-family:"Helvetica Neue",Helvetica,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:32px 20px 80px}
+header{border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:22px}
+h1{font-size:clamp(24px,3.6vw,36px);line-height:1.25;margin:0 0 8px}
+h2{font-size:19px;margin:0 0 6px}
+h3{font-size:15px;margin:0 0 4px}
+.lead{max-width:60em;color:var(--muted);margin:0}
+.tag{display:inline-block;font-size:12px;letter-spacing:.06em;padding:2px 10px;border:1px solid var(--line);
+  border-radius:999px;color:var(--muted);margin-right:6px}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);
+  border-radius:10px;padding:14px 18px;margin-bottom:18px}
+.controls button{font-family:inherit;font-size:14px;padding:7px 16px;border-radius:7px;border:1px solid var(--line);
+  background:var(--paper);color:var(--ink);cursor:pointer;transition:.18s}
+.controls button:hover{border-color:var(--orient);color:var(--orient)}
+.controls button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.controls label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.controls input[type=range]{width:180px;accent-color:var(--axis)}
+.controls .sep{width:1px;height:26px;background:var(--line)}
+.summary{margin-left:auto;font-size:13px;color:var(--muted)}
+.summary b{font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px}
+@media(max-width:940px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.card svg{width:100%;height:auto;display:block}
+.card canvas{width:100%;height:390px;display:block;border-radius:8px;background:#FCFBF7;cursor:grab}
+.card canvas:active{cursor:grabbing}
+.figcap{font-size:12px;color:var(--muted);margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
+.notice{margin-top:16px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--axis);
+  border-radius:8px;padding:12px 16px;font-size:13.5px}
+.badge{display:inline-block;padding:1px 8px;border-radius:4px;font-size:12px;font-family:var(--mono);margin-left:6px}
+.badge.rep{background:#FBE8E1;color:var(--bad)}
+.badge.att{background:#E4F3EC;color:var(--good)}
+.katex-display{margin:.3em 0}
+strong.eq{font-family:var(--mono);font-size:13px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="sans" style="font-size:12px;letter-spacing:.16em;color:var(--muted);margin-bottom:8px">天行新学 · 电磁场交互图解 · 判据第 445 / 630 / 846 / 1786 / 1827 / 1829 号</div>
+  <h1>电荷为什么同斥异引</h1>
+  <p class="lead">电荷不是粒子身上附着的一团东西，而是相位沿闭合回路缠绕的整数圈数。同号与异号靠近时，实轴朝向的校准能量账一升一降——排斥与吸引由此算出，不是额外加进来的符号法则。</p>
+</header>
+
+<div class="controls sans">
+  <span style="font-size:13px;color:var(--muted)">荷配置</span>
+  <button id="btnSame" class="on">同号（+1 / +1）</button>
+  <button id="btnOpp">异号（+1 / −1）</button>
+  <div class="sep"></div>
+  <label>间距 <span id="sepVal" class="eq">4.0 ξ</span><input id="slider" type="range" min="2.0" max="8.0" step="0.1" value="4.0"></label>
+  <button id="btnPlay">▶ 播放受力运动</button>
+  <button id="btnReset">复位</button>
+  <span class="summary" id="verdict">同号排斥 <b class="badge rep">V &gt; 0</b></span>
+</div>
+
+<div class="grid">
+  <!-- 左：SVG 示意 -->
+  <div class="card">
+    <h2 class="sans">一、绕数符号与校准能量账 <span class="tag">SVG</span></h2>
+    <svg id="svgMain" viewBox="0 0 640 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="绕数符号与能量账示意">
+      <defs>
+        <marker id="arrPos" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0 0 L10 5 L0 10 z" fill="#D14A2A"/>
+        </marker>
+        <marker id="arrNeg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M0 0 L10 5 L0 10 z" fill="#2A6FD1"/>
+        </marker>
+        <marker id="arrForce" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+          <path d="M0 0 L10 5 L0 10 z" fill="#0F8A5F"/>
+        </marker>
+      </defs>
+      <rect x="0" y="0" width="640" height="470" fill="#FFFDF8"/>
+
+      <!-- 上：两枚相位圆 -->
+      <text x="16" y="24" class="sans" font-size="13" fill="#6E6D66">绕数读法：沿实轴朝向 α 闭合环绕，顺缠 +1、逆缠 −1</text>
+      <g transform="translate(120,96)">
+        <circle r="44" fill="none" stroke="#DEDBD0" stroke-width="2"/>
+        <circle r="44" fill="none" stroke="#D14A2A" stroke-width="3" stroke-dasharray="210 70" id="ringA" transform="rotate(-90)"/>
+        <circle r="5" fill="#D14A2A"/>
+        <line x1="0" y1="0" x2="0" y2="-44" stroke="#D14A2A" stroke-width="2.5"/>
+        <text x="-46" y="66" class="sans" font-size="14" fill="#D14A2A">A：+1</text>
+      </g>
+      <g transform="translate(320,96)">
+        <circle r="44" fill="none" stroke="#DEDBD0" stroke-width="2"/>
+        <circle r="44" fill="none" stroke="#D14A2A" stroke-width="3" stroke-dasharray="210 70" id="ringB" transform="rotate(-90)"/>
+        <circle r="5" fill="#D14A2A"/>
+        <line x1="0" y1="0" x2="0" y2="-44" stroke="#D14A2A" stroke-width="2.5"/>
+        <text x="-44" y="66" class="sans" font-size="14" fill="#D14A2A" id="labelB">B：+1</text>
+      </g>
+      <g transform="translate(520,96)">
+        <text x="-72" y="-20" class="sans" font-size="12" fill="#6E6D66">相互作用势</text>
+        <text x="-72" y="6" id="potText" font-size="17" font-family="monospace" fill="#C0442F">V = +32 e^(−s/ξ)</text>
+        <text x="-72" y="30" class="sans" font-size="12" fill="#6E6D66">同荷正 → 排斥</text>
+      </g>
+
+      <!-- 中：校准坡度 -->
+      <line x1="16" y1="190" x2="624" y2="190" stroke="#DEDBD0"/>
+      <text x="16" y="212" class="sans" font-size="13" fill="#6E6D66">实轴朝向 α 的平衡坡度（静电场 E = −∇φ）；中间场抵消还是增强，决定能量账</text>
+      <g id="slopeGroup"></g>
+
+      <!-- 下：能量对照条 -->
+      <line x1="16" y1="386" x2="624" y2="386" stroke="#DEDBD0"/>
+        <text x="16" y="408" class="sans" font-size="13" fill="#6E6D66">两荷靠近时相对远离态的能量差 ΔU = V(s)（条长按 s=2ξ 档归一）</text>
+      <g transform="translate(16,428)">
+        <text x="0" y="14" class="sans" font-size="13">靠拢后总能量</text>
+        <rect x="128" y="2" width="150" height="16" rx="3" fill="#EDEAE0"/>
+        <rect id="energyBar" x="128" y="2" width="90" height="16" rx="3" fill="#C0442F"/>
+        <text id="energyText" x="290" y="15" font-size="13" font-family="monospace" fill="#C0442F">升高 → 推开</text>
+      </g>
+    </svg>
+    <div class="figcap sans">切换同号／异号并拖动间距：上方绕数符号翻转，中间坡度由叠加变抵消，下方能量账与受力箭头同步改变。数值遵循第 846 号订正后的 Manton 势 <strong class="eq">V±(s) = ±32 e^(−s/ξ)</strong>（指数 1/ξ，旧记 16 已订正）。</div>
+  </div>
+
+  <!-- 右：three.js 三维 -->
+  <div class="card">
+    <h2 class="sans">二、三维校准场与缺陷运动 <span class="tag">three.js</span></h2>
+    <canvas id="cv3d"></canvas>
+    <div class="figcap sans" id="threeCap">拖拽旋转视角、滚轮缩放。红/蓝螺旋柱为绕数 ±1 的电荷核；绿色箭头为力读数；地毯高度是整场量级的示意（两荷源叠加，不逐点代表实轴朝向坡度剖面）。场强本体住基准方向场曲率，波矢侧力读数读在实轴方向场。</div>
+  </div>
+</div>
+
+<div class="notice sans">
+  <b>三层分工，别混读：</b>电荷的整数性由波性侧超选择守卫（第 1804 号）；粒子能量与宽度由粒性侧位错承载（<strong class="eq">q = w</strong>，2026-12-13 荷归一更正）；场强住基准方向场联络曲率，波矢与光读在实轴方向场。洛伦兹力 <strong class="eq">mẍ_ν = w F_{νμ}ẋ^μ</strong> 由 AB 耦合 <strong class="eq">S_AB = −w ∮ A_μ dx^μ</strong> 对轨道变分给出（第 1786 号 10/10，条件性定理级）；静电自驱动闭环与含场动量记账见第 1827、1829 号。
+</div>
+</div>
+<script src="lib/katex/katex.min.js"></script>
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script>
+(function(){
+"use strict";
+const POS = 0xD14A2A, NEG = 0x2A6FD1, GOOD = 0x0F8A5F, GOLD = 0xC9A227;
+const state = {same:true, sep:4.0, playing:false, xa:-2.0, xb:2.0, va:0, vb:0, wA:1, wB:1};
+
+/* ---------- 物理读数 ---------- */
+// 第 846 号订正：V±(s) = ±32 exp(-s/xi)，xi=1；力 F = -dV/ds 沿 s 方向
+function potential(s, same){ return (same ? 32 : -32) * Math.exp(-s); }
+function forceMag(s, same){ // 对间距 s 的广义力：F_s = -dV/ds = ∓32 e^{-s}
+  return (same ? 32 : -32) * Math.exp(-s);
+}
+// 示意用校准势剖面：同号叠高、异号中间抵消（非严格 1D 格林函数，仅作坡度直觉）
+function fieldProfile(x, sep, same){
+  const a = -sep/2, b = sep/2;
+  const ga = -Math.sign(x - a) * Math.exp(-Math.abs(x - a)/2.4);
+  const gb = (same ? 1 : -1) * (-Math.sign(x - b)) * Math.exp(-Math.abs(x - b)/2.4);
+  return ga + gb;
+}
+
+/* ---------- SVG ---------- */
+const slopeGroup = document.getElementById('slopeGroup');
+const svgNS = 'http://www.w3.org/2000/svg';
+function setAttr(el, attrs){ for(const k in attrs) el.setAttribute(k, attrs[k]); }
+function svgEl(tag, attrs, text){
+  const e = document.createElementNS(svgNS, tag);
+  setAttr(e, attrs);
+  if(text !== undefined) e.textContent = text;
+  return e;
+}
+function drawSlope(){
+  slopeGroup.textContent = '';
+  const x0=26, x1=614, y0=300, amp=34;
+  slopeGroup.appendChild(svgEl('line',{x1:x0,y1:y0,x2:x1,y2:y0,stroke:'#DEDBD0','stroke-dasharray':'4 4'}));
+  const sepPx = 60 + (state.sep - 2) * 28;
+  const ax = 320 - sepPx/2, bx = 320 + sepPx/2;
+  let d = '';
+  for(let px=x0; px<=x1; px+=2){
+    const x = (px - 320)/48;
+    const y = y0 - amp * fieldProfile(x, state.sep, state.same);
+    d += (px===x0 ? 'M' : 'L') + px.toFixed(1) + ' ' + y.toFixed(1) + ' ';
+  }
+  slopeGroup.appendChild(svgEl('path',{d:d,fill:'none',stroke:'#2A6FD1','stroke-width':2.5}));
+  // 两荷标记
+  [[ax,'#D14A2A','+1'],[bx,state.same?'#D14A2A':'#2A6FD1',state.same?'+1':'−1']].forEach(function(q){
+    slopeGroup.appendChild(svgEl('circle',{cx:q[0],cy:y0,r:9,fill:q[1]}));
+    slopeGroup.appendChild(svgEl('text',{x:q[0]-10,y:y0-16,'font-size':13,'font-family':'monospace',fill:q[1]},q[2]));
+  });
+  // 受力箭头（长度按对数压缩，仅示意方向；真实 F_s 数值在下方标出）
+  const F = forceMag(state.sep, state.same);
+  const dir = Math.sign(F) > 0 ? -1 : 1; // 同号：A 向左、B 向右
+  const len = 18 + 38 * Math.max(0, Math.min(1, (Math.log(Math.abs(F)) + 4.2) / 3.6));
+  slopeGroup.appendChild(svgEl('line',{x1:ax-11,y1:y0+22,x2:ax-11+dir*len,y2:y0+22,
+    stroke:GOOD,'stroke-width':3,'marker-end':'url(#arrForce)'}));
+  slopeGroup.appendChild(svgEl('line',{x1:bx+11,y1:y0+22,x2:bx+11-dir*len,y2:y0+22,
+    stroke:GOOD,'stroke-width':3,'marker-end':'url(#arrForce)'}));
+  slopeGroup.appendChild(svgEl('text',{x:320,y:y0+52,'text-anchor':'middle','font-size':13,'font-family':'monospace',fill:GOOD},
+    'F_s = ' + (F>0?'+':'−') + Math.abs(F).toFixed(2) + '（' + (state.same?'互相远离':'互相靠近') + '）'));
+}
+function updateSVG(){
+  document.getElementById('ringB').setAttribute('stroke', state.same ? '#D14A2A' : '#2A6FD1');
+  document.getElementById('labelB').textContent = state.same ? 'B：+1' : 'B：−1';
+  document.getElementById('labelB').setAttribute('fill', state.same ? '#D14A2A' : '#2A6FD1');
+  document.getElementById('potText').textContent = state.same ? 'V = +32 e^(−s/ξ)' : 'V = −32 e^(−s/ξ)';
+  document.getElementById('potText').setAttribute('fill', state.same ? '#C0442F' : '#0F8A5F');
+  document.querySelector('#svgMain text[y="30"]').textContent = state.same ? '同荷正 → 排斥' : '异荷负 → 吸引';
+  const v = potential(state.sep, state.same);
+  // 能量条以远离态为零点，归一化显示 |V|/V(s=2ξ)，避免指数衰减使条长几乎看不出变化
+  const ratio = Math.abs(v) / Math.abs(potential(2.0, state.same));
+  const bar = document.getElementById('energyBar');
+  bar.setAttribute('width', String(Math.max(6, 148 * ratio)));
+  bar.setAttribute('fill', state.same ? '#C0442F' : '#0F8A5F');
+  const tx = document.getElementById('energyText');
+  tx.textContent = state.same ? '升高 → 推开' : '降低 → 拉近';
+  tx.setAttribute('fill', state.same ? '#C0442F' : '#0F8A5F');
+  document.getElementById('verdict').innerHTML = state.same
+    ? '同号排斥 <b class="badge rep">V &gt; 0</b>'
+    : '异号吸引 <b class="badge att">V &lt; 0</b>';
+  document.getElementById('sepVal').textContent = state.sep.toFixed(1) + ' ξ';
+  drawSlope();
+}
+
+/* ---------- three.js ---------- */
+const cv = document.getElementById('cv3d');
+if (typeof THREE === 'undefined') {
+  cv.outerHTML = '<div class="fallback">三维模块未能加载，请确认 <code>可视化/lib/three.min.js</code> 与 <code>OrbitControls.js</code> 存在。</div>';
+  updateSVG();
+  return;
+}
+const renderer = new THREE.WebGLRenderer({canvas:cv, antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xFCFBF7);
+const cam = new THREE.PerspectiveCamera(44, 1, 0.1, 100);
+cam.position.set(0, 8.5, 12.5);
+const ctl = new THREE.OrbitControls(cam, cv);
+ctl.enableDamping = true; ctl.dampingFactor = 0.08;
+ctl.target.set(0, 0.8, 0);
+scene.add(new THREE.DirectionalLight(0xffffff, 0.95), new THREE.AmbientLight(0xffffff, 0.6));
+
+function resize(){
+  const w = cv.clientWidth, h = cv.clientHeight;
+  if(!w || !h) return;
+  renderer.setSize(w, h, false);
+  cam.aspect = w / h; cam.updateProjectionMatrix();
+}
+resize();
+window.addEventListener('resize', resize);
+
+// 地面网格（时空晶格示意）
+const grid = new THREE.GridHelper(18, 18, 0xDEDBD0, 0xEDEAE0);
+grid.position.y = 0;
+scene.add(grid);
+
+// 校准场“地毯”：顶点高度随两荷位置实时更新
+const N = 48, SZ = 14;
+const geo = new THREE.PlaneGeometry(SZ, SZ, N, N);
+geo.rotateX(-Math.PI/2);
+const surf = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
+  color: 0x2A6FD1, wireframe: true, transparent: true, opacity: 0.28
+}));
+scene.add(surf);
+
+function updateSurface(){
+  const p = geo.attributes.position;
+  for(let i=0;i<p.count;i++){
+    const x = p.getX(i), z = p.getZ(i);
+    const rA = Math.hypot(x - state.xa, z);
+    const rB = Math.hypot(x - state.xb, z);
+    const sA = state.wA * Math.exp(-rA/2.1) / Math.max(rA, 0.35);
+    const sB = state.wB * Math.exp(-rB/2.1) / Math.max(rB, 0.35);
+    p.setY(i, 0.16 * (sA + sB) + 0.02);
+  }
+  p.needsUpdate = true;
+  geo.computeVertexNormals();
+}
+
+// 两个绕数核：螺旋带 + 中心柱
+function makeCharge(w){
+  const g = new THREE.Group();
+  const col = w > 0 ? POS : NEG;
+  const core = new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,1.9,16),
+    new THREE.MeshStandardMaterial({color:col, roughness:.35}));
+  core.position.y = 1.0;
+  g.add(core);
+  const turns = 3, pts = [];
+  for(let i=0;i<=120;i++){
+    const t = i/120;
+    const ang = w * turns * 2*Math.PI * t;
+    pts.push(new THREE.Vector3(0.55*Math.cos(ang), 0.15 + 1.8*t, 0.55*Math.sin(ang)));
+  }
+  const curve = new THREE.CatmullRomCurve3(pts);
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 120, 0.055, 8, false),
+    new THREE.MeshStandardMaterial({color:col, roughness:.4}));
+  g.add(tube);
+  const halo = new THREE.Mesh(new THREE.TorusGeometry(0.72,0.025,8,48),
+    new THREE.MeshBasicMaterial({color:col, transparent:true, opacity:.45}));
+  halo.rotation.x = Math.PI/2; halo.position.y = 1.0;
+  g.add(halo);
+  return g;
+}
+const chA = makeCharge(1), chB = makeCharge(1);
+scene.add(chA, chB);
+
+// 受力箭头（沿 x 轴）
+function makeArrow(){
+  const a = new THREE.ArrowHelper(new THREE.Vector3(1,0,0), new THREE.Vector3(0,1.0,0),
+    1.0, GOOD, 0.28, 0.16);
+  scene.add(a); return a;
+}
+const arrA = makeArrow(), arrB = makeArrow();
+
+function syncScene(){
+  state.wB = state.same ? 1 : -1;
+  scene.remove(chB);
+  chB = makeCharge(state.wB);
+  scene.add(chB);
+  chA.position.x = state.xa;
+  chB.position.x = state.xb;
+  updateSurface();
+  const sep = Math.max(1.2, Math.abs(state.xb - state.xa));
+  const F = forceMag(sep, state.same);
+  const dirA = F > 0 ? -1 : 1, dirB = -dirA;
+  const L = Math.min(2.2, Math.abs(F) * 0.07 + 0.3);
+  arrA.position.set(state.xa + dirA*0.8, 1.0, 0);
+  arrA.setDirection(new THREE.Vector3(dirA,0,0));
+  arrA.setLength(L, 0.26, 0.15);
+  arrB.position.set(state.xb + dirB*0.8, 1.0, 0);
+  arrB.setDirection(new THREE.Vector3(dirB,0,0));
+  arrB.setLength(L, 0.26, 0.15);
+}
+syncScene();
+
+/* ---------- 交互 ---------- */
+const btnSame=document.getElementById('btnSame'), btnOpp=document.getElementById('btnOpp');
+const btnPlay=document.getElementById('btnPlay'), slider=document.getElementById('slider');
+function setConfig(same){
+  state.same = same;
+  btnSame.classList.toggle('on', same); btnOpp.classList.toggle('on', !same);
+  state.xa = -state.sep/2; state.xb = state.sep/2; state.va = state.vb = 0;
+  syncScene(); updateSVG();
+}
+btnSame.addEventListener('click', ()=>setConfig(true));
+btnOpp.addEventListener('click', ()=>setConfig(false));
+slider.addEventListener('input', ()=>{
+  state.sep = parseFloat(slider.value);
+  state.xa = -state.sep/2; state.xb = state.sep/2; state.va = state.vb = 0;
+  syncScene(); updateSVG();
+});
+document.getElementById('btnReset').addEventListener('click', ()=>{
+  state.playing = false; btnPlay.textContent = '▶ 播放受力运动';
+  state.sep = 4.0; slider.value = '4.0'; setConfig(state.same);
+});
+btnPlay.addEventListener('click', ()=>{
+  state.playing = !state.playing;
+  btnPlay.textContent = state.playing ? '❚❚ 暂停' : '▶ 播放受力运动';
+  if(state.playing){
+    // 从当前间距重新开始一段自驱动
+    state.xa = -state.sep/2; state.xb = state.sep/2; state.va = state.vb = 0;
+  }
+});
+
+/* ---------- 动画循环 ---------- */
+let last = performance.now();
+function tick(now){
+  const dt = Math.min(0.03, (now - last)/1000); last = now;
+  if(state.playing){
+    const sep = Math.max(1.0, state.xb - state.xa);
+    // 1D 模型档：按 F_s = ∓32 e^{-s} 的形式取示意耦合（比例系数 0.06），质量取 8（两个 kink 静能标度）
+    const F = forceMag(sep, state.same) * 0.06;
+    state.va += (F / 8) * dt;
+    state.vb -= (F / 8) * dt;
+    state.xa += state.va * dt;
+    state.xb += state.vb * dt;
+    if(state.same){
+      if(Math.abs(state.xa) > 6.2 || Math.abs(state.xb) > 6.2){
+        state.playing = false; btnPlay.textContent = '▶ 播放受力运动';
+      }
+    } else {
+      const cur = Math.max(1.0, state.xb - state.xa);
+      slider.value = String(Math.min(8, Math.max(2, cur)).toFixed(1));
+      state.sep = parseFloat(slider.value);
+      if(cur < 1.05){ // 对消回真空
+        state.playing = false; btnPlay.textContent = '▶ 播放受力运动';
+      }
+      updateSVG();
+    }
+    syncScene();
+  }
+  ctl.update();
+  renderer.render(scene, cam);
+  requestAnimationFrame(tick);
+}
+updateSVG();
+requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
