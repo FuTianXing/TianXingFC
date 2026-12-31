@@ -149,7 +149,14 @@ strong.eq{font-family:var(--mono);font-size:13px;font-weight:600}
 (function(){
 "use strict";
 const POS = 0xD14A2A, NEG = 0x2A6FD1, GOOD = 0x0F8A5F, GOLD = 0xC9A227;
-const state = {same:true, sep:4.0, playing:false, xa:-2.0, xb:2.0, va:0, vb:0, wA:1, wB:1};
+const SEP_MIN = 2.0, SEP_MAX = 8.0;
+const state = {same:true, sep:4.0, playing:false, xa:-2.0, xb:2.0,
+  vs:0, playElapsed:0, idleTime:0, lastTick:0, endNote:'', wA:1, wB:1};
+function syncPositions(){
+  // 单一间距坐标：SVG、滑块与三维共享同一个 sep，避免读数与画面脱钩
+  state.xa = -state.sep/2;
+  state.xb = state.sep/2;
+}
 
 /* ---------- 物理读数 ---------- */
 // 第 846 号订正：V±(s) = ±32 exp(-s/xi)，xi=1
@@ -204,6 +211,10 @@ function drawSlope(){
     stroke:GOOD,'stroke-width':3,'marker-end':'url(#arrForce)'}));
   slopeGroup.appendChild(svgEl('text',{x:320,y:y0+52,'text-anchor':'middle','font-size':13,'font-family':'monospace',fill:GOOD},
     'F_s = ' + (F>0?'+':'−') + Math.abs(F).toFixed(2) + '（' + (state.same?'互相远离':'互相靠近') + '）'));
+  if(state.endNote){
+    slopeGroup.appendChild(svgEl('text',{x:320,y:y0+72,'text-anchor':'middle','font-size':12,'font-family':'monospace',fill:'#6E6D66'},
+      state.endNote));
+  }
 }
 function updateSVG(){
   document.getElementById('ringB').setAttribute('stroke', state.same ? '#D14A2A' : '#2A6FD1');
@@ -356,7 +367,8 @@ function setConfig(same){
   stopPlay();
   state.same = same;
   btnSame.classList.toggle('on', same); btnOpp.classList.toggle('on', !same);
-  state.xa = -state.sep/2; state.xb = state.sep/2; state.va = state.vb = 0;
+  state.vs = 0; state.endNote = '';
+  syncPositions();
   syncScene(); updateSVG();
 }
 btnSame.addEventListener('click', ()=>setConfig(true));
@@ -364,7 +376,8 @@ btnOpp.addEventListener('click', ()=>setConfig(false));
 slider.addEventListener('input', ()=>{
   stopPlay();
   state.sep = parseFloat(slider.value);
-  state.xa = -state.sep/2; state.xb = state.sep/2; state.va = state.vb = 0;
+  state.vs = 0; state.endNote = '';
+  syncPositions();
   syncScene(); updateSVG();
 });
 document.getElementById('btnReset').addEventListener('click', ()=>{
@@ -375,33 +388,54 @@ btnPlay.addEventListener('click', ()=>{
   state.playing = true;
   btnPlay.textContent = '❚❚ 暂停';
   slider.disabled = true;
-  state.xa = -state.sep/2; state.xb = state.sep/2; state.va = state.vb = 0;
+  state.playElapsed = 0;
+  state.idleTime = 0;
+  state.lastTick = performance.now();
+  state.vs = 0; state.endNote = '';
+  syncPositions();
 });
 
 /* ---------- 动画循环 ---------- */
-// 物理推进用固定步长定时器（每 50ms 推进 0.05s 模拟时间），与渲染帧率解耦：
-// 在 requestAnimationFrame 被浏览器节流的环境中，受力运动依然稳定可见。
-function stepPhysics(dt){
+// 物理推进按真实经过时间分片积分（dt<=0.02s），与渲染帧率解耦：
+// 浏览器节流 setInterval 时仍按真实时间推进，不出现「播放不动」。
+// 单一间距坐标 s = xb - xa 驱动两侧对称运动：SVG、滑块与三维共用同一个 s，
+// 杜绝「滑块卡在 2.0 ξ、三维继续穿模」的脱钩。
+const REF = Math.exp(-6.0);
+const K = 3.0 / (32 * REF), K_WEAK = 0.6 * K / REF;
+const DAMP = 0.4, VMAX = 1.0;
+function demoAccel(s, same){
+  // 同号在 s<=6ξ 取真实指数形态并封顶（避免近距力爆表），远场保留弱力抬升档；
+  // 异号全段用 -32 e^{-s} 形态。两档只作示意动力学，定量读数看 V± 与 F_s。
+  const F = same ? 32 * Math.exp(-Math.min(s, 6.0)) : -32 * Math.exp(-s);
+  return F * (Math.abs(F) > 1.0 ? K : K_WEAK);
+}
+function stepPhysics(now){
   if(!state.playing) return;
-  const sep = Math.max(1.0, state.xb - state.xa);
-  // 按 V±(s)=±32 e^{-s} 的导数形态取示意耦合（比例 6.0、单荷质量 1、轻阻尼），
-  // 只用于让方向变化肉眼可见，不作为定量运动学读数
-  // a = F_s 是对间距 s = xb - xa 的广义力；xa = -s/2、xb = +s/2，
-  // 故 F_s > 0（排斥）时 A 向左（va<0）、B 向右（vb>0）；F_s < 0（吸引）时反之。
-  const a = forceMag(sep, state.same) * 6.0;
-  state.va = (state.va - a * dt) * 0.985;
-  state.vb = (state.vb + a * dt) * 0.985;
-  state.xa += state.va * dt;
-  state.xb += state.vb * dt;
-  const cur = Math.max(1.0, state.xb - state.xa);
-  state.sep = Math.min(8.0, Math.max(2.0, cur));
+  const elapsed = Math.min(0.4, Math.max(0, (now - state.lastTick) / 1000));
+  state.lastTick = now;
+  let remain = elapsed;
+  while(remain > 1e-6){
+    const dt = Math.min(0.02, remain);
+    remain -= dt;
+    const a = demoAccel(state.sep, state.same);
+    state.vs = Math.max(-VMAX, Math.min(VMAX, state.vs + (a - DAMP * state.vs) * dt));
+    state.sep = Math.max(SEP_MIN, Math.min(SEP_MAX, state.sep + state.vs * dt));
+    state.playElapsed += dt;
+    const atFar = state.same && state.sep >= SEP_MAX - 1e-6;
+    const atNear = !state.same && state.sep <= SEP_MIN + 1e-6;
+    if(atFar || atNear){
+      if(state.same) state.endNote = '同号：排斥推开至可视边界';
+      else state.endNote = '异号：吸引拉近至核区尺度（短程核力另计）';
+      stopPlay();
+      break;
+    }
+  }
+  syncPositions();
   slider.value = state.sep.toFixed(1);
-  if(state.same && (Math.abs(state.xa) > 6.0 || Math.abs(state.xb) > 6.0)) stopPlay();
-  if(!state.same && cur < 1.05) stopPlay();
   updateSVG();
   syncScene();
 }
-setInterval(function(){ stepPhysics(0.05); }, 50);
+setInterval(function(){ stepPhysics(performance.now()); }, 50);
 
 function render(){
   ctl.update();
