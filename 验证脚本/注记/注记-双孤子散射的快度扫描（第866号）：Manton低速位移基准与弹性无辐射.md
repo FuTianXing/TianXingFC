@@ -9,19 +9,19 @@
 
 ## 一、问题
 
-第 846 号把双孤子势的指数定为 $1/\xi$（$V_\pm=\pm16e^{-s}$），但只跑了一个速度档 $v=0.3$，边界声明明确留了「相移的快度依赖未扫」。本号补这一步，给低速多档的时间延迟/空间位移读数，与 Manton moduli space 近似的解析值对照。
+第 846 号把双孤子势的指数定为 $1/\xi$（$V_\pm=\pm32e^{-s}$），但只跑了一个速度档 $v=0.3$，边界声明明确留了「相移的快度依赖未扫」。本号补这一步，给低速多档的时间延迟/空间位移读数，与 Manton moduli space 近似的解析值对照。
 
 这一条同时是 Q2 散射长度的解析基准：二体方向文档把「sine-Gordon 精确解的相移」列为 $a_s$ 的对照来源，此前只有单一速度点，无法判断标度。
 
 ## 二、解析基准
 
-Manton 近似把两孤子动力学压缩到间距 $s$ 一个集体坐标上。取 $m=\omega_0=c=1$、$\xi=1$、$M_K=8$、$V_{K\bar K}(s)=-16e^{-s}$（846 号已验），对称运动的动能与能量为
+Manton 近似把两孤子动力学压缩到间距 $s$ 一个集体坐标上。取 $m=\omega_0=c=1$、$\xi=1$、$M_K=8$、$V_{K\bar K}(s)=-32e^{-s}$（846 号已验），对称运动的动能与能量为
 
-$$T=2\dot s^2,\qquad E=2\dot s^2-16e^{-s}=8v^2\ (\text{远处}),$$
+$$T=2\dot s^2,\qquad E=2\dot s^2-32e^{-s}=8v^2\ (\text{远处}),$$
 
-故 $\dot s=-2\sqrt{v^2+2e^{-s}}$。注意吸引势没有转向点：孤子直接穿过，只是速度比自由时快。穿过时间与自由时间之差给
+故 $\dot s=-2\sqrt{v^2+4e^{-s}}$。注意吸引势没有转向点：孤子直接穿过，只是速度比自由时快。穿过时间与自由时间之差给
 
-$$\Delta t=\int_{-\infty}^{\infty}\left[\frac{1}{2\sqrt{v^2+2e^{-s}}}-\frac{1}{2v}\right]ds=-\frac{\ln 2}{v},$$
+$$\Delta t=\int_{-\infty}^{\infty}\left[\frac{1}{2\sqrt{v^2+4e^{-s}}}-\frac{1}{2v}\right]ds=-\frac{\ln 2}{v},$$
 
 每个孤子的空间超前 $\Delta x=v\lvert\Delta t\rvert=\ln2\approx0.6931$，**与速度无关**。这是低速渐近结果，有限 $v$ 有修正。
 
@@ -53,7 +53,7 @@ $$\Delta t=\int_{-\infty}^{\infty}\left[\frac{1}{2\sqrt{v^2+2e^{-s}}}-\frac{1}{2
 
 严格层：F1 的能量守恒、F2 的能量残差、F5 的分离度都是数值事实；F3、F4 是同一批读数的两种投影。
 
-解析层：Manton 的 $\Delta t=-\ln2/v$ 由初等积分给出（代换 $y=\sqrt2e^{-s/2}/v$ 后化为 $\int_0^\infty\frac{dy}{y}\left[\frac{1}{\sqrt{1+y^2}}-1\right]=-\ln2$）。
+解析层：Manton 的 $\Delta t=-\ln2/v$ 由初等积分给出（代换 $y=2e^{-s/2}/v$ 后化为 $\int_0^\infty\frac{dy}{y}\left[\frac{1}{\sqrt{1+y^2}}-1\right]=-\ln2$）。
 
 物理对应假设层：moduli space 近似把两孤子压成刚体，忽略形变；实测 $20\%$ 偏差即该近似的代价，属已知的一阶误差而非新发现。
 
