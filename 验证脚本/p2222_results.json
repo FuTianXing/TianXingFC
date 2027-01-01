@@ -1,0 +1,463 @@
+{
+  "number": 2222,
+  "criteria": {
+    "A1_integer_model_exact_all_10": true,
+    "A2_vol_cont_within_budget_all_10": true,
+    "A3_ds_within_budget_d_ge_2": true,
+    "A4_lattice_flag_on_lattices_and_not_on_nonlattice": true
+  },
+  "ep5": {
+    "H1_4d_not_reported_as_3d": true,
+    "H2_rewired_3d_not_stable_3d_lattice": true
+  },
+  "details": {
+    "smoke": {
+      "ret_rel_err_vs_expm": 0.002272836562781327,
+      "manhattan_cont_errors": {
+        "1": 0.0,
+        "2": 0.00036,
+        "3": 0.00167,
+        "4": 0.0041
+      }
+    },
+    "calibration": [
+      {
+        "kind": "torus",
+        "true_d": 1,
+        "L": 64,
+        "N": 64,
+        "res": {
+          "is_lattice_like": true,
+          "d_model": 1,
+          "best_r2": 1.0,
+          "d_vol_cont": 1.0,
+          "c0": 0.5,
+          "eps_vol": 0.08,
+          "r2_map": {
+            "1": 1.0,
+            "2": 1.0,
+            "3": 1.0,
+            "4": 1.0,
+            "5": 1.0,
+            "6": 1.0
+          },
+          "d_s": 1.0319,
+          "eps_s": 0.2,
+          "ret_fit_r2": 0.9999,
+          "vol_fit_r": [
+            3,
+            4
+          ],
+          "sym_err": 0,
+          "diag_nz": 0,
+          "core_deg_ratio": 1.0
+        },
+        "ok_model": true,
+        "ok_cont": true,
+        "ok_ds": true
+      },
+      {
+        "kind": "torus",
+        "true_d": 2,
+        "L": 32,
+        "N": 1024,
+        "res": {
+          "is_lattice_like": true,
+          "d_model": 2,
+          "best_r2": 1.0,
+          "d_vol_cont": 1.9996,
+          "c0": 0.5411,
+          "eps_vol": 0.08,
+          "r2_map": {
+            "1": 0.9918,
+            "2": 1.0,
+            "3": 0.9991,
+            "4": 0.9979,
+            "5": 0.997,
+            "6": 0.9962
+          },
+          "d_s": 2.06,
+          "eps_s": 0.2,
+          "ret_fit_r2": 0.9999,
+          "vol_fit_r": [
+            4,
+            8
+          ],
+          "sym_err": 0,
+          "diag_nz": 0,
+          "core_deg_ratio": 1.0
+        },
+        "ok_model": true,
+        "ok_cont": true,
+        "ok_ds": true
+      },
+      {
+        "kind": "torus",
+        "true_d": 2,
+        "L": 48,
+        "N": 2304,
+        "res": {
+          "is_lattice_like": true,
+          "d_model": 2,
+          "best_r2": 1.0,
+          "d_vol_cont": 1.9996,
+          "c0": 0.5411,
+          "eps_vol": 0.08,
+          "r2_map": {
+            "1": 0.9918,
+            "2": 1.0,
+            "3": 0.9991,
+            "4": 0.9979,
+            "5": 0.997,
+            "6": 0.9962
+          },
+          "d_s": 2.06,
+          "eps_s": 0.2,
+          "ret_fit_r2": 0.9999,
+          "vol_fit_r": [
+            4,
+            8
+          ],
+          "sym_err": 0,
+          "diag_nz": 0,
+          "core_deg_ratio": 1.0
+        },
+        "ok_model": true,
+        "ok_cont": true,
+        "ok_ds": true
+      },
+      {
+        "kind": "torus",
+        "true_d": 3,
+        "L": 20,
+        "N": 8000,
+        "res": {
+          "is_lattice_like": true,
+          "d_model": 3,
+          "best_r2": 1.0,
+          "d_vol_cont": 2.9983,
+          "c0": 0.6353,
+          "eps_vol": 0.08,
+          "r2_map": {
+            "1": 0.97,
+            "2": 0.9978,
+            "3": 1.0,
+            "4": 0.9996,
+            "5": 0.9988,
+            "6": 0.9981
+          },
+          "d_s": 3.0841,
+          "eps_s": 0.2,
+          "ret_fit_r2": 0.9999,
+          "vol_fit_r": [
+            4,
+            8
+          ],
+          "sym_err": 0,
+          "diag_nz": 0,
+          "core_deg_ratio": 1.0
+        },
+        "ok_model": true,
+        "ok_cont": true,
+        "ok_ds": true
+      },
+      {
+        "kind": "torus",
+        "true_d": 3,
+        "L": 28,
+        "N": 21952,
+        "res": {
+          "is_lattice_like": true,
+          "d_model": 3,
+          "best_r2": 1.0,
+          "d_vol_cont": 2.9983,
+          "c0": 0.6353,
+          "eps_vol": 0.08,
+          "r2_map": {
+            "1": 0.97,
+            "2": 0.9978,
+            "3": 1.0,
+            "4": 0.9996,
+            "5": 0.9988,
+            "6": 0.9981
+          },
+          "d_s": 3.0845,
+          "eps_s": 0.2,
+          "ret_fit_r2": 0.9999,
+          "vol_fit_r": [
+            4,
+            8
+          ],
+          "sym_err": 0,
+          "diag_nz": 0,
+          "core_deg_ratio": 1.0
+        },
+        "ok_model": true,
+        "ok_cont": true,
+        "ok_ds": true
+      },
+      {
+        "kind": "torus",
+        "true_d": 4,
+        "L": 12,
+        "N": 20736,
+        "res": {
+          "is_lattice_like": true,
+          "d_model": 4,
+          "best_r2": 0.99999,
+          "d_vol_cont": 4.0021,
+          "c0": 0.8461,
+          "eps_vol": 0.08,
+          "r2_map": {
+            "1": 0.9614,
+            "2": 0.9954,
+            "3": 0.9996,
+            "4": 1.0,
+            "5": 0.9997,
+            "6": 0.9993
+          },
+          "d_s": 3.856,
+          "eps_s": 0.5132,
+          "ret_fit_r2": 0.9973,
+          "vol_fit_r": [
+            4,
+            7
+          ],
+          "sym_err": 0,
+          "diag_nz": 0,
+          "core_deg_ratio": 1.0
+        },
+        "ok_model": true,
+        "ok_cont": true,
+        "ok_ds": true
+      },
+      {
+        "kind": "torus",
+        "true_d": 4,
+        "L": 16,
+        "N": 65536,
+        "res": {
+          "is_lattice_like": true,
+          "d_model": 4,
+          "best_r2": 0.99999,
+          "d_vol_cont": 3.9963,
+          "c0": 0.7786,
+          "eps_vol": 0.08,
+          "r2_map": {
+            "1": 0.9404,
+            "2": 0.9919,
+            "3": 0.9989,
+            "4": 1.0,
+            "5": 0.9998,
+            "6": 0.9993
+          },
+          "d_s": 4.0881,
+          "eps_s": 0.2,
+          "ret_fit_r2": 0.9999,
+          "vol_fit_r": [
+            4,
+            8
+          ],
+          "sym_err": 0,
+          "diag_nz": 0,
+          "core_deg_ratio": 1.0
+        },
+        "ok_model": true,
+        "ok_cont": true,
+        "ok_ds": true
+      },
+      {
+        "kind": "open",
+        "true_d": 2,
+        "L": 36,
+        "N": 1296,
+        "res": {
+          "is_lattice_like": true,
+          "d_model": 2,
+          "best_r2": 1.0,
+          "d_vol_cont": 1.9996,
+          "c0": 0.5411,
+          "eps_vol": 0.08,
+          "r2_map": {
+            "1": 0.9918,
+            "2": 1.0,
+            "3": 0.9991,
+            "4": 0.9979,
+            "5": 0.997,
+            "6": 0.9962
+          },
+          "d_s": 2.06,
+          "eps_s": 0.2,
+          "ret_fit_r2": 0.9999,
+          "vol_fit_r": [
+            4,
+            8
+          ],
+          "sym_err": 0,
+          "diag_nz": 0,
+          "core_deg_ratio": 0.9712
+        },
+        "ok_model": true,
+        "ok_cont": true,
+        "ok_ds": true
+      },
+      {
+        "kind": "open",
+        "true_d": 3,
+        "L": 22,
+        "N": 10648,
+        "res": {
+          "is_lattice_like": true,
+          "d_model": 3,
+          "best_r2": 1.0,
+          "d_vol_cont": 3.0003,
+          "c0": 0.6551,
+          "eps_vol": 0.08,
+          "r2_map": {
+            "1": 0.9711,
+            "2": 0.998,
+            "3": 1.0,
+            "4": 0.9995,
+            "5": 0.9986,
+            "6": 0.9979
+          },
+          "d_s": 3.0709,
+          "eps_s": 0.2,
+          "ret_fit_r2": 0.9999,
+          "vol_fit_r": [
+            4,
+            8
+          ],
+          "sym_err": 0,
+          "diag_nz": 0,
+          "core_deg_ratio": 0.9458
+        },
+        "ok_model": true,
+        "ok_cont": true,
+        "ok_ds": true
+      },
+      {
+        "kind": "open",
+        "true_d": 4,
+        "L": 13,
+        "N": 28561,
+        "res": {
+          "is_lattice_like": true,
+          "d_model": 4,
+          "best_r2": 0.99998,
+          "d_vol_cont": 4.0021,
+          "c0": 0.8244,
+          "eps_vol": 0.08,
+          "r2_map": {
+            "1": 0.944,
+            "2": 0.993,
+            "3": 0.9993,
+            "4": 1.0,
+            "5": 0.9996,
+            "6": 0.999
+          },
+          "d_s": 3.9687,
+          "eps_s": 0.341,
+          "ret_fit_r2": 0.999,
+          "vol_fit_r": [
+            4,
+            8
+          ],
+          "sym_err": 0,
+          "diag_nz": 0,
+          "core_deg_ratio": 0.9187
+        },
+        "ok_model": true,
+        "ok_cont": true,
+        "ok_ds": true
+      }
+    ],
+    "nonlattice": {
+      "complete": {
+        "is_lattice_like": false,
+        "d_model": 6,
+        "best_r2": -2.54987,
+        "d_vol_cont": 0.0,
+        "c0": 0.0,
+        "eps_vol": 0.08,
+        "r2_map": {
+          "1": -2624.3291,
+          "2": -55.798,
+          "3": -13.1995,
+          "4": -3.9304,
+          "5": -3.9304,
+          "6": -2.5499
+        },
+        "d_s": -38.7261,
+        "eps_s": 98.8812,
+        "ret_fit_r2": 0.9497,
+        "vol_fit_r": [
+          3,
+          4
+        ],
+        "sym_err": 0,
+        "diag_nz": 0,
+        "core_deg_ratio": 1.0
+      },
+      "er": {
+        "is_lattice_like": false,
+        "d_model": 1,
+        "best_r2": 1.0,
+        "d_vol_cont": 1.0,
+        "c0": -2.6565,
+        "eps_vol": 0.08,
+        "r2_map": {
+          "1": 1.0,
+          "2": 1.0,
+          "3": 1.0,
+          "4": 1.0,
+          "5": 1.0,
+          "6": 1.0
+        },
+        "d_s": 1.7784,
+        "eps_s": 0.525,
+        "ret_fit_r2": 0.9869,
+        "vol_fit_r": [
+          3,
+          4
+        ],
+        "sym_err": 0,
+        "diag_nz": 0,
+        "core_deg_ratio": 0.3772
+      }
+    },
+    "d1_ds_readout_honest": [
+      1.0319
+    ],
+    "H2_rewired_result": {
+      "is_lattice_like": false,
+      "d_model": 1,
+      "best_r2": 1.0,
+      "d_vol_cont": 1.0,
+      "c0": -2.7368,
+      "eps_vol": 0.08,
+      "r2_map": {
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0,
+        "5": 1.0,
+        "6": 1.0
+      },
+      "d_s": 5.5745,
+      "eps_s": 0.3411,
+      "ret_fit_r2": 0.9977,
+      "vol_fit_r": [
+        3,
+        4
+      ],
+      "sym_err": 0,
+      "diag_nz": 0,
+      "core_deg_ratio": 0.4562
+    }
+  },
+  "passed": 4,
+  "total": 4,
+  "ep5_all_passed": true,
+  "all_passed": true
+}
