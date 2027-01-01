@@ -1,0 +1,148 @@
+{
+  "criteria": {
+    "N1_weak_field_product_degeneracy": true,
+    "N2_horizon_anchor_product_only": true,
+    "N3_action_angular_momentum_candidate_rejected": true,
+    "N4_normalization_sensitivity_and_extra_condition": true,
+    "H1_extra_kappa_condition_breaks_degeneracy": true,
+    "H2_unphysical_j_recovers_unit_slope": true
+  },
+  "summary": {
+    "n_pass": 4,
+    "n_total": 4,
+    "h_pass": 2,
+    "h_total": 2,
+    "verdict": "Plan-N all pass"
+  },
+  "details": {
+    "N1": {
+      "base_obs": [
+        1e-06,
+        1e-06,
+        4e-06,
+        4e-06
+      ],
+      "base_gamma": 1.0,
+      "max_rel_diff": 0.0,
+      "rows": [
+        {
+          "rho": 0.5,
+          "s": 0.5,
+          "kappa": 2.0,
+          "lambda": 2.0,
+          "max_rel_diff": 0.0,
+          "gamma": 1.0
+        },
+        {
+          "rho": 2.0,
+          "s": 2.0,
+          "kappa": 0.5,
+          "lambda": 0.5,
+          "max_rel_diff": 0.0,
+          "gamma": 1.0
+        },
+        {
+          "rho": 10.0,
+          "s": 10.0,
+          "kappa": 0.1,
+          "lambda": 0.1,
+          "max_rel_diff": 0.0,
+          "gamma": 1.0
+        }
+      ]
+    },
+    "N2": {
+      "rows": [
+        {
+          "kappa": 0.5,
+          "s": 2.0,
+          "residual": 0.0
+        },
+        {
+          "kappa": 1.0,
+          "s": 1.0,
+          "residual": 0.0
+        },
+        {
+          "kappa": 2.0,
+          "s": 0.5,
+          "residual": 0.0
+        },
+        {
+          "kappa": 5.0,
+          "s": 0.2,
+          "residual": 0.0
+        }
+      ]
+    },
+    "N3": {
+      "table": [
+        {
+          "j": 0.5,
+          "s_j": 0.6366197723675814,
+          "abs_dev_from_1": 0.3633802276324186
+        },
+        {
+          "j": 1.0,
+          "s_j": 0.3183098861837907,
+          "abs_dev_from_1": 0.6816901138162093
+        },
+        {
+          "j": 1.5,
+          "s_j": 0.2122065907891938,
+          "abs_dev_from_1": 0.7877934092108062
+        },
+        {
+          "j": 2.0,
+          "s_j": 0.15915494309189535,
+          "abs_dev_from_1": 0.8408450569081046
+        },
+        {
+          "j": 2.5,
+          "s_j": 0.12732395447351627,
+          "abs_dev_from_1": 0.8726760455264837
+        },
+        {
+          "j": 3.0,
+          "s_j": 0.1061032953945969,
+          "abs_dev_from_1": 0.8938967046054032
+        }
+      ],
+      "min_dev": 0.3633802276324186,
+      "required_j": 0.3183098861837907
+    },
+    "N4": {
+      "sets": [
+        [
+          0.5,
+          2.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          2.0,
+          0.5
+        ]
+      ],
+      "max_span": 0.0,
+      "kappa1_survivors": [
+        1.0
+      ]
+    },
+    "H1": {
+      "kappa_fixed": 1.0,
+      "s_values": [
+        1.0,
+        2.0
+      ],
+      "max_rel_diff": 1.0
+    },
+    "H2": {
+      "j_unphysical": 0.3183098861837907,
+      "s": 1.0,
+      "residual": 0.0
+    }
+  }
+}
