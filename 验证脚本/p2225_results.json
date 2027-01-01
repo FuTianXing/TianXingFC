@@ -1,0 +1,178 @@
+{
+  "title": "p2225 orthogonal vs coplanar low-k isotropy",
+  "criteria": {
+    "K1": {
+      "min_delta2": 0.0,
+      "argmin_theta_deg": 90.0,
+      "argmin_phi_deg": 0.0,
+      "nonzero_min_delta2": 0.034904812874566815,
+      "random_min_delta2": 0.1422663249807049,
+      "random_isotropic_hits": 0,
+      "PASS": true
+    },
+    "K2": {
+      "ortho": {
+        "delta2": 0.0,
+        "disp": [
+          {
+            "k": 0.001,
+            "rel_rms": 1.4550603944102485e-08,
+            "rel_std": 1.4550603944102485e-08
+          },
+          {
+            "k": 0.01,
+            "rel_rms": 1.4547381289413842e-06,
+            "rel_std": 1.4547381289413844e-06
+          },
+          {
+            "k": 0.1,
+            "rel_rms": 0.00014548035675973335,
+            "rel_std": 0.00014548035675973338
+          },
+          {
+            "k": 0.3,
+            "rel_rms": 0.0013097984517951736,
+            "rel_std": 0.0013097984517951736
+          }
+        ]
+      },
+      "coplanar": {
+        "delta2": 1.5000000000000004,
+        "eig": [
+          0.0,
+          1.5,
+          1.5
+        ],
+        "disp": [
+          {
+            "k": 0.001,
+            "rel_rms": 0.4472084679695056,
+            "rel_std": 0.4472084679695056
+          },
+          {
+            "k": 0.01,
+            "rel_rms": 0.44720751920060625,
+            "rel_std": 0.44720751920060625
+          },
+          {
+            "k": 0.1,
+            "rel_rms": 0.44711263605540946,
+            "rel_std": 0.44711263605540946
+          },
+          {
+            "k": 0.3,
+            "rel_rms": 0.4463454209372892,
+            "rel_std": 0.4463454209372892
+          }
+        ]
+      },
+      "tetra": {
+        "delta2": 0.0,
+        "max_off_dot": 0.3333333333333334,
+        "n_dirs": 4
+      },
+      "PASS": true
+    },
+    "K3": {
+      "eps": [
+        0.001,
+        0.005,
+        0.01,
+        0.02,
+        0.05
+      ],
+      "delta2": [
+        0.001,
+        0.005008,
+        0.010033,
+        0.020134,
+        0.050847
+      ],
+      "slope": 1.01799,
+      "intercept": -0.00010464,
+      "pearson_r": 0.999992,
+      "disp_rel_rms_k0_1_eps0_02": 0.006003,
+      "analytic_max_abs_err": 4.163336342344337e-17,
+      "PASS": true
+    },
+    "K4": {
+      "ortho_skeleton": {
+        "N": 648,
+        "n_edges": 2718,
+        "r_sync": 0.12655,
+        "dim": {
+          "avg_deg": 8.389,
+          "mcf": 1.0,
+          "d_spec": 2.8953,
+          "ds_local_spread": 0.4696,
+          "spec_r2": 0.9992,
+          "valid_fit": true
+        },
+        "edge_disp": {
+          "delta2": 0.0082,
+          "eig": [
+            0.19869,
+            0.20031,
+            0.20033
+          ],
+          "zfrac": 0.33334,
+          "n_edges": 2718
+        }
+      },
+      "coplanar_skeleton": {
+        "N": 675,
+        "n_edges": 3083,
+        "r_sync": 0.18977,
+        "dim": {
+          "avg_deg": 9.135,
+          "mcf": 1.0,
+          "d_spec": 2.3707,
+          "ds_local_spread": 0.9043,
+          "spec_r2": 0.99398,
+          "valid_fit": true
+        },
+        "edge_disp": {
+          "delta2": 1.51696,
+          "eig": [
+            0.0,
+            0.29669,
+            0.30348
+          ],
+          "zfrac": 0.0,
+          "n_edges": 3083
+        }
+      },
+      "d_spec_diff": 0.5246,
+      "PASS": true
+    },
+    "H1": {
+      "tetra_delta2": 0.0,
+      "tetra_max_off_dot": 0.333333,
+      "equal_weights_n4_isotropic": true,
+      "orthogonal": false,
+      "PASS": true
+    },
+    "H2": {
+      "embedded_2d_delta2": 0.0,
+      "embedded_2d_eig": [
+        1.5,
+        1.5
+      ],
+      "embedded_3d_delta2": 1.5,
+      "embedded_3d_eig": [
+        0.0,
+        1.5,
+        1.5
+      ],
+      "PASS": true
+    }
+  },
+  "summary": {
+    "k_pass": 4,
+    "k_total": 4,
+    "h_pass": 2,
+    "h_total": 2,
+    "verdict": "Plan-K all pass"
+  },
+  "elapsed_s": 2.0
+}
