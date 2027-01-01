@@ -1,0 +1,242 @@
+{
+  "criteria": {
+    "M1_transverse_rank_and_polarization_count": true,
+    "M2_triple_orthogonality_and_equal_amplitude": true,
+    "M3_lattice_dispersion_linear_O2": true,
+    "M4_d2_cannot_host_two_orthogonal_transverse": true,
+    "H1_drop_gauss_longitudinal_mode": true,
+    "H2_d1_no_propagating_mode": true,
+    "N1_lattice_green_power_law": true,
+    "N2_flux_conservation_and_sphere_area_coefficient": true,
+    "N3_isotropy_axis_symmetry": true,
+    "H3_anisotropic_coupling_breaks_isotropy": true,
+    "O1_smoke_coulomb_ground_state": true,
+    "O2_d3_shape_insensitivity": true,
+    "O3_d4_shape_sensitivity": true,
+    "O4_cutoff_scale_sets_energy": true,
+    "H4_d3_supercritical_1overr2_shape_sensitive": true
+  },
+  "summary": {
+    "m_pass": 4,
+    "m_total": 4,
+    "n_pass": 3,
+    "n_total": 3,
+    "o_pass": 4,
+    "o_total": 4,
+    "h_pass": 4,
+    "h_total": 4,
+    "k_pass": 11,
+    "k_total": 11,
+    "verdict": "Plan-M all pass"
+  },
+  "details": {
+    "M": {
+      "M1": {
+        "ranks_by_d": {
+          "1": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "2": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "3": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "4": [
+            3,
+            3,
+            3,
+            3,
+            3
+          ],
+          "5": [
+            4,
+            4,
+            4,
+            4,
+            4
+          ]
+        }
+      },
+      "M2": {
+        "max_abs_cos_Ek": 1.9388450635021236e-15,
+        "max_abs_cos_Bk": 1.7347234759768068e-16,
+        "max_abs_cos_EB": 1.7348737425011828e-16,
+        "amp_ratio_max_dev_at_k0": 0.00010268055226547723
+      },
+      "M3": {
+        "rows": [
+          {
+            "k": 0.01,
+            "omega_over_k_minus_1": -4.16666145841571e-06,
+            "analytic": -4.166666666666667e-06,
+            "rel_err": 1.2499802295930663e-06
+          },
+          {
+            "k": 0.02,
+            "omega_over_k_minus_1": -1.6666583333546647e-05,
+            "analytic": -1.6666666666666667e-05,
+            "rel_err": 4.999987201207605e-06
+          },
+          {
+            "k": 0.05,
+            "omega_over_k_minus_1": -0.00010416341150676356,
+            "analytic": -0.00010416666666666669,
+            "rel_err": 3.124953507002703e-05
+          },
+          {
+            "k": 0.1,
+            "omega_over_k_minus_1": -0.00041661458643338367,
+            "analytic": -0.00041666666666666675,
+            "rel_err": 0.00012499255987938326
+          },
+          {
+            "k": 0.2,
+            "omega_over_k_minus_1": -0.0016658335317184525,
+            "analytic": -0.001666666666666667,
+            "rel_err": 0.0004998809689286953
+          }
+        ],
+        "random_direction_spread_k0": 6.724938094438799e-05
+      },
+      "M4": {
+        "rank_d2": 1,
+        "max_abs_cos_d2_transverse": 1.0000000000000002,
+        "rank_d3": 2
+      },
+      "H1": {
+        "prop_modes_T_d2": 1,
+        "prop_modes_full_d2": 2,
+        "long_cos_abs": 1.0
+      },
+      "H2": {
+        "d1_rank": 0,
+        "d1_prop_modes": 0
+      }
+    },
+    "N": {
+      "N1": {
+        "slope_d3": -0.9986684549386634,
+        "slope_d4": -1.991690912152374,
+        "windows": {
+          "3": {
+            "slope_2_24": -0.9986684549386634,
+            "slope_2_12": -0.9949711762581906,
+            "drift": 0.0036972786804727598
+          },
+          "4": {
+            "slope_2_24": -1.991690912152374,
+            "slope_2_12": -1.985260715962785,
+            "drift": 0.006430196189588955
+          }
+        },
+        "d2_log_slope": -0.15790879386929418,
+        "d2_expected": -0.15915494309189535,
+        "d2_rel_err": 0.007829786486000882
+      },
+      "N2": {
+        "cube_flux_m3": 0.9999999998796909,
+        "flux_residual": 1.2030909601890016e-10,
+        "coeff": {
+          "3": {
+            "value": 0.9940403443688497,
+            "S_d_minus_1": 12.566370614359174,
+            "vs_2d": 6.0
+          },
+          "4": {
+            "value": 0.9997468930806943,
+            "S_d_minus_1": 19.739208802178716,
+            "vs_2d": 8.0
+          }
+        }
+      },
+      "N3": {
+        "iso_dv": [
+          0.026516290820232033,
+          0.02651629082023202,
+          0.02651629082023202
+        ],
+        "iso_spread": 5.233683663337127e-16,
+        "aniso_dv": [
+          0.014831439195299511,
+          0.018803206197677173,
+          0.022301536730998543
+        ],
+        "aniso_spread": 0.4006403682937748
+      }
+    },
+    "O": {
+      "O1": {
+        "E0": -0.4998846254981281,
+        "expected": -0.5,
+        "rel_err": 0.00023074900374375762
+      },
+      "O2": {
+        "shapes": {
+          "0.01": {
+            "hard": -0.4997233619585614,
+            "soft": -0.4989862541374557,
+            "exp": -0.499397306487296
+          },
+          "0.005": {
+            "hard": -0.4995502413232758,
+            "soft": -0.4994570759356922,
+            "exp": -0.4995593452780077
+          }
+        },
+        "spreads": {
+          "0.01": 0.0014760785294976953,
+          "0.005": 0.00020473432021174575
+        }
+      },
+      "O3_O4": {
+        "d4_shapes": {
+          "0.04": {
+            "hard": -0.87615757798081,
+            "soft": -0.1674356531834394,
+            "exp": -0.4695543684701947
+          },
+          "0.02": {
+            "hard": -3.5048051323820024,
+            "soft": -0.6703934283990863,
+            "exp": -1.8781867781614534
+          }
+        },
+        "d4_spreads": {
+          "0.04": 1.4051278109985865,
+          "0.02": 1.4047073886484431
+        },
+        "d4_ratios": {
+          "hard": 4.000199530841433,
+          "soft": 4.003886959873569,
+          "exp": 3.9999346279762547
+        },
+        "d3_ratios": {
+          "hard": 0.9996535670563669,
+          "soft": 1.0009435566497726,
+          "exp": 1.0003244686917745
+        }
+      },
+      "H4": {
+        "E": {
+          "hard": -1.9901282635931763,
+          "soft": -0.5388759982179626,
+          "exp": -1.1785355272240565
+        },
+        "spread": 1.1742980639079288
+      }
+    }
+  }
+}
