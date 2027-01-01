@@ -1,0 +1,386 @@
+{
+  "number": 2223,
+  "criteria": {
+    "B1_dimension_flow_classified_cleanly": true,
+    "B2_orthogonal_interface_classified": true,
+    "B3_geometric_clustering_beats_random": true,
+    "B4_given_3d_skeleton_measured_3d_by_spectral": true
+  },
+  "ep5": {
+    "H1_graph_isomorphism_invariance": true,
+    "H2_coupling_increases_phase_sync": true
+  },
+  "details": {
+    "smoke_torus_d_spec": {
+      "T1_60": {
+        "avg_deg": 2.0,
+        "mcf": 1.0,
+        "d_spec": 1.066,
+        "ds_local_spread": 0.1223,
+        "spec_r2": 0.99947,
+        "valid_fit": false
+      },
+      "T2_32": {
+        "avg_deg": 4.0,
+        "mcf": 1.0,
+        "d_spec": 2.2561,
+        "ds_local_spread": 0.2548,
+        "spec_r2": 0.99942,
+        "valid_fit": true
+      },
+      "T3_20": {
+        "avg_deg": 6.0,
+        "mcf": 1.0,
+        "d_spec": 3.3946,
+        "ds_local_spread": 0.434,
+        "spec_r2": 0.99957,
+        "valid_fit": true
+      },
+      "T4_12": {
+        "avg_deg": 8.0,
+        "mcf": 1.0,
+        "d_spec": 4.407,
+        "ds_local_spread": 1.1275,
+        "spec_r2": 0.99761,
+        "valid_fit": true
+      }
+    },
+    "B1_verdict": "G-Neutral",
+    "B1_table": [
+      {
+        "D_emb": 3,
+        "m0": 2,
+        "kr": 0.2,
+        "d_spec_mean": 2.2002,
+        "d_spec_sem": 0.0389,
+        "d_spec_per_seed": [
+          2.205,
+          2.074,
+          2.32,
+          2.205,
+          2.196
+        ],
+        "avg_deg_mean": 10.519,
+        "r_sync_mean": 0.1382
+      },
+      {
+        "D_emb": 3,
+        "m0": 2,
+        "kr": 1.0,
+        "d_spec_mean": 2.2002,
+        "d_spec_sem": 0.0389,
+        "d_spec_per_seed": [
+          2.205,
+          2.074,
+          2.32,
+          2.205,
+          2.196
+        ],
+        "avg_deg_mean": 10.519,
+        "r_sync_mean": 0.3522
+      },
+      {
+        "D_emb": 3,
+        "m0": 2,
+        "kr": 4.0,
+        "d_spec_mean": 2.2002,
+        "d_spec_sem": 0.0389,
+        "d_spec_per_seed": [
+          2.205,
+          2.074,
+          2.32,
+          2.205,
+          2.196
+        ],
+        "avg_deg_mean": 10.519,
+        "r_sync_mean": 0.4865
+      },
+      {
+        "D_emb": 3,
+        "m0": 3,
+        "kr": 0.2,
+        "d_spec_mean": 3.0012,
+        "d_spec_sem": 0.0454,
+        "d_spec_per_seed": [
+          3.144,
+          3.065,
+          2.893,
+          2.946,
+          2.957
+        ],
+        "avg_deg_mean": 13.583,
+        "r_sync_mean": 0.1533
+      },
+      {
+        "D_emb": 3,
+        "m0": 3,
+        "kr": 1.0,
+        "d_spec_mean": 3.0012,
+        "d_spec_sem": 0.0454,
+        "d_spec_per_seed": [
+          3.144,
+          3.065,
+          2.893,
+          2.946,
+          2.957
+        ],
+        "avg_deg_mean": 13.583,
+        "r_sync_mean": 0.5503
+      },
+      {
+        "D_emb": 3,
+        "m0": 3,
+        "kr": 4.0,
+        "d_spec_mean": 3.0012,
+        "d_spec_sem": 0.0454,
+        "d_spec_per_seed": [
+          3.144,
+          3.065,
+          2.893,
+          2.946,
+          2.957
+        ],
+        "avg_deg_mean": 13.583,
+        "r_sync_mean": 0.8509
+      },
+      {
+        "D_emb": 4,
+        "m0": 2,
+        "kr": 0.2,
+        "d_spec_mean": 2.2034,
+        "d_spec_sem": 0.0281,
+        "d_spec_per_seed": [
+          2.142,
+          2.219,
+          2.189,
+          2.303,
+          2.164
+        ],
+        "avg_deg_mean": 10.088,
+        "r_sync_mean": 0.132
+      },
+      {
+        "D_emb": 4,
+        "m0": 2,
+        "kr": 1.0,
+        "d_spec_mean": 2.2034,
+        "d_spec_sem": 0.0281,
+        "d_spec_per_seed": [
+          2.142,
+          2.219,
+          2.189,
+          2.303,
+          2.164
+        ],
+        "avg_deg_mean": 10.088,
+        "r_sync_mean": 0.3996
+      },
+      {
+        "D_emb": 4,
+        "m0": 2,
+        "kr": 4.0,
+        "d_spec_mean": 2.2034,
+        "d_spec_sem": 0.0281,
+        "d_spec_per_seed": [
+          2.142,
+          2.219,
+          2.189,
+          2.303,
+          2.164
+        ],
+        "avg_deg_mean": 10.088,
+        "r_sync_mean": 0.6848
+      },
+      {
+        "D_emb": 4,
+        "m0": 3,
+        "kr": 0.2,
+        "d_spec_mean": 3.058,
+        "d_spec_sem": 0.0535,
+        "d_spec_per_seed": [
+          3.167,
+          3.156,
+          3.011,
+          2.876,
+          3.079
+        ],
+        "avg_deg_mean": 12.64,
+        "r_sync_mean": 0.1539
+      },
+      {
+        "D_emb": 4,
+        "m0": 3,
+        "kr": 1.0,
+        "d_spec_mean": 3.058,
+        "d_spec_sem": 0.0535,
+        "d_spec_per_seed": [
+          3.167,
+          3.156,
+          3.011,
+          2.876,
+          3.079
+        ],
+        "avg_deg_mean": 12.64,
+        "r_sync_mean": 0.5302
+      },
+      {
+        "D_emb": 4,
+        "m0": 3,
+        "kr": 4.0,
+        "d_spec_mean": 3.058,
+        "d_spec_sem": 0.0535,
+        "d_spec_per_seed": [
+          3.167,
+          3.156,
+          3.011,
+          2.876,
+          3.079
+        ],
+        "avg_deg_mean": 12.64,
+        "r_sync_mean": 0.8401
+      },
+      {
+        "D_emb": 4,
+        "m0": 4,
+        "kr": 0.2,
+        "d_spec_mean": 3.4629,
+        "d_spec_sem": 0.0456,
+        "d_spec_per_seed": [
+          3.358,
+          3.592,
+          3.522,
+          3.362,
+          3.479
+        ],
+        "avg_deg_mean": 12.996,
+        "r_sync_mean": 0.1639
+      },
+      {
+        "D_emb": 4,
+        "m0": 4,
+        "kr": 1.0,
+        "d_spec_mean": 3.4629,
+        "d_spec_sem": 0.0456,
+        "d_spec_per_seed": [
+          3.358,
+          3.592,
+          3.522,
+          3.362,
+          3.479
+        ],
+        "avg_deg_mean": 12.996,
+        "r_sync_mean": 0.7382
+      },
+      {
+        "D_emb": 4,
+        "m0": 4,
+        "kr": 4.0,
+        "d_spec_mean": 3.4629,
+        "d_spec_sem": 0.0456,
+        "d_spec_per_seed": [
+          3.358,
+          3.592,
+          3.522,
+          3.362,
+          3.479
+        ],
+        "avg_deg_mean": 12.996,
+        "r_sync_mean": 0.9991
+      }
+    ],
+    "B1_key_contrasts": {
+      "m0_2_d_spec_all": [
+        2.2002,
+        2.2002,
+        2.2002,
+        2.2034,
+        2.2034,
+        2.2034
+      ],
+      "m0_3_d_spec_all": [
+        3.0012,
+        3.0012,
+        3.0012,
+        3.058,
+        3.058,
+        3.058
+      ],
+      "m0_4_d_spec_D4": [
+        3.4629,
+        3.4629,
+        3.4629
+      ],
+      "m2_stays_below_2.65_everywhere": true,
+      "m3_in_2.75_to_3.30_count_out_of_6": 6,
+      "m4_above_m3_by_0.2_all_kr": true,
+      "container_independence_max_diff": 0.0568,
+      "strict_3d_mean_fraction_all_configs": 0.4,
+      "prior_d_int_trial_note": "首轮 d_int 判据试跑 60 配置 G-Select 命中 0/60，B1 因分支占比定义漏 m0 跟随而 FAIL(3/4)；本定稿统一热核谱维数主通道。"
+    },
+    "B2_verdict": "纯锁相下正交与共面无显著定向差异",
+    "B2_stats": [
+      {
+        "kr": 0.5,
+        "r_orth": 0.1182,
+        "r_cop": 0.0882,
+        "z_r": 0.405,
+        "deg_orth": 1.274,
+        "deg_cop": 1.177
+      },
+      {
+        "kr": 1.0,
+        "r_orth": 0.1196,
+        "r_cop": 0.0854,
+        "z_r": 0.503,
+        "deg_orth": 1.274,
+        "deg_cop": 1.177
+      },
+      {
+        "kr": 3.0,
+        "r_orth": 0.1178,
+        "r_cop": 0.0767,
+        "z_r": 0.661,
+        "deg_orth": 1.274,
+        "deg_cop": 1.177
+      },
+      {
+        "kr": 6.0,
+        "r_orth": 0.1095,
+        "r_cop": 0.0738,
+        "z_r": 0.585,
+        "deg_orth": 1.274,
+        "deg_cop": 1.177
+      }
+    ],
+    "B3": {
+      "clust_geo": 0.4655,
+      "clust_er": 0.015,
+      "avg_deg": 8.389,
+      "ratio": 30.966
+    },
+    "B4_skeleton": {
+      "avg_deg": 8.389,
+      "mcf": 1.0,
+      "d_spec": 2.8953,
+      "ds_local_spread": 0.4696,
+      "spec_r2": 0.9992,
+      "valid_fit": true
+    },
+    "B4_r_sync": 0.2755,
+    "H1_numbers": {
+      "torus_orig": 3.3946,
+      "torus_perm": 3.3946,
+      "geo_orig": 2.8953,
+      "geo_perm": 2.9269
+    },
+    "H2_numbers": {
+      "r_sync_coupled": 0.2755,
+      "r_sync_uncoupled": 0.0398
+    }
+  },
+  "passed": 4,
+  "total": 4,
+  "ep5_all_passed": true,
+  "all_passed": true,
+  "runtime_sec": 67.54
+}
