@@ -45,3 +45,7 @@ __pycache__/
 /NUL
 /res2_out.txt
 /wikicheck2.txt
+
+# 会话交接与本地工具配置（不入库）
+会话交接/
+reasonix.toml
