@@ -1,0 +1,191 @@
+{
+  "number": 2221,
+  "criteria": {
+    "E1a_d3_stable_closed_form": true,
+    "E1b_d_gt_4_unstable_closed_form": true,
+    "E1c_d4_no_noncrit_stationary_and_crit_flat": true,
+    "E1d_d2_local_stable_honest_report": true,
+    "E2a_d3_orbit_bounded": true,
+    "E2_d5_unstable_diverges": true,
+    "E2_d6_unstable_diverges": true,
+    "E2c_d4_crit_pot_fall_or_escape": true,
+    "E2d_d2_local_bounded_honest": true,
+    "E3a_critical_coupling_scaling": true,
+    "E3b_cutoff_parameter_cost": true
+  },
+  "ep5": {
+    "H1_d5_soft_core_restores_bound": true,
+    "H2_d4_floor_cut_stops_divergence": true
+  },
+  "details": {
+    "E1": {
+      "d3": {
+        "max_rel_err": 4.547473508864642e-15
+      },
+      "d5": {
+        "max_rel_err": 3.9343528435153985e-15
+      },
+      "d6": {
+        "max_rel_err": 1.13686837721616e-15
+      },
+      "d4": {
+        "noncrit_rel_diffs": [
+          0.3333333333333333,
+          0.11111111111111108,
+          0.1111111111111111,
+          0.3333333333333333
+        ],
+        "crit_res": 1.1368683772161603e-13
+      },
+      "d2": {
+        "local_stable_err": 1.7763568394002505e-15
+      }
+    },
+    "E2": {
+      "d3": {
+        "rmin_r0": 0.9803921573905116,
+        "rmax_r0": 1.020408164620921
+      },
+      "d5": {
+        "rc": 3.0,
+        "rmin_rc": 1.0,
+        "rmax_rc": 45.735473612022496,
+        "len_ratio": 10000
+      },
+      "d6": {
+        "rc": 2.0,
+        "rmin_rc": 1.0,
+        "rmax_rc": 60.51681189670773,
+        "len_ratio": 10000
+      },
+      "d4": {
+        "0.8": {
+          "rmin_r0": 0.05000000000000115,
+          "rmax_r0": 1.0
+        },
+        "1.2": {
+          "rmin_r0": 1.0,
+          "rmax_r0": 28.11704735782287
+        }
+      },
+      "d2": {
+        "rmin_r0": 0.9860228186175791,
+        "rmax_r0": 1.014310545430017
+      }
+    },
+    "E2_H1": {
+      "soft_min_rc": 0.4950495050942596,
+      "soft_max_rc": 0.5050505050846772
+    },
+    "E3": {
+      "smoke_variational_formula_max_rel": 0.0,
+      "E3a": {
+        "2": {
+          "g_c_closed": 0.0,
+          "D_sub": null,
+          "p_plus_expected": null,
+          "slope_measured": null,
+          "D_super": -0.16,
+          "oscillation_envelope_invariant_CV": 1.8091945731751532e-12,
+          "pass": true
+        },
+        "3": {
+          "g_c_closed": 0.125,
+          "D_sub": 0.30000000000000004,
+          "p_plus_expected": 0.5477225575051663,
+          "slope_measured": 1.6967036175809213e-13,
+          "D_super": -0.19999999999999996,
+          "oscillation_envelope_invariant_CV": 1.4945094242049538e-12,
+          "pass": true
+        },
+        "4": {
+          "g_c_closed": 0.5,
+          "D_sub": 1.2000000000000002,
+          "p_plus_expected": 1.0954451150103326,
+          "slope_measured": 4.725046756908887e-14,
+          "D_super": -0.7999999999999998,
+          "oscillation_envelope_invariant_CV": 1.5118476354917995e-12,
+          "pass": true
+        },
+        "5": {
+          "g_c_closed": 1.125,
+          "D_sub": 2.7,
+          "p_plus_expected": 1.6431676725154984,
+          "slope_measured": 2.0029424538330714e-13,
+          "D_super": -1.799999999999999,
+          "oscillation_envelope_invariant_CV": 2.914838564877393e-12,
+          "pass": true
+        }
+      },
+      "E3b": {
+        "d3_Es": [
+          -0.4307358336725874,
+          -0.4821067262950942,
+          -0.49611526148574864
+        ],
+        "d3_errs_vs_bohr": [
+          0.06926416632741261,
+          0.017893273704905788,
+          0.0038847385142513624
+        ],
+        "high_d": {
+          "4": {
+            "s_vals": [
+              0.01,
+              0.002
+            ],
+            "kappa_vals": [
+              100.0,
+              500.0
+            ],
+            "dimensionless_eps": [
+              -74.53950429193983,
+              -439.53822446994525
+            ],
+            "Es": [
+              -745395.0429193983,
+              -109884556.11748631
+            ],
+            "amp_ratio": 147.4178788298817,
+            "physical_meaning": "基态能 E0(s) 无随 s->0 的有限极限，能量尺度由外加截断参数 s 唯一控制",
+            "pass": true
+          },
+          "5": {
+            "s_vals": [
+              0.01,
+              0.002
+            ],
+            "kappa_vals": [
+              10000.0,
+              250000.0
+            ],
+            "dimensionless_eps": [
+              -9567.25999617548,
+              -247558.90437083275
+            ],
+            "Es": [
+              -95672599.9617548,
+              -61889726092.70819
+            ],
+            "amp_ratio": 646.8908142712612,
+            "physical_meaning": "基态能 E0(s) 无随 s->0 的有限极限，能量尺度由外加截断参数 s 唯一控制",
+            "pass": true
+          }
+        }
+      },
+      "H2": {
+        "Es_fixed_rc": [
+          793697.4174600189,
+          792720.10864653,
+          793843.0314583956
+        ],
+        "rel_change": 0.0014165438716862372,
+        "pass": true
+      }
+    }
+  },
+  "passed": 11,
+  "total": 11,
+  "ep5_all_passed": true,
+  "all_passed": true
+}
