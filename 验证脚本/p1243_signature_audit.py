@@ -27,6 +27,7 @@ C8 约定声明（2027-01-02 补，防跨约定混比）：`disp_fcc` = 16*sum(c
 """
 import numpy as np
 import itertools
+from math import factorial
 from scipy.special import lpmv
 
 results = []
@@ -99,15 +100,16 @@ W = (wg[:,None]*np.full_like(PH, 2*np.pi/128))
 n_x = np.sqrt(1-X**2)*np.cos(PH); n_y = np.sqrt(1-X**2)*np.sin(PH); n_z = X
 S4grid = n_x**4 + n_y**4 + n_z**4
 def proj2(l, m):
-    N = np.sqrt((2*l+1)/(4*np.pi))
+    # 实球谐归一化含 sqrt((l-|m|)!/(l+|m|)!)；2027-01-02 二轮数学审查补全
+    N = np.sqrt((2*l+1)/(4*np.pi)*factorial(l-abs(m))/factorial(l+abs(m)))
     if m == 0: Y = N*lpmv(0, l, X)
     elif m > 0: Y = np.sqrt(2)*N*np.cos(m*PH)*lpmv(m, l, X)
     else: Y = np.sqrt(2)*N*np.sin(-m*PH)*lpmv(-m, l, X)
     return np.sum(S4grid*Y*W)
 j2 = [abs(proj2(2, m)) for m in range(-2, 3)]
 check('C6 j=2 全部投影为零(最大)', max(j2), 0.0, 1e-12)
-j4 = {m: proj2(4, m) for m in (-4,-2,-1,0,1,2,4)}
-check('C6 j=4 仅 m=0,±4 非零(奇/±2 最大)', max(abs(j4[m]) for m in (-2,-1,1,2)), 0.0, 1e-12)
+j4 = {m: proj2(4, m) for m in range(-4, 5)}
+check('C6 j=4 仅 m=0,±4 非零(奇/±2 最大)', max(abs(j4[m]) for m in (-3,-2,-1,1,2,3)), 0.0, 1e-12)
 # 球谐式 S4 = 3/5 + (8/35) sum_a P4(n_a) 逐点恒等
 def P4(x): return (35*x**4 - 30*x**2 + 3)/8.0
 recon = 0.6 + (8/35)*(P4(n_x)+P4(n_y)+P4(n_z))
