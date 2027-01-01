@@ -12,6 +12,8 @@
   3. 允许 .md 与 .html 扩展名，可视化页必须带 .html；
   4. 目录指称（理论总纲、验证脚本等）与模板占位符（文件名、注记、<注记名>）不算死链；
   5. 脚本名（.py）不作 wikilink，应写反引号路径——这类报为「脚本误用」单独提示。
+  6. 本地保留目录（LOCAL_ONLY_DIRS，现含 会话交接）内磁盘存在但不入库的文件不算死链——
+     作者明示不入库，克隆视角断链属有意为之（2027-01-02 起）。
 
 用法：
   python .githooks/check_deadlinks.py              # 查暂存区改动的新增行
@@ -35,6 +37,10 @@ DIR_NAMES = {'理论总纲', '验证脚本', '内部草稿', '科普文章', 'wi
 # 文档模板占位符，非真链接
 PLACEHOLDERS = {'文件名', '注记', '名', '场', '<注记名>', 'xxx', '目标', '链接'}
 
+# 本地保留目录：作者明示不入库（2027-01-02，会话交接/ 与 reasonix.toml 排除）。
+# 其内 .md/.html 磁盘存在而 git 索引无，引用不算死链；克隆视角断链属有意为之。
+LOCAL_ONLY_DIRS = {'会话交接'}
+
 # 扫描范围排除
 EXCLUDE_PREFIX = ('归档/', '外部理论参考/', 'images/', 'tools/', '_tools/',
                   '.agents/', '.githooks/', '已废弃论文/')
@@ -49,8 +55,22 @@ def git_files():
     return [p for p in out.decode('utf-8', 'replace').split('\0') if p]
 
 
+def local_only_stems():
+    """LOCAL_ONLY_DIRS 内 .md/.html 文件的 stem（磁盘存在，不入 git 索引）。"""
+    stems = set()
+    for d in LOCAL_ONLY_DIRS:
+        for dirpath, dirnames, filenames in os.walk(os.path.join(REPO, d)):
+            dirnames[:] = [x for x in dirnames if x != '.git']
+            for fn in filenames:
+                if fn.endswith('.md'):
+                    stems.add(fn[:-3])
+                elif fn.endswith('.html'):
+                    stems.add(fn[:-5])
+    return stems
+
+
 def build_index():
-    """返回 (md_stems, html_stems, py_stems)。"""
+    """返回 (md_stems, html_stems, py_stems)；md 索引并入本地保留目录。"""
     md, html, py = set(), set(), set()
     for f in git_files():
         base = os.path.basename(f)
@@ -60,6 +80,7 @@ def build_index():
             html.add(base[:-5])
         elif f.endswith('.py'):
             py.add(base[:-3])
+    md |= local_only_stems()
     return md, html, py
 
 
