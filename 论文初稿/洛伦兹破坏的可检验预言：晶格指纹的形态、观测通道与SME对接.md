@@ -72,7 +72,7 @@ $$\tau_{\rm arr} = \frac{L}{\gamma\,(v_g - w_\parallel)} = \frac{L}{\gamma(1-w_\
 
 三因子乘积：SR 多普勒几何、静止系指纹、钟因子，各自独立可控。数值确认到 $10^{-5}$ 拍级（差分残差 $4.6\times10^{-5}$ 拍），双极限恒真检验通过——$w\to 0$ 退回静止系基线（$5.5\times10^{-8}$ 拍），线性色散对照退化精确 SR 多普勒（$2.2\times10^{-5}$ 拍）。指纹与多普勒是纯乘积结构：归一比全档 1.0000、档间漂移为零，无交叉假信号。
 
-第二项即表观指纹：静止系指纹乘多普勒平方增强 $(1-w_\parallel)^{-2}$。固定观测者速度方向 $\hat u$ 扫晶向 $\hat n$，$\cos\theta = \hat u\cdot\hat n$ 逐方向不同，表观指纹比随之偏离 $6:3:2$。
+第二项即表观指纹：静止系指纹乘多普勒平方增强 $(1-w_\parallel)^{-2}$ 与钟因子 $1/\gamma$。固定观测者速度方向 $\hat u$ 扫晶向 $\hat n$，$\cos\theta = \hat u\cdot\hat n$ 逐方向不同，表观指纹比随之偏离 $6:3:2$。
 
 以 $R(w)$ 记 $[100]/[111]$ 两方向的表观指纹比（下段定义的指纹差分比 $F$ 之比），$w = 0.3c$ 时 $R$ 从 $w\to0^+$ 极限 $4.14$（谱平均口径；单模口径 $5.60$）调制到 $5.878$，与解析式一致到千分之一（2027-01-01 二轮数学审查订正：原写「从基线 $3.0$ 调制到 $5.878$」，$3.0$ 是单模静态 $\delta$ 比，$F$ 在 $w=0$ 为零，差分比的小速度极限为 $4.14$/$5.60$，非 $3.0$）。
 
@@ -94,7 +94,9 @@ $$\tau_{\rm arr} = \frac{L}{\gamma\,(v_g - w_\parallel)} = \frac{L}{\gamma(1-w_\
 
 结构陈述一句话：**物侧的方向图案（偶谱）经心侧的读出操作（$j=1$）变为奇谱读数**。这是互补法则"互化"层在光到达时刻通道上的定量显形，也是第五节对接的数学基础。
 
-**年调制形态（2026-11-02 补）。** 表观指纹对天球固定源不含恒星时依赖：$\hat n$ 在晶格静止系固定，地球自转不改变质心速度 $\hat u$。调制来自地球公转的速度方向年摆动，$\Delta F_1=2w\frac{k_0^2}{8}S_4(\hat n)(\hat n\cdot\hat v_{\rm orb}(T))$，幅度 $\le2\times10^{-4}$ 乘静止系指纹，圆轨道一阶框架下单频；年调制分量的球谐分解仍纯 $j=1,3,5$。低能装置（腔、钟）通道被分层定理精确补偿，体系预言其恒星时信号结构为零。判据化见第 1179 号（N1 至 N4 加恒真对照，8/8）[16]。
+**年调制形态（2026-11-02 补）。** 表观指纹对天球固定源不含恒星时依赖：$\hat n$ 在晶格静止系固定，地球自转不改变质心速度 $\hat u$。调制来自地球公转的速度方向年摆动：以 $\hat u_\oplus(T)=\hat u_{\rm SS}+\hat v_{\rm orb}(T)/c$ 代入一阶主式（$w$ 为含太阳系本动的总速度大小），方向摆动的 $v_{\rm orb}/w$ 与指纹的 $w$ 相消。
+
+归一化年调制差分写作 $\Delta F_1(T)=2\frac{k_0^2}{8}S_4(\hat n)\big[P_\perp(\hat n)\cdot\hat v_{\rm orb}(T)/c\big]$，$P_\perp(\hat n)=\hat n-\hat u_{\rm SS}(\hat n\cdot\hat u_{\rm SS})$（$\Delta F_1$ 为无量纲一阶差分，与 §四 含 $L$ 的 $F$ 差一个静止系指纹因子）；幅度 $\le2\times10^{-4}$ 乘静止系指纹，圆轨道一阶框架下单频，年调制分量的球谐分解仍纯 $j=1,3,5$。低能装置（腔、钟）通道被分层定理精确补偿，体系预言其恒星时信号结构为零。判据化见第 1179 号（N1 至 N4 加恒真对照，8/8）[16]。
 
 ## 六、SME 双侧口径
 
@@ -152,7 +154,7 @@ P1-9（洛伦兹不变性破坏的高能预言）已于 2026-10-27 由作者裁�
 [8] [[注记-运动观测者的表观到达结构：多普勒增强指纹、谐谱调制与反推读数（判据V1至V4，第892号）|注记-运动观测者的表观到达结构（判据 V1 至 V4，第 892 号）]]。
 [9] [[注记-表观指纹的谐谱混合：偶谱进奇谱出、CG禁戒与SME粒子变换对照（判据W1至W4，第899号）|注记-表观指纹的谐谱混合（判据 W1 至 W4，第 899 号）]]。
 [10] [[注记-SME d=6 映射：洛伦兹破坏张量的系数登记与代回自检（判据K1至K4，第878号）|注记-SME d=6 映射（判据 K1 至 K4，第 878 号）]]。
-[11] V. A. Kostelecký and M. Mewes, *Electrodynamics with Lorentz-violating operators of any dimension*, Phys. Rev. D **80**, 076006 (2009), arXiv:0905.0031。
+[11] V. A. Kostelecký and M. Mewes, *Electrodynamics with Lorentz-violating operators of arbitrary dimension*, Phys. Rev. D **80**, 015020 (2009), arXiv:0905.0031。
 [12] LHAASO Collaboration, *Stringent Tests of Lorentz Invariance Violation from LHAASO Observations of GRB 221009A*, Phys. Rev. Lett. **133**, 071501 (2024), arXiv:2402.06009（$7.33\times10^{11}$ GeV 二次界出处；2027-01-01 数学审查订正：原 [12] 误指能谱论文）。
 [12a] LHAASO Collaboration, *A tera-electron volt afterglow from a narrow jet in an extremely bright gamma-ray burst*, Science **380**, no. 6652 (2023), adg9328。
 [13] [[元相子理论的实验可检验预言清单|元相子理论的实验可检验预言清单]]，B1 条目与双侧口径。
