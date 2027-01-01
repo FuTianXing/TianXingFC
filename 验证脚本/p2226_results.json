@@ -1,0 +1,160 @@
+{
+  "title": "p2226 bare axiom-2 derivation",
+  "criteria": {
+    "L1": {
+      "m1": {
+        "rank3_frac": 0.0,
+        "kernel_min": 0,
+        "kernel_max": 0,
+        "kernel_mean": 0.0,
+        "full3_noredundant_frac": 0.0
+      },
+      "m2": {
+        "rank3_frac": 0.0,
+        "kernel_min": 0,
+        "kernel_max": 0,
+        "kernel_mean": 0.0,
+        "full3_noredundant_frac": 0.0
+      },
+      "m3": {
+        "rank3_frac": 1.0,
+        "kernel_min": 0,
+        "kernel_max": 0,
+        "kernel_mean": 0.0,
+        "full3_noredundant_frac": 1.0
+      },
+      "m4": {
+        "rank3_frac": 1.0,
+        "kernel_min": 1,
+        "kernel_max": 1,
+        "kernel_mean": 1.0,
+        "full3_noredundant_frac": 0.0
+      },
+      "m5": {
+        "rank3_frac": 1.0,
+        "kernel_min": 2,
+        "kernel_max": 2,
+        "kernel_mean": 2.0,
+        "full3_noredundant_frac": 0.0
+      },
+      "coplanar_120": {
+        "rank": 2,
+        "kernel": 1
+      },
+      "PASS": true
+    },
+    "L2": {
+      "m3_n_collision_500": 0,
+      "m3_min_pair_dist_min": 0.025483,
+      "tetra_integer_kernel_norm": 0.0,
+      "tetra_kernel_vec": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "PASS": true
+    },
+    "L3": {
+      "sym_weight_rel_gap_max": 0.0,
+      "sym_hessian_degeneracy_gap_max": 2.6645352591003757e-15,
+      "delta_list": [
+        0.001,
+        0.005,
+        0.01,
+        0.02,
+        0.05
+      ],
+      "weight_rel_gap": [
+        0.0005,
+        0.002496,
+        0.004983,
+        0.009934,
+        0.02459
+      ],
+      "slope": 0.4913,
+      "intercept": 5.022e-05,
+      "pearson_r": 0.999992,
+      "PASS": true
+    },
+    "L4": {
+      "m1": {
+        "a_hits_2000": 0,
+        "c_hits_2000": 0,
+        "both_2000": 0,
+        "min_delta2_random": 3.0
+      },
+      "m2": {
+        "a_hits_2000": 0,
+        "c_hits_2000": 0,
+        "both_2000": 0,
+        "min_delta2_random": 1.50514
+      },
+      "m3": {
+        "a_hits_2000": 2000,
+        "c_hits_2000": 0,
+        "both_2000": 0,
+        "min_delta2_random": 0.30166
+      },
+      "m4": {
+        "a_hits_2000": 0,
+        "c_hits_2000": 0,
+        "both_2000": 0,
+        "min_delta2_random": 0.21326
+      },
+      "m5": {
+        "a_hits_2000": 0,
+        "c_hits_2000": 0,
+        "both_2000": 0,
+        "min_delta2_random": 0.29161
+      },
+      "ortho3": {
+        "delta2": 0.0,
+        "rank": 3,
+        "kernel": 0
+      },
+      "tetra_m4": {
+        "delta2": 0.0,
+        "rank": 3,
+        "kernel": 1
+      },
+      "coplanar_m3": {
+        "rank": 2,
+        "kernel": 1
+      },
+      "PASS": true
+    },
+    "H1": {
+      "d": 3,
+      "m": 4,
+      "rank": 3,
+      "kernel": 1,
+      "delta2": 0.0,
+      "satisfies_if_no_redundancy_dropped": true,
+      "PASS": true
+    },
+    "H2": {
+      "d": 4,
+      "m4_ortho": {
+        "rank": 4,
+        "kernel": 0,
+        "delta2": 0.0
+      },
+      "m3_in_d4": {
+        "rank": 3,
+        "kernel": 0,
+        "rank_less_than_d": true
+      },
+      "flip": "m=4 满足满秩无冗余且各向同性，m=3 不满秩",
+      "PASS": true
+    }
+  },
+  "summary": {
+    "k_pass": 4,
+    "k_total": 4,
+    "h_pass": 2,
+    "h_total": 2,
+    "verdict": "Plan-L all pass"
+  },
+  "elapsed_s": 0.3
+}
