@@ -19,11 +19,13 @@ description: 抓取知乎专栏文章或回答（zhuanlan.zhihu.com/p/<id>、zhi
 
 | 通道 | 前提 | 优点 | 代价 |
 | --- | --- | --- | --- |
-| `opencli zhihu download` | Chrome 已装 opencli Browser Bridge 扩展且扩展已连接 | 一条命令出 md | 扩展常未连接，报「Daemon is running but the Browser Extension is not connected」 |
+| `opencli zhihu download` | opencli CLI ≥2.x 且 Browser Bridge 扩展已装已连接（`opencli doctor` 全绿） | 一条命令出 md，文章与回答均可用（2027-01-02 实测） | 不还原 `data-tex` 公式（31 条公式的回答实测 `$` 计数 0），正文带 zhida 站内搜索链接；只宜纯文字抓取或预查 |
 | `agent-browser` | 无，扫码登录一次后 profile 持久 | 不干扰用户正在用的 Chrome | 独立 Chromium 指纹（`navigator.webdriver=true`）易被单篇拦，`open` 可能长时间无响应 |
-| Chrome 调试端口 | 可重启用户 Chrome | 复用真实登录态，成功率最高 | 要关一次 Chrome，抓完要恢复 |
+| Chrome 调试端口 | 可重启用户 Chrome | 复用真实登录态，成功率最高，唯一还原公式的通道 | 要关一次 Chrome，抓完要恢复 |
 
-先试 `opencli zhihu download --url <链接> --output <目录> -f json`，报扩展未连接就**立即**跳到通道三，不要装扩展或重试。`agent-browser` 适合用户不愿关浏览器时，但独立指纹对回答页尤其容易被拦，且 `open` 可能卡死无输出——给它 30 秒上限，超时即停并走通道三。2026-11-20 实测 opencli 扩展未连、agent-browser 会话卡死，直接走通道三最省时间。
+通道选择先看要不要公式：本技能产出是 LaTeX 还原，正文含公式即直接走通道三，不过 opencli；纯文字内容或只需预查文章是否存在，先用 opencli。2.x 语法：`opencli zhihu download --url <链接> --output <目录> -f json` 不变，搜索改位置参数 `opencli zhihu search <query> --type all|answer|article|question`，`--keyword` 已废弃。
+
+opencli 环境现状（2027-01-02）：CLI 2.2.0，Browser Bridge 扩展 1.0.29 以「加载已解压的扩展程序」装入，文件夹固定于 `C:\Users\Administrator\.opencli\extension-v1.0.29`。报「Daemon is running but the Browser Extension is not connected」时先跑 `opencli doctor` 看 `extensionConnected`：false 即扩展未装或版本不匹配，从 GitHub Releases（jackwener/opencli）取对应 release 的 `opencli-extension*.zip`，解压到 `.opencli` 下，在 `chrome://extensions` 重新加载后重试，不必立即换通道。`agent-browser` 适合用户不愿关浏览器时，但独立指纹对回答页尤其容易被拦，且 `open` 可能卡死无输出——给它 30 秒上限，超时即停并走通道三。沿革：2026-11-20 实测 opencli 扩展未连、agent-browser 会话卡死，直接走通道三最省时间；2027-01-02 补装扩展并升级 CLI 2.2.0 后 opencli 恢复可用。
 
 ## 2. 先判别 403 的性质，再换通道
 
@@ -143,3 +145,6 @@ nohup "C:/Program Files/Google/Chrome/Application/chrome.exe" >/dev/null 2>&1 &
 | 回答页正文全挤成一段 | `span.RichText` 里的 `<p>` 嵌在深层 `<span>`，被当行内节点 | 块级遍历让含块级子元素的 span 递归成块 |
 | 回答页段落校验误报 WARN | 独立公式块在 HTML 里独占 `<p>`，MD 侧被排除 | 校验把 `$$` 块计入段落数，并排除 YAML 头 |
 | 回答页时间或发布地为空 | `.ContentItem-time` 在该页面状态下未渲染 | 回退 `.AnswerCard meta[itemprop=dateCreated]`（ISO UTC）按 UTC+8 转北京时间；发布地留空不影响正文 |
+| opencli 报「Daemon is running but the Browser Extension is not connected」 | 扩展未装入任何 Chrome 配置（2027-01-02 实测 Default 配置 102 个扩展无 opencli 条目；全文 grep「opencli」有误匹配——Obsidian Web Clipper 的 `__MSG_commandOpenClipper__` 含该子串，判安装与否须看 Secure Preferences 的扩展条目） | `opencli doctor` 诊断；GitHub Releases 取 zip 解压到 `.opencli`，chrome://extensions 加载已解压扩展 |
+| `opencli zhihu search --keyword` 报 unknown option | 2.x 改位置参数 | `opencli zhihu search <query> --type article` |
+| opencli 导出 md 无公式 | 不还原 `data-tex`，`$` 计数 0 | 含公式正文走通道三，zhihu2md.py 按 data-tex 还原 |
