@@ -99,7 +99,7 @@
 - OCR：`python3 C:\Users\Administrator\.agents\skills\mineru\scripts\mineru.py "<绝对路径>" --ocr --stdout`。
 - 网页搜索：优先 anysearch（先 `update --check --json`，垂直领域先 `get_sub_domains`），不可用时告知用户再回退其他检索通道。
 - 抓全文：优先 `https://r.jina.ai/<URL>`，受限时再用 `WebFetch` 或浏览器登录态；知乎正文走 `/zhihu-article`。
-- 站点抓取：优先 `opencli`（用户级技能，复用 Chrome 登录态，170+ 站点适配器，搜索/热榜/文章/发帖/下载）；只宜纯文字或预查，需还原公式走 `/zhihu-article`；扩展未连时 `opencli doctor` 诊断并从 `~/.opencli` 加载扩展。
+- 站点抓取：anysearch 与 r.jina.ai 的优先权不变；`opencli`（用户级技能，复用 Chrome 登录态，170+ 站点适配器）用于站内检索、热榜、需登录态页面与发帖下载，只宜纯文字或预查，需还原公式走 `/zhihu-article`；扩展未连时 `opencli doctor` 诊断并从 `~/.opencli` 加载扩展。
 - 数值验证：`python 验证脚本/<脚本名>.py`。
 - 内链化：`/wikilink-batch`；固化：`/tianxing-academia` 第 4 节（草稿/判据/裁决固化进 `理论总纲/`，含落点分工与计数涟漪）。
 - 科普：`/tianxing-kepu`（骨架先行、量级核算、术语即释、边界声明、内链防死链；逐篇润色或全库批量走该技能 §12 与 `references/批量润色流程.md`）；知乎转载：`/zhihu-article`（Chrome 登录态抓正文与 `data-tex`，公式还原 LaTeX，逐条校验落 `外部理论参考/`）。
